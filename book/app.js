@@ -328,7 +328,7 @@ async function drawChrome(path) {
   foot.innerHTML = `<div class="df-in"><div class="df-cols">
       <div><h3>Diners</h3><p>Book an early table and get 50% off the food bill. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
       <div><h3>Restaurants</h3><p>List your early tables on Early Bird for free and fill your quiet hours.</p><a class="dbtn ghost" href="#/biz">List your restaurant</a></div>
-      <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings, codes and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
+      <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
     </div>${legal}</div>`;
   // city picker
   loadCities().then(() => {
@@ -710,7 +710,7 @@ function resultHtml(v) {
    restaurants as the usual result cards with times (same booking flow), and a slim "Get the app" card. The tap itself is
    counted by 404.html before it sends the visitor here. */
 const APP_BETA = "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join";   // TestFlight until the App Store listing is live
-const appPlug = () => `<aside class="appplug"><span class="ap-bird">${ic("bird")}</span><div><b>Get the Early Bird app</b><span>Book in two taps and keep your codes and ${esc(CREDIT)} in one place.</span></div>
+const appPlug = () => `<aside class="appplug"><span class="ap-bird">${ic("bird")}</span><div><b>Get the Early Bird app</b><span>Book in two taps. Your bookings and credit in one place.</span></div>
     <a class="btn" href="${APP_BETA}" target="_blank" rel="noopener">Download for iPhone</a></aside>`;
 // The link in the Instagram bio (eatearlybird.com/go/<bio code> → #/posts/<bio code>, 0221 link_bio): the recent posts as
 // tiles. Each tile opens the post's own tracked link, so that tap counts for the post too and the app opens it if installed.
@@ -935,10 +935,10 @@ async function viewHomeDesk() {
           <div class="sortrow"><span id="count" class="muted"></span>${H.q ? `<span class="qchip">“${esc(H.q)}” <a href="#/?${new URLSearchParams(homeParams({ q: "" }))}" aria-label="Clear search">×</a></span>` : ""}
             <label>Sort by <select id="f-sort">${SORTS.map(([k, l]) => `<option value="${k}" ${k === H.sort ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
           ${H.map ? `<div id="map" class="mapbox"><p class="loading" style="padding:20px">Loading the map…</p></div><div id="grid" hidden></div>` : `${filterOn || H.near ? "" : '<div id="newarr" class="newarr"></div>'}<div id="grid"></div><div id="sentinel"></div><button class="btn pale" id="more" hidden style="margin-top:10px">Show more</button>`}
-          <section class="howband"><h2>Enjoy 50% off your food bill</h2><ol>
+          <section class="howband"><h2>Get up to the discount shown for each deal</h2><ol>
             <li><b>Find a restaurant</b><span>Pick an early time that suits you.</span></li>
             <li><b>Book the early table</b><span>Pay a small booking fee per diner to hold it.</span></li>
-            <li><b>Enjoy 50% off food</b><span>Show your code when you order. Drinks are full price.</span></li></ol></section>
+            <li><b>Enjoy your deal</b><span>Check in with your location or scan the restaurant's check-in puck. Drinks are full price.</span></li></ol></section>
         </div>
         <aside class="lside">
           <button class="btn outline" id="mapbtn" type="button">${ic(H.map ? "book" : "pin")} ${H.map ? "View list" : "View map"}</button>
@@ -1080,14 +1080,13 @@ async function viewVenue(slug, q) {
     <hr class="rule">
     ${isPreview(v) ? previewHtml(v)
     : deal ? `<h2 class="title" style="font-size:26px">Availability</h2>
-      <div class="assure"><span>${ic("cal")}Guaranteed booking</span><span>${ic("cancel")}Flexible cancellation</span></div>
       <div class="filters">
         <label>${ic("fork")}<select id="b-meal" aria-label="Meal">${meals.map((m) => `<option value="${m}" ${m === B.meal ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label>
         <label>${ic("person")}<select id="b-diners" aria-label="Diners">${Array.from({ length: maxD }, (_, i) => i + 1).map((n) => `<option ${n === B.diners ? "selected" : ""} value="${n}">${n} ${n === 1 ? "diner" : "diners"}</option>`).join("")}</select></label>
       </div>
       <div class="chiprow"><span class="pill">${ic("card")}${m0(deal.fee_per_diner_cents)} booking fee</span>${S.config.reward_per_booking_cents > 0 ? `<span class="pill">${ic("bird")}+${m0(S.config.reward_per_booking_cents)} credit</span>` : ""}</div>
       <div id="slots"></div>
-      <p class="tiny muted" style="margin-top:10px">${deal.booking_type === "walk_in" ? "Walk-in deal: arrive at your time and show your code." : `Your table is held for ${S.config.hold_minutes || 7} minutes while you check out.`}</p>
+      ${deal.booking_type === "walk_in" ? '<p class="tiny muted" style="margin-top:10px">Walk-in deal: come at your time and check in.</p>' : ""}
       <hr class="rule">
       <h2 class="title">The deal</h2>${npNote(v)}
       <p style="margin:6px 0"><b>${deal.max_discount || deal.discount}% off your food bill</b>${deal.nodrink_discount ? `, or ${deal.nodrink_discount}% off with nothing extra to order` : ""}.</p>
@@ -1182,14 +1181,13 @@ async function viewVenueDesk(v, q) {
     <aside class="vbook" id="vbook">
       ${isPreview(v) ? previewHtml(v)
       : deal ? `<h2 class="serif">Book early and save ${deal.max_discount || deal.discount}% on food</h2>
-        <div class="assure"><span>${ic("check")}Guaranteed booking</span><span>${ic("cancel")}Flexible cancellation</span></div>
         <div class="vsel"><label>${ic("fork")}<select id="b-meal" aria-label="Meal">${meals.map((m) => `<option value="${m}" ${m === B.meal ? "selected" : ""}>${cap(m)}</option>`).join("")}</select></label>
           <label>${ic("person")}<select id="b-diners" aria-label="Diners">${Array.from({ length: maxD }, (_, i) => i + 1).map((n) => `<option ${n === B.diners ? "selected" : ""} value="${n}">${n} ${n === 1 ? "diner" : "diners"}</option>`).join("")}</select></label></div>
         <div class="dfacts"><span>${ic("card")}${m0(deal.fee_per_diner_cents)} booking fee per diner</span>${S.config.reward_per_booking_cents > 0 ? `<span>${ic("bird")}+${m0(S.config.reward_per_booking_cents)} ${esc(CREDIT)}</span>` : ""}</div>
         <div id="slots"></div>
         <div class="spc"><span>${ic("info")}Special conditions</span><button type="button" class="linklike" id="spc-btn">View</button></div>
         <ul class="rules" id="spc" hidden>${rules.map((c) => `<li>${ic("check")}<span>${esc(c)}</span></li>`).join("")}</ul>
-        <p class="tiny muted" style="margin:10px 0 0">${deal.booking_type === "walk_in" ? "Walk-in deal: arrive at your time and show your code." : `Pick a time to start booking. We hold the table for ${S.config.hold_minutes || 7} minutes while you check out.`}</p>`
+        ${deal.booking_type === "walk_in" ? '<p class="tiny muted" style="margin:10px 0 0">Walk-in deal: come at your time and check in.</p>' : ""}`
       : `<h2 class="serif">No early tables right now</h2><p class="muted">This restaurant doesn't have early tables listed at the moment.</p>`}
     </aside>
   </div>
@@ -1942,7 +1940,7 @@ async function viewGuestBooking(q) {
   const draw = () => {
     showPage(`${q.new ? '<div class="gate"><h1 class="display">You\'re booked</h1></div>' : '<h1 class="display" style="margin:14px 0 16px">Your booking</h1>'}
       <div class="card"><b style="font-size:19px">${esc(v.name || "")}</b><div class="muted">${when} · ${b.diners} ${b.diners === 1 ? "diner" : "diners"}</div>
-        ${b.code ? `<div class="balance" style="margin-top:10px">${esc(b.code)}</div><div class="small muted">Show this code when you order.</div>` : ""}
+        ${b.status === "confirmed" ? `<div class="small muted" style="margin-top:10px">Check in when you arrive.</div>` : ""}
         <div class="small" style="margin-top:8px">${statusPill(b)}</div></div>
       ${b.status === "confirmed" ? `<div class="card"><div class="title" role="heading" aria-level="2">Share with your guests</div><p class="small muted" style="margin:4px 0 10px">Sends the restaurant, time, party, address, a map and the restaurant page. It doesn't include your manage link.</p><button class="btn pale" id="g-share" type="button">${ic("share")}&nbsp; Share</button></div>` : ""}
       <div class="card"><div class="title">Manage this booking</div>
@@ -2049,9 +2047,9 @@ async function viewBooking(id, q) {
   const cancellable = b.status === "confirmed" && b.date >= todayAt(v.timezone);
   const cp = cancellable ? cancelPreview(b) : null;
   showPage(`${testNote}
-    ${isNew ? `<div class="center"><div class="tick" aria-hidden="true">${ic("check")}</div><h1 class="display">Booking successful</h1><p class="muted" style="margin-top:6px">Show this code to the staff when you order.</p></div>` : `<div class="sheethead"><h1>Your booking ${statusPill(b)}</h1></div>`}
-    ${b.status === "confirmed" ? `<div class="card" style="margin-top:16px"><div class="center muted small">${walkIn ? "Walk-in deal" : "Table booking"}</div><div class="code" aria-label="Booking code ${esc(b.code)}">${esc(b.code)}</div>
-      <p class="center small muted" style="margin:0">${walkIn ? `Arrive at ${time12(b.time)}. Show this code at the counter when you order.` : `Arrive within your booked time and show this code. ${b.discount}% off your food bill.`}</p></div>` : ""}
+    ${isNew ? `<div class="center"><div class="tick" aria-hidden="true">${ic("check")}</div><h1 class="display">Booking successful</h1><p class="muted" style="margin-top:6px">Check in when you arrive.</p></div>` : `<div class="sheethead"><h1>Your booking ${statusPill(b)}</h1></div>`}
+    ${b.status === "confirmed" ? `<div class="card" style="margin-top:16px"><div class="center muted small">${walkIn ? "Walk-in deal" : "Table booking"}</div>
+      <p class="center small muted" style="margin:6px 0 0">${walkIn ? `Arrive at ${time12(b.time)} and check in when you get there.` : `Arrive within your booked time and check in when you get there. ${b.discount}% off your food bill.`}</p></div>` : ""}
     ${b.status === "cancelled" ? `<div class="msg info">This booking was cancelled${b.cancelled_at ? " on " + esc(fmtStamp(b.cancelled_at)) : ""}.</div>` : ""}
     <div class="card"><div class="sumrow" style="margin-top:0">${thumbHtml(v)}<div><span class="deal-pill">${ic("tag")}${b.discount}% off food bill</span><div class="nm">${esc(v.name || "Restaurant")}</div><div class="muted">${time12(b.time)}, ${esc(fmtLong(b.date))}</div></div></div>
       <dl class="kv"><dt>Diners</dt><dd>${b.diners}${b.option === "nodrink" ? " (no drinks needed)" : ""}</dd>
@@ -2085,7 +2083,7 @@ function downloadIcs(b) {
   const start = new Date(b.starts_at), end = new Date(start.getTime() + 90 * 60000), v = b.venue || {};
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Early Bird//Booking//EN", "BEGIN:VEVENT", `UID:${b.id}@eatearlybird.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Booking code ${b.code}. ${b.discount}% off your food bill.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Check in when you arrive. ${b.discount}% off your food bill.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar" }));
   a.download = `early-bird-${slugify(v.name || "booking")}.ics`;

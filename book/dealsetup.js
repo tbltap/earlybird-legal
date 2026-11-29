@@ -11,7 +11,7 @@ const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SHORT = DAYS.map((d) => d.slice(0, 3));
 const STEPS = 8;
-const CONDITIONS = ["The discount is on food only. Drinks are full price.", "Arrive within your booked time and show your code.", "Can't be combined with other offers."];
+const CONDITIONS = ["The discount is on food only. Drinks are full price.", "Arrive in your booked time and check in.", "Can't be combined with other offers."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
   { id: "breakfast", title: "Breakfast", meal: "breakfast", start: "08:00", end: "10:00" },

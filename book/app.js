@@ -934,6 +934,10 @@ const stars5 = (r) => { const n = Math.round(Number(r) || 0); return `<span clas
 // only where a rating exists. rate10 gives "★ 9.4"; callers add " (n)" where the count is known.
 const rate10 = (x) => { const s = (Math.min(5, Math.max(0, Number(x))) * 2).toFixed(1); return `<span aria-label="Rated ${s} out of 10">★ ${s}</span>`; };
 const review10 = (n) => { const s = Math.min(10, Math.max(0, Number(n) * 2)); return `<span aria-label="Rated ${s} out of 10">★ ${s}</span>`; };
+// A dish's online price (delivery apps), small under the dine-in one, only when it differs (0400, two-price-01; owner,
+// 29 Nov 2026: "this needs the dine in and online price so wehave the 2 to show please"). Dine-in stays the price.
+const onlineNote = (it) => (it.online_price_cents > 0 && it.price_cents > 0 && it.online_price_cents !== it.price_cents
+  ? `<div class="muted small">Online ${money(it.online_price_cents)}</div>` : "");
 const MEALS = ["breakfast", "lunch", "dinner"];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 async function viewHomeDesk() {
@@ -1121,7 +1125,7 @@ async function viewVenue(slug, q) {
     ${(v.dish_photos || []).length > 1 && foods.length < 2 ? `<hr class="rule"><h2 class="title" style="margin-bottom:10px">Photos</h2><div class="photos">${v.dish_photos.map((p) => `<img src="${esc(p)}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}
     ${menu.length ? `<hr class="rule"><div class="menu" id="menu"><h2 class="title" style="margin-bottom:6px">Menu</h2>${v.deal_menu ? '<p class="muted small">Items marked “On the deal” are covered by the discount.</p>' : ""}
       ${menu.map((s, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(s.title)}</summary>${s.items.map((it) => `
-        <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
+        <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}${onlineNote(it)}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
     ${openHours(v.hours).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours">${hoursRows}</table>` : ""}
     ${(v.reviews || []).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:6px">Reviews</h2>${v.reviews.map((r) => `<div class="review"><div>${r.rating != null ? `<span>${review10(r.rating)}</span> ` : ""}<b>${esc(r.author)}</b> ${r.verified ? '<span class="status ok">Verified visit</span>' : ""}${r.edited ? ' <span class="muted small">· Edited</span>' : ""}</div>${r.text ? `<div>${esc(r.text)}</div>` : ""}${revExtras(r, v)}</div>`).join("")}` : ""}
     ${deal && !isPreview(v) ? `<div class="stickybook"><div class="in"><button class="btn" id="b-go">Book</button></div></div>` : ""}`, { wash: false });
@@ -1195,7 +1199,7 @@ async function viewVenueDesk(v, q) {
       ${deal && !isPreview(v) ? `<h3 class="vh3">The deal</h3>${npNote(v)}<p><b>${deal.max_discount || deal.discount}% off your food bill</b>${deal.nodrink_discount ? `, or ${deal.nodrink_discount}% off with nothing extra to order` : ""}. A booking fee of ${m0(deal.fee_per_diner_cents)} per diner holds the table.</p>` : ""}
       ${menu.length ? `<div class="menu" id="menu"><h2 class="serif">Menu</h2>${v.deal_menu ? '<p class="muted small">Items marked “On the deal” are covered by the discount.</p>' : ""}
         ${menu.map((s, i) => `<details ${i < 2 ? "open" : ""}><summary>${esc(s.title)}</summary>${s.items.map((it) => `
-          <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
+          <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}${onlineNote(it)}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
       <div id="reviews"><h2 class="serif">What people say</h2>
         ${reviews.length ? `${v.rating != null ? `<div class="revsum"><b>${rate10(v.rating)}</b> <span class="muted">(${v.review_count})</span></div>` : `<div class="revsum">${ic("bird")} <span class="muted">New on Early Bird</span></div>`}
           ${reviews.map((r) => `<div class="drev"><span class="ava">${esc((r.author || "?").charAt(0))}</span><div><b>${esc(r.author)}</b><div class="muted small">${r.verified ? `Dined at ${esc(v.name)}` : "Reviewed"}${r.date ? ` on ${esc(fmtStamp(r.date))}` : ""}${r.edited ? " · Edited" : ""}</div>${r.rating != null ? `<div>${review10(r.rating)}</div>` : ""}${r.text ? `<p>${esc(r.text)}</p>` : ""}${revExtras(r, v)}</div></div>`).join("")}`

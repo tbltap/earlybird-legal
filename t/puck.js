@@ -1,0 +1,582 @@
+// The table puck page (backend 0401). One puck, three jobs (owner, 29 Nov 2026): the menu for anyone who scans it,
+// check-in for a guest with a booking here today, and at the bottom Venuu rewards, the same as in the app: snap your
+// receipt and get a percent back as Venuu cash (the live rate), phone and name, then email "to get your rewards and log
+// in fast next time", then claim offers in the app or online. Sign-in is the same phone code as the booking site (book/app.js Auth), with
+// the same browser keys, so a guest signed in here is signed in on /book/ too. The receipt goes through the same upload,
+// api.submit_receipt and receipt-check as the app.
+(function () {
+  "use strict";
+  var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
+  var SKEY = "eb.web.session", APP_LINK = "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join";   // TestFlight until the App Store listing is live
+  var SMS_LINE = 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.';
+
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var money = function (c) { return c == null ? "" : (c % 100 === 0 ? "$" + c / 100 : "$" + (c / 100).toFixed(2)); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  };
+  function deviceId() {
+    var id = store.get("eb.web.device");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function () { return ((Math.random() * 16) | 0).toString(16); })).toLowerCase();
+      store.set("eb.web.device", id);
+    }
+    return id;
+  }
+
+  // The puck: /t/#<VENUE>/<token> (from 404.html) or /t/<VENUE>/<token> (a host that serves this page there).
+  var path = (location.hash.replace(/^#\/?/, "") || location.pathname.replace(/^\/t\/?/, "")).split("?")[0].replace(/\/+$/, "");
+  var PUCK = /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/.test(path) ? "https://venuu.menu/t/" + path : null;
+
+  /* ── sign-in: Supabase Auth, the same calls as the booking site ── */
+  var Auth = {
+    session: function () { try { var s = JSON.parse(store.get(SKEY) || "null"); return s && s.url === CFG.url ? s : null; } catch (e) { return null; } },
+    save: function (s) { var o = s ? Object.assign({}, s, { url: CFG.url }) : null; if (o && !o.expires_at && o.expires_in) o.expires_at = Math.floor(Date.now() / 1000) + o.expires_in; store.set(SKEY, o ? JSON.stringify(o) : null); },
+    call: function (p, body) {
+      return fetch(CFG.url + "/auth/v1/" + p, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw authError(j, r.status); return j; }); },
+              function () { throw new Error("No connection. Check your internet and try again."); });
+    },
+    callAs: function (p, body, method) {
+      return Auth.token().then(function (t) {
+        return fetch(CFG.url + "/auth/v1/" + p, { method: method || "POST", headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: "Bearer " + t }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw authError(j, r.status); return j; }); },
+                function () { throw new Error("No connection. Check your internet and try again."); });
+      });
+    },
+    token: function () {
+      var s = Auth.session();
+      if (!s) return Promise.resolve(null);
+      if (s.expires_at * 1000 - Date.now() > 60000) return Promise.resolve(s.access_token);
+      return Auth.call("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
+        .then(function (n) { Auth.save(n); return n.access_token; }, function (e) { if (e.status && e.status < 500 && e.status !== 429) Auth.save(null); return Auth.session() && Auth.session().access_token; });
+    }
+  };
+  function authError(j, status) {
+    var code = j.error_code || j.error || "", m = String(j.msg || j.error_description || j.message || "").toLowerCase(), e;
+    if (code === "otp_expired" || m.indexOf("expired or is invalid") >= 0) e = new Error("That code is wrong or has expired.");
+    else if (code.indexOf("over_") === 0 || status === 429 || m.indexOf("rate limit") >= 0) e = new Error("Too many tries. Wait a minute and try again.");
+    else if (code === "validation_failed" && m.indexOf("phone") >= 0) e = new Error("Check your phone number and try again.");
+    else if (code === "sms_send_failed" || code === "phone_provider_disabled") e = new Error("Couldn't send a text right now. Try again in a minute.");
+    else if (code === "otp_disabled" || code === "user_not_found" || m.indexOf("signups not allowed") >= 0) e = new Error("We couldn't find Venuu rewards with that email. Use your mobile number instead.");
+    else if (code === "email_exists" || m.indexOf("email_in_use") >= 0 || m.indexOf("already been registered") >= 0) e = new Error("That email is already on another account.");
+    else if (code === "validation_failed" && m.indexOf("email") >= 0) e = new Error("Check your email and try again.");
+    else e = new Error("Something went wrong. Please try again.");
+    e.status = status; return e;
+  }
+  function rpc(fn, params) {
+    return Auth.token().then(function (t) {
+      return fetch(CFG.url + "/rest/v1/rpc/" + fn, {
+        method: "POST", body: JSON.stringify(params || {}),
+        headers: { apikey: CFG.key, Authorization: "Bearer " + (t || CFG.key), "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" }
+      }).then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok) { var e = new Error((j && j.message) || "error"); e.code = j && j.message; throw e; } return j; }); },
+              function () { throw new Error("No connection. Check your internet and try again."); });
+    });
+  }
+  function normalisePhone(raw) {
+    var t = String(raw || "").trim(), d = t.replace(/\D/g, "");
+    if (t.charAt(0) === "+") return d.length >= 8 && d.length <= 15 ? "+" + d : null;
+    if (d.length === 10) return "+1" + d;
+    if (d.length === 11 && d.charAt(0) === "1") return "+" + d;
+    return null;
+  }
+
+  var pretty = function (p) { var m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(p || ""); return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : p; };
+
+  /* ── the page ── */
+  // P: api.puck_page (venue, menu, today's booking, name/email/Join state).
+  // C: api.my_venuu_cash (the live cash-back rate and cap, the AI-consent wording, the balance): the one source for both.
+  var stayWeb = false;
+  // Release switches (frozen 29 Nov 2026). Off until proven on live: SHOW_EMAIL = sign in with an emailed code and "Add your
+  // email" (need the live auth email templates, card stack-keeper-01); SHOW_APP = "Open in the Early Bird app" (needs the app
+  // release with /t/ links). Off hides them completely; nothing else changes.
+  var SHOW_EMAIL = false, SHOW_APP = false;
+  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = true, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
+  var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
+
+  function load() {
+    if (!PUCK) { APP.innerHTML = '<div class="empty"><h1 style="font:700 26px var(--serif)">Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
+    countScan();
+    reload().catch(function (e) {
+      APP.innerHTML = '<div class="empty"><p class="muted">' + esc(e.message === "error" ? "We couldn't load the menu. Try again in a moment." : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';
+    });
+  }
+  // One scan counted per browser session per code (api.puck_seen, 0404: a number per code per day, nothing about who).
+  function countScan() {
+    try { var k = "eb.t.seen." + PUCK; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
+    rpc("puck_seen", { p_puck: PUCK }).catch(function () {});
+  }
+  // CHECKS: whether this code can check a booking in (0404: table pucks and menu stickers Early Bird sent; never a
+  // sticker the restaurant printed itself). Unknown on an older server: treated as yes, as before.
+  var CHECKS = true;
+  function reload() {
+    return Promise.all([rpc("puck_page", { p_puck: PUCK, p_device: deviceId() }), rpc("my_venuu_cash", {}).catch(function () { return null; }),
+                        rpc("code_checks_in", { p_puck: PUCK }).catch(function () { return true; })])
+      .then(function (r) { P = r[0]; C = r[1]; CHECKS = r[2] !== false; render(); });
+  }
+  var cashOn = function () { return !!(C && C.mode === "cash" && C.receipts_enabled && C.rate_bps > 0); };
+  var pct = function () { var p = C.rate_bps / 100; return (p % 1 === 0 ? p : p.toFixed(1)) + "%"; };
+
+  function render() {
+    if (!P.ok) {
+      document.title = "Early Bird";
+      APP.innerHTML = brand() + '<div class="empty"><h1 style="font:700 26px var(--serif);margin:0 0 8px">' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
+        // a guest at an unlinked puck can still find the restaurant (0407: until each puck is paired)
+        (P.reason === "not_linked" ? '<a class="btn light" href="/book/">Find this restaurant on Early Bird</a>' : "") + '</div>';
+      BAR.hidden = true; return;
+    }
+    var v = P.venue;
+    document.title = v.name + " menu | Early Bird";
+    var h = "";
+    // The name on the photo, over a soft blur (owner, 29 Nov 2026: "i want the name of the place to be over the header with a
+    // blur and the address and things arent required on that thing"). No photo: the name on the page colour.
+    var addr = String(v.address || "").replace(/,\s*(United States|USA)$/i, "");
+    var nameCls = v.name.length > 22 ? " long" : "";
+    // More than one venue photo: a slow cross-fading carousel (owner, 29 Nov 2026: "can we have it so the venu photos auto
+    // scroll once more than one loads"); it starts once two have loaded, pauses on touch and when the tab is hidden, and
+    // never moves with reduce-motion. The name and blur band stay fixed on top.
+    var shots = (v.photos && v.photos.length ? v.photos : (v.photo ? [v.photo] : [])).slice(0, 6);
+    h += shots.length
+      ? '<header class="hero">' + shots.map(function (u, k) {
+          return '<img class="hp' + (k === 0 ? " on" : "") + '" src="' + esc(u) + '" alt="" ' + (k === 0 ? 'fetchpriority="high"' : 'loading="eager"') + ' onerror="this.remove()">';
+        }).join("") +
+        (shots.length > 1 ? '<div class="hdots" aria-hidden="true">' + shots.map(function (u, k) { return '<i' + (k === 0 ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" : "") +
+        '<div class="hband"><h1 class="hname' + nameCls + '">' + esc(v.name) + "</h1></div></header>"
+      : '<header class="hero none"><h1 class="hname plain' + nameCls + '">' + esc(v.name) + "</h1></header>";
+    h += checkInBox();
+    h += menu();
+    if (v.page) h += '<a class="link" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>";
+    h += '<section id="rewards">' + rewards(v) + "</section>";
+    h += offers();
+    // The bottom of the page (owner, 29 Nov 2026: the Early Bird mark "white not color … at the bottom"): a dark footer with
+    // the white mark (img/bird-white.png, the brand's own white file) and the address, small.
+    h += '<footer class="foot"><div class="fmark"><img src="/img/bird-white.png?v=20261122" alt="" width="26" height="22"><span>Early Bird</span></div>' +
+      // Under the mark (owner, 29 Nov 2026: "the policy stuff and links to the main thing"): the main site in this tab,
+      // the policies in a new one like the page's own policy links.
+      '<nav class="flinks" aria-label="Early Bird"><a href="/">Early Bird home</a><a href="/book/">Find a table</a>' +
+      '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>' +
+      '<nav class="flinks fpol" aria-label="Policies"><a href="/terms.html" target="_blank" rel="noopener">Terms</a>' +
+      '<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
+      '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' +
+      (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
+    APP.innerHTML = h;
+    bind();
+    startCarousel();
+    // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
+    BAR.hidden = false;
+    // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
+    var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "Venuu rewards");
+    document.getElementById("bar-btn").innerHTML = '<span class="minicard" aria-hidden="true"></span><span class="bt"><b>Venuu rewards</b><span>' +
+      esc(line) + '</span></span><span class="go">' + (P.signed_in && P.has_name && P.member ? "Snap" : "Join") + "</span>";
+  }
+  var CAROUSEL = null;
+  function startCarousel() {
+    if (CAROUSEL) { clearInterval(CAROUSEL); CAROUSEL = null; }
+    var hero = document.querySelector(".hero"); if (!hero) return;
+    var imgs = Array.prototype.slice.call(hero.querySelectorAll(".hp")), dots = Array.prototype.slice.call(hero.querySelectorAll(".hdots i"));
+    if (imgs.length < 2) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var i = 0, held = false;
+    hero.addEventListener("touchstart", function () { held = true; }, { passive: true });
+    hero.addEventListener("touchend", function () { setTimeout(function () { held = false; }, 2500); }, { passive: true });
+    var tick = function () {
+      if (held || document.hidden) return;
+      var live = imgs.filter(function (im) { return im.isConnected && im.complete && im.naturalWidth > 0; });
+      if (live.length < 2) return;                                  // only once two have loaded
+      var cur = live.indexOf(imgs[i]); var next = live[(cur + 1) % live.length];
+      imgs.forEach(function (im) { im.classList.toggle("on", im === next); });
+      i = imgs.indexOf(next);
+      dots.forEach(function (d, k) { d.classList.toggle("on", k === i); });
+    };
+    CAROUSEL = setInterval(tick, 5000);
+  }
+  function brand() { return '<div class="brand"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24">Early Bird</div>'; }
+
+  function checkInBox() {
+    var b = P.booking;
+    if (!b) return "";
+    if (b.status === "redeemed") return '<div class="box checkin"><div class="ok">✓ You’re checked in</div><div class="muted small">Table for ' + b.party_size + " at " + esc(b.time) + ". Enjoy your meal.</div></div>";
+    if (!CHECKS) return '<div class="box checkin"><h2>Your table today</h2><div class="muted">Table for ' + b.party_size + " at " + esc(b.time) +
+      '</div><div class="small" style="margin-top:8px">This code shows the menu and rewards. To check in, scan the puck on your table or a menu sticker, or tap Check in in the Early Bird app.</div></div>';
+    return '<div class="box checkin"><h2>Your table today</h2><div class="muted">Table for ' + b.party_size + " at " + esc(b.time) + '</div>' +
+      '<button class="btn" id="checkin">Check in</button>' + (checkMsg ? '<div class="err">' + esc(checkMsg) + "</div>" : "") + "</div>";
+  }
+
+  // A photo menu, as in the app (owner, 29 Nov 2026: "follow the visual style of the menu in the app and have the images
+  // prominently as it is a photo menu"): "From the menu" (the dishes with photos as big cards), section tabs, then each
+  // section under a serif caps rule, rows with the dish photo, name, description and price.
+  function menu() {
+    var secs = (P.menu || []).filter(function (s) { return s.items && s.items.length; });
+    if (!secs.length) return '<div class="box"><h2>Menu</h2><p class="muted" style="margin:0">' + esc(P.venue.name) + " hasn’t added its menu yet.</p></div>";
+    var withPhoto = [];
+    secs.forEach(function (s, k) { s.items.forEach(function (i) { if (i.photo && withPhoto.length < 12) withPhoto.push({ i: i, k: k }); }); });
+    var h = "";
+    if (withPhoto.length) {
+      h += '<div class="reelh">From the menu</div><div class="reel">' + withPhoto.map(function (w, k) {
+        var i = w.i;
+        // the first tiles load at once; a photo that fails removes its tile (never a grey box)
+        return '<div class="rc" role="button" tabindex="0" data-k="' + w.k + '" aria-label="' + esc(i.name) + ', in ' + esc(secs[w.k].name) + '"><img src="' + esc(i.photo) + '" alt="" loading="' + (k < 4 ? "eager" : "lazy") + '" onerror="var t=this.closest(\'.rc\');if(t)t.remove()"><b>' + esc(i.name) + "</b>" +
+          (i.price_cents ? '<span>' + money(i.price_cents) + "</span>" : "") + "</div>";
+      }).join("") + "</div>";
+    }
+    h += '<div class="menuwrap">';   // the tabs stick only while the menu is on screen
+    if (secs.length > 1) {
+      h += '<nav class="tabs" aria-label="Menu sections">' + secs.map(function (s, k) {
+        return '<a href="javascript:void 0" data-sec="sec' + k + '"' + (k === 0 ? ' class="on"' : "") + ">" + esc(s.name) + "</a>";
+      }).join("") + "</nav>";
+    }
+    // Sections start closed (owner, 29 Nov 2026: "the menu sections i thing should be collapsed with one image from the items
+    // in the section so they can acordian"): one row each with the name, how many dishes and the first dish photo there is
+    // (none: no picture, never a grey box); a tap opens it in place, another closes it; several can be open.
+    return h + secs.map(function (s, k) {
+      var pic = null; s.items.some(function (i) { if (i.photo) { pic = i.photo; return true; } return false; });
+      var open = OPEN[k] ? " open" : "";
+      return '<div class="sec' + open + '" id="sec' + k + '"><button type="button" class="sech" data-k="' + k + '" aria-expanded="' + (OPEN[k] ? "true" : "false") + '" aria-controls="secb' + k + '">' +
+        (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+        '<span class="sn"><b>' + esc(s.name) + '</b><span>' + s.items.length + (s.items.length === 1 ? " dish" : " dishes") + '</span></span><span class="chev" aria-hidden="true">›</span></button>' +
+        '<div class="secb" id="secb' + k + '" role="region" aria-label="' + esc(s.name) + '"><div class="seci">' + s.items.map(function (i) {
+        return '<div class="dish' + (i.photo ? " ph" : "") + '">' + (i.photo ? '<img src="' + esc(i.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+          '<div class="t"><b>' + esc(i.name) + "</b>" + (i.description ? '<div class="d">' + esc(i.description) + "</div>" : "") + "</div>" +
+          (i.price_cents ? '<div class="p">' + money(i.price_cents) + "</div>" : "") + "</div>";
+      }).join("") + "</div></div></div>";
+    }).join("") + "</div>";
+  }
+  var OPEN = {};
+  // Open (and keep open) a section; `go` scrolls it to the top under the sticky tabs.
+  function setSection(k, open, go) {
+    OPEN[k] = open;
+    var el = document.getElementById("sec" + k); if (!el) return;
+    el.classList.toggle("open", open);
+    var b = el.querySelector(".sech"); if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (go) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 56, behavior: "smooth" });
+  }
+
+  // Local spots, like the app's "Places near you" on the Venuu card (owner: "the carousel of seeing it at local spots and
+  // have local spot pics like we do in the app"): the nearest Early Bird restaurants with their own photo, drifting past.
+  function localSpots() {
+    var n = (P.nearby || []).filter(function (x) { return x.photo; });
+    if (n.length < 2) return "";
+    var card = function (x) { return '<a class="ls" href="/book/#/r/' + encodeURIComponent(x.slug) + '"><img src="' + esc(x.photo) + '" alt="" loading="lazy" onerror="var t=this.closest(\'.ls\');if(t)t.remove()"><b>' + esc(x.name) + "</b></a>"; };
+    return '<div class="lsh">PLACES NEAR YOU</div><div class="lsw"><div class="lst">' + n.map(card).join("") + "</div></div>";
+  }
+
+  // Venuu rewards, as the app has them (owner, 29 Nov 2026: "it needs to be called venuu rewards and show the same venuu
+  // rewards we built in the app"): the Venuu card (Features/Discover/DiscoverIntroSheet.swift VenuuCardArt), the rate
+  // line (VenuuCash.rulesLine), the notice (VenuuCashNotice.line), the balance (RewardsView balanceCard) and "How it
+  // works" (RewardsView howItWorks), word for word, from the same server answer (api.my_venuu_cash).
+  function venuuCard() {
+    var n = P.signed_in && P.has_name && P.card_name ? P.card_name.toUpperCase() : "YOUR NAME";
+    return '<div class="vcard" role="img" aria-label="The Venuu card"><div><div class="vname">venuu</div><div class="vmember">MEMBER</div></div>' +
+      '<img src="/img/venuu-glass-mark.png" alt=""><div class="vholder">' + esc(n) + "</div></div>";
+  }
+  var rulesLine = function () {
+    var caps = [];
+    if (C.max_per_receipt_cents) caps.push(money(C.max_per_receipt_cents) + " a receipt");
+    if (C.max_per_month_cents) caps.push(money(C.max_per_month_cents) + " a month");
+    return pct() + " back on food and drink" + (caps.length ? ", up to " + caps.join(" and ") : "");
+  };
+  // The short version (owner, 29 Nov 2026: "keep the visuals but condense the words and explanations so the product is
+  // clear to guests … the benifits and the simplicity"): the card and the places row, one benefit line, three short
+  // points; the limits, the can't-spend-yet notice, terms and how it works sit under "How it works". Same words as the app
+  // (VenuuRewards.benefitLine / points).
+  var POINTS = [["📸", "Snap your receipt"], ["💵", "Cash back in your account"], ["🎁", "Offers from your places"]];
+  function offerLine() {
+    var h = "<h2>Venuu rewards</h2>" + venuuCard() + localSpots();
+    if (!cashOn()) return h;
+    return h + '<div class="lead">' + pct() + " back on your bill as Venuu cash</div>" +
+      '<ul class="pts">' + POINTS.map(function (p) { return '<li><span aria-hidden="true">' + p[0] + "</span>" + esc(p[1]) + "</li>"; }).join("") + "</ul>" +
+      (P.cash_spending ? "" : '<div class="tiny">You can’t spend Venuu cash yet. <a href="#" class="howlink">How it works</a></div>');
+  }
+  // "Your places" (owner, 29 Nov: "see all the places you have rewards at specifically"), the app's words
+  // (VenuuPlaces.swift): Venuu cash earned at each place (one balance; this is what was earned there) and rewards waiting.
+  function places() {
+    if (!cashOn() && !(P.places || []).length) return "";
+    var list = P.places || [];
+    var h = '<div class="yp"><div class="yph">Your places</div>';
+    if (!list.length) return h + '<div class="muted small">Snap a receipt at a place to start earning there.</div></div>';
+    return h + list.map(function (p) {
+      var bits = [];
+      if (p.earned_cents > 0) bits.push("Earned $" + (p.earned_cents / 100).toFixed(2) + " here");   // the app's Credit.format
+      if (p.checking > 0) bits.push(p.checking === 1 ? "1 receipt being checked" : p.checking + " receipts being checked");
+      return '<a class="ypr" href="/book/#/r/' + encodeURIComponent(p.slug) + '"><b>' + esc(p.name) + "</b>" +
+        (bits.length ? '<span class="muted small">' + esc(bits.join(" · ")) + "</span>" : "") +
+        (p.offers || []).map(function (o) { return '<span class="ypo">🎁 ' + esc(o.title) + "</span>"; }).join("") + "</a>";
+    }).join("") + "</div>";
+  }
+  function howItWorks() {
+    if (!cashOn()) return "";
+    var b = [
+      "Snap the printed receipt from a restaurant on Early Bird, within " + C.max_age_days + " days of your visit.",
+      rulesLine() + "." + (!C.max_per_receipt_cents && !C.max_per_month_cents ? " No limit on how much you earn." : ""),
+      "Clear receipts are added in seconds. If something needs a closer look, a person checks it and we let you know.",
+      (C.valid_days > 0 ? "Venuu cash lasts " + C.valid_days + " days and has no cash value." : "Venuu cash has no cash value.") +
+        " It can only be used at restaurants that choose to accept it, and there may be none near you. It can’t pay Early Bird booking fees.",
+      "To read a receipt we send the photo to Anthropic, our AI provider, only after you agree. Photos are private to you and Early Bird’s team, and deleted 30 days after the receipt is checked."];
+    return '<details class="how" id="how"><summary>How it works</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+      (P.cash_spending ? "" : '<p class="tiny">' + CASH_NOTICE + ' <a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></p>') + "</details>";
+  }
+
+  function rewards(v) {
+    var h = '<div class="box">' + offerLine();
+    var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
+    // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet; share on by default, owner Q4 20 Nov).
+    var tick = '<div class="tiny" style="color:var(--ink)">' + esc(v.name) + " will see your name, phone and email, your birthday month and how often you visit. It can send you rewards and contact you directly.</div>" +
+      '<label class="share"><input type="checkbox" id="share"' + (share ? " checked" : "") + '><span><b style="color:var(--ink)">Share my phone and email</b><br>Off: ' + esc(v.name) +
+      " sees your first name, birthday month and visit counts only, and reaches you through Early Bird only. You can leave any time.</span></label>";
+    if (!P.signed_in) {
+      // Number first (owner, 29 Nov 2026: "if it is a known guest their number then they enter their password or pin"): the
+      // same screen and the same "we texted a code" for everyone, so a stranger never learns whether a number has an
+      // account. After the code (or the account's own password) the page asks only what this guest hasn't done yet.
+      if (step === "email" || step === "ecode") {
+        h += step === "email"
+          ? '<input class="field" id="lemail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email" value="' + esc(email) + '">' +
+            '<button class="btn" id="lsend">Email me a code</button><button class="btn light" id="usephone">Use my mobile number</button>' + err
+          : '<div class="muted small" style="margin-top:12px">We emailed a code to ' + esc(email) + '.</div>' +
+            '<input class="field" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
+            '<button class="btn" id="lverify">Sign in</button><button class="btn light" id="usephone">Use my mobile number</button>' + err;
+        return h + howItWorks() + "</div>";
+      }
+      if (step === "pw") {
+        h += '<div class="muted small" style="margin-top:12px">Your Early Bird password for ' + esc(pretty(phone)) + '.</div>' +
+          '<input class="field" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">' +
+          '<button class="btn" id="pwgo">Sign in</button><button class="btn light" id="tocode">Text me a code instead</button>' + err;
+        return h + howItWorks() + "</div>";
+      }
+      if (step === "code") {
+        h += '<div class="muted small" style="margin-top:12px">We texted a code to ' + esc(pretty(phone)) + '.</div>' +
+          '<input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
+          '<button class="btn" id="verify">Continue</button>' +
+          '<button class="linkbtn" id="usepw">Use my password instead</button><button class="btn light" id="back">Use a different number</button>' + err;
+      } else {
+        h += '<input class="field" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your mobile number" aria-label="Your mobile number" value="' + esc(phone) + '">' +
+          '<button class="btn" id="send">Get Venuu rewards</button>' + err + '<div class="tiny">' + SMS_LINE + "</div>" +
+          (SHOW_EMAIL ? '<button class="linkbtn" id="useemail">Sign in with your email</button>' : "");
+      }
+      return h + howItWorks() + "</div>";
+    }
+    if (!P.has_name || !P.member) {
+      // Joining this restaurant: the consent is shown here, at the moment of joining (a known guest skips the name).
+      h += (P.has_name ? "" : '<input class="field" id="name" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(name) + '">') +
+        tick + '<button class="btn" id="join">' + (P.has_name ? "Join " + esc(v.name) : "Continue") + "</button>" + err;
+      return h + howItWorks() + "</div>";
+    }
+    // The app is on their phone: open it there first, or carry on here (the receipt works on the page too).
+    if (SHOW_APP && P.has_app && !stayWeb) {
+      h += '<a class="btn" id="openapp" href="earlybird://v/' + encodeURIComponent(v.slug) + '">Open in the Early Bird app</a>' +
+        '<button class="btn light" id="stayweb">Continue here</button>';
+      return h + howItWorks() + "</div>";
+    }
+    // Signed in: the balance as the app shows it, then Snap (the same receipt check as the app).
+    if (cashOn()) {
+      h += '<div class="bal"><div class="muted small">Venuu cash</div><div class="amt">' + money(C.balance_cents || 0) + "</div>" +
+        (C.held_cents ? '<div class="muted small">' + money(C.held_cents) + " more if the receipts being checked go through</div>" : "") + "</div>";
+      var consent = C.ai_consent ? "" : '<div class="tiny">' + esc(C.ai_consent_text || "") + "</div>";
+      h += consent + '<label class="btn" id="snap-label" for="snap"' + (sending ? ' aria-disabled="true" style="opacity:.55"' : "") + ">" +
+        (sending ? "Sending…" : C.ai_consent ? "Snap a receipt" : "Agree and snap a receipt") + "</label>" +
+        '<input type="file" id="snap" accept="image/*" capture="environment" hidden' + (sending ? " disabled" : "") + ">" +
+        (receiptMsg ? '<div class="small" style="margin-top:10px" role="status">' + esc(receiptMsg) + "</div>" : "");
+    }
+    h += places() + howItWorks() + "</div>";
+    // Step two: email.
+    if (SHOW_EMAIL && !P.has_email) {
+      var eerr = emailMsg ? '<div class="err" role="alert">' + esc(emailMsg) + "</div>" : "";
+      h += '<div class="box"><h2>Add your email</h2><div class="muted">To get your rewards and log in fast next time.</div>' +
+        (emailStep === "code"
+          ? '<div class="muted small" style="margin-top:12px">We emailed a code to ' + esc(email) + '.</div>' +
+            '<input class="field" id="ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
+            '<button class="btn" id="everify">Confirm my email</button><button class="btn light" id="eback">Use a different email</button>' + eerr
+          : '<input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Your email" value="' + esc(email) + '">' +
+            '<button class="btn" id="save-email">Email me a code</button>' + eerr) + "</div>";
+    }
+    return h;
+  }
+
+  // 4. Claim offers in the app or online.
+  function offers() {
+    return '<div class="box"><h2>Claim offers at all your favourite local spots</h2><div class="muted">In the Early Bird app or online.</div>' +
+      '<a class="btn" href="' + APP_LINK + '" target="_blank" rel="noopener">Get the Early Bird app</a>' +
+      '<a class="btn light" href="/book/">Browse offers online</a></div>';
+  }
+
+  /* ── the receipt: the app's flow on the web (upload to the private receipts bucket → submit_receipt → receipt-check) ── */
+  function shrink(file) {
+    return new Promise(function (ok, bad) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(b) : bad(new Error("That photo can’t be used. Try another.")); }, "image/jpeg", 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(new Error("That photo can’t be used. Try another.")); };
+      img.src = url;
+    });
+  }
+  function rid() { var a = new Uint8Array(18); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]; }).join(""); }
+  var RECEIPT_ERR = { not_signed_in: "Sign in again to send your receipt.", invalid_path: "That didn’t upload. Try again.", photo_not_uploaded: "That didn’t upload. Try again.",
+                      terms_required: "Open Early Bird and accept the Terms first, then send your receipt." };
+  function sendReceipt(file) {
+    var s = Auth.session(); if (!s || !s.user) { receiptMsg = RECEIPT_ERR.not_signed_in; render(); return; }
+    sending = true; receiptMsg = ""; render();
+    var path = s.user.id + "/" + rid() + ".jpg", id = null;
+    (C.ai_consent ? Promise.resolve() : rpc("set_receipt_ai_consent", { p_agree: true }))
+      .then(function () { return shrink(file); })
+      .then(function (blob) {
+        if (blob.size > 5 * 1024 * 1024) throw new Error("That photo is too large. Try again a little further back.");
+        return Auth.token().then(function (t) {
+          return fetch(CFG.url + "/storage/v1/object/receipts/" + path, { method: "POST", body: blob,
+            headers: { apikey: CFG.key, Authorization: "Bearer " + t, "Content-Type": "image/jpeg", "x-upsert": "false" } });
+        });
+      })
+      .then(function (r) { if (!r.ok) throw new Error(RECEIPT_ERR.photo_not_uploaded); return rpc("submit_receipt", { p_path: path, p_device_read: { reader: "web" } }); })
+      .then(function (r) {
+        id = r && r.id;
+        if (!id) return r;                                     // not taken (the server's sentence says why)
+        if (r.status !== "checking") return r;
+        var fn = (CFG.functionsUrl || CFG.url + "/functions/v1") + "/receipt-check";
+        return Auth.token().then(function (t) {
+          return fetch(fn, { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+                             body: JSON.stringify({ receipt_id: id, tz_offset_minutes: new Date().getTimezoneOffset() }) })
+            .then(function (x) { return x.ok ? x.json() : r; }, function () { return r; });
+        });
+      })
+      .then(function (r) {
+        receiptMsg = r && r.status === "checking" ? "Got it. We’re checking your receipt and we’ll add your Venuu cash when it’s accepted."
+                   : (r && (r.message || r.label)) || "Got it.";
+      })
+      .catch(function (e) { receiptMsg = RECEIPT_ERR[e.code] || (e.message && e.message !== "error" ? e.message : "That didn’t send. Try again."); })
+      .then(function () { sending = false; return reload(); });
+  }
+
+  function splitName(n) { var t = String(n || "").trim().replace(/\s+/g, " "), i = t.indexOf(" "); return i < 0 ? [t, ""] : [t.slice(0, i), t.slice(i + 1)]; }
+  function joinHere() {
+    var nm = splitName(name);
+    return rpc("join_puck", { p_puck: PUCK, p_first: P.has_name ? null : nm[0], p_last: P.has_name ? null : nm[1], p_share: share })
+      .then(function () { step = "start"; msg = ""; return reload(); }, function (e) { if (e.code === "name_required") throw new Error("Add your name."); throw e; })
+      .then(function () { var r = document.getElementById("rewards"); if (r) r.scrollIntoView({ block: "start" }); });
+  }
+
+  function busy(btn, on, text) { if (btn) { btn.disabled = on; if (text) btn.textContent = text; } }
+  function bind() {
+    var q = function (id) { return document.getElementById(id); };
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (a) {
+      a.onclick = function () {
+        Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (x) { x.classList.toggle("on", x === a); });
+        setSection(Number(a.getAttribute("data-sec").slice(3)), true, true);
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".sech"), function (b) {
+      b.onclick = function () { var k = Number(b.getAttribute("data-k")); setSection(k, !OPEN[k], false); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".rc[data-k]"), function (c) {
+      var go = function () { setSection(Number(c.getAttribute("data-k")), true, true); };
+      c.onclick = go; c.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    });
+    if (q("share")) q("share").onchange = function () { share = this.checked; };
+    if (q("name")) q("name").oninput = function () { name = this.value; };
+    if (q("checkin")) q("checkin").onclick = function () {
+      busy(this, true, "Checking in…");
+      rpc("check_in_puck", { p_device: deviceId(), p_booking: P.booking.id, p_puck: PUCK }).then(function (r) {
+        checkMsg = r && r.ok ? "" : (r && r.message) || "We couldn't check you in. Try again.";
+        return reload();
+      }, function (e) { checkMsg = e.code === "too_many_attempts" ? "Too many tries. Wait a few minutes and try again." : "We couldn't check you in. Try again."; render(); });
+    };
+    var sendCode = function (btn) {
+      busy(btn, true, "Sending…");
+      return Auth.call("otp", { phone: phone, create_user: true, channel: "sms" }).then(function () { step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
+        function (e) { msg = e.message; render(); });
+    };
+    if (q("send")) q("send").onclick = function () {
+      var p = normalisePhone(q("phone").value); msg = "";
+      if (!p) { msg = "Check your phone number and try again."; phone = q("phone").value; render(); return; }
+      phone = p; sendCode(this);
+    };
+    if (q("usepw")) q("usepw").onclick = function () { step = "pw"; msg = ""; render(); var w = q("pw"); if (w) w.focus(); };
+    if (q("tocode")) q("tocode").onclick = function () { sendCode(this); };
+    if (q("pwgo")) q("pwgo").onclick = function () {
+      var pw = q("pw").value; msg = "";
+      if (!pw) { msg = "Enter your password."; render(); return; }
+      busy(this, true, "Signing in…");
+      Auth.call("token?grant_type=password", { phone: phone, password: pw }).then(function (j) {
+        if (!j.access_token) throw new Error("That password doesn't match. Text me a code instead.");
+        Auth.save(j); step = "start"; return reload();
+      }).catch(function (e) { msg = e.status === 400 ? "That password doesn't match. Text me a code instead." : e.message; render(); });
+    };
+    if (q("stayweb")) q("stayweb").onclick = function () { stayWeb = true; render(); };
+    Array.prototype.forEach.call(document.querySelectorAll(".howlink"), function (a) {
+      a.onclick = function (e) { e.preventDefault(); var d = document.getElementById("how"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+    });
+    if (q("back")) q("back").onclick = function () { step = "start"; msg = ""; render(); };
+    if (q("code")) q("code").oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); if (this.value.length === 6) q("verify").click(); };
+    if (q("verify")) q("verify").onclick = function () {
+      var c = q("code").value.replace(/\D/g, ""); msg = "";
+      if (c.length !== 6) { msg = "Enter the 6-digit code."; render(); return; }
+      busy(this, true, "Checking…");
+      Auth.call("verify", { type: "sms", phone: phone, token: c }).then(function (j) {
+        if (!j.access_token) throw new Error("That code is wrong or has expired.");
+        Auth.save(j); step = "start";
+        return reload();
+      }).catch(function (e) { msg = e.message === "error" ? "Something went wrong. Please try again." : e.message; render(); });
+    };
+    if (q("join")) q("join").onclick = function () {
+      if (!P.has_name && !String(name).trim()) { msg = "Add your name."; render(); return; }
+      busy(this, true, "Joining…");
+      joinHere().catch(function (e) { msg = e.message === "error" ? "We couldn't join you. Try again." : e.message; render(); });
+    };
+    if (q("snap")) q("snap").onchange = function () { var f = this.files && this.files[0]; this.value = ""; if (f) sendReceipt(f); };
+    var okEmail = function (e) { return /^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(e); };
+    // Step two: the email goes on the account through Auth (a code to the new address; 0402 refuses one in use).
+    if (q("save-email")) q("save-email").onclick = function () {
+      var e = q("email").value.trim().toLowerCase(); emailMsg = ""; email = e;
+      if (!okEmail(e)) { emailMsg = "Check your email and try again."; render(); return; }
+      busy(this, true, "Sending…");
+      Auth.callAs("user", { email: e }, "PUT").then(function () { emailStep = "code"; render(); var c = q("ecode"); if (c) c.focus(); },
+        function (x) { emailMsg = x.message; render(); });
+    };
+    if (q("eback")) q("eback").onclick = function () { emailStep = ""; emailMsg = ""; render(); };
+    if (q("ecode")) q("ecode").oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); if (this.value.length === 6) q("everify").click(); };
+    if (q("everify")) q("everify").onclick = function () {
+      var c = q("ecode").value.replace(/\D/g, ""); emailMsg = "";
+      if (c.length !== 6) { emailMsg = "Enter the 6-digit code."; render(); return; }
+      busy(this, true, "Checking…");
+      Auth.call("verify", { type: "email_change", email: email, token: c })
+        .then(function (j) { if (j.access_token) Auth.save(j); return rpc("save_profile", { p_email: email }).catch(function () {}); })
+        .then(function () { emailStep = ""; return reload(); }, function (x) { emailMsg = x.message; render(); });
+    };
+    // A returning guest: sign in with an emailed code.
+    if (q("useemail")) q("useemail").onclick = function () { step = "email"; msg = ""; render(); var e = q("lemail"); if (e) e.focus(); };
+    if (q("usephone")) q("usephone").onclick = function () { step = "start"; msg = ""; render(); };
+    if (q("lsend")) q("lsend").onclick = function () {
+      var e = q("lemail").value.trim().toLowerCase(); msg = ""; email = e;
+      if (!okEmail(e)) { msg = "Check your email and try again."; render(); return; }
+      busy(this, true, "Sending…");
+      Auth.call("otp", { email: e, create_user: false }).then(function () { step = "ecode"; render(); var c = q("lcode"); if (c) c.focus(); },
+        function (x) { msg = x.message; render(); });
+    };
+    if (q("lcode")) q("lcode").oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); if (this.value.length === 6) q("lverify").click(); };
+    if (q("lverify")) q("lverify").onclick = function () {
+      var c = q("lcode").value.replace(/\D/g, ""); msg = "";
+      if (c.length !== 6) { msg = "Enter the 6-digit code."; render(); return; }
+      busy(this, true, "Checking…");
+      Auth.call("verify", { type: "email", email: email, token: c }).then(function (j) {
+        if (!j.access_token) throw new Error("That code is wrong or has expired.");
+        Auth.save(j); step = "start"; return reload();
+      }).catch(function (x) { msg = x.message; render(); });
+    };
+  }
+
+  document.getElementById("bar-btn").addEventListener("click", function (e) {
+    e.preventDefault(); var r = document.getElementById("rewards"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  // the sticky button steps aside once the rewards box is on screen (it would cover the form)
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { BAR.classList.toggle("away", es[es.length - 1].isIntersecting); });
+    new MutationObserver(function () {
+      var r = document.getElementById("rewards");
+      io.disconnect(); BAR.classList.remove("away");
+      if (r) io.observe(r);
+    }).observe(APP, { childList: true });
+  }
+  load();
+})();

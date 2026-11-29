@@ -35,6 +35,10 @@ a.btn{display:inline-block;background:#265682;color:#fff;border-radius:3px;paddi
   // it itself when installed.
   var h = location.pathname.match(/^\/h\/([A-Za-z0-9-]{6,20})\/?$/);
   if (h) location.replace("/h/#" + h[1]);
+  // The table puck (backend 0401): https://venuu.menu/t/<token> (or /t/<VENUE>/<token>) forwards to https://eatearlybird.com/t/<VENUE>/<token>;
+  // the puck page shows the menu, check-in and receipt cash back, with the puck's code after # (never in a server log).
+  var t = location.pathname.match(/^\/t\/([A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*)\/?$/);
+  if (t) location.replace("/t/#" + t[1]);
   // Booking links from AI assistants (https://eatearlybird.com/b/<slug>?deal=…&date=…&time=…&meal=…&diners=…, AI_BOOKINGS.md):
   // the app opens them at the booking step; without the app, the web booking step for that table.
   var b = location.pathname.match(/^\/b\/([a-z0-9-]+)\/?$/);

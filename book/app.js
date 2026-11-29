@@ -1302,10 +1302,10 @@ async function mapDialog(v) {
 }
 
 /* ───────────────────────────── sign in: phone code (like the app) or email ───────────────────────────── */
-const DIALS = [["🇺🇸", "+1"], ["🇳🇿", "+64"], ["🇦🇺", "+61"], ["🇬🇧", "+44"]];
+const DIALS = [["🇺🇸", "+1"]];
 function e164(dial, raw) {
   let d = String(raw || "").replace(/\D/g, "");
-  if (String(raw || "").trim().startsWith("+")) return d.length >= 8 && d.length <= 15 ? "+" + d : null; // typed with its own country code
+  if (String(raw || "").trim().startsWith("+")) return d.length >= 8 && d.length <= 15 && d.startsWith("1") ? "+" + d : null; // explicit +1 entry
   if (dial === "+1" && d.length === 11 && d[0] === "1") d = d.slice(1);
   d = d.replace(/^0+/, "");
   const full = dial.replace("+", "") + d;
@@ -1353,15 +1353,14 @@ async function viewSignIn(q) {
     showPage(`${head()}${msgHtml(msg, kind)}
       <form id="pf" class="card" novalidate>
         <label class="field">Phone number</label>
-        <div style="display:flex;gap:8px;margin-top:-6px"><select id="p-dial" aria-label="Country code" style="width:96px;margin:0;flex:none">${DIALS.map(([f, d]) => `<option value="${d}" ${d === st.dial ? "selected" : ""}>${f} ${d}</option>`).join("")}</select>
-          <input id="p-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" style="margin:0" value="${esc(st.phone)}"></div>
+        <input id="p-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="(310) 555-0101 or +1" style="margin-top:-6px" value="${esc(st.phone)}">
         <button class="btn" id="p-go" type="submit" style="margin-top:14px">${ownerSetup ? "Text me a code" : "Next"}</button>
         ${legalSms}</form>
       <p class="center"><button class="linklike" type="button" id="use-email">Use email instead</button></p>`);
     document.getElementById("use-email").onclick = () => { st.method = "email"; drawEmail(); };
     document.getElementById("pf").onsubmit = async (e) => {
       e.preventDefault();
-      st.dial = document.getElementById("p-dial").value; st.phone = val("p-num");
+      st.phone = val("p-num");
       const num = e164(st.dial, st.phone);
       if (!num) return drawPhone("Check your phone number and try again.");
       const btn = document.getElementById("p-go"); btn.disabled = true; btn.textContent = "Sending…";
@@ -2224,11 +2223,11 @@ async function viewAccount() {
   };
   const ap = document.getElementById("add-phone");
   if (ap) ap.onclick = () => {
-    area.innerHTML = `<form id="pf2" novalidate><label class="field">Phone number</label><div style="display:flex;gap:8px;margin-top:-6px"><select id="l-dial" style="width:96px;margin:0;flex:none">${DIALS.map(([f, d]) => `<option value="${d}">${f} ${d}</option>`).join("")}</select><input id="l-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" style="margin:0"></div>
+    area.innerHTML = `<form id="pf2" novalidate><label class="field">Phone number</label><input id="l-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="(310) 555-0101 or +1" style="margin-top:-6px">
       <div id="l-msg" style="margin-top:10px"></div><button class="btn" id="l-go" type="submit" style="margin-top:6px">Send code</button></form>`;
     document.getElementById("pf2").onsubmit = async (e) => {
       e.preventDefault();
-      const num = e164(document.getElementById("l-dial").value, val("l-num")), m = document.getElementById("l-msg");
+      const num = e164("+1", val("l-num")), m = document.getElementById("l-msg");
       if (!num) return (m.innerHTML = note("Check your phone number and try again."));
       const b = document.getElementById("l-go"); b.disabled = true; b.textContent = "Sending…";
       try { await Auth.addPhone(num); } catch (err) { b.disabled = false; b.textContent = "Send code"; return (m.innerHTML = note(err.message)); }

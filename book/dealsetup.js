@@ -556,7 +556,8 @@ export default async function dealSetup(venueId, q, h) {
         busy("Saving your deal…", async () => {
           const days = open().filter((d) => !(S.leave || []).includes(d));
           const setup = { meals: meals(), closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !days.includes(d)), requirements: reqs(),
-            conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup ...(wordingChanged() ? { pledge: ls.pledge?.version } : {}) };
+            conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
+            ...(wordingChanged() ? { pledge: ls.pledge?.version } : {}) };
           S.plan.step = 6; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) });
           await rpc("quick_deal", { p_venue: venueId, p_setup: setup });
           toast(approved ? "Saved. Diners see it now." : "Deal saved.");

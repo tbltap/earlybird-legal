@@ -282,7 +282,7 @@ const photoCredit = (c) => { const p = areaPhoto(c); return p ? `<a class="photo
 // The offer, for both audiences, in a few words (no fee basis: the diner sees the actual fee when booking).
 const offerHtml = () => `<ul class="offer">
   <li>${ic("fork")}<span><b>Diners</b> 50% off the food bill, with a small booking fee per diner.</span></li>
-  <li>${ic("store")}<span><b>Restaurants</b> Listing is free. <a href="#/biz">List your restaurant</a></span></li></ul>`;
+  <li>${ic("store")}<span><b>Restaurants</b> $2 per seated diner, or $1,080 a year. No setup fee. <a href="#/biz">List your restaurant</a></span></li></ul>`;
 async function refreshTestBar() {
   const bar = document.getElementById("testbar");
   try {
@@ -336,7 +336,7 @@ async function drawChrome(path) {
       <a class="hpill ghost" href="../#how">${ic("help")}<span>How it works</span></a></nav></div>`;
   foot.innerHTML = `<div class="df-in"><div class="df-cols">
       <div><h3>Diners</h3><p>Book an early table and get 50% off the food bill. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
-      <div><h3>Restaurants</h3><p>List your early tables on Early Bird for free and fill your quiet hours.</p><a class="dbtn ghost" href="#/biz">List your restaurant</a></div>
+      <div><h3>Restaurants</h3><p>$2 per seated diner, or $1,080 a year. No setup fee.</p><a class="dbtn ghost" href="#/biz">List your restaurant</a></div>
       <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
     </div>${legal}</div>`;
   // city picker

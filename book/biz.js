@@ -6,7 +6,7 @@
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
-const TERMS_VERSION = "2026-11-22.earlybird-restaurant-v5"; // fallback only: the server records its own current version (restaurant.terms_version)
+const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback only: the server records its own current version (restaurant.terms_version)
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DAY1 = ["S", "M", "T", "W", "T", "F", "S"];
 const MEALS = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" };
@@ -142,10 +142,10 @@ function conciergeHomeHtml() {
       <h1>Tell us your restaurant.<br>We'll do the rest.</h1>
       <p>We'll build your page, add your menu and photos, and set up your offer with you. Nothing goes live until you approve it.</p>
       <a class="btn bc-primary" href="#/biz/start">Start my restaurant setup</a>
-      <span class="bc-time">Create your account with a text code · Free to list</span>
+      <span class="bc-time">Create your account with a text code · No setup fee</span>
     </section>
     <section class="bc-proof" aria-label="What you control">
-      <div><b>$0</b><span>to list</span></div>
+      <div><b>$2</b><span>per seated diner, or $1,080 a year</span></div>
       <div><b>You choose</b><span>your quiet times</span></div>
       <div><b>You approve</b><span>before launch</span></div>
     </section>
@@ -224,12 +224,12 @@ function pitchHtml() {
     <h1>Empty tables are costing you money.</h1>
     <p class="p-lede">Two empty early tables could be earning you</p>
     <div class="p-big"><b id="h-net">${usd(g.net)}</b><span>a month</span></div>
-    <p class="p-sub">Fill them with Early Bird. It's free to list.</p>
-    <div class="p-ctas"><a class="btn" href="${startHref()}">Get started for free</a><button class="btn pale" type="button" id="to-calc">Work out yours</button></div>
+    <p class="p-sub">Fill them with Early Bird. There is no setup fee.</p>
+    <div class="p-ctas"><a class="btn" href="${startHref()}">Get started</a><button class="btn pale" type="button" id="to-calc">Work out yours</button></div>
   </section>
 
   <section class="p-pillars">
-    <div>${ic("tag")}<b>Free to list</b><span>No fees to join or to list. Guests pay a small booking fee, which covers our costs.</span></div>
+    <div>${ic("tag")}<b>Restaurant pricing</b><span>$2 per seated diner, or $1,080 a year. No setup fee.</span></div>
     <div>${ic("card")}<b>Extra revenue</b><span>Money from your quiet hours, served by staff you're already paying.</span></div>
     <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
   </section>
@@ -237,7 +237,7 @@ function pitchHtml() {
   <section class="p-sec">
     <h2 class="p-h2">Who pays what</h2>
     <div class="p-who">
-      <div><span>You pay</span><b>$0</b><em>No fees to list on Early Bird.</em></div>
+      <div><span>You choose</span><b class="sm">$2 per seated diner, or $1,080 a year.</b><em>No setup fee.</em></div>
       <div><span>Guests pay</span><b class="sm">A small booking fee</b><em>It covers our costs.</em></div>
       <div class="keep"><span>You keep</span><b class="sm">Every dollar they spend</b><em>On food and drink, at your till.</em></div>
     </div>
@@ -292,7 +292,7 @@ function rng([k, l, mn, mx, st, u]) {
   return `<label class="erange"><span>${l}</span><output id="o-${k}">${u === "$" ? "$" + EX[k] : EX[k] + u}</output><input type="range" id="e-${k}" min="${mn}" max="${mx}" step="${st}" value="${EX[k]}" data-u="${u}"></label>`;
 }
 function finalCta() {
-  return `<section class="p-final"><h2>Tell us your restaurant. We'll build it for you.</h2><p>Free to list. Nothing goes live until you approve it.</p>
+  return `<section class="p-final"><h2>Tell us your restaurant. We'll build it for you.</h2><p>No setup fee. Nothing goes live until you approve it.</p>
     <a class="btn" href="${startHref()}">Start my free setup</a>
     <p class="small"><a href="../restaurant-terms.html">Restaurant Terms</a> · <a href="../support.html">Questions? Ask us</a></p></section>`;
 }
@@ -537,7 +537,7 @@ function termsHtml(c) {
   const link = (t) => `<a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">${t}</a>`;
   if (c.terms_accepted) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
   if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")}. Ask them to sign in to Early Bird and accept them.</p>`;
-  return `<p class="small">Listing on Early Bird is free. Read how it works for your restaurant: the deal, cancellations and how you honour bookings.</p>
+  return `<p class="small">There is no setup fee. Read the two restaurant prices, the deal, cancellations and how you honor bookings.</p>
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
     <label class="check"><input type="checkbox" id="t-ok"><span>I've read the Restaurant Terms, including the marketing licence in section 2, and accept them for this restaurant</span></label>

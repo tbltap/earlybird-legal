@@ -26,6 +26,11 @@ a.btn{display:inline-block;background:#265682;color:#fff;border-radius:3px;paddi
   // Invite links (https://eatearlybird.com/r/<code>, what a diner shares from the app) open the invite page.
   var r = location.pathname.match(/^\/r\/([A-Za-z0-9-]{3,40})\/?$/);
   if (r) location.replace("/book/#/invite/" + r[1]);
+  // A restaurant's sign-off link for the listing Early Bird set up for them (https://eatearlybird.com/h/<code>, backend
+  // 0340): the sign-off page, with the code after # so it never reaches a server log or a referrer. The iPhone app opens
+  // it itself when installed.
+  var h = location.pathname.match(/^\/h\/([A-Za-z0-9-]{6,20})\/?$/);
+  if (h) location.replace("/h/#" + h[1]);
   // Booking links from AI assistants (https://eatearlybird.com/b/<slug>?deal=…&date=…&time=…&meal=…&diners=…, AI_BOOKINGS.md):
   // the app opens them at the booking step; without the app, the web booking step for that table.
   var b = location.pathname.match(/^\/b\/([a-z0-9-]+)\/?$/);

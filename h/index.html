@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your listing | Early Bird</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a43">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<style>
+body{margin:0;font:16px/1.55 "Open Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#272b2e;background:#fff}
+main{max-width:560px;margin:0 auto;padding:28px 16px 64px}
+h1{font:400 32px/1.15 "Abril Fatface",Georgia,serif;color:#0f2a43;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 8px;color:#0f2a43}
+p{margin:0 0 14px}
+.note{font-size:14px;color:#5f6673}
+.box{border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.photo{border:1px solid #e3e6ea;border-radius:10px;overflow:hidden;background:#f4f6f8}
+.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.photo label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;font-size:14px;cursor:pointer}
+.photo label input{width:auto;margin:4px 0 0;padding:0;flex:none}
+.photo .credit{display:block;font-size:12px;color:#5f6673}
+.photo.off img{opacity:.35}
+.warn{color:#8a5a00}
+ul{margin:0;padding-left:20px}
+ul.windows{list-style:none;padding:0}
+ul.windows li{padding:8px 0;border-top:1px solid #e3e6ea}
+ul.windows li:first-child{border-top:0}
+li{margin:2px 0}
+button{font:700 16px/1 inherit;font-family:inherit;background:#265682;color:#fff;border:0;border-radius:6px;padding:15px 22px;cursor:pointer;width:100%;margin:6px 0}
+button.plain{background:#fff;color:#265682;border:1px solid #c9d3de}
+button[disabled]{opacity:.5;cursor:default}
+input,textarea{font:inherit;width:100%;box-sizing:border-box;border:1px solid #c9d3de;border-radius:6px;padding:12px;margin:0 0 10px}
+textarea{min-height:96px}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
+.agree input{width:auto;margin:5px 0 0;padding:0;flex:none}
+.err{color:#b3261e;font-size:15px}
+a{color:#265682}
+[hidden]{display:none!important}
+</style>
+<script src="/book/config.js"></script>
+<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="/book/config.local.js"><\/script>');</script>
+</head>
+<body>
+<main>
+  <section id="loading"><h1>Your listing</h1><p>One moment.</p></section>
+
+  <section id="bad" hidden>
+    <h1>This link doesn't work</h1>
+    <p id="badText">It may be old, already used, or incomplete. Ask Early Bird for a new link.</p>
+  </section>
+
+  <section id="listing" hidden>
+    <p class="note">Early Bird set this up for you</p>
+    <h1 id="name"></h1>
+    <p id="address" class="note"></p>
+    <p>This is your restaurant's page as guests see it. Check it, then confirm it at the bottom. It takes a minute.</p>
+
+    <h2>Your deal</h2>
+    <div class="box" id="deal"></div>
+
+    <h2>Photos</h2>
+    <p class="note">Uncheck any photo that isn't yours or that you don't want us to use. Only photos you own can stay.</p>
+    <div class="photos" id="photos"></div>
+
+    <h2>Menu</h2>
+    <div class="box" id="menu"></div>
+
+    <h2>Confirm</h2>
+    <div id="signin">
+      <p>Sign in with your phone so this is saved under your name.</p>
+      <div id="phoneStep">
+        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. +1 310 555 0100">
+        <button id="sendCode">Text me a code</button>
+      </div>
+      <div id="codeStep" hidden>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
+        <button id="checkCode">Sign in</button>
+      </div>
+    </div>
+    <div id="confirm" hidden>
+      <label class="agree"><input type="checkbox" id="ok1"><span>The details and the photos I kept are correct, and Early Bird may use those photos and details to show my restaurant.</span></label>
+      <label class="agree"><input type="checkbox" id="ok2"><span>I accept the <a id="termsLink" target="_blank" rel="noopener">Restaurant Terms</a> and our fair-deal promise:</span></label>
+      <ul id="pledge" class="note"></ul>
+      <button id="sign" disabled>Confirm my listing</button>
+      <button id="wrong" class="plain">Something is wrong</button>
+      <div id="wrongBox" hidden>
+        <textarea id="wrongText" maxlength="600" placeholder="Tell us what to fix"></textarea>
+        <button id="sendWrong">Send to Early Bird</button>
+        <p class="note">Sending this hides your listing and stops new bookings until Early Bird fixes it. Existing bookings stay valid.</p>
+      </div>
+    </div>
+    <p id="err" class="err" hidden></p>
+  </section>
+
+  <section id="done" hidden>
+    <h1>You're all set</h1>
+    <p id="doneText">Thanks. Your listing is confirmed and it's yours now.</p>
+    <p>Get the Early Bird app and sign in with the same phone number to see bookings and change your deal.</p>
+    <p><a href="/">eatearlybird.com</a></p>
+  </section>
+
+  <section id="sent" hidden>
+    <h1>Thanks, we've got it</h1>
+    <p>Early Bird will fix it and get back to you. You can open this link again to confirm once it's right.</p>
+  </section>
+</main>
+<script>
+// The restaurant's sign-off for a listing Early Bird set up for them (backend 0340): eatearlybird.com/h/<code> (404.html
+// sends it here as /h/#<code>, so the code never reaches a server log or a referrer). Signed out it shows the listing
+// (api.handover_view); confirming needs their own sign-in (a text code to their phone, the same session as the booking
+// site: localStorage eb.web.session), then api.handover_sign(code, photos kept) or api.handover_dispute(code, note).
+(function () {
+  var CFG = window.EB_CONFIG || {};
+  var SKEY = "eb.web.session";
+  var code = decodeURIComponent((location.hash || "").replace(/^#\/?/, "")).trim();
+  var $ = function (id) { return document.getElementById(id); };
+  var view = null, keep = {};
+  function show(id) { ["loading", "bad", "listing", "done", "sent"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function err(m) { $("err").textContent = m || ""; $("err").hidden = !m; }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+  function session() { try { var s = JSON.parse(localStorage.getItem(SKEY) || "null"); return s && s.url === CFG.url ? s : null; } catch (e) { return null; } }
+  function saveSession(s) { try { s ? localStorage.setItem(SKEY, JSON.stringify(Object.assign({}, s, { url: CFG.url }))) : localStorage.removeItem(SKEY); } catch (e) {} }
+  function auth(path, body) {
+    return fetch(CFG.url + "/auth/v1/" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error_code || j.msg || "auth_failed"); return j; }); });
+  }
+  function token() {
+    var s = session();
+    if (!s) return Promise.resolve(null);
+    if (s.expires_at * 1000 - Date.now() > 60000) return Promise.resolve(s.access_token);
+    return auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token })
+      .then(function (n) { saveSession(n); return n.access_token; })
+      .catch(function () { saveSession(null); return null; });
+  }
+  function rpc(fn, body, signedIn) {
+    return (signedIn ? token() : Promise.resolve(null)).then(function (t) {
+      return fetch(CFG.url + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: { apikey: CFG.key, Authorization: "Bearer " + (t || CFG.key), "Content-Type": "application/json",
+                   "Content-Profile": "api", "Accept-Profile": "api" },
+        body: JSON.stringify(body)
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(String((j && j.message) || "error").split(":")[0]);
+        return j;
+      }); });
+    });
+  }
+  function words(code) {
+    return ({ code_not_valid: "This link no longer works. Ask Early Bird for a new one.",
+              already_signed: "This listing is already confirmed.",
+              restaurant_only: "This has to be confirmed by the restaurant, not by Early Bird.",
+              not_signed_in: "Sign in with your phone first.",
+              note_needed: "Tell us what to fix.",
+              otp_expired: "That code is wrong or has expired." })[code] || "Something went wrong. Try again in a minute.";
+  }
+
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function clock(hhmm) { var p = String(hhmm || "").split(":"), h = +p[0], m = p[1] || "00"; return ((h % 12) || 12) + ":" + m + (h < 12 ? "am" : "pm"); }
+  function render(v) {
+    view = v;
+    $("name").textContent = v.name;
+    $("address").textContent = v.address || "";
+    var setup = (v.listing && v.listing.setup) || {};
+    var pct = setup.discount || (v.listing && v.listing.deal && v.listing.deal.discount) || 50;
+    // Exactly what they confirm: each deal window with its own percent, hours, days and tables (a window's tables are
+    // the total for those hours, as the owner screens say).
+    function dayLine(w) {
+      var set = {}; (w || []).forEach(function (d) { set[d] = true; });
+      if (Object.keys(set).length === 7) return "Every day";
+      return [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return set[d]; }).map(function (d) { return DAYS[d]; }).join(", ");
+    }
+    var meals = (setup.meals || []).map(function (m) {
+      return "<li><b>" + esc(m.discount || pct) + "% off · " + esc(m.meal.charAt(0).toUpperCase() + m.meal.slice(1)) + " " + esc(clock(m.start)) + "–" + esc(clock(m.end)) +
+             "</b><br><span class=\"note\">" + esc(dayLine(m.weekdays)) +
+             (m.tables != null ? " · " + esc(m.tables) + " table" + (m.tables == 1 ? "" : "s") + " total for these hours" : "") + "</span></li>";
+    }).join("");
+    $("deal").innerHTML = "<p>For guests who book through Early Bird:</p>" + (meals ? "<ul class=\"windows\">" + meals + "</ul>" : "");
+    var ph = $("photos"); ph.innerHTML = "";
+    (v.photos || []).forEach(function (p) {
+      keep[p.id] = !p.third_party;
+      var el = document.createElement("div"); el.className = "photo" + (keep[p.id] ? "" : " off");
+      el.innerHTML = '<img alt="" loading="lazy" src="' + esc(p.url) + '"><label><input type="checkbox"' + (keep[p.id] ? " checked" : "") + '><span>Keep this photo' +
+        (p.credit ? '<span class="credit' + (p.third_party ? " warn" : "") + '">' + esc(p.credit) + (p.third_party ? ": only keep it if it's yours" : "") + "</span>" : "") + "</span></label>";
+      el.querySelector("input").addEventListener("change", function (e) { keep[p.id] = e.target.checked; el.className = "photo" + (e.target.checked ? "" : " off"); });
+      ph.appendChild(el);
+    });
+    if (!(v.photos || []).length) ph.innerHTML = '<p class="note">No photos yet.</p>';
+    var secs = (v.menu && (v.menu.sections || v.menu)) || [];
+    $("menu").innerHTML = Array.isArray(secs) && secs.length ? secs.map(function (s) {
+      var items = (s.items || []).slice(0, 8).map(function (i) { return "<li>" + esc(i.name) + (i.price != null ? " · $" + Number(i.price).toFixed(2) : "") + "</li>"; }).join("");
+      return "<p><b>" + esc(s.name || s.title || "Menu") + "</b></p><ul>" + items + "</ul>";
+    }).join("") : '<p class="note">No menu yet.</p>';
+    $("termsLink").href = v.terms_url || "https://eatearlybird.com/restaurant-terms";
+    $("pledge").innerHTML = ((v.pledge && v.pledge.statements) || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+    var signed = session();
+    $("signin").hidden = !!signed; $("confirm").hidden = !signed;
+    show("listing");
+  }
+
+  function load() {
+    if (!/^[A-Za-z0-9-]{6,20}$/.test(code) || !CFG.url) { show("bad"); return; }
+    rpc("handover_view", { p_code: code }, false).then(render).catch(function (e) {
+      $("badText").textContent = words(e.message); show("bad");
+    });
+  }
+
+  function both() { $("sign").disabled = !($("ok1").checked && $("ok2").checked); }
+  $("ok1").addEventListener("change", both); $("ok2").addEventListener("change", both);
+
+  $("sendCode").addEventListener("click", function () {
+    var phone = $("phone").value.replace(/[^\d+]/g, "");
+    if (phone.charAt(0) !== "+") phone = "+1" + phone.replace(/^1/, "");
+    if (phone.length < 10) { err("Enter your mobile number."); return; }
+    err(""); $("sendCode").disabled = true;
+    auth("otp", { phone: phone, create_user: true, channel: "sms" })
+      .then(function () { $("phoneStep").hidden = true; $("codeStep").hidden = false; $("code").focus(); $("phone").dataset.e164 = phone; })
+      .catch(function () { err("We couldn't text that number. Check it and try again."); })
+      .then(function () { $("sendCode").disabled = false; });
+  });
+  $("checkCode").addEventListener("click", function () {
+    err(""); $("checkCode").disabled = true;
+    auth("verify", { type: "sms", phone: $("phone").dataset.e164, token: $("code").value.trim() })
+      .then(function (j) { if (!j.access_token) throw new Error("otp_expired"); saveSession(j); $("signin").hidden = true; $("confirm").hidden = false; })
+      .catch(function () { err(words("otp_expired")); })
+      .then(function () { $("checkCode").disabled = false; });
+  });
+  $("sign").addEventListener("click", function () {
+    err(""); $("sign").disabled = true;
+    var kept = Object.keys(keep).filter(function (id) { return keep[id]; });
+    rpc("handover_sign", { p_code: code, p_keep_photos: kept }, true)
+      .then(function (h) { $("doneText").textContent = "Thanks. " + view.name + " is confirmed and it's yours now."; show("done"); })
+      .catch(function (e) { err(words(e.message)); both(); });
+  });
+  $("wrong").addEventListener("click", function () { $("wrongBox").hidden = false; $("wrongText").focus(); });
+  $("sendWrong").addEventListener("click", function () {
+    var note = $("wrongText").value.trim();
+    if (!note) { err(words("note_needed")); return; }
+    err(""); $("sendWrong").disabled = true;
+    rpc("handover_dispute", { p_code: code, p_note: note }, true)
+      .then(function () { show("sent"); })
+      .catch(function (e) { err(words(e.message)); })
+      .then(function () { $("sendWrong").disabled = false; });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

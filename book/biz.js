@@ -867,10 +867,7 @@ async function viewBookingsTab(vid, q) {
         <div class="bkmain"><b>${esc(b.guest)} · ${b.diners} ${b.diners === 1 ? "diner" : "diners"}</b>${b.visit_label ? `<span class="bizpill ${b.first_visit ? "ok" : ""}" style="align-self:flex-start">${esc(b.visit_label)}</span>` : ""}<span>${esc(reqText(b))}</span>${b.special_request ? `<span class="bkreq">“${esc(b.special_request)}”</span>` : ""}<span class="mono">${esc(b.code)}</span></div>
         <div class="bkact"><span class="bizpill ${st[b.status]?.[0] || ""}">${esc(st[b.status]?.[1] || b.status)}</span>
           ${b.status === "confirmed" ? `<button class="btn bk-in" type="button" data-code="${esc(b.code)}">Check in</button><button class="linkbtn bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}</div></div>`).join("")}</div>`
-      : `<p class="muted center" style="margin:22px 0">No Early Bird bookings on this day.</p>`}
-    <details class="card bizsec"><summary><span class="bizn">${ic("info")}</span><b>Staff PIN</b></summary><div class="bizbody">
-      <p class="small">Staff can also check a guest in by typing this PIN on the guest's phone. 4 to 8 digits.</p>
-      <div class="codef"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="New PIN" aria-label="New staff PIN"><button class="btn" type="button" id="pin-go">Save PIN</button></div><div id="pin-msg"></div></div></details>`);
+      : `<p class="muted center" style="margin:22px 0">No Early Bird bookings on this day.</p>`}`);
   const redeem = async (code, msgEl) => {
     try {
       const x = await rpc("redeem_booking", { p_venue: vid, p_code: code });
@@ -886,12 +883,6 @@ async function viewBookingsTab(vid, q) {
     try { await rpc("mark_no_show", { p_venue: vid, p_booking: b.dataset.id }); toast("Marked as a no-show."); viewBookingsTab(vid, q); }
     catch (e) { toast(/too_early/.test(e.code || "") ? "You can mark a no-show once the booking time has passed." : errText(e)); b.textContent = "No-show"; delete b.dataset.armed; }
   }; });
-  document.getElementById("pin-go").onclick = async () => {
-    const v = document.getElementById("pin").value.trim(), m = document.getElementById("pin-msg");
-    if (!/^\d{4,8}$/.test(v)) { m.innerHTML = note("Use 4 to 8 digits."); return; }
-    try { await rpc("set_staff_pin", { p_venue: vid, p_pin: v }); document.getElementById("pin").value = ""; m.innerHTML = note("PIN saved.", "ok"); }
-    catch (e) { m.innerHTML = note(/invalid_pin/.test(e.code || "") ? "Use 4 to 8 digits." : errText(e)); }
-  };
 }
 
 async function viewGuestsTab(vid, q) {

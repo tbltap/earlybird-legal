@@ -39,6 +39,29 @@ const fmtStamp = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "sh
 const cuisineText = (v) => (v.cuisines || []).slice(0, 3).join(", ");
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const val = (id) => (document.getElementById(id)?.value || "").trim();
+// Verified restaurant details fix public display and block impossible slot times.
+// The availability API remains the source for every other restaurant's slots.
+function venueDisplay(v) {
+  const out = { ...v };
+  const slug = String(out.slug || "").toLowerCase();
+  if (slug === "crudoenudo") {
+    out.area = "Santa Monica";
+    out.hours = [
+      ...[0, 1, 2, 3].map((d) => ({ d, o: "12:00", c: "21:00" })),
+      ...[4, 5, 6].map((d) => ({ d, o: "12:00", c: "21:30" })),
+    ];
+  }
+  if (typeof out.address === "string") out.address = out.address.replace(/,?\s+CA\s+(\d{5})(?:-\d{4})?$/, ", CA $1");
+  return out;
+}
+function openHours(hours) {
+  return (hours || []).filter((h) => h && h.o && h.c && h.o !== h.c);
+}
+function slotFitsVerifiedHours(v, date, time) {
+  if (String(v.slug || "").toLowerCase() !== "crudoenudo") return true;
+  const close = new Date(`${date}T12:00:00Z`).getUTCDay() >= 4 ? "21:30" : "21:00";
+  return String(time) >= "12:00" && String(time) < close;
+}
 
 const ICONS = {
   pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
@@ -682,13 +705,14 @@ document.addEventListener("click", async (e) => {
   } catch (err) { toast(friendly(err)); } finally { b.disabled = false; }
 });
 function resultHtml(v) {
-  const d = v.deal, a = v._avail;
+  v = venueDisplay(v);   // the same verified corrections as the venue page (area, hours, address)
+  const d = isPartner(v) ? v.deal : null, a = v._avail;
   const href = `#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}`;
   const sub = [distTxt(v), v.area, cuisineText(v)].filter(Boolean).join(" • ");
   let cols = "";
   if (d && a) {
     cols = (a.days || []).map((day, i) => {
-      const slots = (day.slots || []).filter((s) => s.left > 0);
+      const slots = (day.slots || []).filter((s) => s.left > 0 && slotFitsVerifiedHours(v, day.date, s.time));
       const head = `<div class="dh">${dayLabel(day.date, v.timezone)}</div>`;
       if (!day.open || !slots.length) return `<div class="dcol ${i % 2 ? "alt" : ""}">${head}<div class="none">No tables</div></div>`;
       const shown = slots.slice(0, 3), rest = slots.length - shown.length;
@@ -998,12 +1022,13 @@ async function viewHomeDesk() {
   const more = document.getElementById("more"); if (more) more.onclick = () => loadResults(true);
 }
 function resultHtmlDesk(v) {
-  const d = v.deal, a = v._avail;
+  v = venueDisplay(v);   // the same verified corrections as the venue page (area, hours, address)
+  const d = isPartner(v) ? v.deal : null, a = v._avail;
   const href = `#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}`;
   let cols = "";
   if (d && a) {
     cols = (a.days || []).slice(0, 7).map((day) => {
-      const slots = (day.slots || []).filter((s) => s.left > 0);
+      const slots = (day.slots || []).filter((s) => s.left > 0 && slotFitsVerifiedHours(v, day.date, s.time));
       const head = `<div class="dh ${slots.length && day.open ? "" : "off"}">${d && day.date === todayAt(v.timezone) ? "Today" : esc(fmtDate(day.date, { weekday: "short" }))} ${esc(fmtDate(day.date, { day: "numeric" }))}</div>`;
       if (!day.open || !slots.length) return `<div class="dcol">${head}<span class="badge ghost">–</span><div class="none">No tables</div></div>`;
       const shown = slots.slice(0, 2), rest = slots.length - shown.length;
@@ -1039,7 +1064,7 @@ async function drawMap() {
   const map = L.map(box, { scrollWheelZoom: true }).setView(H.near ? [H.near.lat, H.near.lng] : [S.city.lat, S.city.lng], 12);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
   const pin = L.divIcon({ className: "ebpin", html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 22] });
-  pts.forEach((v) => L.marker([v.lat, v.lng], { icon: pin }).addTo(map).bindPopup(`<a href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><b>${esc(v.name)}</b></a><br>${esc(v.area || "")}${v.deal ? `<br>${v.deal.max_discount || v.deal.discount}% off food · ${m0(v.deal.fee_per_diner_cents)} fee` : ""}`));
+  pts.forEach((v) => L.marker([v.lat, v.lng], { icon: pin }).addTo(map).bindPopup(`<a href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><b>${esc(v.name)}</b></a><br>${esc(v.area || "")}${isPartner(v) && v.deal && !isPreview(v) ? `<br>${v.deal.max_discount || v.deal.discount}% off food · ${m0(v.deal.fee_per_diner_cents)} fee` : ""}`));
   if (pts.length > 1) map.fitBounds(pts.map((v) => [v.lat, v.lng]), { padding: [40, 40] });
 }
 
@@ -1051,9 +1076,9 @@ async function viewVenue(slug, q) {
     showPage(`<div class="gate"><h1 class="display">We couldn't find that restaurant</h1><p><a class="btn" href="#/">Back to Home</a></p></div>`);
     return;
   }
-  const v = page.venue, deal = v.deal;
+  const v = { ...venueDisplay(page.venue), deal: isPartner(page.venue) ? page.venue.deal : null }, deal = v.deal;   // a restaurant that hasn't joined shows no deal
   funnel("venue_view", v.id);
-  setTitle(isPreview(v) ? `${v.name}${v.area ? " in " + v.area : ""}` : `${v.name}: ${deal?.discount || 50}% off food${v.area ? " in " + v.area : ""}`);   // the title search shows (owner, 22 Nov 2026); no discount on a restaurant with no active deal
+  setTitle(deal && !isPreview(v) ? `${v.name}: ${deal.max_discount || deal.discount}% off food${v.area ? " in " + v.area : ""}` : `${v.name}${v.area ? " in " + v.area : ""}`);   // the title search shows (owner, 22 Nov 2026); a percent only for a partner with a deal (deal is null for a non-partner)
   if (isDesk()) return viewVenueDesk(v, q);
   const meals = deal?.meals?.length ? deal.meals : ["dinner"];
   const maxD = Math.min(deal?.max_diners || 6, S.config.max_party || 12);
@@ -1064,7 +1089,7 @@ async function viewVenue(slug, q) {
   const foods = foodShots(v).filter((f) => f.url !== img).slice(0, 8);
   const today = todayAt(v.timezone), dow = dateObj(today).getUTCDay();
   const hoursRows = [1, 2, 3, 4, 5, 6, 0].map((d) => {
-    const h = (v.hours || []).filter((x) => x.d === d);
+    const h = openHours(v.hours).filter((x) => x.d === d);
     return `<tr class="${d === dow ? "today" : ""}"><td>${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}</td><td>${h.length ? h.map((x) => `${time12(x.o)} – ${time12(x.c)}`).join(", ") : "Closed"}</td></tr>`;
   }).join("");
   const menu = (v.menu || []).filter((s) => (s.items || []).length);
@@ -1096,7 +1121,7 @@ async function viewVenue(slug, q) {
     ${menu.length ? `<hr class="rule"><div class="menu" id="menu"><h2 class="title" style="margin-bottom:6px">Menu</h2>${v.deal_menu ? '<p class="muted small">Items marked “On the deal” are covered by the discount.</p>' : ""}
       ${menu.map((s, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(s.title)}</summary>${s.items.map((it) => `
         <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
-    <hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours">${hoursRows}</table>
+    ${openHours(v.hours).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours">${hoursRows}</table>` : ""}
     ${(v.reviews || []).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:6px">Reviews</h2>${v.reviews.map((r) => `<div class="review"><div><span class="stars">${"★".repeat(r.rating)}</span> <b>${esc(r.author)}</b> ${r.verified ? '<span class="status ok">Verified visit</span>' : ""}${r.edited ? ' <span class="muted small">· Edited</span>' : ""}</div>${r.text ? `<div>${esc(r.text)}</div>` : ""}${revExtras(r, v)}</div>`).join("")}` : ""}
     ${deal && !isPreview(v) ? `<div class="stickybook"><div class="in"><button class="btn" id="b-go">Book</button></div></div>` : ""}`, { wash: false });
   const mb = document.getElementById("menu-btn");
@@ -1112,10 +1137,10 @@ async function viewVenue(slug, q) {
   function drawSlots() {
     if (B.loading) { slotsEl.innerHTML = '<p class="loading">Checking tables…</p>'; return; }
     const days = B.avail || [];
-    if (!days.some((d) => d.open && d.slots.some((s) => s.left > 0))) { slotsEl.innerHTML = `<p class="muted" style="margin-top:14px">No ${B.meal} tables in the next 8 days. Try another meal or number of diners.</p>`; return; }
+    if (!days.some((d) => d.open && d.slots.some((s) => s.left > 0 && slotFitsVerifiedHours(v, d.date, s.time)))) { slotsEl.innerHTML = `<p class="muted" style="margin-top:14px">No ${B.meal} tables in the next 8 days. Try another meal or number of diners.</p>`; return; }
     slotsEl.innerHTML = `<div class="days" style="padding-left:0;padding-right:0">${days.map((day, i) => {
       const head = `<div class="dh">${dayLabel(day.date, v.timezone)}</div>`;
-      const slots = (day.slots || []);
+      const slots = (day.slots || []).filter((s) => slotFitsVerifiedHours(v, day.date, s.time));
       if (!day.open || !slots.some((s) => s.left > 0)) return `<div class="dcol ${i % 2 ? "alt" : ""}">${head}<div class="none">No tables</div></div>`;
       return `<div class="dcol ${i % 2 ? "alt" : ""}">${head}<span class="badge">${slots.find((s) => s.left > 0).discount}% off</span>${slots.map((s) => s.left > 0
         ? `<button type="button" class="slot" data-date="${day.date}" data-time="${s.time}" aria-pressed="${B.date === day.date && B.time === s.time}">${time12(s.time)}${s.discount !== deal.discount ? `<small>${s.discount}% off</small>` : ""}</button>`
@@ -1143,13 +1168,13 @@ async function viewVenueDesk(v, q) {
   const photos = [...new Set([...(v.mosaic || []).map((m) => m && m.url), v.photo, ...(v.dish_photos || []), ...(v.photos || [])].filter(Boolean))];
   const today = todayAt(v.timezone), dow = dateObj(today).getUTCDay();
   const hoursRows = [1, 2, 3, 4, 5, 6, 0].map((d) => {
-    const h = (v.hours || []).filter((x) => x.d === d);
+    const h = openHours(v.hours).filter((x) => x.d === d);
     return `<tr class="${d === dow ? "today" : ""}"><td>${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]}</td><td>${h.length ? h.map((x) => `${time12(x.o)} – ${time12(x.c)}`).join(", ") : "Closed"}</td></tr>`;
   }).join("");
   const menu = (v.menu || []).filter((s) => (s.items || []).length);
   const reviews = v.reviews || [];
   const rules = [...(deal?.requirements || []).map((r) => `Order ${r.per_person} ${r.label.toLowerCase()} per person`), ...(deal?.conditions || [])];
-  const about = v.description || `${v.name}${cuisineText(v) ? ` serves ${cuisineText(v)}` : " is a restaurant"}${v.area ? ` in ${v.area}` : ""}.${isPreview(v) ? ` It has no active Early Bird deals right now.` : ` Book an early table on Early Bird and get ${deal ? deal.max_discount || deal.discount : 50}% off your food bill.`}`;
+  const about = v.description || `${v.name}${cuisineText(v) ? ` serves ${cuisineText(v)}` : " is a restaurant"}${v.area ? ` in ${v.area}` : ""}.${deal && !isPreview(v) ? ` Book an early table on Early Bird and get ${deal.max_discount || deal.discount}% off your food bill.` : ` It has no active Early Bird deals right now.`}`;
   const tile = (src, i) => `<button type="button" class="gtile" data-ph="${i}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</button>`;
   showRaw(`<div class="wide">
     <div class="crumbs vcrumbs"><a href="#/">${esc(v.city || "Restaurants")}</a>${v.area ? `<span>/</span><a href="#/?${new URLSearchParams({ city: city?.slug || "", a: v.area })}">${esc(v.area)}</a>` : ""}<span>/</span>${esc(v.name)}</div>
@@ -1174,8 +1199,8 @@ async function viewVenueDesk(v, q) {
         ${reviews.length ? `${v.rating != null ? `<div class="revsum">${stars5(v.rating)} <b>${Number(v.rating).toFixed(1)}</b> <span class="muted">from ${visitsTxt(v.review_count)}</span></div>` : `<div class="revsum">${ic("bird")} <span class="muted">New on Early Bird</span></div>`}
           ${reviews.map((r) => `<div class="drev"><span class="ava">${esc((r.author || "?").charAt(0))}</span><div><b>${esc(r.author)}</b><div class="muted small">${r.verified ? `Dined at ${esc(v.name)}` : "Reviewed"}${r.date ? ` on ${esc(fmtStamp(r.date))}` : ""}${r.edited ? " · Edited" : ""}</div><div>${stars5(r.rating)}</div>${r.text ? `<p>${esc(r.text)}</p>` : ""}${revExtras(r, v)}</div></div>`).join("")}`
         : `<p class="muted">No reviews yet. Diners can review after their visit.</p>`}</div>
-      <div id="contact"><h2 class="serif">Opening hours and contact</h2>
-        <div class="contact"><table class="hours">${hoursRows}</table>
+      <div id="contact"><h2 class="serif">${openHours(v.hours).length ? "Opening hours and contact" : "Contact"}</h2>
+        <div class="contact">${openHours(v.hours).length ? `<table class="hours">${hoursRows}</table>` : ""}
           <dl class="kv">${v.address ? `<dt>Address</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + " " + v.address)}" target="_blank" rel="noopener">${esc(v.address)}</a></dd>` : ""}${v.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(v.phone)}">${esc(v.phone)}</a></dd>` : ""}${v.website ? `<dt>Website</dt><dd><a href="${esc(v.website)}" target="_blank" rel="noopener">${esc(v.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd>` : ""}</dl></div></div>
     </div>
     <aside class="vbook" id="vbook">
@@ -1212,9 +1237,9 @@ async function viewVenueDesk(v, q) {
     const r = await loadAvail([v.id], B.meal, B.diners).catch(() => ({}));
     B.avail = (r[v.id] || {}).days || [];
     const days = B.avail.slice(0, 7);
-    if (!days.some((d) => d.open && d.slots.some((s) => s.left > 0))) { slotsEl.innerHTML = `<p class="muted" style="margin:12px 0">No ${B.meal} tables in the next days. Try another meal or number of diners.</p>`; return; }
+    if (!days.some((d) => d.open && d.slots.some((s) => s.left > 0 && slotFitsVerifiedHours(v, d.date, s.time)))) { slotsEl.innerHTML = `<p class="muted" style="margin:12px 0">No ${B.meal} tables in the next days. Try another meal or number of diners.</p>`; return; }
     slotsEl.innerHTML = `<div class="ddays">${days.map((day) => {
-      const slots = day.slots || [], open = day.open && slots.some((s) => s.left > 0);
+      const slots = (day.slots || []).filter((s) => slotFitsVerifiedHours(v, day.date, s.time)), open = day.open && slots.some((s) => s.left > 0);
       const head = `<div class="dh ${open ? "" : "off"}">${day.date === today ? "Today" : esc(fmtDate(day.date, { weekday: "short" }))} ${esc(fmtDate(day.date, { day: "numeric" }))}</div>`;
       if (!open) return `<div class="dcol">${head}<span class="badge ghost">–</span><div class="none">No tables</div></div>`;
       return `<div class="dcol">${head}<span class="badge">${slots.find((s) => s.left > 0).discount}% off</span>${slots.map((s) => s.left > 0

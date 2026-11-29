@@ -192,7 +192,8 @@ export default async function dealSetup(venueId, q, h) {
   const fits = (c, d) => { const [o, cl] = hoursOf(d); return mins(c.start) >= o && mins(c.end) <= cl - 30; };
 
   const save = async () => { S.plan.step = S.step; try { data = await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }); } catch (e) { S.msg = errText(e); } };
-  const clean = (p) => ({ ...p, windows: p.windows?.map(({ share, ...w }) => w) });
+  // deal_items only when it is a list: the server refuses a null (bad_plan: deal_items); left out means the whole menu.
+  const clean = ({ deal_items, ...p }) => ({ ...p, ...(Array.isArray(deal_items) ? { deal_items } : {}), windows: p.windows?.map(({ share, ...w }) => w) });
   const loadRec = async () => {
     try { S.rec = await rpc("deal_recommendation", { p_venue: venueId, p_overrides: clean({ windows: windows().length ? windows() : undefined, open_days: open(), food_cost_pct: S.plan.food_cost_pct, required_item: legacyItem(items2()[0]), required_items: items2(), staff_count: S.plan.staff_count, staff_wage: S.plan.staff_wage }) }); }
     catch (e) { S.msg = errText(e); }

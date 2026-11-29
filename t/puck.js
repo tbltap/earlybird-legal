@@ -92,6 +92,9 @@
   // email" (need the live auth email templates, card stack-keeper-01); SHOW_APP = "Open in the Early Bird app" (needs the app
   // release with /t/ links). Off hides them completely; nothing else changes.
   var SHOW_EMAIL = false, SHOW_APP = false;
+  // App download badges at the bottom (owner, 29 Nov 2026: "the download thing at the bottom o the menu"). They go to the
+  // beta (owner): set each link here when it's known. A badge with an empty link isn't shown.
+  var APP_LINKS = window.EB_APP_LINKS || { testflight: "", android: "" };
   var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = true, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
   var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
@@ -158,7 +161,7 @@
       '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>' +
       '<nav class="flinks fpol" aria-label="Policies"><a href="/terms.html" target="_blank" rel="noopener">Terms</a>' +
       '<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
-      '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' +
+      '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' + badges() +
       (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
     APP.innerHTML = h;
     bind();
@@ -169,6 +172,17 @@
     var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "Snap your receipt");
     document.getElementById("bar-btn").innerHTML = '<span class="minicard" aria-hidden="true"></span><span class="bt"><b>Venuu rewards</b><span>' +
       esc(line) + '</span></span><span class="go">' + (P.signed_in && P.has_name && P.member ? "Snap" : "Join") + "</span>";
+  }
+  // The official, unmodified App Store and Google Play badges (img/badges/, same files and sizes as website-next): Apple's
+  // 40 px tall; Google's PNG carries its own clear space, so it's drawn 58 px with -9 px margins to match.
+  function badges() {
+    var one = function (href, img, h, label) {
+      return href ? '<a class="badge" href="' + esc(href) + '" rel="noopener" aria-label="' + label + ' (beta)"><img src="' + img +
+        '" alt="' + label + '" height="' + h + '" style="height:' + h + "px;width:auto" + (h > 40 ? ";margin:-" + (h - 40) / 2 + "px 0" : "") + '"></a>' : "";
+    };
+    var b = one(APP_LINKS.testflight, "/img/badges/app-store.svg", 40, "Download on the App Store") +
+            one(APP_LINKS.android, "/img/badges/google-play.png", 58, "Get it on Google Play");
+    return b ? '<div class="fapps">' + b + '<div class="fbeta"><b>Beta</b> Join the test version.</div></div>' : "";
   }
   var CAROUSEL = null;
   function startCarousel() {

@@ -814,6 +814,14 @@ async function viewPost(code, q) {
    area's restaurants with deals (the usual result cards and times), a Follow button, and the app plug (alerts arrive in
    the app). /follow is the story's "Follow Silver Lake" sticker: the Follow button leads, but nothing is followed until
    the visitor taps it (the follow is the opt-in). ?l=<code> is the story's tracked link (0204): the tap is counted once. */
+// City and area pages list every restaurant (owner, 29 Nov 2026: "Keep them, no deal"). A joined, bookable one shows its
+// deal; any other shows no percent, fee or deal wording: the preview card (name, area, cuisine, photo, Notify me), as on
+// its own page. Bookable ones come first; the count line says how many are listed and how many have a deal.
+const hasBookableDeal = (v) => isPartner(v) && !!v?.deal && !isPreview(v) && v.can_book !== false;
+const dealFirst = (rows) => rows.slice().sort((x, y) => hasBookableDeal(y) - hasBookableDeal(x));
+const areaCount = (name, rows) => { const n = rows.length, d = rows.filter(hasBookableDeal).length;
+  return n ? `${name} · ${n} restaurant${n === 1 ? "" : "s"}${d ? ` · ${d} with a deal` : ""}` : "No restaurants here yet."; };
+const areaCard = (v) => (isDesk() ? resultHtmlDesk : resultHtml)(hasBookableDeal(v) ? v : { ...v, deal: null, preview: true, can_book: false });
 const areaTarget = (path) => {
   const parts = path.split("/").filter(Boolean);
   const follow = parts[parts.length - 1] === "follow";
@@ -839,7 +847,8 @@ async function viewArea(path, q) {
   setTitle(`Early tables in ${a.name}`);
   const here = `#/a/${encodeURIComponent(a.slug)}${follow ? "/follow" : ""}${q.l ? `?l=${encodeURIComponent(q.l)}` : ""}`;
   const where = a.kind === "city" ? a.name : `${a.name}, ${a.city.name}`;
-  const n = (a.venues || []).length, total = Math.max(Number(a.deal_count) || 0, n);   // the page lists up to 60
+  const rows = dealFirst((a.venues || []).filter(Boolean));
+  const isCity = a.kind === "city";
   const followBtn = (on) => on
     ? `<button class="btn pale" id="fol" aria-pressed="true">${ic("bell")}Following</button>`
     : `<button class="btn" id="fol" aria-pressed="false">${ic("bell")}Follow ${esc(a.name)}</button>`;
@@ -848,10 +857,10 @@ async function viewArea(path, q) {
   showPage(`<div class="postview areaview"><header class="posthead">
       <p class="ph-kicker">${ic("tag")}50% off food, early tables</p>
       <h1 class="display">Early tables in ${esc(a.name)}</h1>
-      <p class="muted">${esc(where)} · ${n ? `${total} restaurant${total === 1 ? "" : "s"} with a deal` : "No deals here yet. Follow to hear first."}</p>
+      <p class="muted">${isCity ? `${esc(a.name)} · Finding tables…` : esc(areaCount(a.name, rows))}</p>
       ${a.kind === "group" && (a.areas || []).length ? `<p class="small muted">${esc(a.areas.map((x) => x.name).join(" · "))}</p>` : ""}
       <div class="areafollow${follow && !a.following ? " lead" : ""}"><span id="folbtn">${followBtn(a.following)}</span><p class="small muted" id="folwhy">${why(a.following)}</p></div>
-    </header><div id="grid">${n ? '<p class="loading">Finding tables…</p>' : ""}</div>${appPlug()}</div>`, { size: "wide" });
+    </header><div id="grid">${isCity || rows.length ? '<p class="loading">Finding tables…</p>' : ""}</div>${appPlug()}</div>`, { size: "wide" });
   const wire = (on) => {
     const b = document.getElementById("fol"); if (!b) return;
     b.onclick = async () => {
@@ -869,20 +878,20 @@ async function viewArea(path, q) {
     };
   };
   wire(a.following);
-  if (a.kind === "city") return drawCityAreas(a);
-  if (!n) return;
-  const rows = (a.venues || []).filter((v) => v && v.deal);
-  const avail = rows.length ? await loadAvail(rows.map((v) => v.id), H.meal, H.diners).catch(() => ({})) : {};
+  if (isCity) return drawCityAreas(a, rows);
+  if (!rows.length) return;
+  const bookable = rows.filter(hasBookableDeal);
+  const avail = bookable.length ? await loadAvail(bookable.map((v) => v.id), H.meal, H.diners).catch(() => ({})) : {};
   rows.forEach((v) => (v._avail = avail[v.id]));
   const grid = document.getElementById("grid"); if (!grid) return;
-  grid.innerHTML = rows.map(isDesk() ? resultHtmlDesk : resultHtml).join("");
+  grid.innerHTML = rows.map(areaCard).join("");
 }
 
 /* A whole city (eatearlybird.com/a/la, /a/nyc: the city Instagram and TikTok accounts' bio links, owner 23 Nov 2026).
    area_page lists 60 restaurants at most, so a city page fetches every deal in the city the way Home does (search_venues,
    pages of 50) and shows them in sections by neighbourhood, biggest first, each linking to its own area page. */
 const CITY_SECTION = 6;
-async function drawCityAreas(a) {
+async function drawCityAreas(a, fallbackRows) {
   const grid = document.getElementById("grid"); if (!grid) return;
   const c = (S.cities || []).find((x) => x.slug === a.city.slug) || {};
   const lat = c.lat ?? a.lat, lng = c.lng ?? a.lng, radius = c.radius_km || 25;
@@ -893,16 +902,17 @@ async function drawCityAreas(a) {
       rows = rows.concat(page);
       if (page.length < 50) break;
     }
-  } catch { rows = (a.venues || []).slice(); }
-  rows = rows.filter((v) => v && v.deal);
-  if (!document.getElementById("grid")) return;
+  } catch { rows = fallbackRows; }
+  rows = dealFirst(rows.filter(Boolean));
+  if (document.getElementById("grid") !== grid) return;
+  const head = grid.closest(".areaview")?.querySelector(".posthead .muted");
+  if (head) head.textContent = areaCount(a.name, rows);
   if (!rows.length) { grid.innerHTML = ""; return; }
   const by = new Map();
-  rows.forEach((v) => { const k = v.area || "More in " + a.name; if (!by.has(k)) by.set(k, []); by.get(k).push(v); });
-  const secs = [...by.entries()].sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0]));
-  const head = grid.closest(".areaview")?.querySelector(".posthead .muted");
-  if (head) head.textContent = `${a.name} · ${rows.length} restaurant${rows.length === 1 ? "" : "s"} with a deal in ${secs.length} neighbourhood${secs.length === 1 ? "" : "s"}`;
-  const card = isDesk() ? resultHtmlDesk : resultHtml;
+  rows.forEach((v) => { const k = venueDisplay(v).area || "More in " + a.name; if (!by.has(k)) by.set(k, []); by.get(k).push(v); });   // the area on the card (Crudo E Nudo: Santa Monica)
+  const deals = (vs) => vs.filter(hasBookableDeal).length;
+  const secs = [...by.entries()].sort((x, y) => deals(y[1]) - deals(x[1]) || y[1].length - x[1].length || x[0].localeCompare(y[0]));
+  const card = areaCard;
   const avail = {};
   const draw = () => {
     grid.innerHTML = `<nav class="cityjump" aria-label="Neighbourhoods">${secs.map(([name, vs], i) => `<a href="#cs-${i}" data-jump="${i}">${esc(name)} <span>${vs.length}</span></a>`).join("")}</nav>`
@@ -917,8 +927,9 @@ async function drawCityAreas(a) {
   };
   draw();
   // times: in batches, so a city of 100+ restaurants doesn't wait on one big call; redraw keeps any opened sections open
-  for (let i = 0; i < rows.length; i += 40) {
-    const got = await loadAvail(rows.slice(i, i + 40).map((v) => v.id), H.meal, H.diners).catch(() => ({}));
+  const bookable = rows.filter(hasBookableDeal);
+  for (let i = 0; i < bookable.length; i += 40) {
+    const got = await loadAvail(bookable.slice(i, i + 40).map((v) => v.id), H.meal, H.diners).catch(() => ({}));
     Object.assign(avail, got);
   }
   if (!document.getElementById("grid")) return;

@@ -929,6 +929,10 @@ async function drawCityAreas(a, fallbackRows) {
 const visitsTxt = (n) => `${n} verified visit${n === 1 ? "" : "s"}`;
 const revExtras = (r, v) => `${r.dish ? `<div class="muted small">Had the ${esc(r.dish)}</div>` : ""}${r.reply?.text ? `<div class="revreply"><b>Reply from ${esc(v.name)}</b><p>${esc(r.reply.text)}</p></div>` : ""}`;
 const stars5 = (r) => { const n = Math.round(Number(r) || 0); return `<span class="stars" aria-label="${Number(r).toFixed(1)} out of 5">${"★".repeat(n)}<span class="off">${"★".repeat(5 - n)}</span></span>`; };
+// Ratings out of 10 (owner, gd-27: "rankings out of 10"; the app's RatingText): a 4.7 average shows "9.4/10", a 4-star
+// review "8/10". Nothing stored changes (ratings stay 1-5); shown only where a rating exists.
+const rate10 = (x) => (Math.min(5, Math.max(0, Number(x))) * 2).toFixed(1) + "/10";
+const review10 = (n) => `${Number(n) * 2}/10`;
 const MEALS = ["breakfast", "lunch", "dinner"];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 async function viewHomeDesk() {
@@ -1005,7 +1009,7 @@ async function viewHomeDesk() {
     const el = document.getElementById("newarr"); if (!el || !rows.length) return;
     el.innerHTML = `<div class="sechead"><h2>New on Early Bird</h2><a href="#/?${new URLSearchParams(homeParams({ sort: "new" }))}">See all</a></div><div class="ncards">${rows.map((v) => `
       <a class="ncard" href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="nph">${esc(v.name.charAt(0))}${cardPhoto(v) ? `<img src="${esc(cardPhoto(v))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
-        <b>${esc(v.name)}</b><span>${esc([v.area, (v.cuisines || [])[0]].filter(Boolean).join(" • "))}</span>${v.rating != null ? `<span>${stars5(v.rating)} ${Number(v.rating).toFixed(1)} (${v.review_count})</span>` : `<span class="muted">New</span>`}</a>`).join("")}</div>`;
+        <b>${esc(v.name)}</b><span>${esc([v.area, (v.cuisines || [])[0]].filter(Boolean).join(" • "))}</span>${v.rating != null ? `<span>${rate10(v.rating)} (${v.review_count})</span>` : `<span class="muted">New</span>`}</a>`).join("")}</div>`;
   }).catch(() => {});
   await loadResults(false);
   drawCuisines(await cuisinesP);
@@ -1035,7 +1039,7 @@ function resultHtmlDesk(v) {
   }
   const where = [distTxt(v) && `<b class="dist">${distTxt(v)}</b>`, v.area && `${ic("pin")}${esc(v.area)}`, cuisineText(v) && `${ic("fork")}${esc(cuisineText(v))}`, priceTxt(v)].filter(Boolean).join("");
   return `<article class="drow"><a class="dthumb" href="${href}">${esc((v.name || "?").charAt(0))}${isPreview(v) ? pvPhoto(v) : cardPhoto(v) ? `<img src="${esc(cardPhoto(v))}" alt="" loading="lazy" onerror="this.remove()">` : ""}${v.rating >= 4.7 && v.review_count >= 20 ? '<span class="ribbon">Top rated</span>' : ""}</a>
-    <div class="dbody"><div class="dtop"><a class="dname" href="${href}">${esc(v.name)} <span aria-hidden="true">›</span></a>${v.rating != null ? `<span class="drate">${Number(v.rating).toFixed(1)} ${stars5(v.rating)} <span class="muted">(${v.review_count})</span></span>` : isPreview(v) ? "" : '<span class="drate muted">New on Early Bird</span>'}</div>
+    <div class="dbody"><div class="dtop"><a class="dname" href="${href}">${esc(v.name)} <span aria-hidden="true">›</span></a>${v.rating != null ? `<span class="drate">${rate10(v.rating)} <span class="muted">(${v.review_count})</span></span>` : isPreview(v) ? "" : '<span class="drate muted">New on Early Bird</span>'}</div>
       <div class="dwhere">${where}</div>${isPreview(v) ? pvFoods(v, 4) + previewHtml(v) + "</div></article>" : `${v._note ? `<div class="pnote">${esc(v._note)}</div>` : ""}
       ${d ? `<div class="dfacts"><span>${ic("card")}${m0(d.fee_per_diner_cents)} booking fee per diner</span>${S.config.reward_per_booking_cents > 0 ? `<span>${ic("bird")}+${m0(S.config.reward_per_booking_cents)} ${esc(CREDIT)}</span>` : ""}</div>` : ""}
       ${cols ? `<div class="ddays">${cols}</div>` : d ? `<p class="muted small">No ${H.meal} tables in these days.</p>` : ""}</div></article>`}`;
@@ -1092,7 +1096,7 @@ async function viewVenue(slug, q) {
   showPage(`
     <div class="hero">${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<a class="round l" href="#/" aria-label="Back">${ic("back")}</a></div>
     <h1 class="vtitle">${esc(v.name)}</h1>
-    ${v.rating != null ? `<div class="info"><span class="stars">★</span><span>${Number(v.rating).toFixed(1)}${v.review_count ? ` (${visitsTxt(v.review_count)})` : ""}</span></div>` : isPreview(v) ? "" : `<div class="info">${ic("bird")}<span>New on Early Bird</span></div>`}
+    ${v.rating != null ? `<div class="info"><span>${rate10(v.rating)}${v.review_count ? ` (${visitsTxt(v.review_count)})` : ""}</span></div>` : isPreview(v) ? "" : `<div class="info">${ic("bird")}<span>New on Early Bird</span></div>`}
     ${v.address ? `<div class="info">${ic("pin")}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.name + " " + v.address)}" target="_blank" rel="noopener" style="color:inherit">${esc(v.address)}</a></div>` : ""}
     ${cuisineText(v) ? `<div class="info">${ic("fork")}<span>${esc(cuisineText(v))}</span></div>` : ""}
     ${v.description ? `<p style="margin:10px 0">${esc(v.description)}</p>` : ""}
@@ -1118,7 +1122,7 @@ async function viewVenue(slug, q) {
       ${menu.map((s, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(s.title)}</summary>${s.items.map((it) => `
         <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
     ${openHours(v.hours).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours">${hoursRows}</table>` : ""}
-    ${(v.reviews || []).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:6px">Reviews</h2>${v.reviews.map((r) => `<div class="review"><div><span class="stars">${"★".repeat(r.rating)}</span> <b>${esc(r.author)}</b> ${r.verified ? '<span class="status ok">Verified visit</span>' : ""}${r.edited ? ' <span class="muted small">· Edited</span>' : ""}</div>${r.text ? `<div>${esc(r.text)}</div>` : ""}${revExtras(r, v)}</div>`).join("")}` : ""}
+    ${(v.reviews || []).length ? `<hr class="rule"><h2 class="title" style="margin-bottom:6px">Reviews</h2>${v.reviews.map((r) => `<div class="review"><div>${r.rating != null ? `<span>${review10(r.rating)}</span> ` : ""}<b>${esc(r.author)}</b> ${r.verified ? '<span class="status ok">Verified visit</span>' : ""}${r.edited ? ' <span class="muted small">· Edited</span>' : ""}</div>${r.text ? `<div>${esc(r.text)}</div>` : ""}${revExtras(r, v)}</div>`).join("")}` : ""}
     ${deal && !isPreview(v) ? `<div class="stickybook"><div class="in"><button class="btn" id="b-go">Book</button></div></div>` : ""}`, { wash: false });
   const mb = document.getElementById("menu-btn");
   if (mb) mb.onclick = (e) => { e.preventDefault(); document.getElementById("menu").scrollIntoView({ behavior: "smooth" }); };
@@ -1175,7 +1179,7 @@ async function viewVenueDesk(v, q) {
   showRaw(`<div class="wide">
     <div class="crumbs vcrumbs"><a href="#/">${esc(v.city || "Restaurants")}</a>${v.area ? `<span>/</span><a href="#/?${new URLSearchParams({ city: city?.slug || "", a: v.area })}">${esc(v.area)}</a>` : ""}<span>/</span>${esc(v.name)}</div>
     <div class="vhead"><div><h1>${esc(v.name)}</h1>
-      <div class="vrate">${v.rating != null ? `${stars5(v.rating)} <a href="#reviews" id="to-rev">${visitsTxt(v.review_count)}</a>` : isPreview(v) ? "" : `${ic("bird")} New on Early Bird`}</div></div>
+      <div class="vrate">${v.rating != null ? `${rate10(v.rating)} <a href="#reviews" id="to-rev">${visitsTxt(v.review_count)}</a>` : isPreview(v) ? "" : `${ic("bird")} New on Early Bird`}</div></div>
       <div class="vlinks">${v.website ? `<a href="${esc(v.website)}" target="_blank" rel="noopener" aria-label="Website">${ic("share")}</a>` : ""}${v.phone ? `<a href="tel:${esc(v.phone)}" aria-label="Phone">${ic("info")}</a>` : ""}</div></div>
   </div>
   <div class="gallery ${photos.length > 1 ? "" : "one"}">
@@ -1192,8 +1196,8 @@ async function viewVenueDesk(v, q) {
         ${menu.map((s, i) => `<details ${i < 2 ? "open" : ""}><summary>${esc(s.title)}</summary>${s.items.map((it) => `
           <div class="item"><div><span>${esc(it.name)}</span>${v.deal_menu && it.on_deal ? ' <span class="badge">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div><div class="p">${it.price_cents != null ? money(it.price_cents) : ""}</div></div>`).join("")}</details>`).join("")}</div>` : ""}
       <div id="reviews"><h2 class="serif">What people say</h2>
-        ${reviews.length ? `${v.rating != null ? `<div class="revsum">${stars5(v.rating)} <b>${Number(v.rating).toFixed(1)}</b> <span class="muted">from ${visitsTxt(v.review_count)}</span></div>` : `<div class="revsum">${ic("bird")} <span class="muted">New on Early Bird</span></div>`}
-          ${reviews.map((r) => `<div class="drev"><span class="ava">${esc((r.author || "?").charAt(0))}</span><div><b>${esc(r.author)}</b><div class="muted small">${r.verified ? `Dined at ${esc(v.name)}` : "Reviewed"}${r.date ? ` on ${esc(fmtStamp(r.date))}` : ""}${r.edited ? " · Edited" : ""}</div><div>${stars5(r.rating)}</div>${r.text ? `<p>${esc(r.text)}</p>` : ""}${revExtras(r, v)}</div></div>`).join("")}`
+        ${reviews.length ? `${v.rating != null ? `<div class="revsum"><b>${rate10(v.rating)}</b> <span class="muted">from ${visitsTxt(v.review_count)}</span></div>` : `<div class="revsum">${ic("bird")} <span class="muted">New on Early Bird</span></div>`}
+          ${reviews.map((r) => `<div class="drev"><span class="ava">${esc((r.author || "?").charAt(0))}</span><div><b>${esc(r.author)}</b><div class="muted small">${r.verified ? `Dined at ${esc(v.name)}` : "Reviewed"}${r.date ? ` on ${esc(fmtStamp(r.date))}` : ""}${r.edited ? " · Edited" : ""}</div>${r.rating != null ? `<div>${review10(r.rating)}</div>` : ""}${r.text ? `<p>${esc(r.text)}</p>` : ""}${revExtras(r, v)}</div></div>`).join("")}`
         : `<p class="muted">No reviews yet. Diners can review after their visit.</p>`}</div>
       <div id="contact"><h2 class="serif">${openHours(v.hours).length ? "Opening hours and contact" : "Contact"}</h2>
         <div class="contact">${openHours(v.hours).length ? `<table class="hours">${hoursRows}</table>` : ""}
@@ -1224,7 +1228,7 @@ async function viewVenueDesk(v, q) {
     const el = document.getElementById("nearby"); if (!el || !rows.length) return;
     el.innerHTML = `<h2 class="serif">Nearby${v.area ? ` ${esc(v.area)}` : ""} restaurants</h2><div class="ncards scroll">${rows.map((r) => `
       <a class="ncard" href="#/r/${esc(r.slug)}?meal=${B.meal}&diners=${B.diners}"><div class="nph">${esc(r.name.charAt(0))}${cardPhoto(r) ? `<img src="${esc(cardPhoto(r))}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
-        <b>${esc(r.name)}</b><span>${esc([r.area, (r.cuisines || [])[0]].filter(Boolean).join(" • "))}</span>${r.rating != null ? `<span>${stars5(r.rating)} ${Number(r.rating).toFixed(1)}</span>` : ""}</a>`).join("")}</div>`;
+        <b>${esc(r.name)}</b><span>${esc([r.area, (r.cuisines || [])[0]].filter(Boolean).join(" • "))}</span>${r.rating != null ? `<span>${rate10(r.rating)}</span>` : ""}</a>`).join("")}</div>`;
   }).catch(() => {});
   if (!deal || isPreview(v)) return;
   const slotsEl = document.getElementById("slots");
@@ -1524,7 +1528,7 @@ async function viewCheckout(q) {
       <div id="expired" class="msg err" hidden>Your hold ran out. <a href="#/r/${esc(v.slug)}">Choose a time again</a>.</div>
       <div class="cowhen">${time12(h.time)}, ${esc(fmtDate(h.date, { weekday: "long", day: "numeric", month: "long" }))}</div>
       <span class="deal-pill">${ic("tag")}${h.discount}% off food bill</span>
-      <div class="covenue">${thumbHtml(v)}<div><b>${esc(v.name)}</b>${v.rating != null ? `<div>${stars5(v.rating)} ${Number(v.rating).toFixed(1)} (${v.review_count})</div>` : ""}
+      <div class="covenue">${thumbHtml(v)}<div><b>${esc(v.name)}</b>${v.rating != null ? `<div>${rate10(v.rating)} (${v.review_count})</div>` : ""}
         ${v.address ? `<div class="muted">${ic("pin")}${esc(v.address)}</div>` : ""}${cuisineText(v) ? `<div class="muted">${ic("fork")}${esc(cuisineText(v))}</div>` : ""}</div></div>
       ${linesHtml()}
       <div class="assure"><span>${ic("check")}Guaranteed booking</span><span>${ic("cancel")}Flexible cancellation</span></div></aside>`;

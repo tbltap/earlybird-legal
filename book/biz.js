@@ -528,17 +528,16 @@ function verifiedHtml(c, ls) {
 }
 
 // The terms come from the server (owner, 22 Nov 2026: "shouldnt the terms be independant from the build??"): the claim
-// carries terms_summary, terms_url and terms_whats_new; accept_restaurant_terms records the server's current version.
+// carries terms_summary and terms_url; accept_restaurant_terms records the server's current version. Accepted once is
+// enough: no "terms changed" notice (owner, 29 Nov 2026; 0382).
 // The constants here are only fallbacks for a server that doesn't send them yet.
 const TERMS_SUMMARY = "By listing, you let Early Bird use your restaurant's name, logo, photos, menu and public social posts to promote your tables and offers in the app, on our website and social accounts, in ads and with partners, without asking each time. Only share what you have the rights to. Ask us any time to take something down.";
 const termsUrl = (c) => (/^https:\/\/eatearlybird\.com\//.test(c?.terms_url || "") ? c.terms_url : "../restaurant-terms.html");
 function termsHtml(c) {
   const link = (t) => `<a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">${t}</a>`;
-  if (c.terms_accepted && c.terms_current) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
+  if (c.terms_accepted) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
   if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")}. Ask them to sign in to Early Bird and accept them.</p>`;
-  const changed = c.terms_accepted;
-  return `<p class="small">${changed ? "The Restaurant Terms have changed. Read the new version and accept it." : "Listing on Early Bird is free. Read how it works for your restaurant: the deal, cancellations and how you honour bookings."}</p>
-    ${changed && c.terms_whats_new ? `<p class="small"><b>What's new.</b> ${esc(c.terms_whats_new)}</p>` : ""}
+  return `<p class="small">Listing on Early Bird is free. Read how it works for your restaurant: the deal, cancellations and how you honour bookings.</p>
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
     <label class="check"><input type="checkbox" id="t-ok"><span>I've read the Restaurant Terms, including the marketing licence in section 2, and accept them for this restaurant</span></label>

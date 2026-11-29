@@ -112,7 +112,7 @@ const ERR = {
   code_busy: "Please try again in a moment.",
   payments_not_configured: "Card payments aren't switched on yet. Please try again later.",
   config_unavailable: "Payments are temporarily unavailable. Please try again.",
-  terms_required: "To book, please agree to the updated Terms first.",
+  terms_required: "Something went wrong. Please try again.",   // 0382: the server no longer asks; no Terms prompt on the web
   not_yet_bookable: "This restaurant has no active deals right now. Tap Notify me and we'll tell you in the app when it has one.",
 };
 class ApiError extends Error { constructor(code, message, status) { super(message || code); this.code = code; this.status = status; } }
@@ -312,20 +312,6 @@ function drawTabs(path) {
 const DESK_MQ = matchMedia("(min-width: 1024px)");
 const isDesk = () => DESK_MQ.matches;
 DESK_MQ.addEventListener?.("change", () => route());
-// Terms update notice (owner, 22 Nov 2026: deal rules, restaurant charges, arbitration). Shown on every page until the
-// visitor closes it, for the 30 days in which existing users can still opt out under the update clause (terms §16).
-// 23 Nov 2026: a new key, so people who closed the 22 Nov notice see the 15-minute change once
-const TERMS_NOTICE = { key: "eb.terms.2026-11-23.seen", until: Date.parse("2026-12-24T00:00:00-08:00") };
-function termsNotice() {
-  let seen = false; try { seen = !!localStorage.getItem(TERMS_NOTICE.key); } catch { /* private mode: show it */ }
-  const old = document.getElementById("tnote");
-  if (seen || Date.now() > TERMS_NOTICE.until) { old?.remove(); return; }
-  if (old) return;
-  const el = document.createElement("div"); el.id = "tnote"; el.className = "tnote"; el.setAttribute("role", "status");
-  el.innerHTML = `${ic("info")}<span><b>We've updated our terms</b> · more than 15 minutes late and the deal is void, plus deal rules and arbitration. <a href="../terms.html#16-changes-to-early-bird-and-to-these-terms" target="_blank" rel="noopener">Read the changes</a>. You can opt out of arbitration within 30 days at <a href="mailto:${SUPPORT}?subject=Arbitration%20opt-out">${SUPPORT}</a>.</span><button type="button" aria-label="Close">${ic("x")}</button>`;
-  el.querySelector("button").addEventListener("click", () => { try { localStorage.setItem(TERMS_NOTICE.key, "1"); } catch { /* ignore */ } el.remove(); });
-  APP.parentNode.insertBefore(el, APP);
-}
 
 async function drawChrome(path) {
   const desk = isDesk(), signedIn = !!Auth.session(), minimal = path === "/book", owner = isOwnerFlow();
@@ -459,7 +445,6 @@ async function route() {
   window.scrollTo(0, 0);
   drawTabs(path);
   drawChrome(path);
-  if (isOwnerFlow()) document.getElementById("tnote")?.remove(); else termsNotice();
   APP.innerHTML = '<div class="col"><p class="loading">Loading…</p></div>';
   try {
     // Visitors can browse, open restaurant pages and fill in the booking form without an account (owner, 22 Nov 2026:
@@ -1274,29 +1259,6 @@ function photoDialog(photos, start) {
   d.onclose = () => d.classList.remove("wide-dlg");
   draw(); d.showModal();
 }
-// 0286: signed-in diners must accept the current Terms (which cover the AI checks) before a new hold. The server's
-// guest.terms_summary is the canonical line; this copy is only used if it can't be read. Resolves true once accepted.
-const TERMS_SUMMARY_FALLBACK = "By continuing you agree to the Terms and Privacy Policy. Receipts you scan and the reviews and photos you post are read by our AI provider, Anthropic, to check them.";
-async function termsDialog() {
-  const st = await rpc("guest_terms_status").catch(() => null);
-  const summary = st?.summary || TERMS_SUMMARY_FALLBACK;
-  const d = document.getElementById("dlg");
-  return new Promise((resolve) => {
-    let ok = false;
-    d.innerHTML = `<h2>We've updated our Terms</h2><p>${esc(summary)}</p>
-      <p class="small"><a href="../terms.html" target="_blank" rel="noopener">Terms</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
-      <div class="ferr" id="e-tg" role="alert" hidden></div>
-      <div class="actions"><button class="btn" type="button" id="tg-ok">Agree and continue</button><button class="btn grey" type="button" id="tg-no">Not now</button></div>`;
-    d.querySelector("#tg-no").onclick = () => d.close();
-    d.querySelector("#tg-ok").onclick = async (ev) => {
-      const b = ev.currentTarget; b.disabled = true; b.textContent = "Saving…";
-      try { await rpc("accept_guest_terms", { p_version: null, p_source: "web" }); ok = true; d.close(); }
-      catch (e) { b.disabled = false; b.textContent = "Agree and continue"; const er = d.querySelector("#e-tg"); er.textContent = friendly(e); er.hidden = false; }
-    };
-    d.onclose = () => resolve(ok);
-    d.showModal();
-  });
-}
 async function mapDialog(v) {
   const d = document.getElementById("dlg");
   d.classList.add("wide-dlg");
@@ -1477,8 +1439,7 @@ async function viewCheckout(q) {
     showPage(`<div class="sheethead"><h1>${other ? "You already have a table then" : "Couldn't hold that table"}</h1><a class="x" href="#/r/${esc(v.slug)}" aria-label="Close">${ic("x")}</a></div><div class="msg err">${esc(msg)}</div>${other ? `<a class="btn" href="#/booking/${esc(other)}">View booking</a><a class="btn pale" href="#/r/${esc(v.slug)}" style="margin-top:10px">Choose another time</a>` : `<a class="btn" href="#/r/${esc(v.slug)}">Choose another time</a>`}`, { wash: false }); };
   const holdOnce = () => rpc("hold", { p_device: deviceId, p_deal: wanted.deal, p_date: wanted.date, p_time: wanted.time, p_diners: wanted.diners, p_meal: wanted.meal, p_option: wanted.option });
   const makeHold = async () => {
-    try { C.hold = await holdOnce(); }
-    catch (e) { if (e.code !== "terms_required" || !(await termsDialog())) throw e; C.hold = await holdOnce(); }   // 0286
+    C.hold = await holdOnce();   // no Terms update dialog (owner, 29 Nov 2026; 0382); the booking tick stays
   };
   const hd = () => C.hold;
   const payNeeded = () => hd().payment_mode === "stripe" && hd().amount_due_cents > 0;

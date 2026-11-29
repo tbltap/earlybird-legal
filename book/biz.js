@@ -100,7 +100,7 @@ async function upload(bucket, path, blob) {
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
   if (path === "/biz") return viewBizHome();
-  if (path === "/biz/why") return viewWhy();
+  if (path === "/biz/why") { window.location.assign("/restaurants/"); return; }
   if (!Auth.session()) return viewSignIn({ next: location.hash });
   if (path === "/biz/start") return viewFind(q, true);
   if (path === "/biz/find") return viewFind(q);

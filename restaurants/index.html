@@ -157,6 +157,19 @@
     .bill-line.discount{color:var(--ember)}
     .bill-line.total{border-bottom:0;font-family:var(--serif);font-size:28px}
     .bill-fine{margin:18px 0 0;font-size:12px;color:var(--muted)}
+    .estimate-result{display:flex;flex-direction:column;align-items:center;gap:5px;padding:24px;border-radius:20px;background:var(--ink);color:white;text-align:center}
+    .estimate-label{color:#d7d1c8;font-size:14px}
+    .estimate-result>strong{font:400 clamp(52px,10vw,76px)/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--lime)}
+    .estimate-result>span:nth-child(3){font-size:17px}
+    .estimate-totals{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);color:#d7d1c8;font-size:13px}
+    .estimate-totals b{color:white;font-variant-numeric:tabular-nums}
+    .estimate-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:22px 0 12px}
+    .estimate-field{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:8px 0;font-size:14px}
+    .estimate-field output{font-weight:700;font-variant-numeric:tabular-nums}
+    .estimate-field input{grid-column:1/-1;width:100%;accent-color:var(--ember)}
+    .estimate-more{margin-top:10px}
+    .estimate-more summary{min-height:44px;justify-content:center;cursor:pointer;color:var(--ember);font-weight:700}
+    .estimate-more .estimate-fields{margin-top:4px}
 
     .product-section{background-color:var(--lilac-soft);background-image:linear-gradient(rgba(221,216,231,.9),rgba(221,216,231,.9)),url("../img/restaurants/olive-plaster.jpg");background-size:auto,720px auto;background-blend-mode:normal,soft-light;color:var(--ink);overflow:hidden}
     .product-section .section-head p:last-child{color:#554f5d}
@@ -235,7 +248,7 @@
       .hero{padding:50px 0 70px}.hero-grid{grid-template-columns:1fr;gap:40px}.hero-copy .lede{font-size:19px}.hero-actions{display:grid}.hero-actions .button{width:100%}
       .control-demo{padding:20px;border-radius:26px}.control-demo h2{margin:34px 0 22px}.demo-card{padding:19px}.demo-card header{align-items:center}.demo-foot{display:block}.demo-foot span{display:block;margin-top:6px}
       .section{padding:78px 0}.section-head{margin-bottom:38px}.section-head p:last-child{font-size:18px}
-      .control-list,.inputs,.included{grid-template-columns:1fr}
+      .control-list,.inputs,.included,.estimate-fields{grid-template-columns:1fr}
       .days{grid-template-columns:repeat(4,1fr)}.day{min-height:64px}.days .day:nth-child(n+5){grid-column:auto}
       .math-layout,.product-grid{gap:38px}.bill{padding:22px}.bill-line{font-size:15px}
       .listing-gallery{height:280px}.availability{grid-template-columns:74px 1fr;gap:9px}.time-slots{gap:6px}.slot{font-size:11px}
@@ -259,9 +272,7 @@
       </a>
       <nav class="top-nav" aria-label="Primary navigation">
         <a href="#how">How it works</a>
-        <a href="#control">Your control</a>
         <a href="#bill">The deal</a>
-        <a class="button dark" href="/restaurants/contact/">Talk to us</a>
       </nav>
     </div>
   </header>
@@ -284,36 +295,8 @@
           </ul>
         </div>
 
-        <div class="control-demo" aria-label="Illustration of the restaurant availability controls">
-          <div class="demo-top">
-            <span class="demo-label">Owner workspace</span>
-            <span class="live">Offer on</span>
-          </div>
-          <h2>Tonight’s quiet window.</h2>
-          <div class="demo-card">
-            <header>
-              <div><p class="eyebrow">Dinner offer</p><h3>Tuesday, 5:00–6:30</h3></div>
-              <span class="status">Live</span>
-            </header>
-            <div class="settings">
-              <div class="setting"><span>Tables available</span><b>3</b></div>
-              <div class="setting"><span>Food offer</span><b>50% off</b></div>
-              <div class="setting"><span>Order rule</span><b>One drink each</b></div>
-              <div class="setting"><span>Largest party</span><b>You choose</b></div>
-            </div>
-          </div>
-          <div class="demo-foot"><span>Change future slots from your workspace.</span><span>Confirmed bookings still stand.</span></div>
-        </div>
       </div>
     </section>
-
-    <aside class="proof-strip" aria-label="Early Bird restaurant model">
-      <div class="wrap proof-grid">
-        <div class="proof"><strong>No setup fee</strong><span>$2 per seated diner, or $1,080 a year.</span></div>
-        <div class="proof"><strong>Food, not the whole check</strong><span>Drinks, tax and tips stay separate unless you choose otherwise.</span></div>
-        <div class="proof"><strong>You choose the inventory</strong><span>Set the meal windows, times and tables offered through your listing.</span></div>
-      </div>
-    </aside>
 
     <section class="section" id="how">
       <div class="wrap">
@@ -336,33 +319,8 @@
           <article class="step">
             <span class="step-no">3</span>
             <h3>Review, then publish.</h3>
-            <p>We verify that you’re authorised to act for the restaurant before the listing goes live. Bookings arrive in the owner workspace.</p>
+            <p>We verify that you’re authorized to act for the restaurant before the listing goes live. Bookings arrive in the owner workspace.</p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section control-section" id="control">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">The part operators ask first</p>
-          <h2>Your rush stays yours.</h2>
-          <p>Early Bird is for selected future inventory—not your whole book and not every service.</p>
-        </div>
-        <div class="control-layout">
-          <div class="schedule" aria-label="Example weekly schedule">
-            <div class="schedule-head"><h3>Offer times</h3><button class="pause" type="button" aria-pressed="false" id="pauseButton">Pause future slots</button></div>
-            <div class="days">
-              <div class="day on">Mon<b class="time">5:00–6:30</b></div><div class="day on">Tue<b class="time">5:00–6:30</b></div><div class="day on">Wed<b class="time">5:00–6:30</b></div><div class="day on">Thu<b class="time">5:00–6:30</b></div><div class="day">Fri<b class="closed">Closed</b></div><div class="day on">Sat<b class="time">4:30–6:00</b></div><div class="day on">Sun<b class="time">4:30–6:00</b></div>
-            </div>
-            <p class="schedule-note" id="scheduleStatus" aria-live="polite">Example: six days open, with three tables in each time window.</p>
-          </div>
-          <div class="control-list">
-            <article class="control-item"><h3>Pick the window</h3><p>Before dinner, late evening or another time you’re already staffed and want more covers.</p></article>
-            <article class="control-item"><h3>Cap the tables</h3><p>Release between one and five tables in each window and set the largest party you can welcome.</p></article>
-            <article class="control-item"><h3>Set an order rule</h3><p>Tell diners what the offer requires before they book, so the table economics are clear.</p></article>
-            <article class="control-item"><h3>Pause future slots</h3><p>Change or close future availability when the room fills. Existing confirmed bookings still need to be honoured.</p></article>
-          </div>
         </div>
       </div>
     </section>
@@ -370,63 +328,30 @@
     <section class="section" id="bill">
       <div class="wrap math-layout">
         <div class="math-copy">
-          <p class="eyebrow">What “50% off” means</p>
-          <h2>Half off food. Not half off everything.</h2>
-          <p>The safest way to answer the margin question is to show the rule plainly. This illustration makes no promise about demand, profit or return visits.</p>
+          <p class="eyebrow">An estimate, with your numbers</p>
+          <h2>What could quiet tables bring in?</h2>
+          <p>Change the table count, evenings and booking rate. The estimate uses food at half price, one full-price drink, ingredient costs, card fees and the $2 Early Bird fee per seated diner.</p>
         </div>
-        <div class="bill">
-          <h3>Example guest check</h3>
-          <p class="note">Edit the food and drink totals to see the offer arithmetic.</p>
-          <div class="inputs">
-            <div class="field"><label for="foodTotal">Food at menu price</label><div class="money-input"><span>$</span><input id="foodTotal" type="number" min="0" max="1000" step="1" value="60" inputmode="decimal"></div></div>
-            <div class="field"><label for="drinkTotal">Drinks at menu price</label><div class="money-input"><span>$</span><input id="drinkTotal" type="number" min="0" max="1000" step="1" value="24" inputmode="decimal"></div></div>
+        <div class="bill estimate" id="ecalc">
+          <div class="estimate-result">
+            <span class="estimate-label">Example: estimated monthly earnings</span>
+            <strong id="estimateNet">$717</strong>
+            <span><b id="estimateYear">$8,602</b> a year</span>
+            <div class="estimate-totals"><span><b id="estimateGuests">78</b> guests</span><span><b id="estimateSales">$1,638</b> in sales</span><span><b id="estimateCosts">−$921</b> ingredients, card fees and the $2 per seated diner</span></div>
           </div>
-          <div class="bill-lines">
-            <div class="bill-line"><span>Food at menu price</span><span id="foodMenu">$60.00</span></div>
-            <div class="bill-line discount"><span>Early Bird food discount</span><span id="foodDiscount">−$30.00</span></div>
-            <div class="bill-line"><span>Drinks at full price</span><span id="drinksPaid">$24.00</span></div>
-            <div class="bill-line total"><span>Guest check before tax and tip</span><span id="guestTotal" aria-live="polite" aria-atomic="true">$54.00</span></div>
+          <div class="estimate-fields">
+            <label class="estimate-field"><span>Early tables each evening</span><output id="outTables">2</output><input id="tables" type="range" min="1" max="10" step="1" value="2"></label>
+            <label class="estimate-field"><span>Diners per table</span><output id="outPerTable">2</output><input id="perTable" type="range" min="1" max="6" step="1" value="2"></label>
+            <label class="estimate-field"><span>Evenings a month</span><output id="outNights">26</output><input id="nights" type="range" min="4" max="31" step="1" value="26"></label>
+            <label class="estimate-field"><span>How often they're booked</span><output id="outFull">75%</output><input id="full" type="range" min="20" max="100" step="5" value="75"></label>
           </div>
-          <p class="bill-fine">Illustration only. Ingredient cost, labour, taxes, tips, service charges, menu exclusions and any restaurant-set rules vary. The diner’s Early Bird booking fee is separate from the restaurant check.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section product-section" id="listing">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">What diners see</p>
-          <h2>A listing built to be discovered.</h2>
-          <p>Show the product, not borrowed audience numbers or an invented case study.</p>
-        </div>
-        <div class="product-grid">
-          <div class="listing-column">
-          <article class="listing-card" aria-label="Example restaurant listing using credited Pizzeria Mozza photographs">
-              <div class="listing-gallery">
-                <img class="listing-photo" src="../img/restaurants/pizzeria-mozza-1.jpg" alt="Dining room and bar at Pizzeria Mozza Los Angeles">
-                <img class="listing-photo" src="../img/restaurants/pizzeria-mozza-2.jpg" alt="Candlelit Jack Warner Room at Pizzeria Mozza Los Angeles">
-                <img class="listing-photo" src="../img/restaurants/pizzeria-mozza-3.jpg" alt="Outdoor Piazza at Pizzeria Mozza Los Angeles">
-              </div>
-              <p class="photo-credit">Photos: <a href="https://www.pizzeriamozza.com/los-angeles/" target="_blank" rel="noopener">Pizzeria Mozza</a> · official Los Angeles site</p>
-              <div class="listing-copy">
-                <div class="listing-title-row"><div><p class="eyebrow">Pizzeria · Los Angeles</p><h3>Pizzeria Mozza</h3><p class="listing-meta">641 N Highland Ave · Los Angeles</p><p class="listing-tags">Antipasti · salads · piatti · signature pizzas</p></div></div>
-                <div class="deal-preview">
-                  <h4>Book early and save 50% on food</h4>
-                  <div class="booking-controls" aria-label="Example booking filters"><span class="booking-control"><small>Meal</small><strong>Dinner</strong></span><span class="booking-control"><small>Party</small><strong>2 diners</strong></span></div>
-                  <div class="availability" aria-label="Example 50 percent off availability, not bookable">
-                    <div class="availability-day"><strong>Today</strong><span>Nov 24</span><span class="discount-badge">50% off</span></div>
-                    <div class="time-slots"><span class="slot">5:00 pm</span><span class="slot">5:30 pm</span><span class="slot">6:00 pm</span></div>
-                  </div>
-                </div>
-              </div>
-          </article>
-          <p class="listing-disclaimer">Concept only — Pizzeria Mozza is not represented as an Early Bird partner or as offering this discount.</p>
-          </div>
-          <div class="deliverables">
-            <article class="deliverable"><h3>Your restaurant page</h3><p>A clear listing can show your food, story, available times and the rules diners agree to before booking.</p></article>
-            <article class="deliverable"><h3>Confirmed bookings and codes</h3><p>See upcoming parties in the owner workspace, check booking codes and mark arrivals or no-shows.</p></article>
-            <article class="deliverable"><h3>Promotion, without a reach promise</h3><p>Early Bird can help promote a live listing. Results vary, so Early Bird does not promise a booking volume or audience size.</p></article>
-          </div>
+          <details class="estimate-more"><summary>Your prices and costs</summary><div class="estimate-fields">
+            <label class="estimate-field"><span>Average food per guest</span><output id="outMainCourse">$24</output><input id="mainCourse" type="range" min="10" max="60" step="1" value="24"></label>
+            <label class="estimate-field"><span>Average drink</span><output id="outDrink">$9</output><input id="drink" type="range" min="3" max="25" step="1" value="9"></label>
+            <label class="estimate-field"><span>Food cost</span><output id="outFoodPct">30%</output><input id="foodPct" type="range" min="20" max="45" step="1" value="30"></label>
+            <label class="estimate-field"><span>Drink cost</span><output id="outDrinkPct">22%</output><input id="drinkPct" type="range" min="10" max="40" step="1" value="22"></label>
+          </div></details>
+          <p class="bill-fine">Illustration only, not a booking or earnings promise. Actual results and costs vary. $2 per seated diner, or $1,080 a year. No setup fee.</p>
         </div>
       </div>
     </section>
@@ -443,19 +368,13 @@
         <div class="faq-list">
           <details><summary>Who pays Early Bird?</summary><p>Diners pay their own Early Bird booking fee. Separately, each restaurant location chooses either $2 per finalized seated diner, billed monthly, or $1,080 charged upfront for a 12-month annual plan.</p></details>
           <details><summary>What gets discounted?</summary><p>The standard offer is 50% off food. Drinks, tax, tips and service charges are separate unless the restaurant expressly chooses otherwise.</p></details>
-          <details><summary>Can we pause the offer?</summary><p>You can change or pause future availability. A pause does not cancel confirmed bookings; those still need to be honoured.</p></details>
+          <details><summary>Can we pause the offer?</summary><p>You can change or pause future availability. A pause does not cancel confirmed bookings; those still need to be honored.</p></details>
           <details><summary>Does Early Bird guarantee bookings?</summary><p>No. The product helps diners discover and book available tables, but the number of views, taps, bookings and diners can vary.</p></details>
-          <details><summary>What happens before we go live?</summary><p>You find or add the restaurant, verify that you’re authorised to act for it, set the offer, add the listing details and submit for review.</p></details>
+          <details><summary>What happens before we go live?</summary><p>You find or add the restaurant, verify that you’re authorized to act for it, set the offer, add the listing details and submit for review.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="final">
-      <div class="wrap final-grid">
-        <div><p class="eyebrow">One next step</p><h2>Tell us which hours you want to open.</h2><p>We’ll explain the listing and verification process, then help you decide whether Early Bird fits your restaurant.</p></div>
-        <a class="button white" href="/restaurants/contact/">Talk to our restaurant team <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -467,30 +386,25 @@
 
   <script>
     (function(){
-      var food=document.getElementById('foodTotal');
-      var drinks=document.getElementById('drinkTotal');
-      var money=function(value){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value)};
-      function updateBill(){
-        var f=Math.max(0,Math.min(1000,Number(food.value)||0));
-        var d=Math.max(0,Math.min(1000,Number(drinks.value)||0));
-        document.getElementById('foodMenu').textContent=money(f);
-        document.getElementById('foodDiscount').textContent='−'+money(f/2);
-        document.getElementById('drinksPaid').textContent=money(d);
-        document.getElementById('guestTotal').textContent=money(f/2+d);
+      var keys=['tables','perTable','nights','full','mainCourse','drink','foodPct','drinkPct'];   // not 'main': <main id="main"> already has that id (wm-18: $NaN)
+      var money=function(value){return (value<0?'−':'')+'$'+Math.round(Math.abs(value)).toLocaleString('en-US')};
+      function updateEstimate(){
+        var v={};keys.forEach(function(k){var input=document.getElementById(k);v[k]=Number(input.value);document.getElementById('out'+k.charAt(0).toUpperCase()+k.slice(1)).textContent=(k==='mainCourse'||k==='drink'?'$':'')+v[k]+(k==='full'||k==='foodPct'||k==='drinkPct'?'%':'');});
+        var guests=Math.round(v.tables*v.perTable*v.nights*v.full/100);
+        var pays=v.mainCourse/2+v.drink;
+        var ingredients=v.mainCourse*v.foodPct/100+v.drink*v.drinkPct/100;
+        var fees=pays*3/100;
+        var keep=pays-ingredients-fees-2;
+        var sales=guests*pays, costs=guests*(ingredients+fees+2), net=guests*keep;
+        document.getElementById('estimateNet').textContent=money(net);
+        document.getElementById('estimateYear').textContent=money(net*12);
+        document.getElementById('estimateGuests').textContent=guests.toLocaleString('en-US');
+        document.getElementById('estimateSales').textContent=money(sales);
+        document.getElementById('estimateCosts').textContent='−'+money(costs);
       }
-      food.addEventListener('input',updateBill);
-      drinks.addEventListener('input',updateBill);
+      keys.forEach(function(k){document.getElementById(k).addEventListener('input',updateEstimate)});
+      updateEstimate();
 
-      var pause=document.getElementById('pauseButton');
-      var days=document.querySelector('.days');
-      var status=document.getElementById('scheduleStatus');
-      pause.addEventListener('click',function(){
-        var pressed=pause.getAttribute('aria-pressed')==='true';
-        pause.setAttribute('aria-pressed',String(!pressed));
-        pause.textContent=pressed?'Pause future slots':'Resume future slots';
-        days.classList.toggle('paused',!pressed);
-        status.textContent=pressed?'Example: six days open, with three tables in each time window.':'Future example slots paused. Confirmed bookings would still stand.';
-      });
     })();
   </script>
 </body>

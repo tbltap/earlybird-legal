@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsubscribe | Early Bird</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a43">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<style>
+body{margin:0;font:16px/1.6 "Open Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#272b2e;background:#fff}
+main{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}
+h1{font:400 34px/1.15 "Abril Fatface",Georgia,serif;color:#0f2a43;margin:0 0 12px}
+p{margin:0 0 18px}
+.note{font-size:14px;color:#5f6673}
+button{font:700 16px/1 inherit;font-family:inherit;background:#265682;color:#fff;border:0;border-radius:3px;padding:14px 24px;cursor:pointer;margin:6px}
+button[disabled]{opacity:.5;cursor:default}
+a{color:#265682}
+</style>
+<script src="/book/config.js"></script>
+</head>
+<body>
+<main>
+  <h1 id="title">Unsubscribing…</h1>
+  <p id="message">One moment.</p>
+  <p><button id="all" hidden>Stop all restaurants</button></p>
+  <p class="note">You can also choose how often restaurants message you in the Early Bird app: Profile → Privacy.</p>
+  <p class="note"><a href="/">eatearlybird.com</a></p>
+</main>
+<script>
+// The unsubscribe link in a restaurant's offer email (backend 0301): eatearlybird.com/u/<token> (404.html sends it here
+// as /u/#<token>). Signed out, it calls api.email_unsubscribe(token) at once and shows the server's message, then offers
+// "Stop all restaurants" (all: true). The token is the whole credential: it never goes in a query string or to anyone
+// but Early Bird's API, and the page sends no referrer.
+(function () {
+  var CFG = window.EB_CONFIG || {};
+  var token = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
+  var title = document.getElementById("title"), message = document.getElementById("message"), all = document.getElementById("all");
+  function show(t, m) { title.textContent = t; message.textContent = m; }
+  function call(stopAll) {
+    return fetch(CFG.url + "/rest/v1/rpc/email_unsubscribe", {
+      method: "POST",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json",
+                 "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_token: token, p_all: !!stopAll })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok) throw new Error(String((j && j.message) || "error"));
+        return j;
+      });
+    });
+  }
+  function failed(e) {
+    var code = String(e && e.message || "").split(":")[0];
+    if (code === "invalid_link") show("This link doesn't work", "It may be old or incomplete. Open the Early Bird app and go to Profile → Privacy to choose which restaurants can message you.");
+    else show("Something went wrong", "We couldn't unsubscribe you just now. Try the link again in a minute.");
+  }
+  // Early Bird news emails (0298) arrive as /u/#news:<token> (the old /unsubscribe?t=<token> page forwards here, wm-40).
+  if (/^news:/.test(token)) {
+    var news = token.slice(5).trim().toLowerCase();
+    try { history.replaceState(null, "", location.pathname); } catch (e) { /* old browser */ }
+    var bad = function () { show("This link doesn't work", "It may be old or incomplete. Write to support@eatearlybird.com and we'll take you off the list."); };
+    if (!/^[0-9a-f-]{32,40}$/.test(news) || !CFG.url) { bad(); return; }
+    fetch(CFG.url + "/rest/v1/rpc/email_news_unsubscribe", {
+      method: "POST",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json",
+                 "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_token: news })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error("error"); return j; });
+    }).then(function (r) {
+      if (r && r.ok) show("You're unsubscribed", "You won't get Early Bird news and offers by email any more. Emails about your bookings still come as usual.");
+      else bad();
+    }).catch(function () { show("Something went wrong", "We couldn't unsubscribe you just now. Try the link again in a minute."); });
+    return;
+  }
+  if (!/^[A-Za-z0-9_.-]{8,300}$/.test(token) || !CFG.url) { failed(new Error("invalid_link")); return; }
+  call(false).then(function (r) {
+    show(r.all ? "You're unsubscribed" : "Unsubscribed" + (r.venue_name ? " from " + r.venue_name : ""),
+         r.message || "You won't get emails from this restaurant any more.");
+    if (!r.all) all.hidden = false;
+  }).catch(failed);
+  all.addEventListener("click", function () {
+    all.disabled = true;
+    call(true).then(function (r) {
+      show("You're unsubscribed", r.message || "No restaurant will email you through Early Bird any more.");
+      all.hidden = true;
+    }).catch(function (e) { all.disabled = false; failed(e); });
+  });
+})();
+</script>
+</body>
+</html>

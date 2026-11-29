@@ -125,7 +125,8 @@ input.field{width:100%;font:17px var(--sans);padding:14px;border:1px solid var(-
 input.field:focus{outline:none;border-color:var(--ink);background:#fff}
 .bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:30;background:none;pointer-events:none;transform:translateZ(0)}
 .bar .btn{pointer-events:auto;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 10px;border-radius:999px;text-align:left;background:rgba(255,255,255,.86);color:var(--ink);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(0,0,0,.06);box-shadow:0 6px 20px rgba(0,0,0,.14)}
-.bar .minicard{flex:none;width:34px;height:22px;border-radius:4px;background:radial-gradient(120% 90% at 20% 0%,#2b2b31 0%,#121214 60%,#0b0b0c 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.bar .minicard{position:relative;flex:none;width:34px;height:22px;border-radius:4px;background:radial-gradient(120% 90% at 20% 0%,#2b2b31 0%,#121214 60%,#0b0b0c 100%);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.bar .minicard::after{content:"";position:absolute;right:3px;top:3px;width:12px;height:12px;background:url(/img/venuu-glass-mark.png) center/contain no-repeat;filter:brightness(1.9)}
 .bar .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .bar .bt b{font-size:13px;font-weight:600}
 .bar .bt span{font:400 12px/1.2 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -140,6 +141,6 @@ input.field:focus{outline:none;border-color:var(--ink);background:#fff}
 <body>
 <main id="app"><p class="empty muted">Loading the menu…</p></main>
 <div class="bar" id="bar" hidden><a class="btn" href="#rewards" id="bar-btn">Venuu rewards</a></div>
-<script src="/t/puck.js?v=20261129u"></script>
+<script src="/t/puck.js?v=20261129v"></script>
 </body>
 </html>

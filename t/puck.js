@@ -166,7 +166,7 @@
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
     BAR.hidden = false;
     // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
-    var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "Venuu rewards");
+    var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "Snap your receipt");
     document.getElementById("bar-btn").innerHTML = '<span class="minicard" aria-hidden="true"></span><span class="bt"><b>Venuu rewards</b><span>' +
       esc(line) + '</span></span><span class="go">' + (P.signed_in && P.has_name && P.member ? "Snap" : "Join") + "</span>";
   }

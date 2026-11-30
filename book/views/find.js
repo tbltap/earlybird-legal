@@ -1,16 +1,16 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261129n15";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261129n15";
-import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261129n15";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261129n16";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261129n16";
+import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261129n16";
 
 // This screen's layout file, added once (book/index.html is the PM's).
 export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261129n15");
+ensureCss("/assets/css/find.css?v=20261129n16");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -88,8 +88,8 @@ export function cardHtml(v, o = {}) {
   const photo = joined ? cardPhoto(v) : (foodPhoto(v) || cardPhoto(v));
   const ph = `<div class="ph">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="initial">${esc((v.name || "?").charAt(0))}</span>`}</div>`;
   if (!joined) {
-    // Not on Early Bird yet: never a deal, percent, fee or Book.
-    return `<a class="card fcard nj" href="${href}">${ph}<div class="row"><div class="name">${esc(v.name)}</div><span class="notyet">Not on Early Bird yet</span></div>
+    // Not joined: the same card as every place (owner, 29 Nov: "only one style"), just never a deal, percent, fee or Book.
+    return `<a class="card fcard" href="${href}">${ph}<div class="row"><div class="name">${esc(v.name)}</div></div>
       <div class="row sub"><div class="where">${where}</div></div></a>`;
   }
   const n = o.next ?? slotsOf(v)[0];
@@ -193,7 +193,7 @@ export async function viewHome(q) {
   </div>
   <section class="fdark"><div class="wrap"><h2>${esc(city.name)}</h2><details class="ftext" open><summary class="btn line sm"><span class="lo">Show less</span><span class="lm">Show more</span></summary>
     <div class="cols"><div><p>Restaurants in ${esc(city.name)} take a percent off the food at their quieter times. Book one of those times here, pick 1 to ${maxD} people, and pay a small booking fee to hold the table.</p>
-      <p>Early Bird is new, so the list grows as more places join. A place marked "Not on Early Bird yet" has no deal and can't be booked.</p></div>
+      <p>Early Bird is new, so the list grows as more places join. A place with no deal shown can't be booked yet; tap it and ask to hear when it adds an offer.</p></div>
       <div><p>When you arrive, check in yourself: scan the Venuu puck on your table, or tap Check in on your booking. The deal comes off the food on your bill. Drinks are full price.</p>
       <p>Plans change. Cancel within ${S.config.cancel_full_credit_minutes ?? 60} minutes of booking and the whole fee comes back as ${esc(CREDIT)}. Cancel before the day and ${S.config.cancel_before_day_percent ?? 50}% comes back. On the day, nothing does.</p></div></div>
     <a class="btn lg fgo" href="#/">Find a table</a></details></div></section>
@@ -321,9 +321,11 @@ function drawResults() {
     const ss = slotsOf(v), best = ss.slice().sort((a, b) => Math.abs(mins(a.time) - mins(H.time)) - Math.abs(mins(b.time) - mins(H.time)))[0];
     return cardHtml(v, { next: best });
   };
-  const count = lead ? "" : `<p class="count">Showing ${list.length}${H.more ? "+" : ""} place${list.length === 1 && !H.more ? "" : "s"} you can book${near}${notYet.length ? `, then ${notYet.length} not on Early Bird yet` : ""}</p>`;
+  const count = lead ? "" : list.length
+    ? `<p class="count">Showing ${list.length}${H.more ? "+" : ""} place${list.length === 1 && !H.more ? "" : "s"} you can book${near}</p>`
+    : notYet.length ? `<p class="count">No deals match right now${near}. Here are other places nearby.</p>` : "";
   box.innerHTML = `${lead}${count}${head}${list.length ? `<div class="cards fcards">${list.map(cardFor).join("")}</div>` : (lead ? "" : `<div class="fempty g11empty"><b>No places with a deal match.</b><p>Try another day, time or filter.</p></div>`)}
-    ${notYet.length ? `<div class="gsec"><h2 class="g11h">Not on Early Bird yet</h2><p class="g11p">These places have no deal here, so you can't book them yet.</p></div><div class="cards fcards">${notYet.map((v) => cardHtml(v)).join("")}</div>` : ""}`;
+    ${notYet.length ? `<div class="cards fcards${list.length ? " g11more" : ""}">${notYet.map((v) => cardHtml(v)).join("")}</div>` : ""}`;
   const ml = document.getElementById("maplist");
   if (ml) ml.innerHTML = H.rows.map((v) => miniHtml(v)).join("");
 }
@@ -332,7 +334,7 @@ const miniHtml = (v) => {
   const j = !isPreview(v), n = j ? slotsOf(v)[0] : null, ph = j ? cardPhoto(v) : (foodPhoto(v) || cardPhoto(v));
   return `<a class="mini${H.sel === v.id ? " sel" : ""}" data-id="${esc(v.id)}" href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
     <div><b>${esc(v.name)}</b><div class="small muted">${esc([v.area, j && v.rating != null ? `★ ${(v.rating * 2).toFixed(1)} (${v.review_count ?? 0})` : ""].filter(Boolean).join(" · "))}</div>
-    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% off food</span>` : ""}` : `<span class="notyet" style="margin-top:6px">Not on Early Bird yet</span>`}</div></a>`;
+    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% off food</span>` : ""}` : ""}</div></a>`;
 };
 
 /* Deals starting soon: places with a bookable time today that starts within the next hour (from availability) */
@@ -620,7 +622,7 @@ export async function drawMap() {
     const card = document.getElementById("selcard"); if (!card) return;
     const d = venueDisplay(v), j = !isPreview(d), n = j ? slotsOf(d)[0] : null, ph = j ? cardPhoto(d) : (foodPhoto(d) || cardPhoto(d));
     card.innerHTML = `<a class="card selcard" href="#/r/${esc(d.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" onerror="this.remove()">` : ""}</div>
-      <div><div class="row"><div class="name">${esc(d.name)}</div>${j && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% off food</span>` : `<span class="notyet">Not on Early Bird yet</span>`}</div>
+      <div><div class="row"><div class="name">${esc(d.name)}</div>${j && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% off food</span>` : ""}</div>
       <div class="where">${esc([d.area, (d.cuisines || [])[0]].filter(Boolean).join(" · "))}${j && d.rating != null ? ` · <span class="stars">${rate10(d.rating)} (${d.review_count ?? 0})</span>` : ""}</div>
       ${n ? `<div class="next">${dayWord(n.date, d.timezone)} ${tm(n.time)} · ${n.left} table${n.left === 1 ? "" : "s"} left</div>` : ""}
       <span class="btn sm selgo">${j ? "See times" : "See place"}</span></div><button class="selx" type="button" aria-label="Close" id="selx">${I_X}</button></a>`;

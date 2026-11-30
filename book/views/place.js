@@ -1,7 +1,7 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261129n15";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261129n15";
-import { loadLeaflet } from "./find.js?v=20261129n15";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261129n16";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261129n16";
+import { loadLeaflet } from "./find.js?v=20261129n16";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -59,7 +59,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261129n15";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261129n16";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -134,7 +134,7 @@ export async function viewVenue(slug, q) {
         <button type="button" class="pl-heart" id="pl-heart" aria-label="Save this place" aria-pressed="false">&#9825;</button>
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
       </div>
-      ${preview ? `<div class="v-offer nj"><span class="notyet">Not on Early Bird yet</span><div class="o-txt"><b>No deal and no booking here yet</b><span>We can tell you if it joins.</span></div>${notifyBtn(v).replace('class="pvlink"', 'class="btn"')}</div>
+      ${preview ? `<div class="v-offer"><div class="o-txt"><b>Tell me when they add an offer</b><span>No offer here yet.</span></div>${notifyBtn(v).replace('class="pvlink"', 'class="btn"')}</div>
         <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="#/">See places with a deal</a></div>`
       : joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div>`
       : `<div class="v-offer nj"><span class="notyet">No deal right now</span><div class="o-txt"><b>No early tables listed</b><span>Check back soon.</span></div></div>`}

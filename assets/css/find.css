@@ -420,3 +420,5 @@ body:has(.fpage),body:has(.home){background:var(--paper)}
 .frow input[type=search]::-webkit-search-cancel-button{display:none}
 .areaact .btn,.fpage .more .btn,.fpage .band .btn{width:auto;flex:none}
 .fpage .band .btn{align-self:center}
+
+.g11more{margin-top:var(--gap,24px)}

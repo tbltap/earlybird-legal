@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n32";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n32";
-import { loadLeaflet } from "./find.js?v=20261130n32";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n32";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n33";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n33";
+import { loadLeaflet } from "./find.js?v=20261130n33";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n33";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -18,6 +18,8 @@ export const foodShots = (v) => {
   return out;
 };
 // "Spicy Rigatoni · $24" (owner, 23 Nov 2026: "where is the name of the item and price?"); nothing when the dish is unknown.
+// A US phone number as people write it: +14247226845 -> (424) 722-6845 (place-page-align-01). Anything else as stored.
+export const phoneText = (p) => { const d = String(p || "").replace(/\D/g, ""); const n = d.length === 11 && d[0] === "1" ? d.slice(1) : d; return n.length === 10 ? `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` : String(p || ""); };
 export const dishCap = (f, cls) => (f && f.name ? `<span class="${cls}"><span>${esc(f.name)}</span>${f.price ? `<b>${m0(f.price)}</b>` : ""}</span>` : "");
 // List card for a restaurant with no deal (owner, 23 Nov 2026: "the place photos then items also as secondaries"): the
 // place's own photo first (the mosaic's best venue shot, as the app), then its dishes as a row of small photos with name
@@ -60,7 +62,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n32";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n33";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -87,6 +89,8 @@ export async function viewVenue(slug, q) {
   await loadCities().catch(() => {});
   const preview = isPreview(v), joined = !preview && !!deal && v.can_book !== false;
   const city = (S.cities || []).find((c) => c.name === v.city);
+  // "Deals near you" and the city crumb open the place's own city, not the last city browsed (place-page-align-01)
+  const cityHref = city?.slug ? `#/?city=${encodeURIComponent(city.slug)}` : "#/";
   const pct = joined ? deal.max_discount || deal.discount : 0;
   const meals = deal?.meals?.length ? deal.meals : ["dinner"];
   const maxD = partyMax(Math.min(deal?.max_diners || BOOKING_PARTY_MAX, S.config.max_party || BOOKING_PARTY_MAX));
@@ -103,7 +107,7 @@ export async function viewVenue(slug, q) {
   const $ = (s) => document.querySelector(s);
 
   const dishRow = (it, sec) => {
-    const reg = it.price_cents != null ? money(it.price_cents) : "";
+    const reg = it.price_cents > 0 ? money(it.price_cents) : "";   // no price (0 or none): nothing, never "$0.00" (place-page-align-01)
     const food = v.deal_menu ? !!it.on_deal : !DRINKS.test(sec.title || "");
     const dp = joined && food && it.price_cents > 0 ? money(Math.round((it.price_cents * (100 - pct)) / 100)) : null;
     return `<div class="pl-dish"><div><b>${esc(it.name)}</b>${joined && v.deal_menu && it.on_deal ? ' <span class="pl-tag">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div>
@@ -121,7 +125,7 @@ export async function viewVenue(slug, q) {
   <div class="back"><a href="#/" id="pl-back">&larr; Back</a></div>
   <div class="v-top">
     <div class="v-id">
-      <div class="pl-crumbs"><a href="#/">${esc(v.city || "Restaurants")}</a>${v.area ? ` / <a href="#/?${new URLSearchParams({ city: city?.slug || "", a: v.area })}">${esc(v.area)}</a>` : ""} / <b>${esc(v.name)}</b></div>
+      <div class="pl-crumbs"><a href="${cityHref}">${esc(v.city || "Restaurants")}</a>${v.area ? ` / <a href="#/?${new URLSearchParams({ city: city?.slug || "", a: v.area })}">${esc(v.area)}</a>` : ""} / <b>${esc(v.name)}</b></div>
       <h1>${esc(v.name)}</h1>
       <p class="addr">${[cuisine, v.area].filter(Boolean).map(esc).join(" · ")}${v.address ? `${cuisine || v.area ? "<br>" : ""}${esc(v.address)}` : ""}</p>
       ${openHours(v.hours).length ? `<p class="open"><span class="dot${todayRows.length ? "" : " off"}"></span>${todayRows.length ? `Open today ${esc(hoursTxt(todayRows))}` : "Closed today"}</p>` : ""}
@@ -136,7 +140,7 @@ export async function viewVenue(slug, q) {
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
       </div>
       ${preview ? `<div class="v-offer"><div class="o-txt"><b>Tell me when they add an offer</b><span>No offer here yet.</span></div>${notifyBtn(v).replace('class="pvlink"', 'class="btn"')}</div>
-        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="#/">See places with a deal</a></div>`
+        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="${cityHref}">See places with a deal</a></div>`
       : joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div>`
       : `<div class="v-offer nj"><span class="notyet">No deal right now</span><div class="o-txt"><b>No early tables listed</b><span>Check back soon.</span></div></div>`}
     </div>
@@ -159,7 +163,7 @@ export async function viewVenue(slug, q) {
     ${v.address ? `<div class="addr-row"><span>${ic("pin")} ${esc(v.address)}</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}">Get directions</a></div>` : ""}
     ${v.lat && v.lng ? `<div class="pl-map" id="pl-map"></div>` : ""}
     ${openHours(v.hours).length ? hoursCards() : ""}
-    ${v.phone || v.website || v.instagram ? `<dl class="pl-kv">${v.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(v.phone)}">${esc(v.phone)}</a></dd>` : ""}${v.website ? `<dt>Website</dt><dd><a href="${esc(v.website)}" target="_blank" rel="noopener">${esc(v.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd>` : ""}${v.instagram ? `<dt>Instagram</dt><dd>${esc(v.instagram)}</dd>` : ""}</dl>` : ""}
+    ${v.phone || v.website || v.instagram ? `<dl class="pl-kv">${v.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(v.phone)}">${esc(phoneText(v.phone))}</a></dd>` : ""}${v.website ? `<dt>Website</dt><dd><a href="${esc(v.website)}" target="_blank" rel="noopener">${esc(v.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd>` : ""}${v.instagram ? `<dt>Instagram</dt><dd>${esc(v.instagram)}</dd>` : ""}</dl>` : ""}
   </div></div>
   <section class="more-venues" id="pl-nearby" hidden></section>
 </div>
@@ -285,7 +289,7 @@ export async function viewVenue(slug, q) {
     } else if (nx) {
       el.innerHTML = `<div class="v-offer"><span class="notyet">No deal today</span><div class="o-txt"><b>No deal times today</b><span>The next day with a deal is ${esc(dayWord(nx.date))}.</span></div><button type="button" class="btn line" data-day="${nx.date}">See ${esc(dayWord(nx.date))}</button></div>
         <div class="v-more"><span>Next day with a deal: ${esc(dayWord(nx.date))}, ${pctOf(nx)}% off food</span><button type="button" class="btn line sm" data-to="pl-forecast">View times</button></div>`;
-    } else el.innerHTML = `<div class="v-offer"><span class="notyet">No deal times</span><div class="o-txt"><b>No deal times in the next ${days.length || 8} days</b><span>Try another meal or number of diners.</span></div></div>`;
+    } else el.innerHTML = `<div class="v-offer"><span class="notyet">No deal times</span><div class="o-txt"><b>No deal times in the next ${days.length || 8} days</b><span>Try another meal.</span></div></div>`;
     el.querySelectorAll("[data-to]").forEach((a) => (a.onclick = () => scrollTo(a.dataset.to)));
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => { F.di = Math.max(0, days.findIndex((d) => d.date === b.dataset.day)); F.sel = null; drawFc(); scrollTo("pl-forecast"); }));
   }
@@ -298,12 +302,13 @@ export async function viewVenue(slug, q) {
   }
   function drawFc() {
     const el = $("#pl-fc"); if (!el) return;
-    const ctrl = `<div class="pl-ctrl">${meals.length > 1 ? `<label>${ic("fork")}<select id="pl-meal" aria-label="Meal">${meals.map((m) => `<option value="${m}" ${m === F.meal ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label>` : ""}
-      <label>${ic("person")}<select id="pl-diners" aria-label="Diners">${Array.from({ length: maxD }, (_, i) => i + 1).map((n) => `<option value="${n}" ${n === F.diners ? "selected" : ""}>${n} ${n === 1 ? "diner" : "diners"}</option>`).join("")}</select></label></div>`;
-    const bind = () => { const m = $("#pl-meal"), n = $("#pl-diners"); if (m) m.onchange = () => { F.meal = m.value; fetchAvail(); }; if (n) n.onchange = () => { F.diners = +n.value; fetchAvail(); }; };
+    // No diners picker here (owner, 30 Nov 2026: "remove the diner number from the web and the app please in the best times to
+    // go thing"): the times and percents show for the default party; the party size is chosen at booking.
+    const ctrl = meals.length > 1 ? `<div class="pl-ctrl"><label>${ic("fork")}<select id="pl-meal" aria-label="Meal">${meals.map((m) => `<option value="${m}" ${m === F.meal ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></label></div>` : "";
+    const bind = () => { const m = $("#pl-meal"); if (m) m.onchange = () => { F.meal = m.value; fetchAvail(); }; };
     if (F.loading) { el.innerHTML = ctrl + '<p class="loading">Checking tables…</p>'; bind(); return; }
     const days = F.days || [];
-    if (!days.some((d) => freeOf(d).length)) { el.innerHTML = ctrl + `<div class="pnote"><b>No ${esc(F.meal)} tables in the next ${days.length || 8} days.</b> Try another meal or number of diners.</div>`; bind(); drawOffer(); drawBar(); return; }
+    if (!days.some((d) => freeOf(d).length)) { el.innerHTML = ctrl + `<div class="pnote"><b>No ${esc(F.meal)} tables in the next ${days.length || 8} days.</b> Try another meal.</div>`; bind(); drawOffer(); drawBar(); return; }
     const day = days[F.di], all = slotsOf(day), fr = freeOf(day), sel = selSlot(), top = Math.max(1, ...fr.map((s) => s.discount)), nx = nextDay();
     el.innerHTML = ctrl + (fr.length
       ? `<div class="bars">${all.map((s) => s.left > 0 ? `<button type="button" class="${sel && sel.time === s.time ? "on" : ""}" data-t="${s.time}" style="height:${Math.max(14, Math.round((s.discount / top) * 100))}%" title="${esc(time12(s.time))}: ${s.discount}%" aria-label="${esc(time12(s.time))}, ${s.discount}% off food"></button>` : `<button type="button" class="none" disabled style="height:16%" title="${esc(time12(s.time))}: full" aria-label="${esc(time12(s.time))}, full"></button>`).join("")}</div>

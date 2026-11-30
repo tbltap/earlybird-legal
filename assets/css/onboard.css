@@ -204,3 +204,12 @@ a.ls-rrow:hover,button.ls-rrow:not([disabled]):hover{border-color:var(--ink)}
 /* selfserve-docs-01: the AI-check tick and the privacy line under the document upload */
 .ob-docai{margin:14px 0 6px}.ob-docai span{font-size:14px;line-height:1.42}
 .ob-docprivacy{margin:0 0 8px}
+
+/* claim step 3, compact (owner 30 Nov: streamline) */
+.ls-stepline{flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--muted)}
+.ob-claimname{margin:4px 0 2px;font-size:15px;font-weight:600;color:var(--muted)}
+.ob-sec h2,.ob-body>h1:first-of-type{margin-top:6px}
+.ob-sec h1{font-size:28px;line-height:1.15;margin:6px 0 8px}
+.ob-docai-off{margin:-4px 0 10px 30px}
+.ob-offer{display:grid;gap:10px;justify-items:start}
+.ob-offer-q p{margin:0 0 8px}

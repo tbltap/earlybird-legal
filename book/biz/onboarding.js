@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261130n54";
-import { showRaw } from "../app.js?v=20261130n54";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261130n55";
+import { showRaw } from "../app.js?v=20261130n55";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261130n54"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261130n55"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -32,7 +32,7 @@ const setStep = (n) => {
   const s = document.getElementById("ob-step"); if (s) s.textContent = `Step ${n} · ${STEPS[n - 1]}`;
 };
 // The slide-in panel over a dimmed restaurants page.
-function panel(body, { step = 0, backHref = "", label = "List your restaurant" } = {}) {
+function panel(body, { step = 0, backHref = "", label = "List your restaurant", compact = "" } = {}) {
   ensureCss();
   showRaw(`${topBar()}<main class="ob ls-scene">
     <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Fill your quiet tables.</p>
@@ -40,8 +40,8 @@ function panel(body, { step = 0, backHref = "", label = "List your restaurant" }
       <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
     <div class="ls-dim"></div>
     <section class="ls-panel" aria-label="${esc(label)}">
-      <div class="ls-bar">${backHref ? `<a class="ls-back" href="${backHref}">← Back</a>` : "<span></span>"}<a class="ls-x" href="/restaurants/" aria-label="Close">✕</a></div>
-      ${step ? progressHtml(step) : ""}
+      <div class="ls-bar">${backHref ? `<a class="ls-back" href="${backHref}">← Back</a>` : "<span></span>"}${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}<a class="ls-x" href="/restaurants/" aria-label="Close">✕</a></div>
+      ${step && !compact ? progressHtml(step) : ""}
       <div class="ob-body">${body.includes("<h2") ? body.replace("<h2", "<h1").replace(/<\/h2>/, "</h1>") : `<h1 class="ob-sr">${esc(label)}</h1>${body}`}</div>
       <p class="ls-foot small muted"><a class="link" href="/restaurants/contact/">Rather talk to us?</a></p>
     </section></main>${foot}`);
@@ -253,7 +253,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261130n54")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261130n55")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -326,9 +326,13 @@ export function setupAcknowledgements(pre) {
 /* ───────────────────────────── proof: ownership documents ───────────────────────────── */
 export const DOC_KINDS = "a business license or business tax registration, a state LLC or corporation filing, an IRS EIN letter, a seller's or health permit, a liquor license, or a utility bill or lease in the business name at the restaurant's address";
 // H13: a document the automatic check couldn't decide (unclear) or couldn't reach (no verdict) waits for a person. Say so, with the time.
-const BY_HAND = "A person at Early Bird checks it within one working day.";
+// owner 30 Nov (via eb-copy): a person check can take up to a week; AI is the fast way
+const BY_HAND = "A person will check it. This can take up to a week.";
 // selfserve-docs-01 (owner yes): the AI reads a document only after this named tick (off by default). Words as the app (eb-copy).
-const DOC_AI_VERSION = "2026-12-01.doc-ai-v1";
+const DOC_AI_VERSION = "2026-12-01.doc-ai-v4";   // eb-copy: the words below; the server accepts a list of versions (v1, v3, v4)
+// The consent words, shown on the tick and again before "Check it with AI" after an unticked upload. Change both with the version.
+const DOC_AI_TEXT = "Check it now with AI and you can be live in minutes. We send the photo to Anthropic to match the name and address.";
+let aiOffer = null;   // the document just added without the tick: offer the AI check under the list once
 const docName = (c) => c?.venue_name || "your restaurant";
 export function docsHtml(c) {
   ensureCss();
@@ -337,31 +341,47 @@ export function docsHtml(c) {
     const ok = d.verdict === "accepted" && d.match?.overall === "match";
     return `<div class="ls-file ob-doc ${ok ? "done" : ""}"><span class="ls-tick ${ok ? "" : "wait"}" aria-hidden="true">${ok ? "✓" : d.verdict === "accepted" ? "✓" : "…"}</span>
     <div class="ls-fname"><span class="ls-st ${ok ? "live" : d.verdict === "rejected" ? "bad" : "check"}">${d.verdict === "accepted" ? (d.match?.overall === "match" ? "Checks out" : "Received") : d.verdict === "rejected" ? "Didn't work" : "A person will check it"}</span><b>${esc(d.kind ? d.kind.charAt(0).toUpperCase() + d.kind.slice(1) : "Document")}</b><span class="small muted">${esc(d.message || "")}</span>
-    ${d.verdict !== "accepted" && d.verdict !== "rejected" ? `<span class="small muted">${esc(BY_HAND)}</span>` : ""}
+    ${d.verdict !== "accepted" && d.verdict !== "rejected" && !/check|person/i.test(d.message || "") ? `<span class="small muted">${esc(BY_HAND)}</span>` : ""}
     ${d.verdict === "accepted" && d.match?.missing?.length ? `<span class="small muted">This one doesn't show your ${esc(d.match.missing.join(" or ").replace("business ", ""))}. Add another that does if you have one.</span>` : ""}</div></div>`;
   };
   return `${docs.length ? docs.map(row).join("") : ""}
-    ${c.status === "pending" && docs.length < 4 ? `<label class="ls-drop ob-upload">${ic("share")}<b>${docs.length ? "Add another document" : "Add a photo of your document"}</b><input type="file" id="doc-file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
-      <span class="small muted">Take a clear photo of the whole page, flat and in good light. It should show the restaurant's name and address.</span></label>
-      <label class="check ob-docai" for="doc-ai"><input type="checkbox" id="doc-ai" name="doc-ai" aria-labelledby="doc-ai-l"><span id="doc-ai-l">Check it now with AI. We send this photo to Anthropic, an AI company. It reads the business name and address and checks them against ${esc(docName(c))}, so we can verify you faster. Leave this off and a person at Early Bird checks it within one working day.</span></label>
-      <p class="small muted ob-docprivacy">Only Early Bird staff see your document. If you tick the box, Anthropic's AI also reads it. We delete it 30 days after we decide.</p>` : ""}
-    <div id="doc-msg"></div>`;
+    ${c.status === "pending" && docs.length < 4 ? `<label class="ls-drop ob-upload">${ic("share")}<b>${docs.length ? "Add another photo" : "Add a photo"}</b><input type="file" id="doc-file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+      <span class="small muted">Whole page, clear, with name and address.</span></label>
+      <label class="check ob-docai" for="doc-ai"><input type="checkbox" id="doc-ai" name="doc-ai" aria-labelledby="doc-ai-l"><span id="doc-ai-l">${esc(DOC_AI_TEXT)}</span></label>
+      <p class="small muted ob-docai-off">Leave this off and a person checks it. That can take up to a week, and you can't go live until it's done.</p>
+      <p class="small muted ob-docprivacy">Only Early Bird staff see it, and Anthropic's AI if you tick the box. We delete it 30 days after we decide.</p>` : ""}
+    <div id="doc-msg">${aiOffer && docs.some((d) => d.id === aiOffer && !d.verdict) ? offerHtml() : ""}</div>`;
 }
+const offerHtml = () => `<div class="msg ok ob-offer" role="status">Added. A person will check it. This can take up to a week. Want it faster?
+  <div class="ob-offer-q" id="doc-offer-q" hidden><p class="small">${esc(DOC_AI_TEXT)}</p><button class="btn sm navy" type="button" id="doc-offer-go">Check it now</button></div>
+  <button class="btn sm line" type="button" id="doc-offer">Check it with AI</button></div>`;
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
-  if (!inp) return;
-  inp.onchange = async () => {
+  if (!msg) return;
+  if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
-    const ai = !!document.getElementById("doc-ai")?.checked, name = docName(c);   // read before anything redraws
-    const HAND = "A person at Early Bird will check it within one working day.";
+    const ai = !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
     msg.innerHTML = note(ai ? "Uploading and checking your document… this takes a few seconds." : "Uploading your document…", "info");
     try {
       const { blob } = await prepareImage(file);
       const path = `${uid()}/${c.id}/${fname()}`;
       await upload("claim-docs", path, blob);
       const d = await rpc("add_claim_document", { p_claim: c.id, p_path: path });
-      // Not ticked: no AI. The document waits for a person; claim-doc-check is not called.
-      if (!ai) { msg.innerHTML = note("Added. A person at Early Bird checks it within one working day.", "ok"); setTimeout(after, 3000); inp.value = ""; return; }
+      // Not ticked: no AI. The document waits for a person; the list redraws with an offer to check it with AI instead.
+      if (!ai) { aiOffer = d.id; inp.value = ""; after(); return; }
+      await aiCheck(d.id);
+    } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); }
+    inp.value = "";
+  };
+  // "Want it faster?": the consent words first, then the same check as the tick (the consent is recorded on "Check it now")
+  const offer = document.getElementById("doc-offer");
+  if (offer) offer.onclick = () => { document.getElementById("doc-offer-q").hidden = false; offer.hidden = true; document.getElementById("doc-offer-go").focus(); };
+  const go = document.getElementById("doc-offer-go");
+  if (go) go.onclick = async () => { const id = aiOffer; aiOffer = null; go.disabled = true; try { await aiCheck(id); } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); } };
+  async function aiCheck(docId) {
+    const name = docName(c), HAND = BY_HAND;
+    msg.innerHTML = note("Checking your document… this takes a few seconds.", "info");
+    const d = { id: docId };
       // Ticked: record the consent for this document (versioned), then ask for the check. Any failure: a person checks it.
       let r = null;
       try {
@@ -376,37 +396,30 @@ export function wireDocUpload(c, after) {
       // H4-3: an "unclear" with no real match answer means nothing was read (AI off, no key, read failed): don't blame the photo
       if (!r || !r.verdict || (r.verdict === "unclear" && (!r.match?.overall || r.match.overall === "unknown"))) text = `We couldn't check it right now. ${HAND}`;
       else if (r.claim_status === "approved") { text = `You're verified. The name and address match ${name}.`; kind = "ok"; wait = 1500; }
-      else if (r.verdict === "accepted" && r.match?.overall === "match") { text = `The name and address match ${name}. A person at Early Bird will confirm it within one working day.`; kind = "ok"; }
+      else if (r.verdict === "accepted" && r.match?.overall === "match") { text = `The name and address match ${name}. A person will confirm it soon.`; kind = "ok"; }
       else if (r.verdict === "accepted" && r.match?.overall === "mismatch") text = `The name or address doesn't match ${name}. ${HAND} You can also add another document.`;
       else if (r.verdict === "rejected") { text = r.message || `That doesn't look like a license, permit or bill. Add one that shows ${name}'s name and address.`; kind = "err"; }
-      else if (r.verdict === "unclear") text = `We couldn't read it clearly. Try a clearer photo, or a person at Early Bird will check it within one working day.`;
-      else text = "Added. A person at Early Bird checks it within one working day.";   // accepted, but no clear match answer
+      else if (r.verdict === "unclear") text = `We couldn't read it clearly. Try a clearer photo, or ${BY_HAND.charAt(0).toLowerCase() + BY_HAND.slice(1)}`;
+      else text = `Added. ${BY_HAND}`;   // accepted, but no clear match answer
       msg.innerHTML = note(text, kind);
       setTimeout(after, wait);
-    } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); }
-    inp.value = "";
-  };
+  }
 }
-// Where a claim stands, as the mock-up's status line. Only the claim's own facts: it was sent, the document check, then setup.
-const claimStatus = (c) => {
-  const docs = c.documents || [], rejected = c.status === "rejected";
-  const s = [["Claim sent", "done"], [rejected ? "Not approved" : docs.length ? "Checking your document" : "Waiting for your document", rejected ? "bad" : "on"], ["Set up your listing", ""]];
-  return `<div class="status ob-status" aria-label="Where your claim is">${s.map(([l, k], i) => `${i ? '<span class="ob-arrow" aria-hidden="true">→</span>' : ""}<span class="${k}">${esc(l)}</span>`).join("")}</div>`;
-};
 export async function viewClaim(id) {
   setTitle("Your claim");
-  panel(`<p class="loading">Loading…</p>`, { step: 3, backHref: "#/biz", label: "Your claim" });
+  panel(`<p class="loading">Loading…</p>`, { step: 3, backHref: "#/biz", label: "Your claim", compact: "Step 3 of 3" });
   const c = (await myClaims()).find((x) => x.id === id);
-  if (!c) return panel(note("This claim is no longer open."), { step: 3, backHref: "#/biz", label: "Your claim" });
+  if (!c) return panel(note("This claim is no longer open."), { step: 3, backHref: "#/biz", label: "Your claim", compact: "Step 3 of 3" });
   if (c.venue_id && (c.status === "approved" || c.is_new_venue)) return navigate(`#/biz/v/${c.venue_id}`);
-  const head = `<h2>${esc(c.venue_name || "Your restaurant")}</h2><p class="ls-sub muted">${esc(c.venue_address || "")}</p>`;
-  if (c.status === "rejected") return panel(`${head}${claimStatus(c)}${note(c.decision_note || "Early Bird couldn't confirm that you run this restaurant. Contact support if you think this is wrong.")}`, { step: 3, backHref: "#/biz", label: "Your claim" });
-  panel(`${head}${claimStatus(c)}
-    <section class="ob-sec"><h3>Show that you run it</h3>
-      <p class="small">Add a photo of ${DOC_KINDS}.</p>${docsHtml(c)}</section>
+  // owner 30 Nov ("simplify … stream line this"): one bar line, the name small, no address or status row
+  const head = `<p class="ob-claimname">${esc(c.venue_name || "Your restaurant")}</p>`, opts = { step: 3, backHref: "#/biz", label: "Your claim", compact: "Step 3 of 3" };
+  if (c.status === "rejected") return panel(`${head}${note(c.decision_note || "Early Bird couldn't confirm that you run this restaurant. Contact support if you think this is wrong.")}`, opts);
+  panel(`${head}
+    <section class="ob-sec"><h2>Show that you run it</h2>
+      <p class="small">Add a photo of a license, permit, tax filing, or a bill or lease with the restaurant's name and address.</p>${docsHtml(c)}</section>
     ${c.is_new_venue ? `<div class="ls-note"><p class="eyebrow">Next</p><p class="small">Early Bird is adding ${esc(c.venue_name)} to the map. You can set up your tables, photos and menu as soon as that's done; we'll text you.</p></div>`
-      : `<div class="ls-note"><p class="eyebrow">Next</p><p class="small">Once your document checks out you can set up everything else. Usually that's within a minute; if we need to look ourselves, it's within a working day.</p></div>`}
-    <p class="center small ob-withdraw"><button class="linkbtn link" type="button" id="wd">Withdraw this claim</button></p>`, { step: 3, backHref: "#/biz", label: "Your claim" });
+      : ""}
+    <p class="center small ob-withdraw"><button class="linkbtn link" type="button" id="wd">Withdraw this claim</button></p>`, opts);
   wireDocUpload(c, () => viewClaim(id));
   document.getElementById("wd").onclick = async () => {
     if (!confirmInline("wd", "Tap again to withdraw")) return;

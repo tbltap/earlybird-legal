@@ -49,6 +49,30 @@ main{flex:1;padding-bottom:120px}
 body.desk main>.owner-shell{max-width:980px;padding-top:28px;padding-bottom:28px}
 body.desk .owner-shell>.legal{display:flex!important}
 body.owner-flow main{padding-bottom:0}
+/* Restaurant sign-in / create account (owner, 30 Nov 2026: "like the reset password screen, in our colours"): the site's
+   header lockup on the left (bird + "Early Bird", as on the restaurant pages), then a calm title and one card with
+   full-width fields and button. Only the sign-in screens add .ac-owner (account.js frame);
+   the guided deal setup adds .ds-owner (dealsetup.js) for the same header. */
+.owner-shell.ac-owner,.owner-shell.ds-owner{padding-top:env(safe-area-inset-top)}
+.ac-owner>.owner-brand,.ds-owner>.owner-brand{align-self:stretch;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;height:64px;margin:0 0 30px;padding:0;border-bottom:1px solid var(--line);font-family:inherit;font-weight:600;font-size:21px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.ac-owner>.owner-brand img,.ds-owner>.owner-brand img{width:34px;height:auto}
+.ac-owner .owner-content{max-width:440px;margin:0 auto}
+.ac-owner .owner-content h1{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0}
+.ac-owner .ac-lead{margin:10px 0 22px;font-size:16px;line-height:1.5;color:var(--muted)}
+.ac-owner .ac-msg{margin:0 0 14px}
+.ac-owner .ac-form{padding:24px 20px 22px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 1px 2px rgba(28,26,23,.04),0 10px 28px rgba(28,26,23,.06)}
+.ac-owner .ac-form .field{margin:0 0 16px}
+.ac-owner .ac-form .field span{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+.ac-owner .ac-form .field input{margin:0;width:100%;border-radius:12px}
+.ac-owner .ac-form .btn.lg,.ac-owner .ac-pk .btn{display:flex;align-items:center;justify-content:center;width:100%;margin:4px 0 0;padding:15px 20px;border-radius:12px;font-size:17px;line-height:1.2}
+.ac-owner .ac-form .btnrow{display:flex;gap:10px;margin-top:12px}
+.ac-owner .ac-form .btnrow .btn{flex:1;width:auto;margin:0;border-radius:12px;padding:12px 10px;font-size:15px}
+.ac-owner .ac-form .fine{text-align:left}
+.ac-owner .ac-pk{margin:0 0 14px}
+.ac-owner .ac-pk .btn{margin:0}
+.ac-owner .ac-note{margin:20px 0 0;text-align:center;font-size:15px;line-height:1.6;color:var(--muted)}
+.ac-owner .ac-note .linklike{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+body.desk main>.owner-shell.ac-owner,body.desk main>.owner-shell.ds-owner{padding-top:0}
 .btn{display:block;width:100%;background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;padding:16px 20px;font:600 19px/1.2 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
 .btn:hover{filter:brightness(.96)}
 .btn.navy{background:var(--slot);color:#fff}

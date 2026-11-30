@@ -1,10 +1,16 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261130n54";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261130n54";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261130n54";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261130n55";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261130n55";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261130n55";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
-const bkPage = (inner) => { ensureCss(); showRaw(`<div class="bk-page">${inner}</div>`); };
+// Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
+const bkPage = (inner) => {
+  ensureCss();
+  if (!Auth.session()) return showRaw(`<div class="bk-page">${inner}</div>`);
+  showRaw(`<div class="ac-page">${acNav("bookings")}<div class="ac-main"><div class="bk-page">${inner}</div></div></div>`);
+  bindAcNav();
+};
 const photoHtml = (v) => { const img = cardPhoto(v); return img ? `<div class="ph"><img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ""; };
 const partyTxt = (n) => `${n} ${n === 1 ? "person" : "people"}`;
 const dayTxt = (b) => `${fmtDate(b.date, { weekday: "short", day: "numeric", month: "short" })} · ${time12(b.time)} · ${partyTxt(b.diners)}`;

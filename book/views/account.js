@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n54";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n54";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n54";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n55";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n55";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n55";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -138,7 +138,7 @@ export async function viewInvite(raw) {
   }
   store.set(IKEY, p.code || code);
   const head = `<div class="gate"><div class="invite-bird">${ic("bird")}</div><h1 class="display">${esc(p.from_name || "A friend")} invited you</h1>
-    <p class="invite-msg">${esc(p.message || (p.friend_fee_cap_cents ? `Your first booking fee is on us (up to ${money(p.friend_fee_cap_cents)})` : "Your first booking fee is on us"))}</p>
+    <p class="invite-msg">${esc(p.message || (p.friend_fee_cap_cents ? `Get ${dollars(p.friend_fee_cap_cents)} off your first booking fee. Book within 3 days.` : "Get your first booking fee covered. Book within 3 days."))}</p>
     <p class="muted">Book an early table and get 50% off your bill.</p></div>`;
   if (Auth.session()) {
     plainPage(`${head}<p class="loading center">Adding it to your account…</p>`);
@@ -199,12 +199,12 @@ export async function viewSignIn(q) {
   let tick = null;
   view.cleanup = () => clearInterval(tick);
   const booking = next.startsWith("#/book?");   // the last step of a booking: the table is already held
-  const head = () => `${booking ? '<p class="eyebrow">Last step</p>' : ""}<h1>${ownerSetup ? ownerTitle : booking ? "Sign in to book" : toLinked ? "Sign in to book your table" : "Sign in or sign up"}</h1>
+  const head = () => `${booking ? '<p class="eyebrow">Last step</p>' : ""}<h1>${ownerSetup ? (st.mode === "up" && !billingLink ? "Create your restaurant account" : ownerCreate && st.mode === "in" ? "Sign in to manage your restaurant" : ownerTitle) : booking ? "Sign in to book" : toLinked ? "Sign in to book your table" : "Sign in or sign up"}</h1>
     <p class="muted ac-lead">${booking ? "Your table is held. " : ""}${ownerSetup && st.method === "phone" ? "Enter your mobile number. We'll text a code, no password needed." : st.method === "phone" ? "We'll text you a code. New here? An account is made for you. One account for your bookings, credit and Venuu rewards." : st.mode === "in" ? "Use the email and password you use in the Early Bird app." : "Create a free account. It works in the Early Bird app too."}</p>${booking ? `<p class="small" style="margin:8px 0 0"><a class="link" href="${esc(next)}">‹ Back to your booking</a></p>` : ""}`;
   const legal = `<p class="fine" style="margin:12px 0 0">By continuing you accept the <a href="../terms.html" target="_blank" rel="noopener">Terms</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
   // phone sign-in only (Twilio toll-free verification, 23 Nov 2026): the SMS consent line (owner: minimum wording, 23 Nov)
   const legalSms = `<p class="fine" style="margin:12px 0 0">Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
-  const frame = (inner) => { if (ownerSetup) return showPage(inner); ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
+  const frame = (inner) => { if (ownerSetup) return showPage(inner, { size: "ac-owner" }); ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
   const msgHtml = (m, k) => (m ? `<div class="notice ${(k || "err") === "err" ? "gold" : ""} ac-msg" role="alert">${esc(m)}</div>` : "");
   // "Sign in with Face ID" (account-safe-01): only where this device can do it and the switch is on
   const pkOk = await canUsePasskeys(), pkWord = passkeyWord();
@@ -341,16 +341,28 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n54"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n55"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
-let who = "";
+// The name in the menu header belongs to one signed-in user: kept with that user's id, shown only while the same user is
+// signed in (web-n55-01: after a sign-out and another sign-in in the same tab, My bookings showed the last person's email).
+// Whole dollars without ".00" in the invite words (web-n55-01: "$10 off", "$5 of Early Bird credit").
+const dollars = (c) => (Number(c) % 100 === 0 ? `$${Number(c) / 100}` : money(c));
+let who = "", whoUid = "";
+const uidNow = () => Auth.session()?.user?.id || "";
+const setWho = (v) => { who = v; whoUid = uidNow(); };
+const whoNow = () => { const u = Auth.session()?.user; if (!u) return ""; return (u.id === whoUid && who) || u.email || prettyPhone(u.phone || "") || ""; };
 // The account screens: the side menu + one column (the mock-ups' layout).
+// Owner, 30 Nov 2026: "when u click to bookings u cant get back to the profile stuf easily". The same account menu is on
+// every signed-in account screen (My bookings, a booking, AI bookings, change email, delete too), so Profile is one tap away.
+export const acNav = (on) => `<nav class="ac-nav" aria-label="Your account"><p class="eyebrow">${esc(whoNow() || "Your account")}</p>${NAV.map(([k, h, l]) => `<a href="${h}"${k === on ? ' class="on" aria-current="page"' : ""}>${esc(l)}</a>`).join("")}<a class="ac-out" href="#" id="ac-out">Sign out</a></nav>`;
+export const bindAcNav = () => { const out = document.getElementById("ac-out"); if (out) out.onclick = async (e) => { e.preventDefault(); setWho(""); whoUid = ""; await Auth.signOut(); navigate("#/"); }; };
 const acPage = (on, inner, one = false) => {
   ensureCss();
-  showRaw(`<div class="ac-page${one ? " ac-one" : ""}">${one ? "" : `<nav class="ac-nav" aria-label="Your account"><p class="eyebrow">${esc(who || "Your account")}</p>${NAV.map(([k, h, l]) => `<a href="${h}"${k === on ? ' class="on" aria-current="page"' : ""}>${esc(l)}</a>`).join("")}<a class="ac-out" href="#" id="ac-out">Sign out</a></nav>`}<div class="ac-main">${inner}</div></div>`);
-  const out = document.getElementById("ac-out"); if (out) out.onclick = async (e) => { e.preventDefault(); await Auth.signOut(); navigate("#/"); };
+  const nav = !one || Auth.session();   // a one-column screen still gets the menu while signed in (not after "account deleted")
+  showRaw(`<div class="ac-page${nav ? "" : " ac-one"}">${nav ? acNav(on) : ""}<div class="ac-main">${inner}</div></div>`);
+  bindAcNav();
 };
 const note = (m, k = "err") => `<div class="notice ${k === "err" ? "gold" : ""} ac-msg" role="alert">${esc(m)}</div>`;
 const fmtDay = (iso) => { try { return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }); } catch { return ""; } };
@@ -404,7 +416,7 @@ export async function viewAccount() {
   const [p, cr, au, ps] = await Promise.all([rpc("profile"), rpc("my_credit", { p_device: deviceId }).catch(() => null), Auth.user(), rpc("my_passes", { p_device: deviceId }).catch(() => null)]);
   const passes = (ps?.passes || []).filter((x) => x.status === "available");
   const email = au?.email || "", phone = au?.phone || "", pendingEmail = au?.new_email || "";
-  who = [p.first_name, p.last_name].filter(Boolean).join(" ") || email || prettyPhone(phone) || "";
+  setWho([p.first_name, p.last_name].filter(Boolean).join(" ") || email || prettyPhone(phone) || "");
   const passCard = passes.length ? `<section class="ac-sec"><h2>Free booking fees</h2><div class="ac-list">${passes.map((x) => `<div><div class="ac-rowtop"><b>${esc(x.title)}</b><b>Up to ${money(x.cap_cents)}</b></div>${x.expires_at ? `<span class="muted small">Use by ${esc(fmtStamp(x.expires_at))}</span>` : ""}</div>`).join("")}</div>
     <p class="fine" style="margin-top:8px">Taken off your next booking fee automatically, before any credit.</p></section>` : "";
   const codeCard = `<section class="ac-sec"><h2>Have a code?</h2><div class="panel ac-form"><form id="codef" novalidate><label class="field"><span>Code or invite link</span><input id="code-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code or invite link"></label><button class="btn sm" type="submit">Apply</button></form><div id="code-msg"></div></div></section>`;
@@ -502,7 +514,7 @@ export async function viewAccount() {
 export async function viewAccountSub(name, q = {}) {
   const au = await Auth.user().catch(() => null);
   const p = await rpc("profile").catch(() => ({}));
-  who = [p.first_name, p.last_name].filter(Boolean).join(" ") || au?.email || prettyPhone(au?.phone || "") || "";
+  setWho([p.first_name, p.last_name].filter(Boolean).join(" ") || au?.email || prettyPhone(au?.phone || "") || "");
   const fn = { saved: viewSaved, rewards: viewRewards, credit: viewCreditHistory, invite: viewInviteFriends, notifications: viewNotifications, email: window.EB_FEATURES?.emailChange ? viewChangeEmail : null, delete: viewDeleteAccount }[name];
   if (!fn) return acPage("", `<h1>Page not found</h1><p class="ac-lead muted">That page isn't here. <a class="link" href="#/account">Back to your profile</a></p>`);
   return fn(q, { au, p });
@@ -536,7 +548,7 @@ async function viewSaved() {
 async function viewRewards() {
   setTitle("Venuu rewards");
   const [c, places, pays] = await Promise.all([rpc("my_venuu_cash", {}), rpc("my_venuu_cash_places").catch(() => []), rpc("my_venuu_cash_payments", { p_limit: 20 }).catch(() => null)]);
-  const name = who ? who.toUpperCase() : "";
+  const name = whoNow() ? whoNow().toUpperCase() : "";
   const earning = (c.rate_bps || 0) > 0;
   const rate = earning ? `${(c.rate_bps / 100).toString().replace(/\.0+$/, "")}% back on food and drink${c.max_per_receipt_cents ? `, up to ${money(c.max_per_receipt_cents)} a receipt` : ""}.` : "";
   const lines = (c.activity || []).slice(0, 10);
@@ -570,8 +582,8 @@ async function viewInviteFriends() {
   const r = await rpc("my_referrals", { p_device: deviceId });
   if (!r?.enabled) return acPage("invite", `<h1>Invite friends</h1><p class="muted ac-lead">Invites are off right now.</p>`);
   const link = r.link || "", fee = r.friend_fee_cap_cents, ref = r.referrer_cents;
-  acPage("invite", `<h1>Invite friends</h1><div class="panel ac-form ac-gap"><h3>Your friend's first booking fee is free${fee ? ` (up to ${money(fee)})` : ""}, and you get ${ref ? money(ref) + " " : ""}${r.referrer_kind === "credit" ? esc(CREDIT) : "a reward"}.</h3>
-    <p class="muted">Share your link. When your friend books for the first time, their fee is free and your reward lands in your account.</p>
+  acPage("invite", `<h1>Invite friends</h1><div class="panel ac-form ac-gap"><h3>Your friend gets ${fee ? dollars(fee) + " " : ""}off their first booking fee, and you get ${ref ? dollars(ref) + " of " : ""}${r.referrer_kind === "credit" ? esc(CREDIT) : "a reward"}.</h3>
+    <p class="muted">Share your link. Your friend uses their credit within 3 days. You get your reward when they book in their first 3 days. It's taken back if that booking is cancelled, refunded or a no-show.</p>
     <label class="field"><span>Your invite link</span><input id="inv-link" readonly value="${esc(link)}"></label>
     <div class="btnrow ac-gap"><button class="btn" id="inv-copy" type="button">Copy my invite link</button>${navigator.share ? '<button class="btn line" id="inv-share" type="button">Share</button>' : ""}</div></div>
     ${r.earned_cents ? `<p class="ac-gap">You've earned <b>${money(r.earned_cents)}</b> from ${r.counts?.paid || 0} friend${(r.counts?.paid || 0) === 1 ? "" : "s"}.</p>` : ""}
@@ -706,7 +718,7 @@ export async function viewAiBookings() {
 
   function draw() {
     const s = A.st, on = !!s.enabled;
-    showPage(`<p style="margin:10px 0 0"><a href="#/account">‹ Profile</a></p>
+    acPage("", `<p style="margin:10px 0 0"><a href="#/account">‹ Profile</a></p>
       <h1 class="display" style="margin:8px 0 6px">AI bookings</h1>
       <p class="muted" style="margin:0 0 16px">Let AI assistants book for you. When you ask Claude or ChatGPT for a table, they can book it and pay the booking fee with this card. They never see your card number. Off by default.</p>
       ${A.msg ? `<div class="msg err" role="alert">${esc(A.msg)}</div>` : ""}

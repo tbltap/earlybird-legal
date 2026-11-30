@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261130n54";
-import { rate10 } from "../core.js?v=20261130n54";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n54";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261130n55";
+import { rate10 } from "../core.js?v=20261130n55";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n55";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -244,10 +244,12 @@ async function viewCodes(vid, q) {
       { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}
     <section class="pt-card"><h3>Order pucks and stickers</h3>
       ${prices ? `<form id="so" novalidate>
+        ${prodPhoto("/img/puck-pair.jpg", "/img/product-family.jpg", "A black and a white table puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each. Guests scan or tap them to see your menu, join your rewards and check in.</p>
         <label class="field"><span>Sticker rolls</span><input id="so-r" type="number" min="0" max="30" value="0" inputmode="numeric"><small class="hint">${num(prices.stickers_per_sheet)} clear QR stickers a roll, for your menus. ${usd(prices.sticker_sheet_cents)} a roll.</small></label>
+        ${stickerPicker(prices)}
         <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea><small class="hint">${prices.ship_la_cents === 0 ? "Shipping is free in Los Angeles County" : `Shipping is ${usd(prices.ship_la_cents)} in Los Angeles County`}, ${usd(prices.ship_other_cents)} anywhere else.</small></label>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
         <div id="so-q">${kv("Items", "–")}${kv("Shipping", "Add your ZIP")}${kv("<b>Total</b>", "–")}</div>
@@ -256,7 +258,7 @@ async function viewCodes(vid, q) {
         <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea></label>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
         <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>`}
-      ${orders.map((o) => kv(`${[o.black_pucks ? pl(o.black_pucks, "black puck") : "", o.white_pucks ? pl(o.white_pucks, "white puck") : "", !o.black_pucks && !o.white_pucks && o.pucks ? pl(o.pucks, "puck") : "", o.sheets ? pl(o.sheets, "sticker roll") : o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}${o.total_cents != null ? ` · ${usd(o.total_cents)}` : ""}`,
+      ${orders.map((o) => kv(`${[o.black_pucks ? pl(o.black_pucks, "black puck") : "", o.white_pucks ? pl(o.white_pucks, "white puck") : "", !o.black_pucks && !o.white_pucks && o.pucks ? pl(o.pucks, "puck") : "", o.sheets ? pl(o.sheets, "sticker roll") + (o.sticker_color === "white" ? ", white print" : "") : o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}${o.total_cents != null ? ` · ${usd(o.total_cents)}` : ""}`,
         o.status === "awaiting_payment" ? `<button class="btn sm navy so-pay" type="button" data-id="${esc(o.id)}">Pay</button>` : esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
       <p class="small muted">${prices ? "You pay by card on Stripe's page. Early Bird posts your order and marks it sent. You link a puck when it arrives, in the Early Bird app." : "Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app."}</p></section>`;
   showPortal(venue, "codes", "QR codes and pucks", body);
@@ -295,6 +297,48 @@ async function viewCodes(vid, q) {
   };
 }
 
+// Sticker print (0502, the app's SupplyStickerPreview): shown only when api.supply_prices lists sticker_colors. Black print
+// is for light menus, white print for dark menus; the photo swaps at once (no animation). The choice goes to
+// order_paid_supplies as p_sticker_color when the order has sticker rolls.
+const STICKER_PRINT = { black: ["Black print", "/img/sticker-print-black.jpg", "Black print stands out on light menus.", "/img/sticker-print-black-full.jpg"],
+  white: ["White print", "/img/sticker-print-white.jpg", "White print stands out on dark menus.", "/img/sticker-print-white-full.jpg"] };
+// owner 30 Nov ("product images … framed correctly and shown so u can see them"): each photo is cropped to the product;
+// a tap opens the full photo (tap it again to see it at full size and scroll), like the app.
+const prodPhoto = (src, full, alt, id = "") => `<button type="button" class="so-photo" data-full="${full}" aria-label="See the photo full size: ${esc(alt)}"><img ${id ? `id="${id}" ` : ""}src="${src}" alt="${esc(alt)}" width="928" height="696" loading="lazy"></button>`;
+function openPhoto(src, alt) {
+  const v = document.createElement("div"); v.className = "so-viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", alt);
+  v.innerHTML = `<button type="button" class="so-viewer-x" aria-label="Close">✕</button><div class="so-viewer-in"><img src="${src}" alt="${esc(alt)}"></div>`;
+  const close = () => { v.remove(); document.removeEventListener("keydown", key); last?.focus(); };
+  const key = (e) => { if (e.key === "Escape") close(); };
+  const last = document.activeElement;
+  v.querySelector(".so-viewer-x").onclick = close;
+  v.querySelector("img").onclick = () => v.classList.toggle("big");   // tap: full size, scroll to look around; tap again: fit
+  document.addEventListener("keydown", key); document.body.appendChild(v); v.querySelector(".so-viewer-x").focus();
+}
+function bindPhotos() { document.querySelectorAll(".so-photo").forEach((b) => { b.onclick = () => openPhoto(b.dataset.full, b.querySelector("img")?.alt || ""); }); }
+function stickerPicker(prices) {
+  const cs = (prices.sticker_colors || []).filter((c) => STICKER_PRINT[c]);
+  if (!cs.length) return "";
+  if (!cs.includes("black")) cs.unshift("black");
+  return `<div class="so-print" id="so-print" data-c="black"><span class="so-print-h">Sticker color</span>
+    <div class="pt-seg" role="radiogroup" aria-label="Sticker color">${cs.map((c) => `<button type="button" role="radio" data-c="${c}" class="${c === "black" ? "on" : ""}" aria-checked="${c === "black"}">${STICKER_PRINT[c][0]}</button>`).join("")}</div>
+    ${prodPhoto(STICKER_PRINT.black[1], STICKER_PRINT.black[3], "A clear QR sticker with black print on a light menu", "so-print-img")}
+    <p class="small muted" id="so-print-t">${STICKER_PRINT.black[2]}</p></div>`;
+}
+function bindStickerPicker() {
+  const box = document.getElementById("so-print"); if (!box) return;
+  const pre = {}; Object.keys(STICKER_PRINT).forEach((c) => { const i = new Image(); i.src = STICKER_PRINT[c][1]; pre[c] = i.decode ? i.decode().catch(() => {}) : Promise.resolve(); });
+  box.querySelectorAll("button[data-c]").forEach((b) => { b.onclick = () => {
+    const c = b.dataset.c; box.dataset.c = c;
+    // the photo, pill and line change together, after the photo has decoded (no new words over the old photo)
+    Promise.resolve(pre[c]).then(() => { if (box.dataset.c !== c) return;
+      box.querySelectorAll("button[data-c]").forEach((x) => { const on = x.dataset.c === c; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
+      const img = document.getElementById("so-print-img"); img.src = STICKER_PRINT[c][1]; img.closest(".so-photo").dataset.full = STICKER_PRINT[c][3];
+      img.alt = c === "white" ? "A clear QR sticker with white print on a dark menu" : "A clear QR sticker with black print on a light menu";
+      document.getElementById("so-print-t").textContent = STICKER_PRINT[c][2]; });
+  }; });
+}
+
 // Paid pucks and stickers (0415, the app's VenueQRCodes.swift): a live total from api.supply_quote, then
 // api.order_paid_supplies, then the billing function's Stripe page ({action: "supply_checkout", order_id}). Stripe sends
 // the owner back to ?tab=codes&order=paid|cancelled. No card details ever touch this page.
@@ -305,6 +349,7 @@ function bindPaidOrder(vid, q, prices) {
     zip_required: "Add the ZIP code to the address.", orders_waiting: "You have 3 orders on the way. Order more once one arrives.", not_for_sale: "Ordering isn't open right now. Try again later.",
     price_changed: "Our prices changed since this order. Start a new order to see the new total.", not_awaiting_payment: "This order is already paid or was replaced by a newer one." };
   const why = (err, fb) => { const k = Object.keys(WHY).find((x) => (err.code || err.message || "").includes(x)); return k ? WHY[k] : fb || errText(err); };
+  bindStickerPicker(); bindPhotos();
   if (q.order === "paid") toast("Paid. We'll post your order and mark it sent.");
   if (q.order === "cancelled") msg.innerHTML = note("Payment cancelled. Your order is saved below: tap Pay when you're ready.");
   let seq = 0, timer = null, quote = null;
@@ -322,14 +367,17 @@ function bindPaidOrder(vid, q, prices) {
   ["so-b", "so-w", "so-r", "so-a"].forEach((id) => $(id).addEventListener("input", refresh));
   const checkout = async (orderId, btn) => {
     btn.disabled = true; const was = btn.textContent; btn.textContent = "Opening the payment page…";
-    try { const r = await billingCall({ action: "supply_checkout", order_id: orderId }); if (r && r.url) { location.assign(r.url); return; } throw new EB.ApiError("no_url", "The payment page didn't open. Try again."); }
+    try { const r = await billingCall({ action: "supply_checkout", order_id: orderId });
+      if (r && r.url) { addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); }, { once: true }); location.assign(r.url); return; } throw new EB.ApiError("no_url", "The payment page didn't open. Try again."); }
     catch (err) { btn.disabled = false; btn.textContent = was; msg.innerHTML = note(why(err, "The payment page didn't open. Check your internet and try again.")); }
   };
   $("so").onsubmit = async (e) => {
     e.preventDefault(); if (!quote || quote.total_cents == null) return;
     go.disabled = true;
     try {
-      const o = await rpc("order_paid_supplies", { p_venue: vid, p_black: n("so-b"), p_white: n("so-w"), p_sheets: n("so-r"), p_address: $("so-a").value.trim(), p_note: $("so-n").value.trim() || null });
+      const args = { p_venue: vid, p_black: n("so-b"), p_white: n("so-w"), p_sheets: n("so-r"), p_address: $("so-a").value.trim(), p_note: $("so-n").value.trim() || null };
+      const pc = $("so-print")?.dataset.c; if (pc && args.p_sheets > 0) args.p_sticker_color = pc;
+      const o = await rpc("order_paid_supplies", args);
       await checkout(o.id, go);
     } catch (err) { go.disabled = false; msg.innerHTML = note(why(err)); }
   };

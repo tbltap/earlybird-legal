@@ -258,3 +258,63 @@
 .ai-off{opacity:.45}
 .ai-off .big,.big.ai-off{pointer-events:none}
 .ai-no{margin:0 0 4px}
+
+/* Deal setup in the restaurant portal's style (owner, 30 Nov 2026: "sleeker … follow the portal ui"): the sign-in header
+   (book.css .ds-owner), flat white cards with 24px corners and no shadow, portal type sizes (title 500, card titles 19px
+   sentence case, 16px rows with ink values), pill buttons, and a 2px ink outline for the picked card. Presentation only. */
+.ds-owner .dsw{max-width:680px}
+.ds-owner .dsw .dshead{gap:12px;margin:0 0 4px}
+.ds-owner .dsw .dsx,.ds-owner .dsw .dsb{width:42px;height:42px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ds-owner .dsw .dsx:hover,.ds-owner .dsw .dsb:hover{background:var(--well);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ds-owner .dsw .dsmid{text-align:left}
+.ds-owner .dsw .dsbrand{font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+.ds-owner .dsw .dsbrand img{display:none}
+.ds-owner .dsw .dsbar{gap:6px;margin:14px 0 0}
+.ds-owner .dsw .dsbar i{height:4px;border-radius:2px}
+.ds-owner .dsw .dsstep{text-align:left;font-size:13px;margin-top:8px}
+.ds-owner .dsw h1.q{font-weight:500;font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:26px 0 10px}
+.ds-owner .dsw .sub{font-size:16px;line-height:1.5;margin:0 0 20px}
+.ds-owner .dsw .sub.small,.ds-owner .dsw p.small{font-size:14px;line-height:1.5}
+.ds-owner .dsw .crd,.ds-owner .dsw .big,.ds-owner .dsw .opt{background:var(--card);box-shadow:none;border-radius:24px}
+.ds-owner .dsw .crd{padding:20px 22px;margin:16px 0}
+.ds-owner .dsw .crd>b:first-child,.ds-owner .dsw .crd .ch{font-size:19px;font-weight:500;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:0 0 6px}
+.ds-owner .dsw .big{padding:16px 18px;margin:12px 0;gap:14px}
+.ds-owner .dsw .big:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+.ds-owner .dsw .big[aria-pressed=true],.ds-owner .dsw .opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.ds-owner .dsw .big b{font-size:17px;font-weight:500}
+.ds-owner .dsw .big small{font-size:14px}
+.ds-owner .dsw .big .ic{width:36px;height:36px;background:var(--pale)}
+.ds-owner .dsw .opt{padding:20px 22px;margin:12px 0}
+.ds-owner .dsw .opt .t b{font-size:19px;font-weight:500;letter-spacing:-.01em}
+.ds-owner .dsw .opt p{font-size:14px;line-height:1.5;margin:6px 0 0}
+.ds-owner .dsw .opt p b{font-size:15px;font-weight:600;color:var(--ink)}
+.ds-owner .dsw .tag{font-size:12px;font-weight:700;padding:5px 10px;vertical-align:3px}
+.ds-owner .dsw .three li{padding:14px 0}
+.ds-owner .dsw .three li::before{font-size:28px;font-weight:500;color:var(--ink)}
+.ds-owner .dsw .three b{font-size:17px;font-weight:500}.ds-owner .dsw .three small{font-size:14px;line-height:1.5}
+.ds-owner .dsw .kv{padding:12px 0;font-size:16px;gap:16px}
+.ds-owner .dsw .kv>span:last-child{color:var(--ink);font-weight:500}
+.ds-owner .dsw .kv small{font-size:13px}
+.ds-owner .dsw .kv b{font-weight:500}
+.ds-owner .dsw .kv.tot{border-top:1.5px solid var(--ink);padding-top:14px;font-size:17px}
+.ds-owner .dsw .kv.tot b{font-weight:600}
+.ds-owner .dsw .hrs .kv>span:last-child{font-weight:400}
+.ds-owner .dsw .pills{gap:8px;margin:12px 0 8px}
+.ds-owner .dsw .pill{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500}
+.ds-owner .dsw .pill:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ds-owner .dsw .pill[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.ds-owner .dsw .pill[disabled]{opacity:.45;cursor:default}
+.ds-owner .dsw .dchip{font-size:15px}
+.ds-owner .dsw .msg{background:var(--well);border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.5}
+.ds-owner .dsw .pledge{border:0;background:var(--card);border-radius:24px;padding:20px 22px}
+.ds-owner .dsw .field{border-radius:12px}
+.ds-owner .dsw textarea,.ds-owner .dsw input[type=url],.ds-owner .dsw input[type=text]{border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.ds-owner .dsw .aiok{border:0;border-radius:16px;background:var(--card);padding:14px 18px}
+.ds-owner .dsw .foot{margin:22px -16px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.ds-owner .dsw .foot .btn{display:flex;width:100%;border-radius:999px;padding:15px 24px;font-size:17px;font-weight:600}
+.ds-owner .dsw .prev{font-size:13px;margin:0 0 12px}
+.ds-owner .dsw .later{font-size:15px;padding:14px 10px 2px}
+.ds-owner .dsw details{font-size:15px;margin:18px 2px}
+.ds-owner .dsw details summary{font-weight:500}
+.ds-owner .dsw .kv.tot>b:first-child{flex:1 1 auto;min-width:6.5em}
+.ds-owner .dsw .kv.tot>b:last-child{white-space:normal;text-align:right}

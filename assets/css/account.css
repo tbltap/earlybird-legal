@@ -40,6 +40,8 @@
 
 /* the old book.css makes .btn a full-width block: here buttons size to their text */
 .bk-page .btn:not(.block),.ac-page .btn:not(.block){width:auto}
+/* My bookings and a booking inside the account frame (menu beside it): the frame gives the padding */
+.ac-main>.bk-page{padding:0;max-width:none}
 
 /* account */
 .ac-page{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1720px;margin:0 auto;padding:32px var(--gut) 80px;align-items:start}

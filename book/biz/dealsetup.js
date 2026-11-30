@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n54";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n55";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -66,13 +66,13 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261130n54";
+const CSS_HREF = "/assets/css/listing.css?v=20261130n55";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
   if (!document.getElementById("css-listing")) { const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = CSS_HREF; document.head.appendChild(l); }
   setTitle("Set your deal");
-  const show = (inner) => EB.showPage(`<div class="biz"><div class="dsw">${inner}</div></div>`, { wash: false, size: "bizwide" });
+  const show = (inner) => EB.showPage(`<div class="biz"><div class="dsw">${inner}</div></div>`, { wash: false, size: "bizwide ds-owner" });
   show(`<p class="busy">Loading…</p>`);
   let data, ls;
   try { [data, ls] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId })]); }
@@ -145,9 +145,9 @@ export default async function dealSetup(venueId, q, h) {
   // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
   // If they don't allow it, they do it themselves (owner, 30 Nov: "if they say no they need to do it themselves"): a plain
   // line and the way to type the menu / enter costs right there, no dead end.
-  const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
+  const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" aria-label="Allow: read it with AI" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
   const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? "Tick “Allow” first, so we can read it with AI." : r.reason === "human_or_on_device_only" ? "Reading files and links isn't available right now. Type your menu here, or use the Early Bird app." : fallback;
-  const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
+  const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" aria-label="${esc(title)}${detail ? `. ${esc(detail)}` : ""}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
   const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg && !S.readFail ? note(S.msg) : ""}
     ${primary ? `<button class="btn" type="button" id="ds-go" ${enabled ? "" : "disabled"}>${esc(primary)}</button>` : ""}${later ? `<button class="later" type="button" id="ds-later">${esc(later)}</button>` : ""}</div>`;
 
@@ -293,10 +293,16 @@ export default async function dealSetup(venueId, q, h) {
     const low = (x) => cap(x) * (x.estimate ? x.estimate.kept_per_month.low : x.kept_per_month_half_full);
     const high = (x) => cap(x) * (x.estimate ? x.estimate.kept_per_month.likely : x.kept_per_month);
     const earn = (x) => `Extra money for you: about ${usd(low(x))}–${usd(high(x))} a month`;
-    // Two options with the same money show it once: the later one says "About the same money as …" instead.
-    const seen = new Map();
-    const money = (x) => { const k = `${Math.round(low(x))}|${Math.round(high(x))}`;
-      if (seen.has(k)) return `About the same as ${esc(seen.get(k))}`; seen.set(k, x.title); return earn(x); };
+    // rec-plain-02 (coordinator): the pick claims its range first, so it always shows its own money; a matching non-pick
+    // says "About the same as <pick>". Labels are worked out once (they're used twice: the visible line and aria-label).
+    const key = (x) => `${Math.round(low(x))}|${Math.round(high(x))}`;
+    const seen = new Map(), pick = r.options.find((x) => x.recommended);
+    if (pick) seen.set(key(pick), pick.title);
+    const label = new Map(r.options.map((x) => { const k = key(x);
+      if (x === pick) return [x, earn(x)];
+      if (seen.has(k)) return [x, `About the same as ${esc(seen.get(k))}`];
+      seen.set(k, x.title); return [x, earn(x)]; }));
+    const money = (x) => label.get(x) || earn(x);
     const est = o?.estimate;
     // Never a negative "you make": a gain after staff shows as one plain row.
     const netHi = o ? (o.staff_cost_per_month != null ? high(o) - o.staff_cost_per_month : (est ? est.net_per_month.likely : o.net_per_month)) : null;
@@ -315,7 +321,7 @@ export default async function dealSetup(venueId, q, h) {
     const kinds = new Set(), how = [...(r.based_on || []), ...(r.assumptions?.lines || [])].filter((l, n, all) => {
       if (all.indexOf(l) !== n) return false; const k = kind(l); if (!k) return true; if (kinds.has(k)) return false; kinds.add(k); return true; });
     return `<h1 class="q">Here's what we'd do</h1><p class="sub">Pick one. You can change anything after.</p>
-      ${r.options.map((x) => `<button type="button" class="opt" data-o="${x.key}" aria-pressed="${(S.plan.option || "balanced") === x.key}"><div class="t"><b>${esc(x.title)}${x.recommended ? '<span class="tag">Our pick</span>' : ""}</b></div><p><b>${money(x)}</b></p><p>${esc(capLine(x))}</p></button>`).join("")}
+      ${r.options.map((x) => `<button type="button" class="opt" data-o="${x.key}" aria-label="${esc(x.title)}${x.recommended ? ", our pick" : ""}: ${esc(money(x))}" aria-pressed="${(S.plan.option || "balanced") === x.key}"><div class="t"><b>${esc(x.title)}${x.recommended ? '<span class="tag">Our pick</span>' : ""}</b></div><p><b>${money(x)}</b></p><p>${esc(capLine(x))}</p></button>`).join("")}
       ${o ? `<div class="crd"><b>${esc(o.title)}</b>
         <div class="kv"><span>When</span><span>${(windows().length ? windows() : o.windows).map(winLabel).join(", ") || "5:00–6:30PM"}</span></div>
         <div class="kv"><span>Tables each time</span><span>${tables()}</span></div>

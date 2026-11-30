@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n26";
-import { showRaw } from "../app.js?v=20261130n26";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n26";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n28";
+import { showRaw } from "../app.js?v=20261130n28";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n28";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n26"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n28"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -85,7 +85,7 @@ export function portalShell(venue, active, title, body, opts = {}) {
   const switcher = others.length
     ? `<details class="pt-venue"><summary>${vcard}${pic("down")}</summary><div class="pt-vlist"><span class="small muted">Switch restaurant</span>${others.map((o) => `<a href="#/biz/v/${esc(o.id)}?tab=${esc(active === "setup" ? "bookings" : active)}">${esc(o.name)}</a>`).join("")}<a href="#/biz">All your restaurants</a></div></details>`
     : `<div class="pt-venue">${vcard}</div>`;
-  return `<div class="pt-mtop"><button class="pt-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="pt-side"><span></span></button><a class="logo" href="#/biz">${LOGO}</a></div>
+  return `<div class="pt-mtop"><a class="logo" href="#/biz">${LOGO}</a><button class="pt-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="pt-side"><span></span></button></div>
 <div class="pt-app">
   <aside class="pt-side" id="pt-side">
     <a class="logo pt-logo" href="#/biz">${LOGO}</a>
@@ -262,14 +262,17 @@ export async function viewBillingTab(vid, q) {
     const state = reserve ? (v.on ? "On. Guests can reserve it." : "Paused. Turn it on to lower your bill.")
       : v.on ? (v.accepts ? `On · ${money(v.remaining_cents || 0)} left this month` : (v.limit_line ? "On" : esc(v.message || "On, but not taking it right now"))) : "Off. Turn it on to lower your bill.";
     box.innerHTML = `<div class="pt-card vc-card"><span class="small muted">${esc(v.title || "Lower your Early Bird bill")}</span>
-      <label class="check"><input type="checkbox" id="vc-on" ${v.on ? "checked" : ""} ${v.can_edit ? "" : "disabled"}><span><b>${esc(v.switch_label || "Take Venuu cash")}</b><br><span class="small muted">${state}</span></span></label>
+      <label class="check"><input type="checkbox" id="vc-on" ${v.on ? "checked" : ""} ${v.can_edit && !(v.optin_open === false && !v.on) ? "" : "disabled"}><span><b>${esc(v.switch_label || "Take Venuu cash")}</b><br><span class="small muted">${state}</span></span></label>
       <p class="small muted">Guests can use it with or without your Early Bird deal.</p>
       ${v.limit_line ? `<p class="small"><b>${esc(v.limit_line)}</b></p>` : ""}${v.explainer ? `<p class="small muted">${esc(v.explainer)}</p>` : ""}
       ${reserve && v.how_it_works.length ? `<h4 class="vc-how">${esc(v.how_title || "How Venuu cash works")}</h4><ul class="small vc-howl">${v.how_it_works.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}<div id="vc-msg"></div></div>`;
     const t = document.getElementById("vc-on");
     if (t) t.onchange = async () => {
       t.disabled = true;
-      try { await rpc("save_venuu_cash", { p_venue: vid, p_on: t.checked, p_monthly_limit_cents: null }); toast(t.checked ? "Venuu cash is on." : "Venuu cash is off."); vc(); }
+      // 0435: while taking it isn't open yet the server refuses "on" and says why (error); show that, never a success.
+      try { const r = await rpc("save_venuu_cash", { p_venue: vid, p_on: t.checked, p_monthly_limit_cents: null });
+        if (r && r.error) { t.checked = !t.checked; t.disabled = false; document.getElementById("vc-msg").innerHTML = note(r.error); return; }
+        toast(t.checked ? "Venuu cash is on." : "Venuu cash is off."); vc(); }
       catch (e) { t.checked = !t.checked; t.disabled = false; document.getElementById("vc-msg").innerHTML = note(errText(e)); }
     };
   };
@@ -406,4 +409,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n26")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n28")).default(vid, q); }

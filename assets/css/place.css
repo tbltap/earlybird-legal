@@ -35,9 +35,6 @@
 .pl-gallery{position:relative;border-radius:var(--r);overflow:hidden;background:var(--well)}
 .pl-gbig{display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:var(--well);cursor:zoom-in;overflow:hidden}
 .pl-gbig img{width:100%;height:100%;object-fit:cover}
-.pl-dots{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
-.pl-dots i{width:8px;height:8px;border-radius:50%;background:var(--card);opacity:.55}
-.pl-dots i.on{opacity:1;width:10px;height:10px}
 .pl-gallery .tagtab{position:absolute;left:0;bottom:0;z-index:2;padding:10px 16px 8px;border-radius:0 18px 0 var(--r);background:var(--ink);color:var(--card);font-weight:600;font-size:14px}
 /* Owner, 30 Nov ("the buttons … look bad"): no arrows on touch screens (swipe + dots); on desktop small quiet arrows at the
    far left and right, centred top to bottom, shown on hover only, clear of the dots and the heart. */

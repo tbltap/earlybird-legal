@@ -6,7 +6,7 @@ window.EB_LINKS = { testflight: "https://xopcdblqmmrvyocqomqz.supabase.co/functi
 
 // Features that need a server change not yet on live (GO-LIVE.md). Turn on after the migration is applied there.
 // emailChange: migration 0402 (api.email_change_*), live since 29 Nov 2026 (owner yes, email-change-02). Off: the "Change my email" button is hidden.
-// membership: the Eat Club page (#/membership). Live has no such page today and Eat Club isn't for sale (owner rule); its
+// membership: the Venuu Club page (#/membership). Live has no such page today and Venuu Club isn't for sale (owner rule); its
 // credit box needs 0368 (held). Off: #/membership shows "Page not found", like any unknown address.
 // billing: the restaurant Billing tab. On since the `billing` edge function went live (29 Nov 2026). Off: no tab,
 // no link to it; the price still shows before agreeing (terms step, listing card, /h sign-off).

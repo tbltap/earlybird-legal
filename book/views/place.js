@@ -1,7 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n26";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n26";
-import { loadLeaflet } from "./find.js?v=20261130n26";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n28";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n28";
+import { loadLeaflet } from "./find.js?v=20261130n28";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n28";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -59,7 +60,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n26";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n28";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -129,7 +130,7 @@ export async function viewVenue(slug, q) {
     <div class="v-media">
       <div class="pl-gallery${photos.length ? "" : " nophoto"}" id="pl-gal">
         ${photos.length ? `<button type="button" class="pl-gbig" id="pl-gbtn" aria-label="Open photos"><img id="pl-gimg" src="${esc(photos[0])}" alt="" onerror="this.remove()"></button>
-          ${photos.length > 1 ? `<button type="button" class="gal-arrow prev" data-gal="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="gal-arrow next" data-gal="1" aria-label="Next photo">&#8250;</button><div class="pl-dots" id="pl-dots">${photos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}`
+          ${photos.length > 1 ? `<button type="button" class="gal-arrow prev" data-gal="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="gal-arrow next" data-gal="1" aria-label="Next photo">&#8250;</button>${pageDotsHtml(photos.length, "pl-dots")}` : ""}`
           : `<div class="np"><img src="${NOT_JOINED_ART}" alt=""><b>No photos yet</b><span>${esc(v.name)} has not added photos. Check back soon.</span></div>`}
         <button type="button" class="pl-heart" id="pl-heart" aria-label="Save this place" aria-pressed="false">&#9825;</button>
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
@@ -174,7 +175,8 @@ export async function viewVenue(slug, q) {
 
   /* ── photo slider + full-screen viewer ── */
   let gi = 0;
-  const setPhoto = (n) => { gi = (n + photos.length) % photos.length; const im = $("#pl-gimg"); if (im) im.src = photos[gi]; document.querySelectorAll("#pl-dots i").forEach((d, k) => d.classList.toggle("on", k === gi)); };
+  const setPhoto = (n) => { gi = (n + photos.length) % photos.length; const im = $("#pl-gimg"); if (im) im.src = photos[gi]; setPageDots($("#pl-dots"), gi); };
+  setPageDots($("#pl-dots"), 0);
   document.querySelectorAll("[data-gal]").forEach((b) => (b.onclick = () => setPhoto(gi + +b.dataset.gal)));
   const gb = $("#pl-gbtn"); if (gb) { gb.onclick = () => photoDialog(photos, gi, v.name);
     let x0 = null; gb.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true }); gb.addEventListener("touchend", (e) => { if (x0 != null && Math.abs(e.changedTouches[0].clientX - x0) > 40) { setPhoto(gi + (e.changedTouches[0].clientX < x0 ? 1 : -1)); gb._swiped = true; } x0 = null; }); gb.addEventListener("click", (e) => { if (gb._swiped) { gb._swiped = false; e.stopImmediatePropagation(); } }, true); }

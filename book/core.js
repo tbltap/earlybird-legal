@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n26";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n28";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -207,7 +207,7 @@ export async function pay(action, body = {}) {
   return j;
 }
 
-/* ───────────────────────────── Eat Club ───────────────────────────── */
+/* ───────────────────────────── Venuu Club ───────────────────────────── */
 export async function membershipCall(action, body = {}) {
   const token = await Auth.token();
   const res = await fetch(CFG.membershipUrl || CFG.payUrl.replace(/\/pay$/, "/membership"), {

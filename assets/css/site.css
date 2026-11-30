@@ -491,3 +491,11 @@ input[type=radio],input[type=checkbox]{accent-color:var(--ink)}
 .badges .badge{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;min-height:0!important}
 /* PM 29 Nov: the old book.css fixes .tabs (diner tab bar) to the bottom; the footer's city tabs must stay in place */
 footer.site .tabs{position:static!important;inset:auto!important;transform:none!important;box-shadow:none!important;background:none!important;padding:0!important;width:auto!important}
+
+/* Photo page dots (one component for every photo carousel; book/pagedots.js). iOS page-control style: at most 7 show,
+   the end dots step down to 75% and 50% when more photos lie beyond, the window slides as the photo changes. */
+.pgdots{--pgd-dot:8px;--pgd-slot:16px;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;width:calc(var(--slots) * var(--pgd-slot) - (var(--pgd-slot) - var(--pgd-dot)));overflow:hidden;pointer-events:none}
+.pgd-track{display:flex;gap:calc(var(--pgd-slot) - var(--pgd-dot));transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform}
+.pgd-track i{flex:none;width:var(--pgd-dot);height:var(--pgd-dot);border-radius:50%;background:#fff;opacity:.55;box-shadow:0 0 2px rgba(0,0,0,.25);transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .5s ease}
+.pgd-track i.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.pgd-track,.pgd-track i{transition:none}}

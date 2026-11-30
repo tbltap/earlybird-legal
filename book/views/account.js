@@ -1,11 +1,11 @@
-// Account: sign-in screen, account, AI bookings, Eat Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n26";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n26";
+// Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n28";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n28";
 
 export async function viewMembership(q = {}) {
-  setTitle("Eat Club");
+  setTitle("Venuu Club");
   const pageHash = location.hash;
-  const head = `<div class="gate"><h1 class="display">Eat Club</h1></div>`;
+  const head = `<div class="gate"><h1 class="display">Venuu Club</h1></div>`;
   const signIn = (next) => `#/signin?next=${encodeURIComponent(next)}`;
   const statusPage = (message, action = "") => plainPage(`${head}<div class="msg info" role="status">${esc(message)}</div>${action}<a class="btn pale" href="#/" style="margin-top:12px">Back to Home</a>`);
   const m = await rpc("membership").catch(() => null);
@@ -15,10 +15,10 @@ export async function viewMembership(q = {}) {
     if (retry.has("retry")) retry.delete("retry");
     else retry.set("retry", "1");
     const query = retry.toString();
-    return statusPage("We couldn't load Eat Club.",
+    return statusPage("We couldn't load Venuu Club.",
       `<a class="btn" href="#/membership${query ? "?" + esc(query) : ""}" style="margin-top:12px">Try again</a>`);
   }
-  if (!m.enabled) return statusPage("Eat Club isn't available right now.");
+  if (!m.enabled) return statusPage("Venuu Club isn't available right now.");
   const usd = (c) => new Intl.NumberFormat("en-US", {
     style: "currency", currency: "USD", currencyDisplay: "code",
   }).format(c / 100);
@@ -26,7 +26,7 @@ export async function viewMembership(q = {}) {
   const day = (t) => { const ymd = /^\d{4}-\d{2}-\d{2}/.exec(String(t || "")); return (ymd ? new Date(`${ymd[0]}T12:00:00Z`) : new Date(t)).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", ...(ymd ? { timeZone: "UTC" } : {}) }); };
   const cur = (m.mine || []).find((x) => x.current);
   if (q.checkout === "done" && !cur) {   // back from Stripe: the webhook confirms within seconds
-    if (!Auth.session()) return statusPage("Sign in to check your Eat Club payment.",
+    if (!Auth.session()) return statusPage("Sign in to check your Venuu Club payment.",
       `<a class="btn" href="${signIn("#/membership?checkout=done")}" style="margin-top:12px">Sign in</a>`);
     plainPage(`${head}<div class="msg info" role="status">Thanks. We're confirming your payment…</div>`);
     for (let i = 0; i < 8; i++) {
@@ -42,8 +42,8 @@ export async function viewMembership(q = {}) {
     const when = cur.renews_at ? `Renews on ${day(cur.renews_at)}.` : cur.ends_at ? `Ends on ${day(cur.ends_at)}.` : "";
     const manage = cur.manage === "web_portal" ? `<button class="btn" id="mb-portal" type="button">Manage or cancel</button>`
       : cur.manage === "app_store" ? `<p class="muted small">You joined in the iPhone app. To manage or cancel, open Settings on your iPhone, tap your name, then Subscriptions.</p>` : "";
-    plainPage(`${head}<div class="card"><b>You're an Eat Club member.</b><p class="muted" style="margin:6px 0 12px">Your booking fee is $0 on every table. ${esc(when)}</p>${manage}<div id="mb-msg"></div></div>
-      ${m.duplicate ? `<div class="msg err" role="alert">You have two active Eat Club plans. Contact <a href="../support.html">support</a> and we'll refund one.</div>` : ""}
+    plainPage(`${head}<div class="card"><b>You're an Venuu Club member.</b><p class="muted" style="margin:6px 0 12px">Your booking fee is $0 on every table. ${esc(when)}</p>${manage}<div id="mb-msg"></div></div>
+      ${m.duplicate ? `<div class="msg err" role="alert">You have two active Venuu Club plans. Contact <a href="../support.html">support</a> and we'll refund one.</div>` : ""}
       <a class="btn pale" href="#/" style="margin-top:12px">Find a table</a>`);
     document.getElementById("mb-portal")?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
@@ -58,7 +58,7 @@ export async function viewMembership(q = {}) {
     Number.isSafeInteger(p.web_cents) && p.web_cents > 0 &&
     ((p.plan === "monthly" && p.period === "month") ||
       (p.plan === "yearly" && p.period === "year" && Number.isSafeInteger(p.web_per_month_cents) && p.web_per_month_cents > 0)));
-  if (!plans.length) return statusPage("Eat Club web checkout is currently unavailable.", Auth.session() ? "" :
+  if (!plans.length) return statusPage("Venuu Club web checkout is currently unavailable.", Auth.session() ? "" :
     `<a class="btn" href="${signIn("#/membership")}" style="margin-top:12px">Sign in to manage your plan</a>`);
   const selected = plans.some((p) => p.plan === q.plan) ? q.plan : plans[0].plan;
   const line = (p) => p.period === "year" ? `${usd(p.web_per_month_cents)} a month, billed yearly at ${usd(p.web_cents)}` : `${usd(p.web_cents)} a month`;
@@ -77,7 +77,7 @@ export async function viewMembership(q = {}) {
       ${plans.map((p) => `<label style="display:block;padding:10px 0"><input type="radio" name="plan" value="${esc(p.plan)}"${p.plan === selected ? " checked" : ""}> <b>${esc(p.name)}</b> · ${esc(line(p))}<br><span class="muted small">${esc(terms(p))}</span></label>`).join("")}
       ${box ? `<div class="msg info" id="mb-credit" style="display:block;margin:10px 0"><p style="margin:0 0 6px"><b>${esc(boxFirst)}.</b> ${esc(boxRest)}</p>
         <label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="mb-credit-ok"> ${esc(box.tick_text || "I understand my booking credit expires and becomes Venuu cash.")}</label></div>` : ""}
-      <label class="small" style="display:block;margin:10px 0"><input type="checkbox" id="mb-ok"> I agree that my Eat Club subscription renews automatically at the price shown until I cancel, and to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a>.</label>
+      <label class="small" style="display:block;margin:10px 0"><input type="checkbox" id="mb-ok"> I agree that my Venuu Club subscription renews automatically at the price shown until I cancel, and to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a>.</label>
       <button class="btn" id="mb-join" type="submit" disabled>${Auth.session() ? "Join" : "Sign in to join"}</button>
       ${box ? `<a class="btn pale" href="#/" style="margin-top:8px">${esc(box.use_first_text || "Use my credit on a booking first")}</a>` : ""}
       <div id="mb-msg"></div>
@@ -122,7 +122,7 @@ export async function viewMembership(q = {}) {
       const unavailable = err.code?.startsWith("plan_has_no_price:") ||
         ["plan_not_found", "membership_off", "stripe_live_not_configured", "stripe_test_not_configured"].includes(err.code);
       const message = unavailable
-        ? "Eat Club web checkout is currently unavailable." : friendly(err);
+        ? "Venuu Club web checkout is currently unavailable." : friendly(err);
       document.getElementById("mb-msg").innerHTML = `<div class="msg err" role="alert">${esc(message)}</div>`;
     }
   });
@@ -284,7 +284,7 @@ export async function viewSignIn(q) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n26"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n28"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

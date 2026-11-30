@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261129n9";
-import { showRaw } from "../app.js?v=20261129n9";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261129n10";
+import { showRaw } from "../app.js?v=20261129n10";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261129n9"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261129n10"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -184,11 +184,10 @@ export async function viewFind(q, onboarding = false) {
       e.preventDefault();
       const name = document.getElementById("bc-name").value.trim(), role = document.querySelector('input[name="bc-role"]:checked').value, msg = document.getElementById("bc-msg");
       if (!name) { msg.innerHTML = note("Add your name."); return; }
-      if (!document.getElementById("bc-rights").checked || !document.getElementById("bc-deal").checked) { msg.innerHTML = note("Confirm both statements to continue."); return; }
+      if (!document.getElementById("bc-rights").checked) { msg.innerHTML = note("Confirm the statement to continue."); return; }
       e.target.querySelector('button[type="submit"]').disabled = true;
       try {
         const c = await rpc("start_venue_claim", { p_venue: r.id, p_name: name, p_role: role });
-        if (c.status === "approved" && c.venue_id && role === "owner") await rpc("accept_restaurant_terms", { p_venue: c.venue_id, p_version: c.terms_current_version || TERMS_VERSION });
         go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
       } catch (err) { msg.innerHTML = note(errText(err)); e.target.querySelector('button[type="submit"]').disabled = false; }
     };
@@ -223,30 +222,27 @@ export async function viewNew(q = {}) {
     const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById("bn-msg"), btn = e.target.querySelector("button");
     const miss = !v("bn-v") ? ["bn-v", "Add the restaurant's name."] : !v("bn-a") ? ["bn-a", "Add the restaurant's address."] : !v("bn-n") ? ["bn-n", "Add your name."] : null;
     if (miss) { msg.innerHTML = note(miss[1]); document.getElementById(miss[0]).focus(); return; }
-    if (!document.getElementById("bn-rights").checked || !document.getElementById("bn-deal").checked) { msg.innerHTML = note("Confirm both statements to continue."); return; }
+    if (!document.getElementById("bn-rights").checked) { msg.innerHTML = note("Confirm the statement to continue."); return; }
     btn.disabled = true; msg.innerHTML = note("Adding it…", "info");
     const pos = prefill?.lat != null && prefill?.lng != null ? { lat: prefill.lat, lng: prefill.lng } : await geocode(v("bn-a"));
     try {
       const role = document.querySelector('input[name="bn-role"]:checked').value;
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
-      if (c.venue_id && role === "owner") await rpc("accept_restaurant_terms", { p_venue: c.venue_id, p_version: c.terms_current_version || TERMS_VERSION });
       clearPrefill();
       go(c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
     } catch (err) { msg.innerHTML = note(errText(err)); btn.disabled = false; }
   };
 }
 
-// The two ticks before a claim. The second accepts the Restaurant Terms for an owner, so the price comes first (owner rule).
-// Neither box is ever pre-ticked.
+// The tick before a claim (never pre-ticked). No Terms here (terms-at-deal-01): they come with the first deal, price shown.
 export function setupAcknowledgements(pre) {
   return `<div class="setup-ack ob-ack">
     <p class="ob-lab">Price</p>
     ${PRICE_BOX}
     <label class="check"><input type="checkbox" id="${pre}-rights"><span>I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.</span></label>
-    <label class="check"><input type="checkbox" id="${pre}-deal"><span>I have read the <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. If I am the owner, I accept them. I will honor every deal and confirmed booking exactly as it is set.</span></label>
     <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
-    <p class="small muted manager-note">Managers can start setup, but the restaurant owner must accept the Terms before launch.</p>
+    <p class="small muted">Free to list. You agree to the Restaurant Terms, with the price, only when you make your first deal.</p>
   </div>`;
 }
 
@@ -314,22 +310,65 @@ export async function viewClaim(id) {
 }
 
 // The terms come from the server (owner, 22 Nov 2026: "shouldnt the terms be independant from the build??"): the claim
-// carries terms_summary and terms_url; accept_restaurant_terms records the server's current version. Accepted once is
-// enough: no "terms changed" notice (owner, 29 Nov 2026; 0382).
+// carries terms_summary and terms_url; accept_restaurant_terms records the server's current version.
+// When (owner, 29 Nov 2026, terms-at-deal-01): "the agreement needs to come when they want to make a deal not when they want
+// to make a listong". Claiming, adding and filling in a listing never ask. Making or sending a deal, and choosing a price,
+// need the CURRENT Terms with the price shown: the box below shows whenever the accepted version isn't the current one
+// (never accepted, or older), before a deal and before Billing's Choose, and again if the server answers terms_required /
+// terms_update_required. No "what's new" blurb (0382).
 // The constants here are only fallbacks for a server that doesn't send them yet.
 export const TERMS_SUMMARY = "By listing, you let Early Bird use your restaurant's name, logo, photos, menu and public social posts to promote your tables and offers in the app, on our website and social accounts, in ads and with partners, without asking each time. Only share what you have the rights to. Ask us any time to take something down.";
 export const termsUrl = (c) => (/^https:\/\/eatearlybird\.com\//.test(c?.terms_url || "") ? c.terms_url : "../restaurant-terms.html");
+export const termsCurrent = (c) => !!c?.terms_accepted && (!c.terms_current_version || c.terms_version === c.terms_current_version);
+export const isTermsError = (e) => /^terms(_update)?_required$/.test(e?.code || "");
 export function termsHtml(c) {
   ensureCss();
   const link = (t) => `<a class="link" href="${esc(termsUrl(c))}" target="_blank" rel="noopener">${t}</a>`;
-  if (c.terms_accepted) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
-  if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")}. Ask them to sign in to Early Bird and accept them.</p>`;
-  return `<div class="ob ob-terms"><p class="small">There is no setup fee. Read the two restaurant prices, the deal, cancellations and how you honor bookings.</p>
+  if (termsCurrent(c)) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
+  if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")} before this deal goes live. Ask them to sign in to Early Bird and accept them.</p>`;
+  return `<div class="ob ob-terms"><p class="small">Before your deal goes live: there is no setup fee. Read the two restaurant prices, the deal, cancellations and how you honor bookings.</p>
     ${PRICE_BOX}
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
     <label class="check"><input type="checkbox" id="t-ok"><span>I've read the Restaurant Terms, including the per-location pricing and marketing license in section 2, and accept them for this restaurant</span></label>
     <div id="t-msg"></div><button class="btn lg block" type="button" id="t-go">Accept the terms</button></div>`;
+}
+// The same box in a pop-up, at deal time. Resolves true once the current Terms are accepted (or already were),
+// false if closed or if only the owner can accept (a manager). Fails safe: if the claim can't be read, it still shows.
+export async function termsGate(venueId, { force = false } = {}) {
+  let c = null;
+  try { c = (await myClaims()).find((x) => x.venue_id === venueId && x.status !== "withdrawn" && x.status !== "rejected") || null; } catch { c = null; }
+  if (!c) {
+    // No claim (e.g. a restaurant set up by Early Bird): the claim's version isn't available, so use the listing's own
+    // "Restaurant Terms accepted" check while the server still sends it; the server's terms_update_required still asks.
+    let item = null;
+    try { item = ((await rpc("listing_status", { p_venue: venueId })).checklist || []).find((x) => x.key === "terms") || null; } catch { item = null; }
+    // Only an owner can accept: restaurant_pricing's can_manage says whether this person is one (a manager is not).
+    let owner = true;
+    try { owner = (await rpc("restaurant_pricing", { p_venue: venueId })).can_manage !== false; } catch { owner = true; }
+    c = { terms_accepted: item ? !!item.done : true, role: owner ? "owner" : "manager" };   // no such check (or no answer): let the server ask
+  }
+  if (!force && termsCurrent(c)) return true;
+  if (force && termsCurrent(c)) c = { ...c, terms_accepted: false };   // the server says no: show the box anyway
+  ensureCss();
+  return new Promise((resolve) => {
+    const bg = document.createElement("div"); bg.className = "sheet-bg open ob-tsheet";
+    bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ts-h"><div class="head"><h3 id="ts-h">Restaurant Terms</h3><button class="x" type="button" aria-label="Close">✕</button></div>${termsHtml(c)}</div>`;
+    const done = (v) => { bg.remove(); resolve(v); };
+    bg.querySelector(".x").onclick = () => done(false);
+    bg.onclick = (e) => { if (e.target === bg) done(false); };
+    document.body.appendChild(bg);
+    wireTerms(venueId, c, () => done(true));
+  });
+}
+// Run a deal call; if the server wants the current Terms first, show the box and, once accepted, try once more.
+export async function withTerms(venueId, call) {
+  try { return await call(); }
+  catch (e) {
+    if (!isTermsError(e)) throw e;
+    if (!(await termsGate(venueId, { force: true }))) throw new EB.ApiError("terms_closed", "Accept the Restaurant Terms to make a deal. Only the restaurant's owner can accept them.");   // its own code, so the ERRS map (terms_required) doesn't replace the text
+    return await call();
+  }
 }
 export function wireTerms(venueId, c, after) {
   const b = document.getElementById("t-go"); if (!b) return;

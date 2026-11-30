@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { ERRS, errText, note, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261129n9";
+import { ERRS, errText, note, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261129n10";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsHtml, wireTerms } from "./onboarding.js?v=20261129n9";
-import * as Portal from "./portal.js?v=20261129n9";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms } from "./onboarding.js?v=20261129n10";
+import * as Portal from "./portal.js?v=20261129n10";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261129n9"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261129n10"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -55,6 +55,8 @@ export async function viewSetup(venueId, q) {
   try { [ls, prof, claims] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId }), myClaims()]); }
   catch (e) { return page(`${back("#/biz", "Your restaurants")}<div class="lp">${note(errText(e))}</div>`); }
   const claim = claimFor(claims, venueId) || {};
+  // terms-at-deal-01: the listing never asks for the Terms (they come with the deal: Send, Save and the deal setup).
+  ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms");
   const S = { setup: normSetup(ls.setup), dirty: false };
   // A new restaurant can set everything up while its claim waits for the document (0153): don't show it as verified yet.
   if (claim.status === "pending") ls.checklist = (ls.checklist || []).map((c) => (c.key === "verified" ? { ...c, done: false, title: "Verified as the restaurant (your document does this)" } : c));
@@ -69,7 +71,6 @@ export async function viewSetup(venueId, q) {
   const body = `${statusLine}
     <ol class="lp-check">${(ls.checklist || []).map((c) => `<li class="${c.done ? "ok" : ""}">${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`).join("")}</ol>
     ${sec("document", 1, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))}
-    ${sec("terms", 2, "Restaurant Terms", termsHtml(claim), firstOpen === "terms")}
     <div class="lp-card"><h3>Free to list</h3><p class="small">$2 per seated diner, or $1,080 a year. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>
     ${sec("deal", 3, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")}
     ${sec("page", 4, "Your page: photos and description", pageHtml(prof), firstOpen === "page")}
@@ -79,7 +80,6 @@ export async function viewSetup(venueId, q) {
   if (live) page(frame(venueOf(venueId, ls, prof), "page", "Set up your listing", body));
   else page(`${back("#/biz", "Your restaurants")}<div class="lp"><div class="lp-title"><div><h1>${esc(ls.venue_name || prof.name)}</h1><p class="lp-sub">${esc(prof.address || "")}</p></div></div>${body}</div>`);
   wireDocUpload(claim, () => viewVenue(venueId, q));
-  wireTerms(venueId, claim, () => viewVenue(venueId, q));
   wireDeal(venueId, S, ls);
   wirePage(venueId, prof, () => viewVenue(venueId, q));
   wireMenu(venueId);
@@ -209,7 +209,7 @@ function wireDeal(venueId, S, ls) {
     if (p) { msg.innerHTML = note(p); return; }
     const pledge = document.getElementById("p-ok")?.checked ? ls.pledge?.version : undefined;
     e.target.disabled = true;
-    try { await rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, ...(pledge ? { pledge } : {}) } }); msg.innerHTML = note(ls.live ? "Saved. Diners see the change now." : "Saved.", "ok"); toast("Tables saved."); }
+    try { await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, ...(pledge ? { pledge } : {}) } })); msg.innerHTML = note(ls.live ? "Saved. Diners see the change now." : "Saved.", "ok"); toast("Tables saved."); }
     catch (err) { msg.innerHTML = note(errText(err) + (/pledge/.test(err.code || "") ? " It's under “Agree and send”." : "")); }
     e.target.disabled = false;
   };
@@ -424,11 +424,12 @@ async function viewMenuTab(venueId, q) {
 }
 
 /* ── the fair-deal promise and sending ── */
-const BLOCK = { terms_required: "Accept the Restaurant Terms.", setup_needed: "Set your days, times and tables.", menu_needed: "Add and confirm your menu with prices.", page_needed: "Add a photo and a short description on your page.",
+const BLOCK = { setup_needed: "Set your days, times and tables.", menu_needed: "Add and confirm your menu with prices.", page_needed: "Add a photo and a short description on your page.",
   location_needed: ERRS.location_needed, document_needed: "Add a photo of your ownership document.", verified_needed: "Show that you run the restaurant." };
 function sendHtml(ls) {
   const pl = ls.pledge || {};
-  const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required").map((b) => (b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b)).filter(Boolean);
+  // terms_required isn't a blocker here: Send asks for the Terms itself, in the pop-up (terms-at-deal-01)
+  const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => (b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b)).filter(Boolean);
   if (ls.status === "submitted") return `<p class="small">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>`;
   if (ls.live || ls.status === "approved") return `<p class="small">Sent and approved. ${pl.agreed ? "Your fair-deal promise covers the deal as it is." : "If you change what each diner orders or the conditions, check the box again when you save."}</p>${pledgeBox(pl, ls.venue_name)}`;
   return `${pledgeBox(pl, ls.venue_name)}
@@ -446,8 +447,10 @@ function wireSend(venueId, S, ls, after) {
     if (!document.getElementById("p-ok")?.checked) { msg.innerHTML = note("Check the fair-deal promise first."); return; }
     const s = document.getElementById("d-meals") ? readDeal(S) : S.setup, p = dealProblem(s);
     if (p) { msg.innerHTML = note(p); document.getElementById("s-deal").open = true; return; }
-    b.disabled = true; msg.innerHTML = note("Sending…", "info");
-    try { await rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, publish: true, pledge: ls.pledge.version } }); toast("Sent to Early Bird."); after(); }
+    b.disabled = true;
+    if (!(await termsGate(venueId))) { msg.innerHTML = note("Accept the Restaurant Terms to send your deal. Only the restaurant's owner can accept them."); b.disabled = false; return; }
+    msg.innerHTML = note("Sending…", "info");
+    try { await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, publish: true, pledge: ls.pledge.version } })); toast("Sent to Early Bird."); after(); }
     catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
   };
 }
@@ -534,8 +537,8 @@ async function viewDealTab(venueId, q) {
     const pct = document.getElementById("od-pct").value;
     e.target.disabled = true;
     try {
-      await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "add", p_start: document.getElementById("od-from").value, p_end: document.getElementById("od-to").value,
-        p_tables: +document.getElementById("od-tables").value, ...(pct ? { p_discount: +pct } : {}) });
+      await withTerms(venueId, () => rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "add", p_start: document.getElementById("od-from").value, p_end: document.getElementById("od-to").value,
+        p_tables: +document.getElementById("od-tables").value, ...(pct ? { p_discount: +pct } : {}) }));
       msg.innerHTML = note("Added. Diners see it now.", "ok"); toast("Deal added."); loadDay();
     } catch (err) { msg.innerHTML = note(errText(err)); }
     e.target.disabled = false;

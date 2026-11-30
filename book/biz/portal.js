@@ -7,8 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n9";
-import { showRaw } from "../app.js?v=20261129n9";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n10";
+import { showRaw } from "../app.js?v=20261129n10";
+import { termsGate, withTerms } from "./onboarding.js?v=20261129n10";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -19,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n9"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n10"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -250,9 +251,11 @@ export async function viewBillingTab(vid, q) {
     <p class="small muted">Pricing is selected and managed on this website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. Native apps do not sell these plans.</p>`);
   const msg = document.getElementById("billing-msg");
   const openBilling = async (action, plan) => {
+    // Choosing a price needs the CURRENT Restaurant Terms, with the price (terms-at-deal-01, billing-terms-01 option A)
+    if (action === "restaurant_checkout" && !(await termsGate(vid))) { msg.innerHTML = note("Accept the Restaurant Terms to choose a price. Only the restaurant's owner can accept them."); return; }
     msg.innerHTML = note("Opening secure billing…", "info");
     try {
-      const x = await billingCall({ action, venue_id: vid, ...(plan ? { plan } : {}) });
+      const x = await withTerms(vid, () => billingCall({ action, venue_id: vid, ...(plan ? { plan } : {}) }));
       if (!x.url || !/^https:\/\/[^/]*stripe\.com\//i.test(x.url)) throw new Error("Stripe did not return a secure billing page.");
       location.assign(x.url);
     } catch (e) { msg.innerHTML = note(errText(e)); }
@@ -378,4 +381,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n9")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n10")).default(vid, q); }

@@ -5,6 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
+import { termsGate, withTerms } from "./onboarding.js?v=20261129n10";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -52,7 +53,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261129n9";
+const CSS_HREF = "/assets/css/listing.css?v=20261129n10";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -459,7 +460,7 @@ export default async function dealSetup(venueId, q, h) {
             conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
             ...(wordingChanged() ? { pledge: ls.pledge?.version } : {}) };
           S.plan.step = 6; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) });
-          await rpc("quick_deal", { p_venue: venueId, p_setup: setup });
+          await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: setup }));
           toast(approved ? "Saved. Diners see it now." : "Deal saved.");
           navigate(`#/biz/v/${venueId}`);
         });
@@ -470,4 +471,7 @@ export default async function dealSetup(venueId, q, h) {
   if (S.step >= 5) await loadRec();
   if (S.step === 2 && S.plan.busy_mode === "pos" && data.sales_profile) await loadRec();
   draw();
+  // terms-at-deal-01: making a deal is when the restaurant agrees to the current Terms, with the price shown. Closing the
+  // box leaves them free to build the deal; saving it asks again (withTerms).
+  termsGate(venueId);
 }

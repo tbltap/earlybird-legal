@@ -107,9 +107,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261130n28");
-const listing = () => import("./listing.js?v=20261130n28");
-const portal = () => import("./portal.js?v=20261130n28");
+const onboarding = () => import("./onboarding.js?v=20261130n30");
+const listing = () => import("./listing.js?v=20261130n30");
+const portal = () => import("./portal.js?v=20261130n30");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -287,6 +287,7 @@ export async function viewVenue(venueId, q) {
   if (q.tab === "bookings") return (await portal()).viewBookingsTab(venueId, q);
   if (q.tab === "guests") return (await portal()).viewGuestsTab(venueId, q);
   if (q.tab === "offers") return (await portal()).viewOffersTab(venueId, q);
+  if (q.tab === "messages" && window.EB_FEATURES?.messages) return (await portal()).viewMessagesTab(venueId, q);
   if (q.tab === "billing" && window.EB_FEATURES?.billing) return (await portal()).viewBillingTab(venueId, q); // hidden on live: no Billing tab there, billing function not deployed
   if (["results", "likes", "guest", "reviews", "codes", "statement"].includes(q.tab)) return (await portal()).viewMoreTab(venueId, q);
   return (await listing()).viewSetup(venueId, q);

@@ -73,6 +73,7 @@
     if (code === "otp_expired" || m.indexOf("expired or is invalid") >= 0) e = new Error("That code is wrong or has expired.");
     else if (code.indexOf("over_") === 0 || status === 429 || m.indexOf("rate limit") >= 0) e = new Error("Too many tries. Wait a minute and try again.");
     else if (code === "validation_failed" && m.indexOf("phone") >= 0) e = new Error("Check your phone number and try again.");
+    else if (m.indexOf("payload sent to hook") >= 0) e = new Error("You've used today's text codes for this number. Try again tomorrow.");   // the 2-a-day limit (0411), as on the booking site
     else if (code === "sms_send_failed" || code === "phone_provider_disabled") e = new Error("Couldn't send a text right now. Try again in a minute.");
     else if (code === "otp_disabled" || code === "user_not_found" || m.indexOf("signups not allowed") >= 0) e = new Error("We couldn't find Venuu rewards with that email. Use your mobile number instead.");
     else if (code === "email_exists" || m.indexOf("email_in_use") >= 0 || m.indexOf("already been registered") >= 0) e = new Error("That email is already on another account.");
@@ -80,6 +81,21 @@
     else e = new Error("Something went wrong. Please try again.");
     e.status = status; return e;
   }
+  // 0411 (owner, 29 Nov 2026: "2 web 2 app"): say this is the WEB surface just before asking for a text code, the same call
+  // as book/core.js. Fail safe: a missing function, any error or a slow answer (4 s) changes nothing; the code is sent as before.
+  function smsRequest(phone) {
+    return Promise.race([rpc("sms_request", { p_phone: phone, p_surface: "web" }), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () {}, function () {});
+  }
+  // A photo that fails never leaves a grey box: the last hero photo gone -> the plain no-photo header; the last menu tile
+  // gone -> the "From the menu" row goes too (puck-round-01).
+  window.ebHeroGone = function (img) {
+    var h = img.closest(".pk-hero"); img.remove();
+    if (h && !h.querySelector(".hp")) { var n = h.querySelector(".hname"); h.className = "pk-hero none"; h.innerHTML = ""; if (n) { n.classList.add("plain"); h.appendChild(n); } }
+  };
+  window.ebTileGone = function (img) {
+    var t = img.closest(".rc"), reel = t && t.parentNode; if (t) t.remove();
+    if (reel && !reel.querySelector(".rc")) { var hd = reel.previousElementSibling; reel.remove(); if (hd && hd.classList.contains("reelh")) hd.remove(); }
+  };
   function rpc(fn, params) {
     return Auth.token().then(function (t) {
       return fetch(CFG.url + "/rest/v1/rpc/" + fn, {
@@ -107,19 +123,16 @@
   // email" (need the live auth email templates, card stack-keeper-01); SHOW_APP = "Open in the Early Bird app" (needs the app
   // release with /t/ links). Off hides them completely; nothing else changes.
   var SHOW_EMAIL = false, SHOW_APP = false;
-  // App download badges at the bottom (owner, 29 Nov 2026: "the download thing at the bottom o the menu"). They go to the
-  // beta (owner): set each link here when it's known. A badge with an empty link isn't shown.
-  // App Store: the same public beta link as "Get the Early Bird app" (beta-join → TestFlight join/YBDjS7rX, counts clicks).
-  // Google Play: empty until there's a test track the public can join (only an internal test exists, 29 Nov 2026).
-  var APP_LINKS = window.EB_APP_LINKS || { testflight: APP_LINK, android: "" };
-  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = true, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
+  // restaurant messages: on once the server is live (0438; it also gives join_venue, the name-link join, the same two choices)
+  var MSGS = !!(window.EB_FEATURES && window.EB_FEATURES.messages);
+  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = true, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
   var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
   function load() {
-    if (!PUCK && !SLUG) { APP.innerHTML = '<div class="empty"><h1 style="font:700 26px var(--serif)">Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
+    if (!PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
     countScan();
     reload().catch(function (e) {
-      APP.innerHTML = '<div class="empty"><p class="muted">' + esc(e.message === "error" ? "We couldn't load the menu. Try again in a moment." : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';
+      APP.innerHTML = '<div class="pk-unset"><p class="muted">' + esc(e.message === "error" ? "We couldn't load the menu. Try again in a moment." : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';
     });
   }
   // One scan counted per browser session per code (api.puck_seen, 0404: a number per code per day, nothing about who).
@@ -148,9 +161,9 @@
   function render() {
     if (!P.ok) {
       document.title = "Early Bird";
-      APP.innerHTML = brand() + '<div class="empty"><h1 style="font:700 26px var(--serif);margin:0 0 8px">' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : P.reason === "not_found" ? "We can’t find this place" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
+      APP.innerHTML = '<div class="pk-unset">' + brand() + '<h1>' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : P.reason === "not_found" ? "We can’t find this place" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
         // a guest at an unlinked puck can still find the restaurant (0407: until each puck is paired)
-        (P.reason === "not_linked" || P.reason === "not_found" ? '<a class="btn light" href="/book/">Find this restaurant on Early Bird</a>' : "") + '</div>';
+        (P.reason === "not_linked" || P.reason === "not_found" ? '<a class="btn" href="/book/">Find this restaurant on Early Bird</a>' : "") + '</div>' + footer(null, "");
       BAR.hidden = true; return;
     }
     var v = P.venue;
@@ -165,20 +178,38 @@
     // never moves with reduce-motion. The name and blur band stay fixed on top.
     var shots = (v.photos && v.photos.length ? v.photos : (v.photo ? [v.photo] : [])).slice(0, 6);
     h += shots.length
-      ? '<header class="hero">' + shots.map(function (u, k) {
-          return '<img class="hp' + (k === 0 ? " on" : "") + '" src="' + esc(u) + '" alt="" ' + (k === 0 ? 'fetchpriority="high"' : 'loading="eager"') + ' onerror="this.remove()">';
+      ? '<header class="pk-hero">' + shots.map(function (u, k) {
+          return '<img class="hp' + (k === 0 ? " on" : "") + '" src="' + esc(u) + '" alt="" ' + (k === 0 ? 'fetchpriority="high"' : 'loading="eager"') + ' onerror="ebHeroGone(this)">';
         }).join("") +
         (shots.length > 1 ? '<div class="hdots" aria-hidden="true">' + shots.map(function (u, k) { return '<i' + (k === 0 ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" : "") +
         '<div class="hband"><h1 class="hname' + nameCls + '">' + esc(v.name) + "</h1></div></header>"
-      : '<header class="hero none"><h1 class="hname plain' + nameCls + '">' + esc(v.name) + "</h1></header>";
-    h += checkInBox();
-    h += menu();
-    if (v.page) h += '<a class="link" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>";
-    h += '<section id="rewards">' + rewards(v) + "</section>";
-    h += offers();
+      : '<header class="pk-hero none"><h1 class="hname plain' + nameCls + '">' + esc(v.name) + "</h1></header>";
+    // Two columns from 1024: the place on the left (photo, name, check-in), the menu and rewards on the right.
+    h = '<div class="pk-grid"><div class="pk-id">' + h + '<div class="pk-under">' +   // owner, 30 Nov: no Early Bird mark at the top of the listing (the footer keeps it)
+
+      (addr ? '<p class="muted addr">' + esc(addr) + "</p>" : "") + checkInBox() +
+      (v.page ? '<a class="link seeus" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>" : "") +
+      '</div></div><div class="pk-main">' + menu();
+    h += '<section id="rewards" class="rewards">' + rewards(v) + "</section>";
+    h += offers() + "</div></div>";
     // The bottom of the page (owner, 29 Nov 2026: the Early Bird mark "white not color … at the bottom"): a dark footer with
     // the white mark (img/bird-white.png, the brand's own white file) and the address, small.
-    h += '<footer class="foot"><div class="fmark"><img src="/img/bird-white.png?v=20261122" alt="" width="26" height="22"><span>Early Bird</span></div>' +
+    h += footer(v, addr);
+    APP.innerHTML = h;
+    // The shared App Store / Google Play beta badges (book/shell.js), above the address.
+    import("/book/shell.js?v=20261130n30").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    bind();
+    startCarousel();
+    // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
+    BAR.hidden = false;
+    // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
+    var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "");   // no rate: no second line (the mark already says Venuu Rewards)
+    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="/img/venuu-glass-mark.png" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Rewards Partner"><span class="v1">VENUU</span> <span class="v2">REWARDS PARTNER</span></b>' +
+      (line ? "<span>" + esc(line) + "</span>" : "") + '</span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
+  }
+  function footer(v, addr) {
+    var h = "";
+    h += '<footer class="pk-foot"><div class="fmark"><img src="/img/bird-white.png?v=20261122" alt="" width="26" height="22"><span>Early Bird</span></div>' +
       // Under the mark (owner, 29 Nov 2026: "the policy stuff and links to the main thing"): the main site in this tab,
       // the policies in a new one like the page's own policy links.
       '<nav class="flinks" aria-label="Early Bird"><a href="/">Early Bird home</a><a href="/book/">Find a table</a>' +
@@ -186,33 +217,14 @@
       '<nav class="flinks fpol" aria-label="Policies"><a href="/terms.html" target="_blank" rel="noopener">Terms</a>' +
       '<p class="fscan">This page remembers this phone&rsquo;s scans so we can show your visits. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>' +
       '<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
-      '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' + badges() +
-      (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
-    APP.innerHTML = h;
-    bind();
-    startCarousel();
-    // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
-    BAR.hidden = false;
-    // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
-    var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "Snap your receipt");
-    document.getElementById("bar-btn").innerHTML = '<span class="minicard" aria-hidden="true"></span><span class="bt"><b>Venuu rewards</b><span>' +
-      esc(line) + '</span></span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
-  }
-  // The official, unmodified App Store and Google Play badges (img/badges/, same files and sizes as website-next): Apple's
-  // 40 px tall; Google's PNG carries its own clear space, so it's drawn 58 px with -9 px margins to match.
-  function badges() {
-    var one = function (href, img, h, label) {
-      return href ? '<a class="badge" href="' + esc(href) + '" rel="noopener" aria-label="' + label + ' (beta)"><img src="' + img +
-        '" alt="' + label + '" height="' + h + '" style="height:' + h + "px;width:auto" + (h > 40 ? ";margin:-" + (h - 40) / 2 + "px 0" : "") + '"></a>' : "";
-    };
-    var b = one(APP_LINKS.testflight, "/img/badges/app-store.svg", 40, "Download on the App Store") +
-            one(APP_LINKS.android, "/img/badges/google-play.png", 58, "Get it on Google Play");
-    return b ? '<div class="fapps">' + b + '<div class="fbeta"><b>Beta</b> Join the test version.</div></div>' : "";
+      '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' +
+      '<div class="pk-apps"></div>' + (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
+    return h;
   }
   var CAROUSEL = null;
   function startCarousel() {
     if (CAROUSEL) { clearInterval(CAROUSEL); CAROUSEL = null; }
-    var hero = document.querySelector(".hero"); if (!hero) return;
+    var hero = document.querySelector(".pk-hero"); if (!hero) return;
     var imgs = Array.prototype.slice.call(hero.querySelectorAll(".hp")), dots = Array.prototype.slice.call(hero.querySelectorAll(".hdots i"));
     if (imgs.length < 2) return;
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -230,15 +242,16 @@
     };
     CAROUSEL = setInterval(tick, 5000);
   }
-  function brand() { return '<div class="brand"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24">Early Bird</div>'; }
+  function brand() { return '<div class="pk-brand"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24">Early Bird</div>'; }
 
   function checkInBox() {
     var b = P.booking;
     if (!b) return "";
-    if (b.status === "redeemed") return '<div class="box checkin"><div class="ok">✓ You’re checked in</div><div class="muted small">Table for ' + b.party_size + " at " + esc(b.time) + ". Enjoy your meal.</div></div>";
-    if (!CHECKS) return '<div class="box checkin"><h2>Your table today</h2><div class="muted">Table for ' + b.party_size + " at " + esc(b.time) +
-      '</div><div class="small" style="margin-top:8px">This code shows the menu and rewards. To check in, scan the puck on your table or a menu sticker, or tap Check in in the Early Bird app.</div></div>';
-    return '<div class="box checkin"><h2>Your table today</h2><div class="muted">Table for ' + b.party_size + " at " + esc(b.time) + '</div>' +
+    var tbl = "Table for " + b.party_size + " at " + esc(b.time);
+    if (b.status === "redeemed") return '<div class="pk-checkin done"><div><b class="ok">✓ You’re checked in</b><br><span>' + tbl + ". Enjoy your meal.</span></div></div>";
+    if (!CHECKS) return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl +
+      '</span><div class="small pk-checknote">This code shows the menu and rewards. To check in, scan the puck on your table or a menu sticker, or tap Check in in the Early Bird app.</div></div></div>';
+    return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl + '</span></div>' +
       '<button class="btn" id="checkin">Check in</button>' + (checkMsg ? '<div class="err">' + esc(checkMsg) + "</div>" : "") + "</div>";
   }
 
@@ -247,7 +260,7 @@
   // section under a serif caps rule, rows with the dish photo, name, description and price.
   function menu() {
     var secs = (P.menu || []).filter(function (s) { return s.items && s.items.length; });
-    if (!secs.length) return '<div class="box"><h2>Menu</h2><p class="muted" style="margin:0">' + esc(P.venue.name) + " hasn’t added its menu yet.</p></div>";
+    if (!secs.length) return '<div class="pk-box"><h2>Menu</h2><p class="muted" style="margin:0">' + esc(P.venue.name) + " hasn’t added its menu yet.</p></div>";
     var withPhoto = [];
     secs.forEach(function (s, k) { s.items.forEach(function (i) { if (i.photo && withPhoto.length < 12) withPhoto.push({ i: i, k: k }); }); });
     var h = "";
@@ -255,13 +268,13 @@
       h += '<div class="reelh">From the menu</div><div class="reel">' + withPhoto.map(function (w, k) {
         var i = w.i;
         // the first tiles load at once; a photo that fails removes its tile (never a grey box)
-        return '<div class="rc" role="button" tabindex="0" data-k="' + w.k + '" aria-label="' + esc(i.name) + ', in ' + esc(secs[w.k].name) + '"><img src="' + esc(i.photo) + '" alt="" loading="' + (k < 4 ? "eager" : "lazy") + '" onerror="var t=this.closest(\'.rc\');if(t)t.remove()"><b>' + esc(i.name) + "</b>" +
+        return '<div class="rc" role="button" tabindex="0" data-k="' + w.k + '" aria-label="' + esc(i.name) + ', in ' + esc(secs[w.k].name) + '"><img src="' + esc(i.photo) + '" alt="" loading="' + (k < 4 ? "eager" : "lazy") + '" onerror="ebTileGone(this)"><b>' + esc(i.name) + "</b>" +
           (i.price_cents ? '<span>' + money(i.price_cents) + "</span>" : "") + "</div>";
       }).join("") + "</div>";
     }
     h += '<div class="menuwrap">';   // the tabs stick only while the menu is on screen
     if (secs.length > 1) {
-      h += '<nav class="tabs" aria-label="Menu sections">' + secs.map(function (s, k) {
+      h += '<nav class="mtabs" aria-label="Menu sections">' + secs.map(function (s, k) {
         return '<a href="javascript:void 0" data-sec="sec' + k + '"' + (k === 0 ? ' class="on"' : "") + ">" + esc(s.name) + "</a>";
       }).join("") + "</nav>";
     }
@@ -352,17 +365,22 @@
       (C.valid_days > 0 ? "Venuu cash lasts " + C.valid_days + " days and has no cash value." : "Venuu cash has no cash value.") +
         " It can only be used at restaurants that choose to accept it, and there may be none near you. It can’t pay Early Bird booking fees.",
       "To read a receipt we send the photo to Anthropic, our AI provider, only after you agree. Photos are private to you and Early Bird’s team, and deleted 30 days after the receipt is checked."];
-    return '<details class="how" id="how"><summary>How it works</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+    return '<details class="pk-how" id="how"><summary>How it works</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       (P.cash_spending ? "" : '<p class="tiny">' + CASH_NOTICE + ' <a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></p>') + "</details>";
   }
 
   function rewards(v) {
-    var h = '<div class="box">' + offerLine();
+    var h = '<div class="pk-box">' + offerLine();
     var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
     // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet; share on by default, owner Q4 20 Nov).
     var tick = '<div class="tiny" style="color:var(--ink)">' + esc(v.name) + " will see your name, phone and email, your birthday month and how often you visit. It can send you rewards and contact you directly.</div>" +
       '<label class="share"><input type="checkbox" id="share"' + (share ? " checked" : "") + '><span><b style="color:var(--ink)">Share my phone and email</b><br>Off: ' + esc(v.name) +
-      " sees your first name, birthday month and visit counts only, and reaches you through Early Bird only. You can leave any time.</span></label>";
+      " sees your first name, birthday month and visit counts only, and reaches you through Early Bird only. You can leave any time.</span></label>" +
+      // Restaurant messages (eb-messages hand-off, 30 Nov): two own choices; "Get messages" starts ticked (owner od-83), texts
+      // unticked (US texting law). Behind EB_FEATURES.messages until the server is live.
+      (MSGS ? '<label class="share"><input type="checkbox" id="msgs"' + (msgsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Get messages from ' + esc(v.name) + '</b><br>In the Early Bird app. Mute or stop any time.</span></label>' +
+        '<label class="share"><input type="checkbox" id="texts"' + (textsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Share my number with ' + esc(v.name) + ' for texts</b><br>' + esc(v.name) +
+        ' may text me offers, sometimes sent automatically. Not needed to buy anything. Msg &amp; data rates may apply. Reply STOP to stop.</span></label>' : "");
     if (!P.signed_in) {
       // Number first (owner, 29 Nov 2026: "if it is a known guest their number then they enter their password or pin"): the
       // same screen and the same "we texted a code" for everyone, so a stranger never learns whether a number has an
@@ -395,7 +413,7 @@
       return h + howItWorks() + "</div>";
     }
     // A restaurant that isn't on Early Bird (venue.page false): no restaurant to join and nothing shared with it; Venuu
-    // rewards is Early Bird's own, so a new guest only adds a name, then snaps receipts (coordinator, 29 Nov 2026).
+    // rewards is Early Bird's own, so a new guest only adds a name, then snaps receipts (live 9db4c79, coordinator, 29 Nov 2026).
     if (!v.page && !P.has_name) {
       h += '<input class="field" id="name" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(name) + '">' +
         '<button class="btn" id="savename">Continue</button>' + err;
@@ -415,7 +433,7 @@
     }
     // Signed in: the balance as the app shows it, then Snap (the same receipt check as the app).
     if (cashOn()) {
-      h += '<div class="bal"><div class="muted small">Venuu cash</div><div class="amt">' + money(C.balance_cents || 0) + "</div>" +
+      h += '<div class="pk-bal"><div class="muted small">Venuu cash</div><div class="amt">' + money(C.balance_cents || 0) + "</div>" +
         (C.held_cents ? '<div class="muted small">' + money(C.held_cents) + " more if the receipts being checked go through</div>" : "") + "</div>";
       var consent = C.ai_consent ? "" : '<div class="tiny">' + esc(C.ai_consent_text || "") + "</div>";
       h += consent + '<label class="btn" id="snap-label" for="snap"' + (sending ? ' aria-disabled="true" style="opacity:.55"' : "") + ">" +
@@ -427,7 +445,7 @@
     // Step two: email.
     if (SHOW_EMAIL && !P.has_email) {
       var eerr = emailMsg ? '<div class="err" role="alert">' + esc(emailMsg) + "</div>" : "";
-      h += '<div class="box"><h2>Add your email</h2><div class="muted">To get your rewards and log in fast next time.</div>' +
+      h += '<div class="pk-box"><h2>Add your email</h2><div class="muted">To get your rewards and log in fast next time.</div>' +
         (emailStep === "code"
           ? '<div class="muted small" style="margin-top:12px">We emailed a code to ' + esc(email) + '.</div>' +
             '<input class="field" id="ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
@@ -440,7 +458,7 @@
 
   // 4. Claim offers in the app or online.
   function offers() {
-    return '<div class="box"><h2>Claim offers at all your favourite local spots</h2><div class="muted">In the Early Bird app or online.</div>' +
+    return '<div class="pk-box"><h2>Claim offers at all your favourite local spots</h2><div class="muted">In the Early Bird app or online.</div>' +
       '<a class="btn" href="' + APP_LINK + '" target="_blank" rel="noopener">Get the Early Bird app</a>' +
       '<a class="btn light" href="/book/">Browse offers online</a></div>';
   }
@@ -498,18 +516,20 @@
   function splitName(n) { var t = String(n || "").trim().replace(/\s+/g, " "), i = t.indexOf(" "); return i < 0 ? [t, ""] : [t.slice(0, i), t.slice(i + 1)]; }
   function joinHere() {
     var nm = splitName(name);
-    return rpc(SLUG ? "join_venue" : "join_puck", Object.assign(SLUG ? { p_slug: SLUG } : { p_puck: PUCK },
-               { p_first: P.has_name ? null : nm[0], p_last: P.has_name ? null : nm[1], p_share: share }))
-      .then(function () { step = "start"; msg = ""; return reload(); }, function (e) { if (e.code === "name_required") throw new Error("Add your name."); throw e; })
+    var args = { p_first: P.has_name ? null : nm[0], p_last: P.has_name ? null : nm[1], p_share: share };
+    if (SLUG) args.p_slug = SLUG; else args.p_puck = PUCK;
+    if (MSGS) { args.p_messages = msgsOn; args.p_texts = textsOn; }
+    return rpc(SLUG ? "join_venue" : "join_puck", args)
+      .then(function () { step = "start"; msg = ""; return reload(); }, function (e) { if (e.code === "name_required") throw new Error("Add your name."); if (e.code === "phone_required") throw new Error("Texts need a mobile number on your account."); throw e; })
       .then(function () { var r = document.getElementById("rewards"); if (r) r.scrollIntoView({ block: "start" }); });
   }
 
   function busy(btn, on, text) { if (btn) { btn.disabled = on; if (text) btn.textContent = text; } }
   function bind() {
     var q = function (id) { return document.getElementById(id); };
-    Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (a) {
+    Array.prototype.forEach.call(document.querySelectorAll(".mtabs a"), function (a) {
       a.onclick = function () {
-        Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (x) { x.classList.toggle("on", x === a); });
+        Array.prototype.forEach.call(document.querySelectorAll(".mtabs a"), function (x) { x.classList.toggle("on", x === a); });
         setSection(Number(a.getAttribute("data-sec").slice(3)), true, true);
       };
     });
@@ -521,6 +541,8 @@
       c.onclick = go; c.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
     if (q("share")) q("share").onchange = function () { share = this.checked; };
+    if (q("msgs")) q("msgs").onchange = function () { msgsOn = this.checked; };
+    if (q("texts")) q("texts").onchange = function () { textsOn = this.checked; };
     if (q("name")) q("name").oninput = function () { name = this.value; };
     if (q("checkin")) q("checkin").onclick = function () {
       busy(this, true, "Checking in…");
@@ -531,7 +553,7 @@
     };
     var sendCode = function (btn) {
       busy(btn, true, "Sending…");
-      return Auth.call("otp", { phone: phone, create_user: true, channel: "sms" }).then(function () { step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
+      return smsRequest(phone).then(function () { return Auth.call("otp", { phone: phone, create_user: true, channel: "sms" }); }).then(function () { step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
         function (e) { msg = e.message; render(); });
     };
     if (q("send")) q("send").onclick = function () {
@@ -625,13 +647,20 @@
     e.preventDefault(); var r = document.getElementById("rewards"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   // the sticky button steps aside once the rewards box is on screen (it would cover the form)
+  // ... and at the footer too (puck-round-01: it sat over the dark footer). It slides and fades (puck.css), never pops.
   if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) { BAR.classList.toggle("away", es[es.length - 1].isIntersecting); });
+    var seen = new Map();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
+      var on = false; seen.forEach(function (v) { if (v) on = true; }); BAR.classList.toggle("away", on);
+    });
     new MutationObserver(function () {
-      var r = document.getElementById("rewards");
-      io.disconnect(); BAR.classList.remove("away");
-      if (r) io.observe(r);
+      io.disconnect(); seen.clear(); BAR.classList.remove("away");
+      ["rewards"].map(function (id) { return document.getElementById(id); }).concat([APP.querySelector(".pk-foot")])
+        .forEach(function (el) { if (el) io.observe(el); });
     }).observe(APP, { childList: true });
   }
+  // a different puck code in the address (same page, only the #… changes) loads that place
+  window.addEventListener("hashchange", function () { location.reload(); });
   load();
 })();

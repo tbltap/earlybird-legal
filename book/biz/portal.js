@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n28";
-import { showRaw } from "../app.js?v=20261130n28";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n28";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n30";
+import { showRaw } from "../app.js?v=20261130n30";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n30";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n28"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n30"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -46,7 +46,7 @@ export const pic = (n, cls = "") => `<svg class="pt-ic ${cls}" viewBox="0 0 24 2
 export function portalMenu(vid, links = {}) {
   const t = (k) => `#/biz/v/${vid}?tab=${k}`;
   const groups = [
-    ["Insights", [["bookings", "clock", "Today", t("bookings")], ["results", "up", "Results", t("results")], ["guests", "users", "Your guests", t("guests")], ["likes", "star", "What guests like", t("likes")]]],
+    ["Insights", [["bookings", "clock", "Today", t("bookings")], ["results", "up", "Results", t("results")], ["guests", "users", "Your guests", t("guests")], ...(window.EB_FEATURES?.messages ? [["messages", "chat", "Message your guests", t("messages")]] : []), ["likes", "star", "What guests like", t("likes")]]],
     ["Deals", [["deals", "pct", "Deals", t("deals")], ["schedule", "cal", "Schedule", t("schedule")], ["offers", "tag", "Offers to guests", t("offers")], ["setup", "page", "Your listing", `#/biz/v/${vid}`]]],
     ["Settings", [["page", "page", "Your page", t("page")], ["menu", "dish", "Menu", t("menu")], ["reviews", "chat", "Reviews", t("reviews")], ["codes", "puck", "QR codes and pucks", t("codes")], ...(window.EB_FEATURES?.billing ? [["billing", "card", "Billing", t("billing")]] : [])]],
   ];
@@ -293,6 +293,93 @@ export async function viewBillingTab(vid, q) {
   if (manage) manage.onclick = () => openBilling("restaurant_portal");
 }
 
+/* ───────────────────────────── Message your guests ───────────────────────────── */
+// Restaurant messages (eb-messages hand-off, 30 Nov 2026; the same screen and words as the owner app, OwnerMessages.swift).
+// Hidden unless the server has it: venue_message_audience missing (404 / PGRST202) = back to Your guests.
+export async function viewMessagesTab(vid, q) {
+  if (q.chat) return viewGuestChat(vid, q);
+  setTitle("Message your guests");
+  loadingFrame(vid, "messages", "Message your guests");
+  let aud, sent, venue;
+  try { [aud, venue] = await Promise.all([rpc("venue_message_audience", { p_venue: vid }), venueInfo(vid)]); }
+  catch (e) { if (e.status === 404 || /PGRST202/.test(e.code || "")) return go(`/biz/v/${vid}`, { tab: "guests" }); return failFrame(vid, "messages", "Message your guests", e); }
+  let chats;
+  [sent, chats] = await Promise.all([rpc("venue_sent_messages", { p_venue: vid, p_limit: 30 }).catch(() => []), rpc("venue_chats", { p_venue: vid, p_limit: 50 }).catch(() => null)]);
+  const max = aud.max_length || 300, left = aud.sends_left_today ?? 1, guests = aud.guests || 0;
+  const when = (t) => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const sentRows = (sent || []).map((m) => `<div class="pt-row"><div class="pt-mc"><b>${esc(m.body)}</b><span>${esc(when(m.sent_at))} · Sent to ${m.guests || 0} · Read by ${m.read || 0}</span></div></div>`).join("");
+  const chatRows = (chats || []).map((c) => `<a class="pt-row mg-chat" href="#/biz/v/${esc(vid)}?tab=messages&chat=${encodeURIComponent(c.guest_id)}"><div class="pt-mc"><b>${c.unread ? '<i class="mg-dot" aria-label="Unread"></i>' : ""}${esc(c.name || "Guest")}</b><span>${c.last_from_guest ? "" : "You: "}${esc(c.last_body || "")}</span></div><div class="pt-c"><small>${c.last_at ? esc(when(c.last_at)) : ""}</small></div></a>`).join("");
+  showPortal(venue, "messages", "Message your guests", `
+    ${chats ? darkCard("Guest chats", chatRows || `<p class="pt-none">When a guest answers one of your messages, the chat shows up here.</p>`, { id: "chats" }) : ""}
+    ${darkCard("Send a message", `<p class="pt-sum">${guests} guest${guests === 1 ? "" : "s"} said yes to messages from you.</p>
+      ${aud.on === false ? note("Messages are off for this restaurant.") : `
+      <label class="field"><span>Your message</span><textarea id="mg-body" maxlength="${max}" rows="4" ${left > 0 ? "" : "disabled"}></textarea></label>
+      <p class="small muted"><span id="mg-n">0</span> of ${max} · ${left > 0 ? "You can send 1 message a day." : "You sent today's message. Try again tomorrow."}</p>
+      <div class="mg-prev"><span class="small muted">How guests see it</span><div class="mg-line them"><span id="mg-pv">Your message shows here.</span></div></div>
+      <div id="mg-msg"></div><button class="btn" type="button" id="mg-send" ${left > 0 && guests > 0 ? "" : "disabled"}>Send to ${guests} guest${guests === 1 ? "" : "s"}</button>`}`, { id: "send" })}
+    ${darkCard("Sent", sentRows || `<p class="pt-none">No messages sent yet.</p>`, { id: "sent" })}
+    ${darkCard("Texting list", `<p class="pt-sum">${aud.texts || 0} guest${aud.texts === 1 ? "" : "s"} said you can text them.</p>
+      <p class="small muted">A spreadsheet of names and numbers to use in your own texting app. Early Bird doesn't send texts.</p>
+      <p class="small muted">Rules: text only about your restaurant. Say who you are in every text. Stop texting anyone who replies STOP. Get a new list before each send and remove the numbers on the “stopped” list. Don't sell or share the list. You're responsible for following texting laws.</p>
+      <div id="tx-msg"></div><button class="btn" type="button" id="tx-get" ${aud.texts ? "" : "disabled"}>Get the texting list</button>`, { id: "texts" })}`);
+  const ERRW = { messages_blocked: "Early Bird paused messages for your restaurant. Contact us to talk about it.", daily_limit: "You sent today's message. Try again tomorrow.", too_long: `Keep it to ${max} characters.`, empty_message: "Type a message first.", not_partner: "Messages are for restaurants on Early Bird.", messages_off: "Messages are off for this restaurant.", not_allowed: "Only the restaurant's team can send messages." };
+  const body = document.getElementById("mg-body"), n = document.getElementById("mg-n"), pv = document.getElementById("mg-pv"), send = document.getElementById("mg-send"), mm = document.getElementById("mg-msg");
+  if (body) body.oninput = () => { n.textContent = body.value.length; pv.textContent = body.value.trim() || "Your message shows here."; };
+  if (send) send.onclick = async () => {
+    const text = (body?.value || "").trim();
+    if (!text) { mm.innerHTML = note(ERRW.empty_message); return; }
+    if (!send.dataset.armed) { send.dataset.armed = "1"; mm.innerHTML = note("It shows up in their Early Bird app right away. You can't take it back. Tap again to send.", "info"); send.textContent = `Yes, send to ${guests} guest${guests === 1 ? "" : "s"}`; return; }
+    send.disabled = true;
+    try { const r = await withTerms(vid, () => rpc("venue_send_message", { p_venue: vid, p_body: text })); toast(`Sent to ${r?.guests ?? guests} guest${(r?.guests ?? guests) === 1 ? "" : "s"}.`); go(`/biz/v/${vid}`, { tab: "messages" }); }
+    catch (e) { send.disabled = false; delete send.dataset.armed; send.textContent = `Send to ${guests} guest${guests === 1 ? "" : "s"}`; mm.innerHTML = note(ERRW[e.code] || errText(e)); }
+  };
+  const tx = document.getElementById("tx-get");
+  if (tx) tx.onclick = async () => {
+    tx.disabled = true;
+    try {
+      const x = await withTerms(vid, () => rpc("venue_texts_export", { p_venue: vid }));
+      // formula-safe cells: a value starting with = + - @ gets a leading ' (phone numbers keep their +)
+      const cell = (v, raw) => { let s = String(v ?? ""); if (!raw && /^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+      const day = new Date().toISOString().slice(0, 10), place = String(venue?.name || "restaurant").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const save = (name, text) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; a.click(); };
+      save(`${place}-texting-${day}.csv`, ["first_name,last_name,phone,email,agreed_at,agreed_to"].concat((x.rows || []).map((r) => [cell(r.first_name), cell(r.last_name), cell(r.phone, true), cell(r.email), cell(r.agreed_at), cell(r.agreed_to)].join(","))).join("\n"));
+      const st = x.stopped_since_last || [];
+      if (st.length) save(`${place}-texting-${day}-stopped.csv`, ["phone"].concat(st.map((p) => cell(p, true))).join("\n"));
+      document.getElementById("tx-msg").innerHTML = st.length ? note(`${st.length} number${st.length === 1 ? "" : "s"} stopped since your last list. Remove them from your texting app.`, "info") : "";
+    } catch (e) { document.getElementById("tx-msg").innerHTML = note(e.code === "messages_blocked" ? ERRW.messages_blocked : errText(e)); }
+    tx.disabled = false;
+  };
+}
+
+// One guest's chat (the owner app's OwnerChatView): guest on the left, restaurant on the right, a time when an hour passes.
+async function viewGuestChat(vid, q) {
+  setTitle("Guest chat");
+  loadingFrame(vid, "messages", "Guest chat");
+  let c, venue;
+  try { [c, venue] = await Promise.all([rpc("venue_chat", { p_venue: vid, p_guest: q.chat }), venueInfo(vid)]); }
+  catch (e) { if (e.status === 404 || /PGRST202/.test(e.code || "")) return go(`/biz/v/${vid}`, { tab: "messages" }); return failFrame(vid, "messages", "Guest chat", e); }
+  rpc("venue_chat_read", { p_venue: vid, p_guest: q.chat }).catch(() => {});
+  const name = c.name || "Guest";
+  const when = (t) => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  let last = 0;
+  const lines = (c.messages || []).map((m) => { const t = new Date(m.sent_at).getTime(); const stamp = t - last >= 3600e3 ? `<p class="mg-time">${esc(when(m.sent_at))}</p>` : ""; last = t;
+    return `${stamp}<div class="mg-line ${m.from_guest ? "them" : "us"}"><span>${esc(m.body)}</span></div>`; }).join("");
+  const ERRC = { no_chat: "You can reply once the guest has written to you.", messages_stopped: `${name} stopped your messages, so you can't reply.`, daily_limit: "That's 20 replies to this guest today. Try again tomorrow.",
+    too_long: "Keep it to 500 characters.", replies_off: "Replies are off for now.", messages_blocked: "Early Bird paused messages for your restaurant. Contact us to talk about it.", empty_message: "Type a reply first." };
+  showPortal(venue, "messages", "Guest chat", `<p><a class="link" href="#/biz/v/${esc(vid)}?tab=messages">← All chats</a></p>
+    ${darkCard(esc(name), `<p class="small muted">Only ${esc(name)} sees your replies. Be kind and keep to your restaurant. Never ask for card numbers or passwords.</p>
+      <div class="mg-thread">${lines || `<p class="pt-none">No messages yet.</p>`}</div>
+      ${c.can_reply === false ? note(`${name} stopped your messages, so you can't reply.`, "info")
+        : `<label class="field"><span>Your reply</span><textarea id="cr-body" maxlength="500" rows="3"></textarea></label><div id="cr-msg"></div><button class="btn" type="button" id="cr-send">Send reply</button>`}`, { id: "chat" })}`);
+  const b = document.getElementById("cr-send"), box = document.getElementById("cr-body"), msg = document.getElementById("cr-msg");
+  if (b) b.onclick = async () => {
+    const text = (box.value || "").trim(); if (!text) { msg.innerHTML = note(ERRC.empty_message); return; }
+    b.disabled = true;
+    try { await withTerms(vid, () => rpc("venue_chat_reply", { p_venue: vid, p_guest: q.chat, p_body: text })); go(`/biz/v/${vid}`, { tab: "messages", chat: q.chat }); }
+    catch (e) { b.disabled = false; msg.innerHTML = note(ERRC[e.code] || errText(e)); }
+  };
+}
+
 /* ───────────────────────────── Your guests ───────────────────────────── */
 export async function viewGuestsTab(vid, q) {
   setTitle("Guests");
@@ -409,4 +496,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n28")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n30")).default(vid, q); }

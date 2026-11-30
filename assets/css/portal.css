@@ -221,3 +221,19 @@
   .pt-dot em{font-size:11px}
   .pt-addnote{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Message your guests (eb-messages hand-off, 30 Nov) */
+#send textarea{width:100%;border-radius:14px;border:1px solid var(--line);padding:12px;font:inherit;background:var(--card);color:var(--ink);resize:vertical}
+#send .field span{display:block;margin-bottom:6px;font-weight:600}
+.mg-prev{margin:14px 0}
+.mg-prev .mg-line{margin-top:6px}
+.mg-prev .mg-line span{max-width:360px}
+.mg-chat{text-decoration:none;color:inherit}
+.mg-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3b82f6;margin-right:8px;vertical-align:middle}
+.mg-thread{display:grid;gap:8px;margin:14px 0}
+.mg-time{text-align:center;font-size:12px;opacity:.6;margin:8px 0 2px}
+.mg-line{display:flex}
+.mg-line span{max-width:80%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.mg-line.them span{background:#3a3a3c;color:#fff;border-bottom-left-radius:6px}
+.mg-line.us{justify-content:flex-end}.mg-line.us span{background:#0a84ff;color:#fff;border-bottom-right-radius:6px}
+#chat textarea{width:100%;border-radius:14px;border:1px solid var(--line);padding:12px;font:inherit;background:var(--card);color:var(--ink)}

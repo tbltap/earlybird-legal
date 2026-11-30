@@ -116,13 +116,29 @@
 
 /* floating Venuu rewards bar */
 .puck-bar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:30;pointer-events:none}
-.puck-bar[hidden],.puck-bar.away{display:none}
+.puck-bar[hidden]{display:none}
+/* puck-round-01: it steps aside at the rewards block and the footer with a short slide and fade (no pop); no motion with reduce-motion */
+.puck-bar{transition:opacity .28s ease,transform .28s ease}
+.puck-bar.away{opacity:0;transform:translateY(calc(100% + 24px))}
+.puck-bar.away .bar-btn{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.puck-bar{transition:none}}
 .puck-bar .bar-btn{pointer-events:auto;max-width:420px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 10px;border-radius:999px;text-decoration:none;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 6px 20px rgba(28,26,23,.14)}
 .puck-bar .minicard{flex:none;width:34px;height:22px;border-radius:4px;background:var(--ink)}
 .puck-bar .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .puck-bar .bt b{font-size:13px;font-weight:600}
 .puck-bar .bt span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .puck-bar .go{flex:none;background:var(--ink);color:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+/* puck-bar-black-01 (owner, 29 Nov): black, with the puck's own mark "VENUU REWARDS PARTNER", like the printed puck */
+.puck-bar .bar-btn{background:#0b0b0c;border-color:#0b0b0c;color:#fff;padding:8px 8px 8px 12px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* owner, 30 Nov: the Venuu mark at the left; no fade (shadow) under it; pinned low, just above Safari's bar (safe-area gap) */
+.puck-bar{bottom:calc(env(safe-area-inset-bottom) + 8px);padding:0;background:none}   /* site.css gave it a paper gradient band + 22px padding: that was the fade */
+.puck-bar .vlogo{flex:none;width:28px;height:28px}   /* the same mark as the member card (venuu-glass-mark.png), unfiltered */
+.puck-bar .vmark{font-size:11px;letter-spacing:.22em;text-transform:uppercase;line-height:1.2;white-space:nowrap;color:#fff}
+.puck-bar .bt .vmark span{color:#fff;font-size:11px;overflow:visible}
+.puck-bar .vmark .v1{font-weight:300}
+.puck-bar .vmark .v2{font-weight:700}
+.puck-bar .bt span:not(.v1):not(.v2){color:rgba(255,255,255,.72)}
+.puck-bar .go{background:#fff;color:#0b0b0c}
 
 /* footer */
 .pk-foot{margin-top:28px;padding:22px 16px 40px;background:var(--ink);color:var(--card);text-align:center}

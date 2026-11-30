@@ -10,4 +10,6 @@ window.EB_LINKS = { testflight: "https://xopcdblqmmrvyocqomqz.supabase.co/functi
 // credit box needs 0368 (held). Off: #/membership shows "Page not found", like any unknown address.
 // billing: the restaurant Billing tab. On since the `billing` edge function went live (29 Nov 2026). Off: no tab,
 // no link to it; the price still shows before agreeing (terms step, listing card, /h sign-off).
-window.EB_FEATURES = Object.assign({ emailChange: true, membership: false, billing: true }, window.EB_FEATURES || {});
+// messages: restaurant messages (0438, live 30 Nov 2026 01:28): /biz "Message your guests" + Guest chats, and the two Join
+// boxes on the table puck page ("Get messages" ticked, texts unticked). Off: none of it shows.
+window.EB_FEATURES = Object.assign({ emailChange: true, membership: false, billing: true, messages: true }, window.EB_FEATURES || {});

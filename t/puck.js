@@ -29,7 +29,11 @@
   var path = (location.hash.replace(/^#\/?/, "") || location.pathname.replace(/^\/t\/?/, "")).split("?")[0].replace(/\/+$/, "");
   // A restaurant's name link (0426, lockdown step 3): venuu.menu/<name> -> eatearlybird.com/m/<name> -> /t/#m/<name>. The same
   // page by name: no puck, so never a check-in; a visit counts in the scan log; joining uses the name.
-  var SLUG = /^m\/[A-Za-z0-9_-]{1,80}$/.test(path) ? path.slice(2) : null;
+  // venuu.menu/<name> serves this same page itself (owner 30 Nov: the address stays venuu.menu/<name>): its Worker sets
+  // window.EB_MENU_NAME and a <base> pointing here, so the page runs in name mode on venuu.menu. There the address is
+  // left as the guest opened it (venuu.menu/zinque stays venuu.menu/zinque, even when the page's own name is longer).
+  var VM = typeof window.EB_MENU_NAME === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(window.EB_MENU_NAME) ? window.EB_MENU_NAME : null;
+  var SLUG = VM || (/^m\/[A-Za-z0-9_-]{1,80}$/.test(path) ? path.slice(2) : null);
   var PUCK = !SLUG && /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/.test(path) ? "https://venuu.menu/t/" + path : null;
 
   /* ── sign-in: Supabase Auth, the same calls as the booking site ── */
@@ -134,7 +138,7 @@
       .then(function (r) {
         P = r[0]; C = r[1]; CHECKS = r[2] !== false;
         // an old or Venuu spelling: show the restaurant's own name in the address
-        if (SLUG && P && P.canonical_slug && P.canonical_slug !== SLUG) { SLUG = P.canonical_slug; try { history.replaceState(null, "", "/t/#m/" + SLUG); } catch (e) {} }
+        if (SLUG && P && P.canonical_slug && P.canonical_slug !== SLUG) { SLUG = P.canonical_slug; if (!VM) { try { history.replaceState(null, "", "/t/#m/" + SLUG); } catch (e) {} } }
         render();
       });
   }

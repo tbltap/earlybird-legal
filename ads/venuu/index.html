@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Venuu rewards ads | Early Bird</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<!-- Venuu rewards ad images (owner, 30 Nov 2026: "the images we have on the ads for venuu rewards update with new places
+     that join as they join"). Every visit draws the post, story and carousel images from the places that have joined
+     Early Bird RIGHT NOW (api.search_venues, is_partner), so a restaurant that joins shows up the next time this page
+     is opened. No schedule, no stored images, no tokens, nothing posted: the owner saves an image and posts it.
+     Photos: only the restaurant's own photos (place_photos under /site/ or /owner/). Never a not-joined place; a deal pill
+     only where the place has a bookable deal (same rule as venuu.menu's Local spots). -->
+<style>
+@font-face{font-family:"EB Serif";src:url(/assets/fonts/InstrumentSerif-Regular.woff2) format("woff2");font-display:block}
+@font-face{font-family:"EB Sans";src:url(/assets/fonts/InterTight-var.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{--night:#0A0A0B;--raise:#131314;--bone:#F3F0EA;--dim:#A09A90;--ember:#C9A55F;--line:rgba(243,240,234,.13)}
+html,body{margin:0;background:var(--night);color:var(--bone);font-family:"EB Sans",-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
+h1{font-family:"EB Serif",Didot,serif;font-weight:400;font-size:40px;margin:0 0 6px}
+p{color:var(--dim);margin:0 0 14px;line-height:1.45}
+.row{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0 30px}
+figure{margin:0;background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:12px;width:min(100%,320px)}
+figure img{display:block;width:100%;border-radius:10px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--dim)}
+a.save{color:var(--night);background:var(--bone);border-radius:999px;padding:7px 14px;font-weight:600;text-decoration:none;font-size:14px;white-space:nowrap}
+h2{font-family:"EB Serif",Didot,serif;font-weight:400;font-size:28px;margin:8px 0 0}
+ul{color:var(--dim);padding-left:20px;line-height:1.6}
+code{color:var(--bone)}
+.links{font-size:14px}
+</style>
+<script src="/book/config.js?v=20261130n35"></script>
+</head>
+<body>
+<main>
+  <h1>Venuu rewards ads</h1>
+  <p id="status">Getting the places that have joined…</p>
+  <div id="out"></div>
+  <h2>Links to use</h2>
+  <ul class="links">
+    <li>Story link sticker: <code>https://venuu.menu/?utm_source=instagram&amp;utm_medium=story&amp;utm_campaign=venuu_rewards</code></li>
+    <li>Post caption or bio: <code>venuu.menu</code></li>
+    <li>One place: <code>https://venuu.menu/&lt;name&gt;?utm_source=instagram&amp;utm_medium=post&amp;utm_campaign=venuu_rewards</code> (the name is under each place below)</li>
+  </ul>
+</main>
+<script src="/ads/venuu/ads.js?v=20261130n35"></script>
+</body>
+</html>

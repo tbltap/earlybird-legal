@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save up to 50% on food"><meta property="og:description" content="Book an early table and save up to 50% off the food. Drinks are full price.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261129n13">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261129n13">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n14">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261129n14">
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -124,11 +124,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261129n13"></script>
-<script src="/book/links.js?v=20261129n13"></script>
-<script type="module" src="/assets/js/shell.js?v=20261129n13" data-active=""></script>
+<script src="/book/config.js?v=20261129n14"></script>
+<script src="/book/links.js?v=20261129n14"></script>
+<script type="module" src="/assets/js/shell.js?v=20261129n14" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n13";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n14";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

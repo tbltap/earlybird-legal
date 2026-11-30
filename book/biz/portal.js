@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n38";
-import { showRaw } from "../app.js?v=20261130n38";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n38";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n39";
+import { showRaw } from "../app.js?v=20261130n39";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n39";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n38"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n39"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -273,7 +273,7 @@ export async function viewBillingTab(vid, q) {
     <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">When your team checks a booking in, they enter how many people actually sat down. That is the number we count. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
     <div id="billing-msg"></div>
     <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card, see invoices or cancel</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
-    <p class="small muted">You set up and manage billing here on the website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. You can't set this up in the app.</p>`);
+    <p class="small muted">Your plan, card and invoices are managed here on the website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
   // "Lower your Early Bird bill" (d06, 0419; owner 29 Nov 2026): the restaurant takes its guests' Venuu cash and each $1 comes
   // off its Early Bird bill, up to half its fees that month. The server's own words (api.venuu_cash_settings), one switch
   // (api.save_venuu_cash), no limit. Shown only on that rule (offset_against "fees"); on the old rule or any error: nothing.
@@ -521,4 +521,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n38")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n39")).default(vid, q); }

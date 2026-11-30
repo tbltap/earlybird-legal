@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n38";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n39";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -108,7 +108,15 @@ export const Auth = {
     return j;
   },
   // Phone sign-in: same two calls as the app (Auth.swift): text a code, then check it. The account is made the first time.
-  async sendPhoneCode(phone) { await smsRequest(phone); await this.call("otp", { phone, create_user: true, channel: "sms" }); funnel("code_sent"); },
+  // L6 (30 Nov 2026, with eb-go-live): the SMS hook now refuses when its limit check fails. Auth reports every hook
+  // refusal the same way, so the answer of sms_request decides the words: codes left = "couldn't send", none = the cap.
+  async sendPhoneCode(phone) {
+    const r = await smsRequest(phone);
+    if (r && r.ok === false) throw new ApiError(r.reason === "too_many_requests" ? "over_request_rate_limit" : "sms_daily_limit", r.reason === "too_many_requests" ? "Too many tries. Wait a minute and try again." : TEXT_CAP);
+    try { await this.call("otp", { phone, create_user: true, channel: "sms" }); }
+    catch (e) { if (e.message === TEXT_CAP && r && r.ok === true) throw new ApiError("sms_send_failed", "We couldn't send a code right now. Try again in a minute, or use email instead."); throw e; }
+    funnel("code_sent");
+  },
   async verifyPhoneCode(phone, code) { const j = await this.call("verify", { type: "sms", phone, token: code }); if (!j.access_token) throw new ApiError("otp_expired", "That code is wrong or has expired."); this.save(j); funnel("code_ok", null, { method: "phone" }); return j; },
   // The signed-in user's own sign-in details (email, phone, a pending new email).
   async user() { const t = await this.token(); if (!t) return null; const res = await fetch(`${CFG.url}/auth/v1/user`, { headers: { apikey: CFG.key, Authorization: `Bearer ${t}` } }); return res.ok ? res.json() : null; },
@@ -175,8 +183,10 @@ export function funnel(step, venue = null, props = {}) {
 // 0411 (owner, 29 Nov 2026: "2 per surface so 2 web 2 app"): tell the server this text code is asked for on the web, right
 // before the code is sent. Fail safe: a missing function (404 PGRST202 before 0411 is live), any error or a slow answer
 // (4 s) changes nothing; the code is then sent exactly as before, with no message.
+// Its answer ({ok, left} or {ok:false, reason}), or null when it errs or is slow (4 s): then the code is asked for as before and
+// the hook decides.
 async function smsRequest(phone) {
-  try { await Promise.race([rpc("sms_request", { p_phone: phone, p_surface: "web" }), new Promise((r) => setTimeout(r, 4000))]); } catch { /* fail safe */ }
+  try { return (await Promise.race([rpc("sms_request", { p_phone: phone, p_surface: "web" }), new Promise((r) => setTimeout(() => r(null), 4000))])) || null; } catch { return null; }
 }
 export async function rpc(fn, params = {}) {
   const token = await Auth.token(); // visitors (not signed in) browse with the publishable key

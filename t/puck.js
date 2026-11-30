@@ -83,8 +83,18 @@
   }
   // 0411 (owner, 29 Nov 2026: "2 web 2 app"): say this is the WEB surface just before asking for a text code, the same call
   // as book/core.js. Fail safe: a missing function, any error or a slow answer (4 s) changes nothing; the code is sent as before.
+  // L6 (30 Nov 2026): its answer decides the words when the hook refuses (codes left = "couldn't send", none = the cap).
   function smsRequest(phone) {
-    return Promise.race([rpc("sms_request", { p_phone: phone, p_surface: "web" }), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () {}, function () {});
+    return Promise.race([rpc("sms_request", { p_phone: phone, p_surface: "web" }), new Promise(function (r) { setTimeout(function () { r(null); }, 4000); })]).then(function (x) { return x || null; }, function () { return null; });
+  }
+  function sendTextCode(phone) {
+    return smsRequest(phone).then(function (r) {
+      if (r && r.ok === false) throw new Error(r.reason === "too_many_requests" ? "Too many tries. Wait a minute and try again." : "You've used today's text codes for this number. Try again tomorrow.");
+      return Auth.call("otp", { phone: phone, create_user: true, channel: "sms" }).catch(function (e) {
+        if (r && r.ok === true && /today's text codes/.test(e.message)) throw new Error("We couldn't send a code right now. Try again in a minute, or use email instead.");
+        throw e;
+      });
+    });
   }
   // A photo that fails never leaves a grey box: the last hero photo gone -> the plain no-photo header; the last menu tile
   // gone -> the "From the menu" row goes too (puck-round-01).
@@ -212,7 +222,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import("/book/shell.js?v=20261130n38").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import("/book/shell.js?v=20261130n39").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
@@ -571,7 +581,7 @@
     };
     var sendCode = function (btn) {
       busy(btn, true, "Sending…");
-      return smsRequest(phone).then(function () { return Auth.call("otp", { phone: phone, create_user: true, channel: "sms" }); }).then(function () { step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
+      return sendTextCode(phone).then(function () { step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
         function (e) { msg = e.message; render(); });
     };
     if (q("send")) q("send").onclick = function () {

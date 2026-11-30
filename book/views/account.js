@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n38";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n38";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n38";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n39";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n39";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n39";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -178,8 +178,11 @@ export function bindCodeBoxes(onFull) {
 
 export async function viewSignIn(q) {
   const ownerSetup = (q.next || "").startsWith("#/biz");
-  const ownerSignIn = q.next === "#/biz";
-  const ownerTitle = ownerSignIn ? "Sign in to manage your restaurant" : "Create your restaurant account";
+  // An existing restaurant's own pages (Billing from the app's More, a deal, a tab) sign in; only a new listing creates an account.
+  const ownerSignIn = q.next === "#/biz" || /^#\/biz\/(v|deal)\//.test(q.next || "");
+  // Billing from the app's More opens in Apple's in-app browser, signed out (sub-PM, 30 Nov 2026): say what it is, email first.
+  const billingLink = /^#\/biz\/v\/[^?]+\?(?:.*&)?tab=billing(?:&|$)/.test(q.next || "");
+  const ownerTitle = billingLink ? "Sign in to see your billing" : ownerSignIn ? "Sign in to manage your restaurant" : "Create your restaurant account";
   const previewCode = CFG.env !== "production" && q.preview === "code";
   setTitle(ownerSetup ? ownerTitle : "Sign in");
   funnel("signin_shown");
@@ -192,7 +195,7 @@ export async function viewSignIn(q) {
     navigate(next.startsWith("#") ? next : "#/");
   };
   if (Auth.session() && (await Auth.token())) return done();
-  const st = { method: q.mode === "up" ? "email" : "phone", mode: q.mode === "up" ? "up" : "in", step: 0, dial: "+1", phone: "", e164: "", email: "", first: "", last: "", resendAt: 0, busy: false };
+  const st = { method: q.mode === "up" || billingLink ? "email" : "phone", mode: q.mode === "up" ? "up" : "in", step: 0, dial: "+1", phone: "", e164: "", email: "", first: "", last: "", resendAt: 0, busy: false };
   let tick = null;
   view.cleanup = () => clearInterval(tick);
   const booking = next.startsWith("#/book?");   // the last step of a booking: the table is already held
@@ -338,7 +341,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n38"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n39"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

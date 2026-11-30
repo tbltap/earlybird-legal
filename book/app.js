@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n50";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n50";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n50";
-import { viewVenue } from "./views/place.js?v=20261130n50";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n50";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n50";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n50";
+import { renderShell } from "./shell.js?v=20261130n51";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n51";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n51";
+import { viewVenue } from "./views/place.js?v=20261130n51";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n51";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n51";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n51";
 
 export const APP = document.getElementById("app");
 
@@ -227,6 +227,22 @@ export function claimInvite(quiet = false) {
     .finally(() => { claiming = null; });
   return claiming;
 }
+// Welcome credit (owner's first-open ask, 30 Nov 2026; server NNNN_welcome_credit): once signed in, ask once per account on
+// this browser; the server decides (state "new" = just added, with its own message). Runs after an invite claim so a
+// friend's link is recorded first. Quiet if the server doesn't have it yet or anything fails.
+const WKEY = "eb.web.welcome.";
+let welcoming = null;
+export function claimWelcome() {
+  const uid = Auth.session()?.user?.id;
+  if (!uid || welcoming || store.get(WKEY + uid) || sstore.get(WKEY + uid)) return welcoming;
+  // An invite claimed just before has its own toast ("You joined with …'s invite…"); there's one toast at a time, so the
+  // welcome message is shown together with it rather than replacing it (web-welcome-01).
+  welcoming = Promise.resolve(claiming).then((inv) => rpc("welcome_credit", { p_device: deviceId }).then((r) => ({ inv, r })))
+    .then(({ inv, r }) => { store.set(WKEY + uid, "1"); if (r?.state === "new" && r.message) toast(inv?.message ? `${inv.message} ${r.message}` : r.message); return r; })
+    .catch(() => { sstore.set(WKEY + uid, "1"); return null; })   // try again next visit, not on every page
+    .finally(() => { welcoming = null; });
+  return welcoming;
+}
 const LOADING = '<div class="col"><p class="loading">Loading…</p></div>';
 let holdTimer = null, holdObs = null;
 function holdScreen(wait) {
@@ -260,6 +276,7 @@ export async function route() {
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
     if (Auth.session() && store.get(IKEY)) claimInvite();
+    if (Auth.session()) claimWelcome();
     const guestReturn = (() => { try { const pd = JSON.parse(sstore.get("eb.web.pending") || "null"); return !!(pd && pd.guestToken && pd.id === new URLSearchParams(location.search).get("pay")); } catch { return false; } })();
     const needsAccount = path.startsWith("/account") || path === "/bookings" || path.startsWith("/booking/") || path === "/account" || (new URLSearchParams(location.search).get("pay") && !guestReturn);
     if (!Auth.session() && (needsAccount || path === "/signin")) {
@@ -307,7 +324,7 @@ export const dayLabel = (d, tz) => `${d === todayAt(tz) ? "Today" : fmtDate(d, {
 export function toast(text) {
   let t = document.getElementById("toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
-  t.textContent = text; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3500);
+  t.textContent = text; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), String(text).length > 90 ? 7000 : 3500);   // long messages stay longer
 }
 export const MEALS = ["breakfast", "lunch", "dinner"];
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

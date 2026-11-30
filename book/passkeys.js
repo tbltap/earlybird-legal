@@ -4,7 +4,7 @@
 //   add:     POST auth/v1/passkeys/registration/options (signed in) -> navigator.credentials.create -> .../registration/verify
 // RP id eatearlybird.com, so a passkey made in the app works here and the other way round. Behind EB_FEATURES.passkeys.
 // Nothing here logs or keeps a credential; the browser and the phone hold the key.
-import { ApiError, Auth } from "./core.js?v=20261130n50";
+import { ApiError, Auth } from "./core.js?v=20261130n51";
 
 export const passkeysOn = () => !!(window.EB_FEATURES && window.EB_FEATURES.passkeys);
 

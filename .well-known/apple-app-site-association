@@ -17,6 +17,18 @@
           {
             "/": "/b/*",
             "comment": "Booking links from AI assistants (AI_BOOKINGS.md): open the app at the booking step"
+          },
+          {
+            "/": "/h/*",
+            "comment": "A restaurant's sign-off link for the listing Early Bird set up for them (backend 0340)"
+          },
+          {
+            "/": "/v/*",
+            "comment": "A restaurant's page: the link the app's Share button makes (eatearlybird.com/v/<name>?s=share); the app opens the place (DeepLink.swift)"
+          },
+          {
+            "/": "/r/*",
+            "comment": "Invite links a diner shares from the app (eatearlybird.com/r/<code>); the app keeps the code and redeems it after sign-in"
           }
         ]
       }

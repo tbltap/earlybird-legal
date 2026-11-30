@@ -31,6 +31,29 @@
   .ticket .t2{font-size:20px}
   .hero .btn.lg{display:flex;width:100%}
 }
+/* web-wide-01: from 1024px wide the hero is photo right, words left (it was stacked below 1280px, which left the photo
+   alone in the middle and the words far below on wide screens with zoom or a narrower window). */
+@media (min-width:1024px) and (max-width:1279px){
+  .home .hero-grid{grid-template-columns:1fr 1fr;gap:clamp(28px,3vw,48px)}
+  .home .hero-art{order:0;justify-self:end;width:100%;margin:0}
+  .home .hero-art .ph{aspect-ratio:1/1.02}
+  .home .hero-art .ticket{left:-40px;top:40px;bottom:auto;width:240px}
+}
+/* web-wide-01, 1920px and wider: the hero uses the width (it stayed a 1720px column with empty sides). The headline,
+   text and photo grow with the screen, and the photo never grows taller than the screen. */
+@media (min-width:1920px){
+  .home .hero .wrap{max-width:none;padding:0 5vw}
+  body:has(main.home) .top .wrap{max-width:none;padding-left:5vw;padding-right:5vw}   /* the menu bar lines up with the hero */
+  .home .hero-grid{gap:4vw}
+  .home .hero-art{width:min(100%,44vw,calc((100vh - 140px)/1.02))}
+  .home .hero h1{font-size:clamp(108px,min(6.4vw,12vh),220px)}
+  .home .hero .sub{font-size:clamp(24px,min(1.3vw,2.4vh),40px);max-width:22em}
+  .home .hero .fine{font-size:clamp(14px,min(.8vw,1.5vh),22px)}
+  .home .hero .btn.lg{font-size:clamp(17px,min(.95vw,1.8vh),28px);padding:.95em 1.8em}
+  .home .hero-art .ticket{transform:scale(1.2);transform-origin:top left}
+}
+@media (min-width:2400px){.home .hero-art .ticket{transform:scale(1.45)}}
+@media (min-width:3200px){.home .hero-art .ticket{transform:scale(1.7)}}
 
 /* 2 explore rail */
 .explore{overflow:hidden}

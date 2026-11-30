@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save up to 50% on food"><meta property="og:description" content="Book an early table and save up to 50% off the food. Drinks are full price.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261129n10">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261129n10">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n12">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261129n12">
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -37,7 +37,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
     <p class="fine">No membership. A small booking fee per diner holds your table. You see it before you pay. Drinks are full price.</p>
   </div>
   <div class="hero-art">
-    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1279px)" srcset="/assets/img/generated/hero-home-phone.jpg"><img src="/assets/img/generated/hero-home.jpg" alt="Two friends sharing plates at a sunny window table" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
+    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1023px)" srcset="/assets/img/generated/hero-home-phone.jpg"><img src="/assets/img/generated/hero-home.jpg" alt="Two friends sharing plates at a sunny window table" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
     <div class="ticket" id="ticket" hidden></div>
   </div>
 </div></section>
@@ -124,11 +124,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261129n10"></script>
-<script src="/book/links.js?v=20261129n10"></script>
-<script type="module" src="/assets/js/shell.js?v=20261129n10" data-active=""></script>
+<script src="/book/config.js?v=20261129n12"></script>
+<script src="/book/links.js?v=20261129n12"></script>
+<script type="module" src="/assets/js/shell.js?v=20261129n12" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n10";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n12";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

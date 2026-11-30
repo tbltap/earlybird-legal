@@ -159,6 +159,21 @@
   var pct = function () { var p = C.rate_bps / 100; return (p % 1 === 0 ? p : p.toFixed(1)) + "%"; };
 
   function render() {
+    // 0448: a name several places share ("zinque") -> "Which Zinque?": each row opens that place (owner 30 Nov: a name
+    // shows one specific place; a shared bare name never guesses)
+    if (!P.ok && P.reason === "choose" && (P.choices || []).length) {
+      var nm = (P.choices[0] && P.choices[0].name) || P.name || "";
+      document.title = "Which " + nm + "? | Early Bird";
+      APP.innerHTML = '<div class="pk-unset">' + brand() + "<h1>Which " + esc(nm) + "?</h1>" +
+        '<p class="muted">More than one place has this name. Pick yours.</p>' +
+        P.choices.map(function (c) {
+          var href = VM ? location.origin + "/" + encodeURIComponent(c.link) : "/t/#m/" + encodeURIComponent(c.link);
+          return '<a class="btn light" style="display:block;text-align:left;white-space:normal;line-height:1.3;margin-top:12px" href="' + esc(href) + '">' +
+            '<b style="display:block">' + esc(c.name) + "</b>" +
+            (c.area || c.address ? '<span class="small muted" style="display:block;font-weight:400;margin-top:4px">' + esc([c.area, c.address].filter(Boolean).join(" · ")) + "</span>" : "") + "</a>";
+        }).join("") + "</div>" + footer(null, "");
+      BAR.hidden = true; return;
+    }
     if (!P.ok) {
       document.title = "Early Bird";
       APP.innerHTML = '<div class="pk-unset">' + brand() + '<h1>' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : P.reason === "not_found" ? "We can’t find this place" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
@@ -197,7 +212,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import("/book/shell.js?v=20261130n31").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import("/book/shell.js?v=20261130n32").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.

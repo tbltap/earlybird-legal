@@ -10,10 +10,10 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130n37">
-<link rel="stylesheet" href="/assets/css/onboard.css?v=20261130n37">
-<script src="/book/config.js?v=20261130n37"></script>
-<script src="/book/links.js?v=20261130n37"></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261130n38">
+<link rel="stylesheet" href="/assets/css/onboard.css?v=20261130n38">
+<script src="/book/config.js?v=20261130n38"></script>
+<script src="/book/links.js?v=20261130n38"></script>
 </head>
 <body class="ob-h">
 <!-- W6 (29 Nov 2026): new look from the approved mock-ups sign-off.html / sign-off-wrong.html / sign-off-done.html.
@@ -56,7 +56,7 @@
 
       <div><h3>5 · Confirm</h3>
         <div id="signin">
-          <p class="muted small">Sign in with your phone so this is saved under your name.</p>
+          <p class="muted small">Sign in with your phone or email so this is saved under your name.</p>
           <div id="phoneStep">
             <label class="ls-f"><span class="ob-lab">Mobile number</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. +1 310 555 0100"></label>
             <button id="sendCode" class="btn lg block" type="button">Text me a code</button>
@@ -64,6 +64,15 @@
           <div id="codeStep" hidden>
             <label class="ls-f ls-code"><span class="ob-lab">6-digit code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"></label>
             <button id="checkCode" class="btn lg block" type="button">Sign in</button>
+          </div>
+          <p class="small h-gap"><button id="useEmail" class="link" type="button" style="background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer">Use email instead</button></p>
+          <div id="emailStep" hidden>
+            <label class="ls-f"><span class="ob-lab">Email</span><input id="em" type="email" autocomplete="email" placeholder="you@restaurant.com"></label>
+            <label class="ls-f"><span class="ob-lab">Password</span><input id="pw" type="password" autocomplete="current-password" placeholder="Password"></label>
+            <button id="emIn" class="btn lg block" type="button">Sign in</button>
+            <p class="muted small h-gap">New to Early Bird? Make your account with this email and a password (8 or more letters and numbers).</p>
+            <button id="emUp" class="btn line lg block" type="button">Create my account</button>
+            <p class="small h-gap"><button id="usePhone" class="link" type="button" style="background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer">Use my phone instead</button></p>
           </div>
         </div>
         <div id="confirm" hidden>
@@ -90,8 +99,8 @@
     <h1>You're all set</h1>
     <p id="doneText" class="muted">Thanks. Your listing is confirmed and it's yours now.</p>
     <dl class="kv ls-kv"><dt>Price</dt><dd>$2 per seated diner, billed monthly after the visit.</dd><dt>Setup fee</dt><dd>None</dd></dl>
-    <p>Get the Early Bird app and sign in with the same phone number to see bookings and change your deal.</p>
-    <a class="btn lg block" href="/book/#/biz">Go to your restaurants</a>
+    <p>Get the Early Bird app and sign in with the same phone number or email to see bookings and change your deal.</p>
+    <a id="doneGo" class="btn lg block" href="/book/#/biz">Open my restaurant</a>
     <p class="fine center"><a class="link" href="/">eatearlybird.com</a></p>
   </section>
 
@@ -156,7 +165,11 @@
     return ({ code_not_valid: "This link no longer works. Ask Early Bird for a new one.",
               already_signed: "This listing is already confirmed.",
               restaurant_only: "This has to be confirmed by the restaurant, not by Early Bird.",
-              not_signed_in: "Sign in with your phone first.",
+              not_signed_in: "Sign in first.",
+              invalid_credentials: "That email and password don't match. Try again, or make a new account.",
+              user_already_exists: "That email already has an account. Sign in instead.",
+              weak_password: "Use a longer password: 8 or more letters and numbers.",
+              email_not_confirmed: "Open the email we sent you and tap the link first, then sign in here.",
               note_needed: "Tell us what to fix.",
               otp_expired: "That code is wrong or has expired." })[code] || "Something went wrong. Try again in a minute.";
   }
@@ -231,11 +244,40 @@
       .catch(function () { err(words("otp_expired")); })
       .then(function () { $("checkCode").disabled = false; });
   });
+  // G1 (rest-handoff, 30 Nov 2026): email instead of a text code, for an owner who was emailed the link or can't get a
+  // text. Same Auth calls as the booking site (book/core.js signIn / signUp); the session is the same eb.web.session.
+  function signedIn(j) { saveSession(j); $("signin").hidden = true; $("confirm").hidden = false; }
+  $("useEmail").addEventListener("click", function () { err(""); $("phoneStep").hidden = true; $("codeStep").hidden = true; $("useEmail").parentNode.hidden = true; $("emailStep").hidden = false; $("em").focus(); });
+  $("usePhone").addEventListener("click", function () { err(""); $("emailStep").hidden = true; $("useEmail").parentNode.hidden = false; $("phoneStep").hidden = false; });
+  function emailPw() {
+    var e = $("em").value.trim().toLowerCase(), p = $("pw").value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err("Enter your email."); return null; }
+    if (!p) { err("Enter a password."); return null; }
+    return { email: e, password: p };
+  }
+  $("emIn").addEventListener("click", function () {
+    var b = emailPw(); if (!b) return;
+    err(""); $("emIn").disabled = true;
+    auth("token?grant_type=password", b).then(signedIn)
+      .catch(function (e) { err(words(e.message)); })
+      .then(function () { $("emIn").disabled = false; });
+  });
+  $("emUp").addEventListener("click", function () {
+    var b = emailPw(); if (!b) return;
+    if (b.password.length < 8) { err(words("weak_password")); return; }
+    err(""); $("emUp").disabled = true;
+    var to = CFG.env === "production" && CFG.siteUrl ? "?redirect_to=" + encodeURIComponent(CFG.siteUrl + "/reset-password.html") : "";
+    auth("signup" + to, b).then(function (j) {
+      if (j.access_token) return signedIn(j);
+      err("We sent an email to " + b.email + ". Tap the link in it, then come back to this page and sign in.");
+    }).catch(function (e) { err(words(e.message)); })
+      .then(function () { $("emUp").disabled = false; });
+  });
   $("sign").addEventListener("click", function () {
     err(""); $("sign").disabled = true;
     var kept = Object.keys(keep).filter(function (id) { return keep[id]; });
     rpc("handover_sign", { p_code: code, p_keep_photos: kept }, true)
-      .then(function (h) { $("doneText").textContent = "Thanks. " + view.name + " is confirmed and it's yours now."; show("done"); })
+      .then(function (h) { $("doneText").textContent = "Thanks. " + view.name + " is confirmed and it's yours now."; if (view.venue_id) $("doneGo").href = "/book/#/biz/v/" + encodeURIComponent(view.venue_id) + "?tab=bookings"; show("done"); })
       .catch(function (e) { err(words(e.message)); both(); });
   });
   $("wrong").addEventListener("click", function () { $("wrongBox").hidden = false; $("wrongText").focus(); });

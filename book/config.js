@@ -7,5 +7,7 @@ window.EB_CONFIG = {
   key: "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4",
   payUrl: "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/pay",
   siteUrl: "https://eatearlybird.com",
-  creditName: "Early Bird credit"
+  creditName: "Early Bird credit",
+  // Cloudflare Turnstile site key for the restaurant inquiry form (security check H2). Public by design. Empty = no widget.
+  turnstileSiteKey: "0x4AAAAAAGZNGvzs_mQ-h5AB"
 };

@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n21";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n21";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n21";
-import { viewVenue } from "./views/place.js?v=20261130n21";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n21";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n21";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n21";
+import { renderShell } from "./shell.js?v=20261130n23";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n23";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n23";
+import { viewVenue } from "./views/place.js?v=20261130n23";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n23";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n23";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n23";
 
 export const APP = document.getElementById("app");
 

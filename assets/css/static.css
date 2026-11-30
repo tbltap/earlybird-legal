@@ -344,3 +344,7 @@ main.story .cr{font-size:13px;color:var(--muted)}
 .rbar .right .link{color:var(--paper)}
 .rh .ls-panel{padding:clamp(20px,3vw,32px) clamp(20px,3vw,40px) 32px}
 @media (max-width:639px){.rbar .logo small{display:none}.rbar .logo{font-size:0}.rbar .right .btn.sm{padding:9px 12px;font-size:12px}}
+
+/* For restaurants: How Venuu cash works (owner, 30 Nov: "advertize venuu cash to the restraunt so they know how it works and to turn it on") */
+.vc-sec .vc-lead{margin:-6px 0 clamp(14px,2vw,22px);font-size:clamp(16px,1.3vw,19px)}
+.vc-sec .cols3{row-gap:clamp(18px,2.4vw,32px)}

@@ -192,6 +192,19 @@
     if (!form) return;
     var status = document.getElementById("form-status");
     var button = document.getElementById("submit-button");
+    // Cloudflare Turnstile (security check H2): an invisible check, shown only if Cloudflare wants a click. Off when the
+    // site key is empty. Its token goes with the request and the server checks it; a token works once.
+    var tsKey = (window.EB_CONFIG && window.EB_CONFIG.turnstileSiteKey) || "", tsToken = "", tsId = null;
+    var tsReset = function () { tsToken = ""; if (window.turnstile && tsId !== null) { try { window.turnstile.reset(tsId); } catch (e) { /* ignore */ } } };
+    if (tsKey && document.getElementById("ts-box")) {
+      window.ebTsReady = function () {
+        tsId = window.turnstile.render("#ts-box", { sitekey: tsKey, appearance: "interaction-only",
+          callback: function (t) { tsToken = t; }, "expired-callback": function () { tsToken = ""; }, "error-callback": function () { tsToken = ""; } });
+      };
+      var tsScript = document.createElement("script");
+      tsScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ebTsReady"; tsScript.async = true; tsScript.defer = true;
+      document.head.appendChild(tsScript);
+    }
     var nextButton = document.getElementById("next-button");
     var backButton = document.getElementById("back-button");
     var actions = document.getElementById("step-actions");
@@ -320,6 +333,10 @@
       }
       if (!form.checkValidity()) { form.reportValidity(); return; }
 
+      if (tsKey) {
+        if (!tsToken) { status.className = "status error"; status.textContent = "One moment: we're checking this is a real person. Press Send again in a few seconds."; status.focus(); return; }
+        payload.turnstile_token = tsToken;
+      }
       button.disabled = true;
       status.className = "status busy";
       status.textContent = "Sending your request…";
@@ -336,7 +353,7 @@
         return response.json().catch(function () { return {}; }).then(function (body) { return { response: response, body: body }; });
       }).then(function (result) {
         if (!result.response.ok || result.body.ok !== true || !result.body.reference_id) {
-          var error = new Error(result.response.status === 429 ? "rate_limited" : "request_failed");
+          var error = new Error(result.response.status === 429 ? "rate_limited" : result.body && result.body.reason === "captcha" ? "captcha" : "request_failed");
           error.status = result.response.status; throw error;
         }
         if (timer) window.clearTimeout(timer);
@@ -357,9 +374,10 @@
         status.className = "status error";
         status.textContent = error && (error.message === "rate_limited" || error.status === 429)
           ? "We've received several requests from this connection. Please wait and try again later."
+          : error && error.message === "captcha" ? "We couldn't check this is a real person. Please try again."
           : "We couldn't send your request right now. Please try again in a moment.";
         status.focus();
-      }).then(function () { button.disabled = false; });
+      }).then(function () { button.disabled = false; if (tsKey) tsReset(); });
     });
   }
 

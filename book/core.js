@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n43";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n46";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -140,7 +140,9 @@ export const Auth = {
     sstore.set("eb.web.pending", null);
     store.set("eb.web.device", null); deviceId = loadDeviceId();
     store.set("eb.web.invite", null);
-    if (s) fetch(`${CFG.url}/auth/v1/logout`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
+    // scope=local (d04 + settings-qa, 30 Nov): sign out this browser only. Supabase's default is global, which also
+    // signed the same person out of the app on their phone.
+    if (s) fetch(`${CFG.url}/auth/v1/logout?scope=local`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
   },
 };
 // Other tabs: signing in or out in one tab updates the others; a renewed token alone changes nothing on screen.
@@ -270,6 +272,21 @@ export const isPreview = (v) => !!(v && v.preview && v.can_book === false);
 // City and area pages list every restaurant (owner, 29 Nov 2026: "Keep them, no deal"). A joined, bookable one shows its
 // deal; any other shows no percent, fee or deal wording: the preview card (name, area, cuisine, photo, Notify me), as on
 // its own page. Bookable ones come first; the count line says how many are listed and how many have a deal.
+// deal-scope-01 (owner, 30 Nov 2026: "the deals are off the whole bill unless a rule is added please"). Same rule as the
+// app's DealCover: the percent is off the whole bill; a rule shows only when the deal's own fields add one (off_types:
+// "drinks", "alcohol", "desserts", "sides", "starters"; off_items: single dishes). No fields = no rule = the whole bill.
+const RULE_NAMES = [["drinks", "Drinks"], ["alcohol", "Alcoholic drinks"], ["desserts", "Desserts"], ["sides", "Sides"], ["starters", "Starters"]];
+export function dealRule(deal) {
+  const off = Array.isArray(deal?.off_types) ? deal.off_types.map((t) => String(t).toLowerCase()) : [];
+  const items = (deal?.off_items || []).length > 0;
+  const parts = RULE_NAMES.filter(([k]) => off.includes(k) && !(k === "alcohol" && off.includes("drinks"))).map(([, n]) => n);
+  if (items) parts.push(parts.length ? "the dishes without a deal price" : "The dishes without a deal price");
+  if (!parts.length) return null;
+  const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1].toLowerCase();
+  return `${list} ${parts.length === 1 && !items && !list.endsWith("s") ? "is" : "are"} full price.`;
+}
+// "50% off your bill", plus " · Drinks are full price" only when the deal has a rule.
+export const dealLine = (deal, pct) => { const r = dealRule(deal); return `${pct}% off your bill${r ? " · " + r.replace(/\.$/, "") : ""}`; };
 export const hasBookableDeal = (v) => isPartner(v) && !!v?.deal && !isPreview(v) && v.can_book !== false;
 export const dealFirst = (rows) => rows.slice().sort((x, y) => hasBookableDeal(y) - hasBookableDeal(x));
 // Ratings: a star, the score out of 10, the count in brackets, "★ 9.4 (12)", never "9.4/10" (owner, 29 Nov 2026: "the

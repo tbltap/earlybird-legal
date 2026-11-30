@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261130n43";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261130n43";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261130n43";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261130n46";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261130n46";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261130n46";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 const bkPage = (inner) => { ensureCss(); showRaw(`<div class="bk-page">${inner}</div>`); };
@@ -107,7 +107,7 @@ export async function viewBookings() {
   const au = await Auth.user().catch(() => null);
   const note = (b) => b.status === "redeemed" ? '<span class="small tag-ok">Checked in</span>' : b.status === "cancelled" ? `<span class="small muted">Canceled${b.cancelled_at ? " " + esc(fmtStamp(b.cancelled_at)) : ""}</span>` : b.status === "no_show" ? '<span class="small tag-late">Missed</span>' : statusPill(b);
   const row = (b, isUp) => { const v = b.venue || {}; return `<div class="bk bk-bk"><div class="ph">${(() => { const i = cardPhoto(v); return i ? `<img src="${esc(i)}" alt="" loading="lazy" onerror="this.remove()">` : ""; })()}</div>
-    <div><b>${esc(v.name || "Restaurant")}</b><div class="muted small">${esc(dayTxt(b))}</div>${isUp ? (b.discount ? `<span class="deal">${b.discount}% off food</span>` : "") : note(b)}${isUp && b.code ? `<div class="small bk-code">${esc(b.code)}</div>` : ""}</div>
+    <div><b>${esc(v.name || "Restaurant")}</b><div class="muted small">${esc(dayTxt(b))}</div>${isUp ? (b.discount ? `<span class="deal">${b.discount}% off${dealRule(v.deal) ? "" : " your bill"}</span>` : "") : note(b)}${isUp && b.code ? `<div class="small bk-code">${esc(b.code)}</div>` : ""}</div>
     <div class="btnrow"><a class="btn sm ${isUp ? "" : "line"}" href="#/booking/${b.id}">${isUp ? "Manage" : "View"}</a>${!isUp && v.slug ? `<a class="btn sm line" href="#/r/${esc(v.slug)}">Book again</a>` : ""}</div></div>`; };
   bkPage(`<div class="bk-row bk-first"><div><h1>My bookings</h1><p class="muted bk-addr">${esc(au?.email || prettyPhone(au?.phone || ""))}</p></div>
     <div>${list.length ? `<div class="ac-tabs"><button class="chip on" data-tab="up" type="button">Upcoming</button><button class="chip" data-tab="past" type="button">Past</button></div>
@@ -167,10 +167,10 @@ export async function viewBooking(id, q) {
   bkPage(`${b.is_test ? '<div class="notice gold ac-msg"><b>Test booking: no real charge.</b> This restaurant isn\'t on Early Bird yet, so this booking is for testing only.</div>' : ""}
     <div class="bk-row bk-first"><div><p class="small"><a class="link" href="#/bookings">← My bookings</a></p><h1>${h1}</h1>${sub ? `<p class="muted bk-addr">${sub}</p>` : ""}</div>
       <div class="bk-ticket">${photoHtml(v)}<p class="muted small">${walkIn ? "Walk-in deal" : "Your table"}</p><h2>${esc(v.name || "Restaurant")}</h2>
-        <p class="bk-big">${esc(dayTxt(b))}</p>${b.discount && b.status !== "no_show" ? `<span class="deal">${b.discount}% off food</span>` : ""}${state}${creditBox}
+        <p class="bk-big">${esc(dayTxt(b))}</p>${b.discount && b.status !== "no_show" ? `<span class="deal">${esc(dealLine(v.deal, b.discount))}</span>` : ""}${state}${creditBox}
         <dl class="kv">${v.address ? `<dt>Where</dt><dd>${esc(v.address)}</dd>` : ""}${b.status === "confirmed" && b.arrive_by ? `<dt>Arrive by</dt><dd>${esc(b.arrive_by)}</dd>` : ""}
           <dt>Booking fee</dt><dd>${feeLine}</dd>
-          ${b.saving_cents ? `<dt>You save</dt><dd>about ${m0(b.saving_cents)} on food</dd>` : ""}
+          ${b.saving_cents ? `<dt>You save</dt><dd>about ${m0(b.saving_cents)}</dd>` : ""}
           ${b.requirements?.length ? `<dt>At full price</dt><dd>${b.requirements.map((r) => `${r.per_person} ${esc(r.label.toLowerCase())} per person`).join(", ")}</dd>` : ""}
           ${b.option === "nodrink" ? "<dt>Drinks</dt><dd>None needed</dd>" : ""}
           ${b.guest_name ? `<dt>Name</dt><dd>${esc(b.guest_name)}</dd>` : ""}${b.special_request ? `<dt>Request</dt><dd>${esc(b.special_request)}</dd>` : ""}
@@ -181,7 +181,7 @@ export async function viewBooking(id, q) {
         <div class="btnrow">${b.can_check_in ? '<button class="btn" id="checkin" type="button">Check in</button>' : ""}${b.status === "confirmed" ? '<button class="btn line" id="ics" type="button">Add to calendar</button>' : ""}${dirHref ? `<a class="btn line" href="${dirHref}" target="_blank" rel="noopener">Get directions</a>` : ""}${v.slug ? `<a class="btn line" href="#/r/${esc(v.slug)}">${b.status === "confirmed" ? "Restaurant" : "Book again"}</a>` : ""}</div>
         <div id="ci-msg"></div></div></div>
     ${b.status === "confirmed" ? `<div class="bk-row"><h2>Check in</h2><div><p><b>Scan the puck on your table</b> with your phone camera and tap Check in.${b.can_check_in ? " Or tap Check in on this page when you are at the restaurant." : " You can also check in on this page once it opens."}</p>
-      <p class="muted">Nothing to show staff. The deal comes off the food on your bill. Drinks are full price.</p></div></div>` : ""}
+      <p class="muted">Nothing to show staff. ${esc(dealRule(v.deal) ? `The deal comes off your bill. ${dealRule(v.deal)}` : "The deal comes off your whole bill.")}</p></div></div>` : ""}
     ${pending ? `<div class="bk-row"><h2>A change is waiting</h2><div><p>A change to ${esc(time12(pending.time))} for ${partyTxt(pending.party)} needs ${money(pending.amount_cents)}.</p><div class="btnrow"><a class="btn" href="#/booking/${esc(b.id)}/change">Finish the change</a></div></div></div>` : ""}
     ${cancellable ? `<div class="bk-row"><h2>Change or cancel</h2><div>
       <p>${esc(cfg.cancel_full_credit_minutes ?? 60)} minutes after booking the whole fee comes back as ${esc(CREDIT)}. Before the day, ${esc(cfg.cancel_before_day_percent ?? 50)}%. On the day, nothing. ${esc(CREDIT)} pays booking fees only.</p>
@@ -266,8 +266,8 @@ export async function viewBookingChange(id) {
   const setBtn = () => { const c = document.getElementById("chg-go"); if (c) c.disabled = S2.busy || unchanged() || !S2.quote || S2.quote.allowed === false; };
   const draw = () => {
     bkPage(`<div class="bk-row bk-first"><div>${back}<h1>Change your booking</h1><p class="muted bk-addr">Pick another time or a different number of people. You can change a booking once. Your table stays yours until you confirm.</p></div>
-      <div class="bk-ticket"><p class="muted small">Now</p><h2>${esc(v.name || "")}</h2><p class="bk-big">${esc(dayTxt(b))}</p>${b.discount ? `<span class="deal">${b.discount}% off food</span>` : ""}
-        <h4 class="bk-h">Time</h4>${slots.length ? `<div class="times" id="chg-times">${slots.map((s) => `<button type="button" data-t="${esc(s.time)}" class="${s.time === S2.time ? "on" : ""}"><b>${esc(time12(s.time))}</b><span>${s.time === b.time ? "Your time" : (s.discount ?? s.percent) ? `${s.discount ?? s.percent}% off food · ${s.left} left` : `${s.left} left`}</span></button>`).join("")}</div>` : '<p class="muted">No other times are open today.</p>'}
+      <div class="bk-ticket"><p class="muted small">Now</p><h2>${esc(v.name || "")}</h2><p class="bk-big">${esc(dayTxt(b))}</p>${b.discount ? `<span class="deal">${esc(dealLine(v.deal, b.discount))}</span>` : ""}
+        <h4 class="bk-h">Time</h4>${slots.length ? `<div class="times" id="chg-times">${slots.map((s) => `<button type="button" data-t="${esc(s.time)}" class="${s.time === S2.time ? "on" : ""}"><b>${esc(time12(s.time))}</b><span>${s.time === b.time ? "Your time" : (s.discount ?? s.percent) ? `${s.discount ?? s.percent}% off · ${s.left} left` : `${s.left} left`}</span></button>`).join("")}</div>` : '<p class="muted">No other times are open today.</p>'}
         <h4 class="bk-h">People</h4><div class="party"><button type="button" id="chg-less" aria-label="Fewer">−</button><output id="chg-n">${S2.party}</output><button type="button" id="chg-more" aria-label="More">+</button><span class="muted small">1 to ${maxParty}</span></div>
         <div id="chg-quote" class="bk-calc"></div><div id="chg-pay"></div>
         <div class="btnrow bk-pay"><button class="btn" id="chg-go" type="button" disabled>Confirm the change</button><a class="btn line" href="#/booking/${esc(b.id)}">Keep my booking</a></div></div></div>`);
@@ -316,7 +316,7 @@ export function downloadIcs(b) {
   const start = new Date(b.starts_at), end = new Date(start.getTime() + 90 * 60000), v = b.venue || {};
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Early Bird//Booking//EN", "BEGIN:VEVENT", `UID:${b.id}@eatearlybird.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Check in when you arrive. ${b.discount}% off your food bill.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Check in when you arrive. ${dealLine(v.deal, b.discount)}.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar" }));
   a.download = `early-bird-${slugify(v.name || "booking")}.ics`;

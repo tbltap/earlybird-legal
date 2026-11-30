@@ -1,6 +1,6 @@
 # Early Bird
 
-> Early Bird (https://eatearlybird.com) lists restaurants in Los Angeles and New York. At a restaurant that has joined Early Bird, you get 50% off the food bill when you book an early or quiet-time table. Drinks are full price, and a small booking fee per person holds the table. The other restaurants listed here have no active Early Bird deals right now. Book on the website.
+> Early Bird (https://eatearlybird.com) lists restaurants in Los Angeles and New York. At a restaurant that has joined Early Bird, you get 50% off your bill when you book an early or quiet-time table. Some deals have a rule, like drinks at full price; the deal shows it before you book. A small booking fee per person holds the table. The other restaurants listed here have no active Early Bird deals right now. Book on the website.
 
 ## Key pages
 
@@ -57,7 +57,7 @@
 - [Chinois](https://eatearlybird.com/restaurant/chinois/): Venice, Los Angeles; no active Early Bird deals right now
 - [Cobi's At Dhaba](https://eatearlybird.com/restaurant/cobisatdhaba/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [Companion](https://eatearlybird.com/restaurant/companion/): Venice, Los Angeles; no active Early Bird deals right now
-- [Crudo E Nudo](https://eatearlybird.com/restaurant/crudoenudo/): Santa Monica, Los Angeles; 50% off food
+- [Crudo E Nudo](https://eatearlybird.com/restaurant/crudoenudo/): Santa Monica, Los Angeles; 50% off the bill
 - [Crust Artisan Bakery](https://eatearlybird.com/restaurant/crustartisanbakery/): Burbank, Los Angeles; no active Early Bird deals right now
 - [Dear Jane's](https://eatearlybird.com/restaurant/dearjanes/): Venice, Los Angeles; no active Early Bird deals right now
 - [Dune Atwater](https://eatearlybird.com/restaurant/duneatwater/): Los Feliz, Los Angeles; no active Early Bird deals right now
@@ -75,6 +75,7 @@
 - [Fogo de Chão](https://eatearlybird.com/restaurant/fogodechao/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [Forma Restaurant](https://eatearlybird.com/restaurant/formarestaurant/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [Formosa](https://eatearlybird.com/restaurant/formosa/): West Hollywood, Los Angeles; no active Early Bird deals right now
+- [Franchia Vegan Cafe](https://eatearlybird.com/restaurant/franchia-vegan-cafe/): Murray Hill, New York; no active Early Bird deals right now
 - [Fushimi](https://eatearlybird.com/restaurant/fushimi/): Staten Island, New York; no active Early Bird deals right now
 - [Ghisallo](https://eatearlybird.com/restaurant/ghisello/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [GJELINA](https://eatearlybird.com/restaurant/gjelina/): Venice, Los Angeles; no active Early Bird deals right now
@@ -119,8 +120,8 @@
 - [Michael's](https://eatearlybird.com/restaurant/michaels/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [Michelina](https://eatearlybird.com/restaurant/michelina/): Fairfax, Los Angeles; no active Early Bird deals right now
 - [Milo & Olive](https://eatearlybird.com/restaurant/miloandolive/): Santa Monica, Los Angeles; no active Early Bird deals right now
-- [Móle Mexican Bar & Grill](https://eatearlybird.com/restaurant/mole-williamsburg/): Williamsburg, New York; no active Early Bird deals right now
 - [Móle Mexican Bar & Grill](https://eatearlybird.com/restaurant/mole-west-village/): Greenwich Village, New York; no active Early Bird deals right now
+- [Móle Mexican Bar & Grill](https://eatearlybird.com/restaurant/mole-williamsburg/): Williamsburg, New York; no active Early Bird deals right now
 - [Morgan's Brooklyn BBQ](https://eatearlybird.com/restaurant/morgansbrooklynbbq/): Fort Greene, New York; no active Early Bird deals right now
 - [Mussels & More](https://eatearlybird.com/restaurant/musselsandmore/): Bay Ridge, New York; no active Early Bird deals right now
 - [Nalu Vida Venice Beach](https://eatearlybird.com/restaurant/naluvidavenicebeach/): Venice, Los Angeles; no active Early Bird deals right now
@@ -179,8 +180,8 @@
 - [the AM-THAI](https://eatearlybird.com/restaurant/theamthai/): Williamsburg, New York; no active Early Bird deals right now
 - [The Backyard](https://eatearlybird.com/restaurant/thebackyard/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [The Brixton](https://eatearlybird.com/restaurant/thebrixton/): Sawtelle, Los Angeles; no active Early Bird deals right now
-- [The Butcher's Daughter](https://eatearlybird.com/restaurant/thebutchersdaughterwilliamsburg/): Williamsburg, New York; no active Early Bird deals right now
 - [The Butcher's Daughter](https://eatearlybird.com/restaurant/thebutchersdaughtervenice/): Venice, Los Angeles; no active Early Bird deals right now
+- [The Butcher's Daughter](https://eatearlybird.com/restaurant/thebutchersdaughterwilliamsburg/): Williamsburg, New York; no active Early Bird deals right now
 - [The Courtyard Kitchen](https://eatearlybird.com/restaurant/thecourtyardkitchen/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [The Galley](https://eatearlybird.com/restaurant/thegalley/): Santa Monica, Los Angeles; no active Early Bird deals right now
 - [The Lobster](https://eatearlybird.com/restaurant/thelobster/): Santa Monica, Los Angeles; no active Early Bird deals right now

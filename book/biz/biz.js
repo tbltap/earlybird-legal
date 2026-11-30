@@ -20,8 +20,8 @@ export const ERRS = {
   venue_not_found: "We couldn't find that restaurant.",
   claim_not_pending: "This claim was already decided.",
   owners_only: "Only the owner can accept the terms.",
-  discount_below_minimum: "Early Bird deals are at least 50% off food. Choose 50% or more.",
-  not_in_offer: "That isn't part of the Early Bird offer: 50% off food, up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
+  discount_below_minimum: "Early Bird deals are at least 50% off the bill. Choose 50% or more.",
+  not_in_offer: "That isn't part of the Early Bird offer: 50% off the bill, up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
   terms_required: "Accept the Restaurant Terms first.",
   location_needed: "We couldn't place your address on the map, so it can't go live yet. Early Bird will fix the location and tell you.",
   too_many_documents: "That's the most documents you can send for one claim.",
@@ -57,6 +57,15 @@ export const ERRS = {
   too_many_checks: "That's a lot of documents in a short time. Try again later.",
   menu_needed: "Add and confirm your menu with prices before you send the listing.",
 };
+/** settings-qa (30 Nov 2026): one tap = one save. Greys the form's buttons while `fn` runs, so a double tap can't
+ *  make two offers, codes, dishes or requests. Returns false (does nothing) if the form is already saving. */
+export async function busyForm(form, fn) {
+  if (!form || form.dataset.busy) return false;
+  form.dataset.busy = "1";
+  const bs = [...form.querySelectorAll("button")]; bs.forEach((b) => (b.disabled = true));
+  try { await fn(); } finally { delete form.dataset.busy; bs.forEach((b) => (b.disabled = false)); }
+  return true;
+}
 export function errText(e) {
   const raw = `${e?.code || ""} ${e?.message || ""}`;
   const m = /day_without_tables: ([A-Za-z, ]+)/.exec(raw);
@@ -107,9 +116,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261130n43");
-const listing = () => import("./listing.js?v=20261130n43");
-const portal = () => import("./portal.js?v=20261130n43");
+const onboarding = () => import("./onboarding.js?v=20261130n46");
+const listing = () => import("./listing.js?v=20261130n46");
+const portal = () => import("./portal.js?v=20261130n46");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -167,7 +176,7 @@ export function itemPickHtml(it, pre) {
 export const readPick = (pre) => ({ drink: !!document.getElementById(pre + "-drink")?.checked, extra: document.getElementById(pre + "-extra")?.value || "" });
 function billHtml(x, it) {
   const g = guestMaths(x, it);
-  return `<div class="ebill-h"><span class="badge">50% off food</span><span class="small muted">Example, per guest</span></div>
+  return `<div class="ebill-h"><span class="badge">50% off the bill</span><span class="small muted">Example, per guest</span></div>
       ${it.drink ? `<div><span>Drink, at full price</span><span>${usd(x.drink)}</span></div>` : ""}
       ${it.extra ? `<div><span>${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}, at full price</span><span>${usd(x.side)}</span></div>` : ""}
       <div><span>Food</span><span><s>${usd(x.main)}</s> ${usd(x.main / 2)}</span></div>
@@ -214,7 +223,7 @@ function pitchHtml() {
 
   <section class="p-sec">
     <h2 class="p-h2">One guest, one empty seat filled</h2>
-    <p class="p-p">You choose what each guest orders at full price: a drink, and if you like a side, starter or dessert. The 50% covers the rest of their food.</p>
+    <p class="p-p">You choose what each guest orders at full price: a drink, and if you like a side, starter or dessert. The 50% comes off the rest of the bill.</p>
     <div class="itempick" id="p-items">${itemPickHtml(PITCH, "p")}</div>
     <div class="ebill p-bill" id="p-bill">${billHtml(EX, PITCH)}</div>
     <p class="p-note" id="p-impact">${impactLine(EX, PITCH)}</p>

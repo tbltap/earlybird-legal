@@ -5,14 +5,14 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n43";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n46";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SHORT = DAYS.map((d) => d.slice(0, 3));
 const STEPS = 8;
-const CONDITIONS = ["The discount is on food only. Drinks are full price.", "Arrive in your booked time and check in.", "Can't be combined with other offers."];
+const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other offers."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
   { id: "breakfast", title: "Breakfast", meal: "breakfast", start: "08:00", end: "10:00" },
@@ -53,7 +53,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261130n43";
+const CSS_HREF = "/assets/css/listing.css?v=20261130n46";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -121,8 +121,12 @@ export default async function dealSetup(venueId, q, h) {
     const bits = [dayList(open())], ws = windows();
     if (ws.length) bits.push(ws.slice(0, 2).map(winLabel).join(" & ") + (ws.length > 2 ? ` +${ws.length - 2}` : ""));
     if (S.step >= 6) bits.push(`${tables()} tables`);
-    return `<p class="prev"><b>50% off food</b>${esc(bits.join(" · "))}</p>`;
+    return `<p class="prev"><b>50% off your bill</b>${esc(bits.join(" · "))}</p>`;
   }
+  // ai-menu-read-01 = B (owner, 30 Nov 2026): a menu, menu page or cost file is read by AI only with the restaurant's
+  // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
+  const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
+  const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? "Tick “Allow” first, so we can read it with AI." : r.reason === "human_or_on_device_only" ? "Reading files and links isn't available right now. Type your menu here, or use the Early Bird app." : fallback;
   const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
   const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg ? note(S.msg) : ""}
     ${primary ? `<button class="btn" type="button" id="ds-go" ${enabled ? "" : "disabled"}>${esc(primary)}</button>` : ""}${later ? `<button class="later" type="button" id="ds-later">${esc(later)}</button>` : ""}</div>`;
@@ -131,8 +135,8 @@ export default async function dealSetup(venueId, q, h) {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
-        <div class="crd"><ol class="three"><li><b>Guests get 50% off food</b><small>Only in the quiet times you pick. Drinks stay full price.</small></li>
-        <li><b>They pay a separate booking fee</b><small>Your restaurant plan is charged only from finalized seated diners, not unseated bookings.</small></li>
+        <div class="crd"><ol class="three"><li><b>Guests get 50% off the bill</b><small>Only in the quiet times you pick. You can add a rule, like drinks at full price.</small></li>
+        <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
         <li><b>No setup fee</b><small>$2 per seated diner. No setup fee. Pause or change your deal any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest a deal. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
       case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">Click a day to switch it. Hours are from your listing.</p>
@@ -156,7 +160,7 @@ export default async function dealSetup(venueId, q, h) {
       ${big("pos", "pos", "Work it out from my sales", "Upload a report from Toast, Square, Clover, Lightspeed…")}${foot(null, "I'm not sure: suggest something")}`;
     if (mode === "pos") {
       const sp = data.sales_profile;
-      if (!sp) return `<h1 class="q">Upload a sales report</h1><p class="sub">Any export with sales by hour or by order time: CSV, Excel or PDF. Four weeks or more is best.</p>
+      if (!sp) return `<h1 class="q">Upload a sales report</h1><p class="sub">Any export with sales by hour or by order time: CSV or Excel. Four weeks or more is best.</p>
         <div class="crd"><b>Where to find it</b>${POS_HELP.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
         <label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>CSV, Excel (.xlsx) or PDF</small></span><input type="file" id="ds-pos" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden></label>
         <p class="sub small">We only use it to find your quiet hours. It stays private to your restaurant.</p>${foot(null, "Pick times myself instead")}`;
@@ -215,8 +219,9 @@ export default async function dealSetup(venueId, q, h) {
     if ((data.dishes || []).length && S.sub !== "replace") return `<h1 class="q">We have your menu</h1><p class="sub">${data.dishes.length} dishes are on your Early Bird page. We'll use them to suggest your deal.</p>
       <div class="crd">${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${usd(d.price)}</span></div>`).join("")}${data.dishes.length > 6 ? `<p class="sub small">and ${data.dishes.length - 6} more</p>` : ""}</div>${foot("Use this menu", "Replace it with my latest menu")}`;
     return `<h1 class="q">Add your menu</h1><p class="sub">We need your current menu and prices so we can price the listing properly and suggest deal rules.</p>
-      ${big("link", "link", "Import it from your website", "Your website's menu page, Toast, Square…")}
-      <label class="big"><span class="ic">${IC.photo}</span><span><b>Upload a photo, screenshot or PDF</b><small>A paper menu, your DoorDash page as a screenshot, or a PDF</small></span><input type="file" id="ds-menu" accept="image/*,.pdf" hidden></label>
+      ${aiLine("your menu file or menu page")}
+      <div class="${S.aiOk ? "" : "ai-off"}">${big("link", "link", "Import it from your website", "Your website's menu page, Toast, Square…").replace("<button ", S.aiOk ? "<button " : "<button disabled ")}
+      <label class="big"><span class="ic">${IC.photo}</span><span><b>Upload a photo, screenshot or PDF</b><small>A paper menu, your DoorDash page as a screenshot, or a PDF</small></span><input type="file" id="ds-menu" accept="image/*,.pdf" hidden ${S.aiOk ? "" : "disabled"}></label></div>
       ${big("type", "type", "Type it", "One dish per line, with its price")}<p class="sub small">Your listing cannot go live until a menu with prices is saved.</p>`;
   }
   function typedMenu(text) {
@@ -236,7 +241,7 @@ export default async function dealSetup(venueId, q, h) {
     const pill = (k, l, dis) => `<button type="button" class="pill cm" data-k="${k}" aria-pressed="${mode === k}" ${dis ? "disabled" : ""}>${l}</button>`;
     let inner;
     if (mode === "per_dish") inner = `<div class="crd">${dealDishes().map((d) => `<div class="kv"><span>${esc(d.name)}<br><small>${usd(d.price)}${d.cost_source === "invoice_estimate" ? " · from your invoices" : ""}</small></span><span><label class="field"><input type="number" class="dc" data-id="${esc(d.id)}" min="5" max="80" value="${Math.round(d.cost_pct)}" aria-label="${esc(d.name)} food cost %"><i>%</i></label></span></div>`).join("")}</div>`;
-    else if (mode === "upload") inner = `<label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden></label>
+    else if (mode === "upload") inner = `${aiLine("your cost sheet or invoices")}<label class="big${S.aiOk ? "" : " ai-off"}"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden ${S.aiOk ? "" : "disabled"}></label>
       <p class="sub small">Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.</p>`;
     else inner = `<div class="crd"><b>Food cost</b><div class="stat"><span class="big-n" id="ds-pct">${pct}%</span><span>of the menu price</span></div>
       <input type="range" id="ds-fc" min="15" max="45" step="1" value="${pct}" aria-label="Food cost percent"><p class="sub small">Not sure? Leave it at 30%.</p></div>`;
@@ -306,7 +311,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv"><span>When</span><span>${windows().map((w) => `${winLabel(w)} ${dayList(w.weekdays)}`).join("<br>") || "—"}</span></div>
         <div class="kv"><span>Tables each time</span><span><label class="field"><input type="number" id="ds-tables" min="1" max="5" value="${tables()}" inputmode="numeric" aria-label="Tables each time"></label></span></div>
         <p class="small ${tables() >= breakEven() ? "okt" : "warn"}" id="ds-ber">${beLine()}</p>
-        <div class="kv"><span>Deal</span><span>${items().length ? `50% off ${items().length} dishes` : "50% off your food menu"}</span></div>
+        <div class="kv"><span>Deal</span><span>${items().length ? `50% off ${items().length} dishes` : "50% off the bill"}</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") + ", full price" : "Nothing"}</span></div></div>
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no deal time.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
       ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-deal promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
@@ -368,20 +373,21 @@ export default async function dealSetup(venueId, q, h) {
       };
       if (go) go.onclick = next;
     }
+    const ok = $("ds-aiok"); if (ok) ok.onchange = () => { S.aiOk = ok.checked; draw(); };
     if (S.step === 3) {
       all(".big[data-a]").forEach((b) => (b.onclick = () => { S.sub = b.dataset.a; draw(); }));
       const mf = $("ds-menu");
       if (mf) mf.onchange = () => { const f = mf.files?.[0]; if (!f) return; S.plan.menu_source = { kind: "photo" }; busy("Reading your menu…", async () => {
-        const id = await addFile(f, "menu"), r = await fn({ action: "read_menu_file", file_id: id });
-        if (!r.ok) throw new Error(r.reason === "not_a_menu" ? "We couldn't find a menu in that. Try a clearer photo or a PDF." : "We couldn't read that. Try another photo.");
+        const id = await addFile(f, "menu"), r = await fn({ action: "read_menu_file", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
+        if (!r.ok) throw new Error(aiErr(r, r.reason === "not_a_menu" ? "We couldn't find a menu in that. Try a clearer photo or a PDF." : "We couldn't read that. Try another photo."));
         S.menu = { ...r.menu, name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
       }); };
       if (S.sub === "link") {
         go.onclick = () => { let u = $("ds-link").value.trim(); if (!u) return; if (!/^https?:/i.test(u)) u = "https://" + u;
           S.plan.menu_source = { kind: /doordash|order\.online/i.test(u) ? "doordash" : /ubereats/i.test(u) ? "ubereats" : "website", url: u };
           busy("Reading your menu…", async () => {
-            const r = await fn({ action: "read_menu_url", venue_id: venueId, url: u });
-            if (!r.ok) throw new Error(r.open_in_app ? "That page doesn't open for us. Upload screenshots or a PDF of your menu instead, or use the Early Bird app." : r.reason === "not_a_menu" ? "We couldn't find a menu there. Try the page that lists your dishes and prices." : "We couldn't open that page. Check the link.");
+            const r = await fn({ action: "read_menu_url", venue_id: venueId, url: u, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
+            if (!r.ok) throw new Error(aiErr(r, r.open_in_app ? "That page doesn't open for us. Upload screenshots or a PDF of your menu instead, or use the Early Bird app." : r.reason === "not_a_menu" ? "We couldn't find a menu there. Try the page that lists your dishes and prices." : "We couldn't open that page. Check the link."));
             S.menu = { ...r.menu, name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
           }); };
         later.onclick = () => { S.sub = null; draw(); };
@@ -410,8 +416,8 @@ export default async function dealSetup(venueId, q, h) {
       const r = $("ds-fc"); if (r) r.oninput = () => { S.plan.food_cost_pct = +r.value; $("ds-pct").textContent = r.value + "%"; };
       const cf = $("ds-cost");
       if (cf) cf.onchange = () => { const f = cf.files?.[0]; if (!f) return; busy("Working out your costs…", async () => {
-        const id = await addFile(f, /\.(csv|xlsx?)$/i.test(f.name) ? "costs" : "invoice"), res = await fn({ action: "read_costs", file_id: id });
-        if (!res.ok) throw new Error(res.reason === "no_menu_yet" ? "Add your menu first, so we know which dishes to cost." : "We couldn't find dish costs in that file.");
+        const id = await addFile(f, /\.(csv|xlsx?)$/i.test(f.name) ? "costs" : "invoice"), res = await fn({ action: "read_costs", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
+        if (!res.ok) throw new Error(aiErr(res, res.reason === "no_menu_yet" ? "Add your menu first, so we know which dishes to cost." : "We couldn't find dish costs in that file."));
         data = res.setup; S.plan.cost_mode = "per_dish"; toast(`${res.matched} dish${res.matched === 1 ? "" : "es"} costed${res.estimated ? " from your invoices (estimates)" : ""}.`);
       }); };
       go.onclick = () => {

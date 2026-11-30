@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n43";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n43";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n43";
-import { viewVenue } from "./views/place.js?v=20261130n43";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n43";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n43";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n43";
+import { renderShell } from "./shell.js?v=20261130n46";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n46";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n46";
+import { viewVenue } from "./views/place.js?v=20261130n46";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n46";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n46";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n46";
 
 export const APP = document.getElementById("app");
 
@@ -95,7 +95,7 @@ export const AREA_PHOTOS = { "new-york": { by: "Kidfly182", lic: "CC0" }, "los-a
 export const areaPhoto = (c) => (c && AREA_PHOTOS[c.slug] ? { url: `../img/areas/${c.slug}.jpg`, ...AREA_PHOTOS[c.slug] } : null);
 export const heroAttrs = (c) => { const p = areaPhoto(c); return p ? ` hasphoto" style="--areaimg:url('${p.url}')` : ""; };
 export const photoCredit = (c) => { const p = areaPhoto(c); return p ? `<a class="photocredit" href="../img/areas/CREDITS.md" target="_blank" rel="noopener">Photo: ${esc(p.by)}, ${esc(p.lic)}</a>` : ""; };
-export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>Small booking fee per diner. Drinks are full price.</span></li></ul>`;
+export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>Small booking fee per diner. Any deal rule, like drinks at full price, shows before you book.</span></li></ul>`;
 export async function refreshTestBar() {
   const bar = document.getElementById("testbar");
   try {
@@ -134,7 +134,7 @@ export async function drawChrome(path) {
   head.hidden = foot.hidden = !desk;
   if (!desk) return;
   if (owner) { head.innerHTML = foot.innerHTML = ""; head.hidden = foot.hidden = true; return; }
-  const legal = `<div class="df-legal"><a href="../legal.html">Legal</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a><span>© 2026 Ngassa Holdings LLC, doing business as Early Bird</span></div>`;
+  const legal = `<div class="df-legal"><a href="../legal.html">Legal</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a><span>© 2026 NGASSA Holdings, LLC, doing business as Early Bird</span></div>`;
   if (minimal) {
     head.innerHTML = ""; head.hidden = true; // the booking page is a sheet, like the app: no header
     foot.innerHTML = `<div class="df-in df-min">${legal}</div>`;
@@ -149,7 +149,7 @@ export async function drawChrome(path) {
     <nav class="hnav" aria-label="Main">${pill("home", "#/", "home", "Home")}${pill("bookings", signedIn ? "#/bookings" : "#/signin", "cal", "Bookings")}${signedIn ? pill("account", "#/account", "person", "Profile") : pill("account", "#/signin", "person", "Sign in")}
       <a class="hpill ghost" href="../#how">${ic("help")}<span>How it works</span></a></nav></div>`;
   foot.innerHTML = `<div class="df-in"><div class="df-cols">
-      <div><h3>Diners</h3><p>Book an early table and get 50% off the food bill. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
+      <div><h3>Diners</h3><p>Book an early table and get 50% off your bill. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
       <div><h3>Restaurants</h3><p>$2 per seated diner. No setup fee.</p><a class="dbtn ghost" href="../restaurants/contact/">List your restaurant</a> <a class="dbtn ghost" href="../restaurants/">Learn more</a></div>
       <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
     </div>${legal}</div>`;
@@ -212,7 +212,7 @@ export function go(path, q) {
   location.hash = "#" + path + qs;
 }
 export const navigate = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
-export const setTitle = (t) => { document.title = t ? `${t} | Early Bird` : "Early Bird: 50% off food at restaurants in Los Angeles and New York"; };
+export const setTitle = (t) => { document.title = t ? `${t} | Early Bird` : "Early Bird: 50% off your bill at restaurants in Los Angeles and New York"; };
 /* ───────────────────────────── invites and codes (0131_codes_and_referrals) ───────────────────────────── */
 // A friend's invite link (https://eatearlybird.com/r/<code>, mapped by 404.html to #/invite/<code>) keeps the code in this
 // browser through sign-up or sign-in, then redeems it once the diner is signed in; the stored code is then removed.

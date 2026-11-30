@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall } from "./biz.js?v=20261130n43";
-import { rate10 } from "../core.js?v=20261130n43";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n43";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261130n46";
+import { rate10 } from "../core.js?v=20261130n46";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n46";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -61,7 +61,7 @@ async function viewResults(vid, q) {
       btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=bookings">Today</a>`, empty: "Your results show here after your first Early Bird guests check in." })}
     ${darkCard(curName, [
       kv("Bookings", num(cur.bookings)), kv("Diners booked", num(cur.booked_covers)), kv("Diners seated", num(cur.covers), mealTxt),
-      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the deal. Drinks are full price and not counted here."),
+      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the deal."),
       kv("Deal discount given", dollars(cur.discount)),
       ...(r.extras_item ? [kv(`Estimated ${esc(String(r.extras_item).toLowerCase())} sold`, dollars(cur.extras_estimate), `${num(cur.covers)} seated × ${dollars(r.extras_price)} from your menu`)] : []),
       kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
@@ -133,7 +133,7 @@ async function viewGuest(vid, q) {
           kv("Cancellations", num(c.cancellations)), kv("No-shows", num(c.no_shows)), kv("First seen", c.first_seen ? esc(short(c.first_seen)) : "—"),
           ...(c.receipt_visits ? [kv("Visits with a receipt", num(c.receipt_visits))] : []), ...(c.reviews ? [kv("Reviews", num(c.reviews))] : [])].join(""),
           { cls: "pt-kvs", right: `<span class="pt-note0">${[c.share_contact ? "Shared contact" : "", c.marketing ? "Hears your offers" : "", c.favourite ? "♥ Favorite" : "", c.following ? "Follows you" : ""].filter(Boolean).join(" · ")}</span>`,
-            foot: "Only this restaurant's visits. Deals are a percent off food. Drinks are full price." })}
+            foot: "Only this restaurant's visits. Deals are a percent off the bill unless you add a rule." })}
         ${said ? `<section class="pt-card"><h3>What they've said</h3>${said}<p class="small muted">Their reviews of you and what they asked for when booking.</p></section>` : ""}
       </div>
       <div class="pt-col">
@@ -278,16 +278,20 @@ async function viewCodes(vid, q) {
   document.getElementById("qm").onsubmit = async (e) => {
     e.preventDefault(); const l = document.getElementById("qm-label").value.trim(), msg = document.getElementById("qm-msg");
     if (!l) { msg.innerHTML = note("Give the code a name first."); return; }
-    try { await rpc("make_sticker_code", { p_venue: vid, p_label: l }); toast("QR code made."); reload(); }
-    catch (err) { msg.innerHTML = note(/too_many_codes/.test(err.code || err.message || "") ? "You have 50 codes. Remove one first." : errText(err)); }
+    await busyForm(e.currentTarget, async () => {
+      try { await rpc("make_sticker_code", { p_venue: vid, p_label: l }); toast("QR code made."); reload(); }
+      catch (err) { msg.innerHTML = note(/too_many_codes/.test(err.code || err.message || "") ? "You have 50 codes. Remove one first." : errText(err)); }
+    });
   };
   if (prices) return bindPaidOrder(vid, q, prices);
   document.getElementById("so").onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById("so-msg");
     const P = Math.round(+document.getElementById("so-p").value || 0), St = Math.round(+document.getElementById("so-s").value || 0);
     const why = { nothing_ordered: "Ask for at least one puck or sticker.", too_many: "Up to 50 pucks and 200 stickers at a time.", address_required: "Add the address to send them to.", orders_waiting: "You have 3 requests waiting. We'll send those first." };
-    try { await rpc("order_supplies", { p_venue: vid, p_pucks: P, p_stickers: St, p_address: document.getElementById("so-a").value.trim(), p_note: document.getElementById("so-n").value.trim() || null }); toast("Request sent."); reload(); }
-    catch (err) { const k = Object.keys(why).find((x) => (err.code || err.message || "").includes(x)); msg.innerHTML = note(k ? why[k] : errText(err)); }
+    await busyForm(e.currentTarget, async () => {
+      try { await rpc("order_supplies", { p_venue: vid, p_pucks: P, p_stickers: St, p_address: document.getElementById("so-a").value.trim(), p_note: document.getElementById("so-n").value.trim() || null }); toast("Request sent."); reload(); }
+      catch (err) { const k = Object.keys(why).find((x) => (err.code || err.message || "").includes(x)); msg.innerHTML = note(k ? why[k] : errText(err)); }
+    });
   };
 }
 

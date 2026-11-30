@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n43";
-import { showRaw } from "../app.js?v=20261130n43";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n43";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261130n46";
+import { showRaw } from "../app.js?v=20261130n46";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n46";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n43"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n46"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -182,11 +182,18 @@ export async function viewBookingsTab(vid, q) {
   const byTime = times.map((t) => list.filter((b) => b.time === t && b.status !== "no_show").reduce((a, b) => a + (b.diners || 0), 0));
   const dayNav = `<div class="pt-daynav"><a class="pt-round" href="${url(addDays(d, -1))}" aria-label="Day before">${pic("back")}</a><b>${esc(dayName(d))}</b><a class="pt-round" href="${url(addDays(d, 1))}" aria-label="Next day">${pic("next")}</a></div>`;
   const toggle = q.date ? `<div class="pt-seg"><a href="#/biz/v/${vid}?tab=bookings">Today</a><span class="on">${esc(dayName(d).split(",")[0])}</span></div>` : "";
+  // A guest who checked in can't be marked as not there (owner, 30 Nov 2026): the row says when they checked in and has no
+  // No-show button (only confirmed bookings get one); the server refuses it too ("checked_in: …").
+  // The time is shown only in the restaurant's own time: the server's label (checked_in_label, e.g. "6:02 PM") or the
+  // venue's timezone; never this computer's clock.
+  const inLabel = (b) => { const at = b.checked_in_at || b.redeemed_at, tz = b.timezone || venue?.timezone; let t = b.checked_in_label || "";
+    try { if (!t && at && tz) t = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }); } catch { t = ""; }
+    return `Checked in ✓${t ? " " + t : ""}`; };
   const rows = list.map((b) => `<div class="pt-row pt-bk" data-id="${esc(b.id)}">
         <div class="pt-mc"><b>${esc(time12(b.time))}</b><span>${esc(b.guest)}</span></div>
         <div class="pt-c">${b.diners} ${b.diners === 1 ? "diner" : "diners"}${b.visit_label ? `<small class="pt-pill ${b.first_visit ? "ok" : ""}">${esc(b.visit_label)}</small>` : ""}</div>
         <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}</div>
-        <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${esc(st[b.status]?.[1] || b.status)}</span>
+        <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${b.status === "redeemed" ? esc(inLabel(b)) : esc(st[b.status]?.[1] || b.status)}</span>
           ${b.status === "confirmed" ? `<button class="btn sm bk-in" type="button" data-code="${esc(b.code)}" data-diners="${b.diners}">Check in ${b.diners}</button><button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}
           ${b.status === "redeemed" && Object.prototype.hasOwnProperty.call(b, "seated_diners") ? `<label class="seat-correct"><span>Seated</span><input class="bk-seated" type="number" min="1" max="${b.diners}" value="${b.seated_diners || b.diners}" aria-label="Actual seated diners"><button class="btn sm pt-ghost bk-seat-save" type="button" data-id="${esc(b.id)}">Correct</button></label>` : ""}</div></div>`).join("");
   showPortal(venue, "bookings", T, `
@@ -226,7 +233,7 @@ export async function viewBookingsTab(vid, q) {
   document.querySelectorAll(".bk-ns").forEach((b) => { b.onclick = async () => {
     if (!confirmInline(b.id, "Tap again: mark no-show")) return;
     try { await rpc("mark_no_show", { p_venue: vid, p_booking: b.dataset.id }); toast("Marked as a no-show."); viewBookingsTab(vid, q); }
-    catch (e) { toast(/too_early/.test(e.code || "") ? "You can mark a no-show once the booking time has passed." : errText(e)); b.textContent = "No-show"; delete b.dataset.armed; }
+    catch (e) { const ci = /checked_in: (.+)/.exec(e.message || ""); toast(ci ? ci[1] : /too_early/.test(e.code || "") ? "You can mark a no-show once the booking time has passed." : errText(e)); b.textContent = "No-show"; delete b.dataset.armed; if (ci) viewBookingsTab(vid, q); }
   }; });
 }
 
@@ -239,13 +246,14 @@ export async function viewBillingTab(vid, q) {
   catch (e) { return failFrame(vid, "billing", "Billing", e); }
   const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
   const date = (v) => v ? new Date(v).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-  // A plan is current only while it runs (G9, rest-billing 30 Nov 2026): after it ends (status "cancelled") the restaurant can
+  // No "plan" / "subscription" words for restaurants (owner, 30 Nov 2026: "no language about a plan for restraunts
+  // recurring"). A price is current only while it runs (G9, rest-billing 30 Nov 2026): after it ends (status "cancelled") the restaurant can
   // start again, so the card shows its Start button, not "Current plan". The server allows a new checkout then.
   const live = !r.status || r.status === "active" || r.status === "past_due";
   (r.plans || []).forEach((p) => { if (!live) p.current = false; });
   const current = (r.plans || []).find((p) => p.current);
   const month = r.month || {};
-  const checkoutNote = q.checkout === "done" ? note("We're confirming your plan with Stripe. This page will update in a minute or two.", "ok")
+  const checkoutNote = q.checkout === "done" ? note("We're confirming your card with Stripe. This page will update in a minute or two.", "ok")
     : q.checkout === "cancelled" ? note("You didn't finish checkout. Your price hasn't changed.", "info") : "";
   const planCard = (p) => {
     const payg = p.key === "per_seated_diner";
@@ -253,7 +261,7 @@ export async function viewBillingTab(vid, q) {
     const detail = payg
       ? "Billed monthly in arrears for finalized seated covers. No charge for cancellations, no-shows or reversed visits."
       : `${money(p.annual_cents)} charged upfront for 12 months. The monthly figure is an equivalent, not a monthly payment.`;
-    const action = p.current ? `<span class="pt-st ok">Current plan</span>`
+    const action = p.current ? `<span class="pt-st ok">Set up</span>`
       : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Start pay as you go" : "Choose annual"}</button>`;
     return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${payg ? "Pay only for diners who come" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
       <div class="pt-price">${price}</div><p class="small">${detail}</p>${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
@@ -261,7 +269,7 @@ export async function viewBillingTab(vid, q) {
   // The summary as tiles: the same items the live page shows, under the same conditions.
   const items = [["Current price", "card", current ? esc(current.name) : "Not set up yet", "", "", ""]];
   if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} still being checked` : "", ""]);
-  if (r.renews_at) items.push(["Annual renewal", "cal", esc(date(r.renews_at)), "", "", ""]);
+  if (r.renews_at) items.push(["Renews", "cal", esc(date(r.renews_at)), "", "", ""]);
   if (r.ends_at) items.push(["Ends", "cal", esc(date(r.ends_at)), "", "", ""]);
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
   showPortal(venue, "billing", "Billing", `${checkoutNote}
@@ -270,8 +278,8 @@ export async function viewBillingTab(vid, q) {
     <div id="vc-card"></div>
     <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">When your team checks a booking in, they enter how many people actually sat down. That is the number we count. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
     <div id="billing-msg"></div>
-    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card, see invoices or cancel</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
-    <p class="small muted">Your plan, card and invoices are managed here on the website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
+    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card or see bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
+    <p class="small muted">You pay ${money((r.plans || []).find((p) => p.key === "per_seated_diner")?.seat_cents || 200)} for each guest who sits down. We bill your card once a month. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
   // "Lower your Early Bird bill" (d06, 0419; owner 29 Nov 2026): the restaurant takes its guests' Venuu cash and each $1 comes
   // off its Early Bird bill, up to half its fees that month. The server's own words (api.venuu_cash_settings), one switch
   // (api.save_venuu_cash), no limit. Shown only on that rule (offset_against "fees"); on the old rule or any error: nothing.
@@ -282,7 +290,9 @@ export async function viewBillingTab(vid, q) {
     // 0427 (venuu-cash-model-02): guests reserve Venuu cash ahead; remaining_cents is then a one-payment ceiling, not money left,
     // and the month's figures are in limit_line. The server sends how_it_works only on that rule, so the card reads it from that.
     const reserve = Array.isArray(v.how_it_works);
-    const state = reserve ? (v.on ? "On. Guests can reserve it." : "Paused. Turn it on to lower your bill.")
+    // settings-qa (coordinator, 30 Nov): while opt-in is closed (0437) an owner can't switch it back on; say so plainly.
+    const closed = v.optin_open === false;
+    const state = reserve ? (v.on ? "On. Guests can reserve it." : closed ? "You can turn it off any time. If you turn it off, you can't turn it back on for now." : "Paused. Turn it on to lower your bill.")
       : v.on ? (v.accepts ? `On · ${money(v.remaining_cents || 0)} left this month` : (v.limit_line ? "On" : esc(v.message || "On, but not taking it right now"))) : "Off. Turn it on to lower your bill.";
     box.innerHTML = `<div class="pt-card vc-card"><span class="small muted">${esc(v.title || "Lower your Early Bird bill")}</span>
       <label class="check"><input type="checkbox" id="vc-on" ${v.on ? "checked" : ""} ${v.can_edit && !(v.optin_open === false && !v.on) ? "" : "disabled"}><span><b>${esc(v.switch_label || "Take Venuu cash")}</b><br><span class="small muted">${state}</span></span></label>
@@ -290,13 +300,27 @@ export async function viewBillingTab(vid, q) {
       ${v.limit_line ? `<p class="small"><b>${esc(v.limit_line)}</b></p>` : ""}${v.explainer ? `<p class="small muted">${esc(v.explainer)}</p>` : ""}
       ${reserve && v.how_it_works.length ? `<h4 class="vc-how">${esc(v.how_title || "How Venuu cash works")}</h4><ul class="small vc-howl">${v.how_it_works.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}<div id="vc-msg"></div></div>`;
     const t = document.getElementById("vc-on");
-    if (t) t.onchange = async () => {
+    const msg = () => document.getElementById("vc-msg");
+    const save = async () => {
       t.disabled = true;
       // 0435: while taking it isn't open yet the server refuses "on" and says why (error); show that, never a success.
       try { const r = await rpc("save_venuu_cash", { p_venue: vid, p_on: t.checked, p_monthly_limit_cents: null });
         if (r && r.error) { t.checked = !t.checked; t.disabled = false; document.getElementById("vc-msg").innerHTML = note(r.error); return; }
-        toast(t.checked ? "Venuu cash is on." : "Venuu cash is off."); vc(); }
+        toast(t.checked ? "Venuu cash is on." : "Venuu cash is off."); t.disabled = false; vc(); }
       catch (e) { t.checked = !t.checked; t.disabled = false; document.getElementById("vc-msg").innerHTML = note(errText(e)); }
+    };
+    if (t) t.onchange = () => {
+      // Turning it off while opt-in is closed can't be undone: ask first, "Keep it on" is the default.
+      if (!t.checked && closed) {
+        t.checked = true;
+        msg().innerHTML = `<div class="vc-confirm" role="alertdialog" aria-label="Turn off Venuu cash?"><p class="small"><b>You can turn it off any time. If you turn it off, you can't turn it back on for now.</b></p>
+          <div class="btnrow"><button class="btn sm" type="button" id="vc-keep">Keep it on</button><button class="btn line sm" type="button" id="vc-off">Turn off</button></div></div>`;
+        document.getElementById("vc-keep").focus();
+        document.getElementById("vc-keep").onclick = () => { msg().innerHTML = ""; };
+        document.getElementById("vc-off").onclick = () => { msg().innerHTML = ""; t.checked = false; save(); };
+        return;
+      }
+      save();
     };
   };
   vc();
@@ -497,8 +521,10 @@ export async function viewOffersTab(vid, q) {
     if (bd < rw) { msg.innerHTML = note("Set a budget of at least one reward."); return; }
     const o = { kind: kind.value, title: title.value.trim(), description: document.getElementById("of-desc").value.trim() || null, reward_kind: "credit", reward_cents: rw, budget_cents: bd, per_user_limit: 1, status,
       ...(kind.value === "winback" ? { lapsed_days: Math.min(Math.max(+document.getElementById("of-lap").value || 60, 7), 730) } : {}) };
-    try { await rpc("save_offer", { p_venue: vid, p_offer: o }); toast(status === "active" ? "Offer started." : "Offer saved."); viewOffersTab(vid, q); }
-    catch (err) { msg.innerHTML = note(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live before an offer can run. Save it as a draft for now." : /invalid_budget/.test(err.code || "") ? "That budget is above the most allowed. Try a smaller one." : errText(err)); }
+    await busyForm(e.currentTarget, async () => {
+      try { await rpc("save_offer", { p_venue: vid, p_offer: o }); toast(status === "active" ? "Offer started." : "Offer saved."); viewOffersTab(vid, q); }
+      catch (err) { msg.innerHTML = note(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live before an offer can run. Save it as a draft for now." : /invalid_budget/.test(err.code || "") ? "That budget is above the most allowed. Try a smaller one." : errText(err)); }
+    });
   };
   document.querySelectorAll(".o-st").forEach((b) => { b.onclick = async () => {
     if (b.dataset.s === "ended" && !confirmInline(b.id, "Tap again to end it")) return;
@@ -512,11 +538,13 @@ export async function viewOffersTab(vid, q) {
     e.preventDefault(); const msg = document.getElementById("os-msg");
     const o = document.getElementById("os-o").value, sg = document.getElementById("os-s").value;
     if (!o || !sg) { msg.innerHTML = note(!o ? "Start an offer first." : "Make a guest list (segment) in the Early Bird app first."); return; }
-    try { const x = await rpc("send_offer", { p_venue: vid, p_offer: o, p_segment: sg }); msg.innerHTML = note(`Sent to ${x.sent} guest${x.sent === 1 ? "" : "s"}.`, "ok"); }
-    catch (err) { msg.innerHTML = note(/too_many_messages/.test(err.code || err.message || "") ? "You can send up to 4 messages a week." : errText(err)); }
+    await busyForm(e.currentTarget, async () => {
+      try { const x = await rpc("send_offer", { p_venue: vid, p_offer: o, p_segment: sg }); msg.innerHTML = note(`Sent to ${x.sent} guest${x.sent === 1 ? "" : "s"}.`, "ok"); }
+      catch (err) { msg.innerHTML = note(/too_many_messages/.test(err.code || err.message || "") ? "You can send up to 4 messages a week." : errText(err)); }
+    });
   };
 }
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n43")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n46")).default(vid, q); }

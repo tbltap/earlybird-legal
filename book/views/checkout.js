@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261130n43";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261130n43";
-import { previewHtml } from "./place.js?v=20261130n43";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261130n43";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261130n46";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261130n46";
+import { previewHtml } from "./place.js?v=20261130n46";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261130n46";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261130n43"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261130n46"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -124,7 +124,8 @@ export async function viewCheckout(q) {
     tick(); C.timer = setInterval(tick, 1000);
   }
   const reqText = () => (hd().requirements || []).map((r) => `${r.per_person} ${r.label.toLowerCase()} per person`).join(", ");
-  const rules = () => { const r = [...(v.deal?.conditions || [])]; if (reqText() && hd().option !== "nodrink") r.unshift(`Order ${reqText()}`); if (!r.some((c) => /15 ?min/i.test(c))) r.unshift("Arrive within 15 minutes of your time"); return r; };
+  const rules = () => { const r = [...(v.deal?.conditions || [])]; const dr = dealRule(v.deal); if (dr && !r.some((c) => /food only|full price/i.test(c))) r.unshift(dr);   // deal-scope-01: the rule from off_types
+    if (reqText() && hd().option !== "nodrink") r.unshift(`Order ${reqText()}`); if (!r.some((c) => /15 ?min/i.test(c))) r.unshift("Arrive within 15 minutes of your time"); return r; };
   const cfg = S.config;
   // a tester's booking at a preview restaurant (0263): Stripe test mode, nothing is charged
   const testBadge = (mode) => (hd()?.is_test ? '<span class="testbadge">Test booking: no real charge · card 4242 4242 4242 4242</span>' : mode === "test" ? '<span class="testbadge">TEST MODE · card 4242 4242 4242 4242</span>' : "");
@@ -153,21 +154,21 @@ export async function viewCheckout(q) {
   const summaryHtml = () => {
     const h = hd();
     return sideHtml(v, `${esc(dayWord(v, h.date))} · ${time12(h.time)} · ${dinersWord(h.diners)}`, linesHtml(),
-      `<p class="fine">Deals are a percent off food. Drinks are full price. You pay the restaurant for your meal as normal.</p>
+      `<p class="fine">${esc(dealRule(v.deal) ? `The deal is a percent off your bill. ${dealRule(v.deal)}` : "The deal is a percent off your whole bill.")} You pay the restaurant for your meal as normal.</p>
       <div class="ck-assure"><span>${ic("check")}Guaranteed booking</span><span>${ic("cancel")}Flexible cancellation</span></div>`);
   };
   // Every number here is a field of the hold (or the intent's amount, via due()); nothing is worked out in the client.
   const linesHtml = () => {
     const h = hd();
     return `<div class="ck-lines">
-      <div><span>Deal</span><b>${h.discount ? `${h.discount}% off food` : `None for ${dinersWord(h.diners)}`}</b></div>
+      <div><span>Deal</span><b>${h.discount ? esc(dealLine(v.deal, h.discount)) : `None for ${dinersWord(h.diners)}`}</b></div>
       ${h.fee_per_diner_cents != null ? `<div><span>Booking fee, each</span><span>${money(h.fee_per_diner_cents)}</span></div>` : ""}
       <div><span>Booking fee${h.fee_per_diner_cents != null ? `, ${dinersWord(h.diners)}` : ""}</span><span>${money(h.fee_cents)}</span></div>
       ${h.promo_cents > 0 ? `<div class="save"><span>Free booking fee</span><span>−${money(h.promo_cents)}</span></div>` : ""}
       ${h.credit_cents - (h.promo_cents || 0) > 0 ? `<div class="save"><span>Paid from your ${esc(CREDIT)}</span><span>−${money(h.credit_cents - (h.promo_cents || 0))}</span></div>` : ""}
       ${h.credit_kept_cents > 0 && h.amount_due_cents > 0 ? `<div class="kept"><span>${money(h.credit_kept_cents)} credit saved for a fee it covers in full</span></div>` : ""}
       <div class="tot"><span>To pay now</span><span>${money(due())}</span></div>
-      ${h.saving_cents > 0 ? `<div class="save"><span>You save about</span><span>${m0(h.saving_cents)} on food</span></div>` : ""}
+      ${h.saving_cents > 0 ? `<div class="save"><span>You save about</span><span>${m0(h.saving_cents)}</span></div>` : ""}
       ${cfg.reward_per_booking_cents > 0 ? `<div class="earn"><span>${ic("bird")} ${esc(CREDIT)} you'll earn</span><span>+${money(cfg.reward_per_booking_cents)}</span></div>` : ""}</div>`;
   };
   const field = (id, label, input, hint = "") => `<div class="field ck-f" id="w-${id}"><label for="${id}">${label}</label>${input}${hint ? `<div class="hint">${hint}</div>` : ""}<div class="ferr ck-err" id="e-${id}" role="alert" hidden></div></div>`;
@@ -178,8 +179,8 @@ export async function viewCheckout(q) {
       <div class="ck-grp"><h4>Your table</h4>
         <div class="party"><button type="button" id="d-minus" aria-label="Fewer diners" ${h.diners <= BOOKING_PARTY_MIN ? "disabled" : ""}>−</button><output id="d-n" aria-live="polite">${h.diners}</output><button type="button" id="d-plus" aria-label="More diners" ${h.diners >= partyMax(h.max_diners) ? "disabled" : ""}>+</button><span class="muted small">${h.diners === 1 ? "diner" : "diners"} · ${BOOKING_PARTY_MIN} to ${partyMax(h.max_diners)}</span></div>
         ${h.nodrink_discount ? `<div class="seg ck-seg" role="radiogroup" aria-label="Discount option">
-          <button type="button" role="radio" data-opt="standard" class="${h.option === "standard" ? "on" : ""}" aria-checked="${h.option === "standard"}"><b>${h.standard_discount}% off food</b><small>${reqText() ? esc(reqText()) : "Nothing extra"}</small></button>
-          <button type="button" role="radio" data-opt="nodrink" class="${h.option === "nodrink" ? "on" : ""}" aria-checked="${h.option === "nodrink"}"><b>${h.nodrink_discount}% off food</b><small>No drinks needed</small></button></div>` : ""}
+          <button type="button" role="radio" data-opt="standard" class="${h.option === "standard" ? "on" : ""}" aria-checked="${h.option === "standard"}"><b>${h.standard_discount}% off${dealRule(v.deal) ? "" : " your bill"}</b><small>${reqText() ? esc(reqText()) : "Nothing extra"}</small></button>
+          <button type="button" role="radio" data-opt="nodrink" class="${h.option === "nodrink" ? "on" : ""}" aria-checked="${h.option === "nodrink"}"><b>${h.nodrink_discount}% off${dealRule(v.deal) ? "" : " your bill"}</b><small>No drinks needed</small></button></div>` : ""}
         <div class="notice ck-note">Arrive within 15 minutes of your time. After that the deal and any booking fee are lost.</div>
       </div>
       ${h.reservation_url ? `<div class="ck-grp"><h4>Book with ${esc(v.name)} first</h4>

@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n43";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n43";
-import { loadLeaflet } from "./find.js?v=20261130n43";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n43";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n46";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n46";
+import { loadLeaflet } from "./find.js?v=20261130n46";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n46";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -62,7 +62,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n43";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n46";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -70,6 +70,7 @@ function ensureCss() {
 }
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const DRINKS = /drink|beverage|cocktail|wine|beer|sake|soda|coffee|\btea\b|juice|spirit|liquor|bar menu/i;
+const ALCOHOL = /cocktail|wine|beer|sake|spirit|liquor|bar menu/i;
 const NOT_JOINED_ART = "/assets/img/generated/not-joined.svg";
 const REVIEW_ERR = { own_venue: "You can't review your own restaurant.", invalid_rating: "Pick a score first.", too_many_reviews: "You have sent a lot of reviews today. Try again tomorrow.", review_removed: "That review was removed.", review_exists: "You already reviewed this place." };
 const openRows = (v) => [1, 2, 3, 4, 5, 6, 0].map((d) => ({ d, rows: openHours(v.hours).filter((x) => x.d === d) }));
@@ -85,13 +86,17 @@ export async function viewVenue(slug, q) {
   }
   const v = { ...venueDisplay(page.venue), deal: isPartner(page.venue) ? page.venue.deal : null }, deal = v.deal;
   funnel("venue_view", v.id);
-  setTitle(deal && !isPreview(v) ? `${v.name}: ${deal.max_discount || deal.discount}% off food${v.area ? " in " + v.area : ""}` : `${v.name}${v.area ? " in " + v.area : ""}`);
+  setTitle(deal && !isPreview(v) ? `${v.name}: ${deal.max_discount || deal.discount}% off${dealRule(deal) ? "" : " your bill"}${v.area ? " in " + v.area : ""}` : `${v.name}${v.area ? " in " + v.area : ""}`);
   await loadCities().catch(() => {});
   const preview = isPreview(v), joined = !preview && !!deal && v.can_book !== false;
   const city = (S.cities || []).find((c) => c.name === v.city);
   // "Deals near you" and the city crumb open the place's own city, not the last city browsed (place-page-align-01)
   const cityHref = city?.slug ? `#/?city=${encodeURIComponent(city.slug)}` : "#/";
   const pct = joined ? deal.max_discount || deal.discount : 0;
+  // deal-scope-01: the deal is off the whole bill unless it has a rule (dealRule, from off_types/off_items).
+  const rule = joined ? dealRule(deal) : null, offT = (deal?.off_types || []).map((t) => String(t).toLowerCase()), offIt = new Set((deal?.off_items || []).map((x) => String(x).toLowerCase()));
+  const offSec = (t) => (offT.includes("drinks") && DRINKS.test(t)) || (offT.includes("alcohol") && ALCOHOL.test(t)) || (offT.includes("desserts") && /dessert|sweet/i.test(t)) || (offT.includes("sides") && /\bsides?\b/i.test(t)) || (offT.includes("starters") && /starter|appeti[sz]er|small plate/i.test(t));
+  const offTag = (p) => `${p}% off${rule ? "" : " your bill"}`;   // the short chip; the rule shows in the line next to it
   const meals = deal?.meals?.length ? deal.meals : ["dinner"];
   const maxD = partyMax(Math.min(deal?.max_diners || BOOKING_PARTY_MAX, S.config.max_party || BOOKING_PARTY_MAX));
   const F = { meal: meals.includes(q.meal) ? q.meal : meals.includes("dinner") ? "dinner" : meals[0], diners: clampParty(q.diners, 2, maxD), days: null, loading: joined, di: 0, sel: null };
@@ -108,13 +113,13 @@ export async function viewVenue(slug, q) {
 
   const dishRow = (it, sec) => {
     const reg = it.price_cents > 0 ? money(it.price_cents) : "";   // no price (0 or none): nothing, never "$0.00" (place-page-align-01)
-    const food = v.deal_menu ? !!it.on_deal : !DRINKS.test(sec.title || "");
+    const food = v.deal_menu ? !!it.on_deal : !offSec(sec.title || "") && !offIt.has(String(it.id || "").toLowerCase());
     const dp = joined && food && it.price_cents > 0 ? money(Math.round((it.price_cents * (100 - pct)) / 100)) : null;
     return `<div class="pl-dish"><div><b>${esc(it.name)}</b>${joined && v.deal_menu && it.on_deal ? ' <span class="pl-tag">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div>
       <div class="pcell"><div class="prices">${dp ? `<span class="reg">${reg}</span><span class="dealp"><s>${reg}</s><span class="now">${dp}</span></span>` : `<span>${reg}</span>`}</div>${onlineNote(it)}</div></div>`;
   };
   const tabs = (act, attr) => menu.map((s, i) => `<button type="button" class="chip${i === act ? " on" : ""}" ${attr}="${i}">${esc(s.title)}</button>`).join("");
-  const dealSwitch = (id) => (joined && menu.length ? `<label class="toggle"><input type="checkbox" id="${id}">Show food at ${pct}% off</label><span class="muted small">Drinks are full price.</span>` : `<span class="muted small">The restaurant's own prices.</span>`);
+  const dealSwitch = (id) => (joined && menu.length ? `<label class="toggle"><input type="checkbox" id="${id}">Show prices at ${pct}% off</label>${rule ? `<span class="muted small">${esc(rule)}</span>` : ""}` : `<span class="muted small">The restaurant's own prices.</span>`);
 
   const ratingHtml = v.rating != null ? `<a class="stars" href="#/r/${esc(v.slug)}" data-to="pl-reviews">${rate10(v.rating)} (${v.review_count})</a>` : preview ? "" : `<span class="stars">${ic("bird")} New on Early Bird</span>`;
   const hoursCards = () => { const r = openRows(v); const row = (x) => `<span class="${x.d === dow ? "today" : ""}">${WEEKDAYS[x.d]}</span><span class="${x.d === dow ? "today" : ""}">${hoursTxt(x.rows)}</span>`;
@@ -152,7 +157,7 @@ export async function viewVenue(slug, q) {
     <div id="pl-menu"></div>
     <p class="fine" style="margin-top:10px">"Online" is the price when you order online, shown only where it is different from eating in.</p>
     <div class="menu-more"><button type="button" class="btn line sm" id="pl-fullbtn">View full menu</button></div></div></div>` : ""}
-  ${joined ? `<div class="vrow" id="pl-forecast"><div><h2>Deal by time</h2><p class="muted small">Percent off food at each time. Tap a bar to pick that time.</p></div><div id="pl-fc"><p class="loading">Checking tables…</p></div></div>` : ""}
+  ${joined ? `<div class="vrow" id="pl-forecast"><div><h2>Deal by time</h2><p class="muted small">Percent off at each time. Tap a bar to pick that time.</p></div><div id="pl-fc"><p class="loading">Checking tables…</p></div></div>` : ""}
   <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
     ${v.rating != null ? `<p class="r-head"><span class="stars">${rate10(v.rating)} (${v.review_count})</span></p><p class="muted small">Out of 10, from Early Bird guests.</p>` : reviews.length ? "" : `<p class="muted">No reviews yet. Diners can review after their visit.</p>`}
     ${reviews.length ? `<div class="rail rv-rail" id="pl-rvrail">${reviews.map(revCard).join("")}</div>
@@ -262,7 +267,7 @@ export async function viewVenue(slug, q) {
     // a not-joined page carries no deal wording anywhere: its neighbours show no percent either
     el.innerHTML = `<div class="sec-head"><h2>More great places to try</h2></div><div class="rail cards-rail">${rows.map((r) => { const ph = cardPhoto(r);
       return `<a class="pl-vcard" href="#/r/${esc(r.slug)}?meal=${F.meal}&diners=${F.diners}"><div class="pl-vph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : `<span>${esc(r.name.charAt(0))}</span>`}</div>
-        <div class="meta"><div><div class="name">${esc(r.name)}</div><div class="where">${esc([r.area, (r.cuisines || [])[0]].filter(Boolean).join(" · "))}${r.rating != null ? ` · <span class="stars">${rate10(r.rating)}${r.review_count ? ` (${r.review_count})` : ""}</span>` : ""}</div></div>${!preview && hasBookableDeal(r) ? `<span class="deal">${r.deal.max_discount || r.deal.discount}% off food</span>` : ""}</div></a>`; }).join("")}</div>`;
+        <div class="meta"><div><div class="name">${esc(r.name)}</div><div class="where">${esc([r.area, (r.cuisines || [])[0]].filter(Boolean).join(" · "))}${r.rating != null ? ` · <span class="stars">${rate10(r.rating)}${r.review_count ? ` (${r.review_count})` : ""}</span>` : ""}</div></div>${!preview && hasBookableDeal(r) ? `<span class="deal">${r.deal.max_discount || r.deal.discount}% off${dealRule(r.deal) ? "" : " your bill"}</span>` : ""}</div></a>`; }).join("")}</div>`;
   }).catch(() => {});
 
   if (!joined) return;
@@ -284,11 +289,11 @@ export async function viewVenue(slug, q) {
     const days = F.days || [], td = days.find((d) => d.date === today), fr = td ? freeOf(td) : [], nx = nextDay();
     if (tag) tag.hidden = !fr.length;
     if (fr.length) { const f = fr[0];
-      el.innerHTML = `<div class="v-offer"><span class="deal">${f.discount}% off food</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)} · drinks full price</span></div><a class="btn" href="${href(today, f)}">Book</a></div>
+      el.innerHTML = `<div class="v-offer"><span class="deal">${offTag(f.discount)}</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)}${rule ? " · " + esc(rule.replace(/\.$/, "")) : ""}</span></div><a class="btn" href="${href(today, f)}">Book</a></div>
         ${fr.length > 1 ? `<div class="v-more"><span>+${fr.length - 1} more time${fr.length > 2 ? "s" : ""} with a deal today</span><button type="button" class="btn line sm" data-to="pl-forecast">View times</button></div>` : ""}`;
     } else if (nx) {
       el.innerHTML = `<div class="v-offer"><span class="notyet">No deal today</span><div class="o-txt"><b>No deal times today</b><span>The next day with a deal is ${esc(dayWord(nx.date))}.</span></div><button type="button" class="btn line" data-day="${nx.date}">See ${esc(dayWord(nx.date))}</button></div>
-        <div class="v-more"><span>Next day with a deal: ${esc(dayWord(nx.date))}, ${pctOf(nx)}% off food</span><button type="button" class="btn line sm" data-to="pl-forecast">View times</button></div>`;
+        <div class="v-more"><span>Next day with a deal: ${esc(dayWord(nx.date))}, ${esc(dealLine(deal, pctOf(nx)))}</span><button type="button" class="btn line sm" data-to="pl-forecast">View times</button></div>`;
     } else el.innerHTML = `<div class="v-offer"><span class="notyet">No deal times</span><div class="o-txt"><b>No deal times in the next ${days.length || 8} days</b><span>Try another meal.</span></div></div>`;
     el.querySelectorAll("[data-to]").forEach((a) => (a.onclick = () => scrollTo(a.dataset.to)));
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => { F.di = Math.max(0, days.findIndex((d) => d.date === b.dataset.day)); F.sel = null; drawFc(); scrollTo("pl-forecast"); }));
@@ -297,7 +302,7 @@ export async function viewVenue(slug, q) {
     const bar = $("#pl-bar"), s = selSlot(), d = (F.days || [])[F.di];
     if (!bar) return; if (F.loading || !s) { bar.hidden = true; return; }
     bar.hidden = false;
-    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${s.discount}% off food</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${s.discount}% off food · ${left(s.left)}</b><span>${esc(v.name)} · drinks full price</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast">View all</button><a class="btn" href="${href(d.date, s)}">Book</a></div>`;
+    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${offTag(s.discount)}</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${esc(dealLine(deal, s.discount))} · ${left(s.left)}</b><span>${esc(v.name)}</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast">View all</button><a class="btn" href="${href(d.date, s)}">Book</a></div>`;
     bar.querySelector("[data-to]").onclick = () => scrollTo("pl-forecast");
   }
 
@@ -319,14 +324,14 @@ export async function viewVenue(slug, q) {
     if (!days.some((d) => freeOf(d).length)) { el.innerHTML = ctrl + `<div class="pnote"><b>No ${esc(F.meal)} tables in the next ${days.length || 8} days.</b> Try another meal.</div>`; bind(); drawOffer(); drawBar(); return; }
     const day = days[F.di], all = slotsOf(day), fr = freeOf(day), sel = selSlot(), nx = nextDay();
     el.innerHTML = ctrl + (fr.length
-      ? `<div class="bars">${all.map((s) => s.left > 0 ? `<button type="button" class="${sel && sel.time === s.time ? "on" : ""}" data-t="${s.time}" style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: ${s.discount}%" aria-label="${esc(time12(s.time))}, ${s.discount}% off food"></button>` : `<button type="button" class="none" disabled style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: full" aria-label="${esc(time12(s.time))}, full"></button>`).join("")}</div>
+      ? `<div class="bars">${all.map((s) => s.left > 0 ? `<button type="button" class="${sel && sel.time === s.time ? "on" : ""}" data-t="${s.time}" style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: ${s.discount}%" aria-label="${esc(time12(s.time))}, ${esc(dealLine(deal, s.discount))}"></button>` : `<button type="button" class="none" disabled style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: full" aria-label="${esc(time12(s.time))}, full"></button>`).join("")}</div>
          <div class="bar-x">${all.map((s) => `<span>${esc(time12(s.time).replace(/[AP]M$/, ""))}</span>`).join("")}</div>`
       : `<div class="pnote"><b>No deal times ${day.date === today ? "today" : "on " + esc(dayWord(day.date))}.</b>${nx ? ` The next one is <b>${esc(dayWord(nx.date))} ${esc(time12(freeOf(nx)[0].time))}</b>.` : ""}</div>`)
       + `<div class="pl-days">${days.map((d, i) => { const p = pctOf(d); return `<button type="button" class="${i === F.di ? "on" : ""}" data-di="${i}">${esc(dayWord(d.date))}<span>${p ? p + "%" : "—"}</span></button>`; }).join("")}</div>
       ${fr.length ? `<div class="pl-slots">${all.map((s) => s.left > 0
-        ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${s.discount}% off food</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}</span></span><a class="btn line sm" href="${href(day.date, s)}">Book</a></div>`
+        ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${offTag(s.discount)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}</span></span><a class="btn line sm" href="${href(day.date, s)}">Book</a></div>`
         : `<div class="pl-slot full"><span class="notyet">Full</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· no tables left</span></span><span></span></div>`).join("")}</div>` : ""}
-      <p class="fine" style="margin-top:12px">Percent off food only. Drinks are full price. Tables for 1 to ${maxD}. A small booking fee per diner holds your table; you see it before you pay.</p>`;
+      <p class="fine" style="margin-top:12px">${rule ? `The percent is off your bill. ${esc(rule)}` : "The percent is off your whole bill."} Tables for 1 to ${maxD}. A small booking fee per diner holds your table; you see it before you pay.</p>`;
     bind();
     el.querySelectorAll("[data-di]").forEach((b) => (b.onclick = () => { F.di = +b.dataset.di; F.sel = null; drawFc(); }));
     el.querySelectorAll("[data-t]").forEach((b) => (b.onclick = (e) => { if (e.target.closest("a")) return; F.sel = b.dataset.t; drawFc(); }));

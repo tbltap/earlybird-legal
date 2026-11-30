@@ -81,10 +81,10 @@ export function footerHtml({ cities = [] } = {}) {
   <div class="foot-low">
     <a class="logo" href="/"><img src="${LOGO}" alt="" width="34" height="28">Early Bird</a>
     ${FOOT_LINKS.map((l) => `<a href="${l.href}">${escHtml(l.label)}</a>`).join("")}
-    <span class="muted">Deals are a percent off food. Drinks are full price.</span>
+    <span class="muted">Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.</span>
   </div>
   <div class="foot-apps">${badgesHtml()}</div>
-  <p class="muted small foot-legal">© 2026 Ngassa Holdings LLC, doing business as Early Bird</p>
+  <p class="muted small foot-legal">© 2026 NGASSA Holdings, LLC, doing business as Early Bird</p>
 </div>`;
 }
 

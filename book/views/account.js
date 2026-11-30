@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n43";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n43";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n43";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n46";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n46";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n46";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -43,7 +43,7 @@ export async function viewMembership(q = {}) {
     const when = cur.renews_at ? `Renews on ${day(cur.renews_at)}.` : cur.ends_at ? `Ends on ${day(cur.ends_at)}.` : "";
     const manage = cur.manage === "web_portal" ? `<button class="btn" id="mb-portal" type="button">Manage or cancel</button>`
       : cur.manage === "app_store" ? `<p class="muted small">You joined in the iPhone app. To manage or cancel, open Settings on your iPhone, tap your name, then Subscriptions.</p>` : "";
-    plainPage(`${head}<div class="card"><b>You're an Venuu Club member.</b><p class="muted" style="margin:6px 0 12px">Your booking fee is $0 on every table. ${esc(when)}</p>${manage}<div id="mb-msg"></div></div>
+    plainPage(`${head}<div class="card"><b>You're a Venuu Club member.</b><p class="muted" style="margin:6px 0 12px">Your booking fee is $0 on every table. ${esc(when)}</p>${manage}<div id="mb-msg"></div></div>
       ${m.duplicate ? `<div class="msg err" role="alert">You have two active Venuu Club plans. Contact <a href="../support.html">support</a> and we'll refund one.</div>` : ""}
       <a class="btn pale" href="#/" style="margin-top:12px">Find a table</a>`);
     document.getElementById("mb-portal")?.addEventListener("click", async (e) => {
@@ -141,7 +141,7 @@ export async function viewInvite(raw) {
   store.set(IKEY, p.code || code);
   const head = `<div class="gate"><div class="invite-bird">${ic("bird")}</div><h1 class="display">${esc(p.from_name || "A friend")} invited you</h1>
     <p class="invite-msg">${esc(p.message || (p.friend_fee_cap_cents ? `Your first booking fee is on us (up to ${money(p.friend_fee_cap_cents)})` : "Your first booking fee is on us"))}</p>
-    <p class="muted">Book an early table and get 50% off the food bill.</p></div>`;
+    <p class="muted">Book an early table and get 50% off your bill.</p></div>`;
   if (Auth.session()) {
     plainPage(`${head}<p class="loading center">Adding it to your account…</p>`);
     const r = await claimInvite(true);
@@ -341,7 +341,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n43"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n46"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
@@ -401,7 +401,7 @@ export function drawPrefsCard() {
 }
 export async function viewAccount() {
   setTitle("Profile");
-  const [p, cr, au, ps] = await Promise.all([rpc("profile"), rpc("my_credit", { p_device: deviceId }), Auth.user(), rpc("my_passes", { p_device: deviceId }).catch(() => null)]);
+  const [p, cr, au, ps] = await Promise.all([rpc("profile"), rpc("my_credit", { p_device: deviceId }).catch(() => null), Auth.user(), rpc("my_passes", { p_device: deviceId }).catch(() => null)]);
   const passes = (ps?.passes || []).filter((x) => x.status === "available");
   const email = au?.email || "", phone = au?.phone || "", pendingEmail = au?.new_email || "";
   who = [p.first_name, p.last_name].filter(Boolean).join(" ") || email || prettyPhone(phone) || "";
@@ -419,9 +419,9 @@ export async function viewAccount() {
       <button class="btn sm" type="submit">Save</button></form></div></section>
     <section class="ac-sec" id="prefs-card" hidden></section>
     ${sign}
-    <section class="ac-sec"><h2>${esc(CREDIT)}</h2><p class="bk-bal">${money(cr.balance_cents)}</p>${cr.pending_cents ? `<p class="muted small">${money(cr.pending_cents)} pending (available after your visit)</p>` : ""}
+    ${cr ? `<section class="ac-sec"><h2>${esc(CREDIT)}</h2><p class="bk-bal">${money(cr.balance_cents)}</p>${cr.pending_cents ? `<p class="muted small">${money(cr.pending_cents)} pending (available after your visit)</p>` : ""}
       <p class="muted">Credit from a cancellation is used first on your next booking fee. Credit you earn is used only when it covers a whole booking fee. It's for booking fees only and has no cash value. <a class="link" href="../credit-terms.html">${esc(CREDIT)} terms</a></p>
-      <div class="btnrow ac-gap"><a class="btn line sm" href="#/account/credit">See history</a></div></section>
+      <div class="btnrow ac-gap"><a class="btn line sm" href="#/account/credit">See history</a></div></section>` : `<section class="ac-sec"><h2>${esc(CREDIT)}</h2><p class="muted">We couldn't load your balance. <a class="link" href="#/account/credit">Try again</a></p></section>`}
     ${passCard}${codeCard}
     <section class="ac-sec" id="news-card" hidden></section>
     <section class="ac-sec"><h2>More</h2><div class="ac-links">
@@ -435,8 +435,13 @@ export async function viewAccount() {
   document.getElementById("so").onclick = async () => { await Auth.signOut(); navigate("#/"); };
   document.getElementById("namef").onsubmit = async (e) => {
     e.preventDefault();
-    try { await rpc("save_profile", { p_first: val("nm-first"), p_last: val("nm-last") }); toast("Saved."); }
+    // settings-qa: a first name is needed (a blank one saved and showed "Saved."); one tap, one save.
+    const first = val("nm-first").trim(), last = val("nm-last").trim(), b = e.submitter || e.target.querySelector("button");
+    if (!first) { toast("Type your first name."); return; }
+    if (b) b.disabled = true;
+    try { await rpc("save_profile", { p_first: first, p_last: last }); toast("Saved."); }
     catch (err) { toast(friendly(err)); }
+    finally { if (b) b.disabled = false; }
   };
   drawNewsCard();
   drawPrefsCard();
@@ -546,7 +551,7 @@ async function viewRewards() {
     <section class="ac-sec"><h2>Your receipts</h2>${(c.receipts || []).length ? `<div class="ac-list">${c.receipts.map((x) => `<div><div class="ac-rowtop"><b>${esc(x.venue_name || x.merchant || "Receipt")}</b>${x.reward_cents > 0 ? `<b class="tag-ok">+${money(x.reward_cents)}</b>` : x.expected_cents ? `<b>up to ${money(x.expected_cents)}</b>` : ""}</div><span class="muted small">${esc(x.label || x.status)}${x.date ? " · " + esc(fmtDay(x.date + "T12:00:00Z")) : ""}${x.total_cents ? ` · Total ${money(x.total_cents)}` : ""}</span></div>`).join("")}</div>` : '<p class="muted">No receipts yet.</p>'}</section>
     ${lines.length ? `<section class="ac-sec"><h2>Activity</h2><div class="ac-list">${lines.map((x) => `<div><div class="ac-rowtop"><b>${esc(x.title || x.label || x.kind || "")}</b><b>${x.cents != null ? money(x.cents) : x.amount_cents != null ? money(x.amount_cents) : ""}</b></div><span class="muted small">${x.at || x.created_at ? esc(fmtDay(x.at || x.created_at)) : ""}</span></div>`).join("")}</div></section>` : ""}
     ${pay2.length ? `<section class="ac-sec"><h2>Paid at restaurants</h2><div class="ac-list">${pay2.map((x) => `<div><div class="ac-rowtop"><b>${esc(x.venue_name || x.name || "Restaurant")}</b><b>${money(x.cents ?? x.amount_cents ?? 0)}</b></div><span class="muted small">${x.at || x.created_at ? esc(fmtDay(x.at || x.created_at)) : ""}</span></div>`).join("")}</div></section>` : ""}
-    <section class="ac-sec"><h2>How it works</h2><ul class="ac-how"><li>Venuu cash has no cash value. It can't pay Early Bird booking fees, and it's never used together with a deal.</li><li>${esc(c.where_line || "")}</li>${c.max_age_days ? `<li>Snap the printed receipt within ${c.max_age_days} days of your visit.</li>` : ""}<li>Clear receipts are checked in seconds. If something needs a closer look, a person checks it.</li></ul></section>`);
+    <section class="ac-sec"><h2>How it works</h2><ul class="ac-how"><li>Venuu cash has no cash value. It can't pay Early Bird booking fees.</li><li>Some restaurants let you use Venuu cash on your bill. How much you can use is set by Early Bird and can change. It isn't offered at every place, every time, or to every guest.</li><li>${esc(c.where_line || "")}</li>${c.max_age_days ? `<li>Snap the printed receipt within ${c.max_age_days} days of your visit.</li>` : ""}<li>Clear receipts are checked in seconds. If something needs a closer look, a person checks it.</li></ul></section>`);
 }
 
 async function viewCreditHistory() {
@@ -588,14 +593,19 @@ async function viewNotifications() {
     <section class="ac-sec"><h2>On your phone</h2>${pp.devices ? "" : '<p class="muted ac-msg">These go to the Early Bird app. Install it and sign in to get them.</p>'}<div class="ac-list">${SW.slice(0, 3).map((x) => sw(...x)).join("")}</div></section>
     <section class="ac-sec"><h2>Offers and more</h2><div class="ac-list">${SW.slice(3).map((x) => sw(...x)).join("")}</div></section>
     ${mp ? `<section class="ac-sec"><h2>Messages from restaurants</h2><div class="panel ac-form"><label class="field"><span>How often</span><select id="mp-overall">${(mp.choices || []).map((c) => `<option value="${esc(c)}" ${mp.overall === c ? "selected" : ""}>${esc(choices[c] || c)}</option>`).join("")}</select></label><p class="fine" style="margin-top:8px">${esc(mp.safety || "")}</p></div></section>` : ""}
-    <section class="ac-sec"><h2>Email</h2><div id="news-card" hidden></div></section>`);
+    <section class="ac-sec" id="news-card" hidden></section>`);
   document.querySelectorAll("input[data-k]").forEach((i) => (i.onchange = async () => {
     i.disabled = true;
     try { await rpc("save_push_preferences", { [i.dataset.k]: i.checked }); toast("Saved."); } catch (e) { i.checked = !i.checked; toast(friendly(e)); }
     i.disabled = false;
   }));
   const mo = document.getElementById("mp-overall");
-  if (mo) mo.onchange = async () => { try { await rpc("save_message_prefs", { p_overall: mo.value }); toast("Saved."); } catch (e) { toast(friendly(e)); } };
+  // settings-qa: like the switches above, a failed save puts the old choice back (it kept the unsaved one).
+  if (mo) { let saved = mo.value; mo.onchange = async () => {
+    mo.disabled = true;
+    try { await rpc("save_message_prefs", { p_overall: mo.value }); saved = mo.value; toast("Saved."); } catch (e) { mo.value = saved; toast(friendly(e)); }
+    mo.disabled = false;
+  }; }
   drawNewsCard();
 }
 
@@ -746,7 +756,10 @@ export async function viewAiBookings() {
     };
     if ($("ai-save")) $("ai-save").onclick = async () => {
       const b = $("ai-save"); b.disabled = true; b.textContent = "Saving…";
-      const { error, setupIntent } = await stripe.confirmSetup({ elements, redirect: "if_required", confirmParams: { return_url: location.href } });
+      // settings-qa: a rejected confirmSetup (network) left "Saving…" grey for good.
+      let error, setupIntent;
+      try { ({ error, setupIntent } = await stripe.confirmSetup({ elements, redirect: "if_required", confirmParams: { return_url: location.href } })); }
+      catch (e) { error = { message: friendly(e) }; }
       if (error) { b.disabled = false; b.textContent = "Save card"; $("ai-pe-msg").innerHTML = `<div class="msg err" role="alert">${esc(error.message || "That card didn't work.")}</div>`; return; }
       try { await pay("card_saved", { setup_intent: setupIntent.id }); A.st = await rpc("ai_booking_status"); A.adding = false; toast("Card saved."); draw(); if (A.wantOn && !A.st.enabled) { A.wantOn = false; await setAi(true); } } catch (e) { fail(e); }
     };

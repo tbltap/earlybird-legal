@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261129n16";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261129n16";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261129n16";
-import { viewVenue } from "./views/place.js?v=20261129n16";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261129n16";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261129n16";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261129n16";
+import { renderShell } from "./shell.js?v=20261129n17";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261129n17";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261129n17";
+import { viewVenue } from "./views/place.js?v=20261129n17";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261129n17";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261129n17";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261129n17";
 
 export const APP = document.getElementById("app");
 
@@ -148,7 +148,7 @@ export async function drawChrome(path) {
       <a class="hpill ghost" href="../#how">${ic("help")}<span>How it works</span></a></nav></div>`;
   foot.innerHTML = `<div class="df-in"><div class="df-cols">
       <div><h3>Diners</h3><p>Book an early table and get 50% off the food bill. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
-      <div><h3>Restaurants</h3><p>$2 per seated diner, or $1,080 a year. No setup fee.</p><a class="dbtn ghost" href="../restaurants/contact/">List your restaurant</a> <a class="dbtn ghost" href="../restaurants/">Learn more</a></div>
+      <div><h3>Restaurants</h3><p>$2 per seated diner. No setup fee.</p><a class="dbtn ghost" href="../restaurants/contact/">List your restaurant</a> <a class="dbtn ghost" href="../restaurants/">Learn more</a></div>
       <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
     </div>${legal}</div>`;
   // city picker

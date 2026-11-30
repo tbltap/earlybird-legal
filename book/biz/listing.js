@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { ERRS, errText, note, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261129n16";
+import { ERRS, errText, note, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261129n17";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms } from "./onboarding.js?v=20261129n16";
-import * as Portal from "./portal.js?v=20261129n16";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms } from "./onboarding.js?v=20261129n17";
+import * as Portal from "./portal.js?v=20261129n17";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261129n16"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261129n17"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -71,7 +71,7 @@ export async function viewSetup(venueId, q) {
   const body = `${statusLine}
     <ol class="lp-check">${(ls.checklist || []).map((c) => `<li class="${c.done ? "ok" : ""}">${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`).join("")}</ol>
     ${sec("document", 1, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))}
-    <div class="lp-card"><h3>Free to list</h3><p class="small">$2 per seated diner, or $1,080 a year. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>
+    <div class="lp-card"><h3>Free to list</h3><p class="small">$2 per seated diner. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>
     ${sec("deal", 3, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")}
     ${sec("page", 4, "Your page: photos and description", pageHtml(prof), firstOpen === "page")}
     ${menuSection(prof)}

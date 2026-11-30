@@ -107,9 +107,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261129n16");
-const listing = () => import("./listing.js?v=20261129n16");
-const portal = () => import("./portal.js?v=20261129n16");
+const onboarding = () => import("./onboarding.js?v=20261129n17");
+const listing = () => import("./listing.js?v=20261129n17");
+const portal = () => import("./portal.js?v=20261129n17");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -158,7 +158,7 @@ export function guestMaths(x, it = PITCH) {
   return { pays, ingredients, fees, earlyBird, keep, guests, sales: guests * pays, cost: guests * (ingredients + fees + earlyBird), net: guests * keep };
 }
 const setupContactHref = "../restaurants/contact/";
-// Commercial model updated 24 Nov: no setup fee; restaurants choose $2 per finalized seated diner or $1,080 annually (28 Nov: $2, was $1).
+// Commercial model updated 24 Nov: no setup fee; restaurants pay $2 per finalized seated diner (28 Nov: $2, was $1; the $1,080 annual plan removed by the owner 29 Nov).
 // the item picker (pitch and deal editor): a drink on or off, plus nothing / a side / a starter / a dessert
 export function itemPickHtml(it, pre) {
   return `<label class="check"><input type="checkbox" id="${pre}-drink" ${it.drink ? "checked" : ""}><span>A drink</span></label>
@@ -198,7 +198,7 @@ function pitchHtml() {
   </section>
 
   <section class="p-pillars">
-    <div>${ic("tag")}<b>Restaurant pricing</b><span>$2 per seated diner, or $1,080 a year. No setup fee.</span></div>
+    <div>${ic("tag")}<b>Restaurant pricing</b><span>$2 per seated diner. No setup fee.</span></div>
     <div>${ic("card")}<b>Extra revenue</b><span>Money from your quiet hours, served by staff you're already paying.</span></div>
     <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
   </section>
@@ -206,7 +206,7 @@ function pitchHtml() {
   <section class="p-sec">
     <h2 class="p-h2">Who pays what</h2>
     <div class="p-who">
-      <div><span>You choose</span><b class="sm">$2 per seated diner, or $1,080 a year.</b><em>No setup fee.</em></div>
+      <div><span>You choose</span><b class="sm">$2 per seated diner.</b><em>No setup fee.</em></div>
       <div><span>Guests pay</span><b class="sm">Their booking fee</b><em>Separate from your restaurant price.</em></div>
       <div class="keep"><span>You keep</span><b class="sm">Every dollar they spend</b><em>On food and drink, at your till.</em></div>
     </div>
@@ -234,7 +234,7 @@ function pitchHtml() {
     <details class="p-more"><summary>Your prices and costs</summary><div class="ecalc-in">
       ${[["main", "Average food per guest", 10, 60, 1, "$"], ["drink", "Average drink", 3, 25, 1, "$"], ["side", "Average side, starter or dessert", 4, 25, 1, "$"], ["foodPct", "Food cost", 20, 45, 1, "%"], ["drinkPct", "Drink cost", 10, 40, 1, "%"]].map(rng).join("")}
     </div></details>
-    <p class="p-note">$2 per seated diner, or $1,080 a year. No setup fee.</p>
+    <p class="p-note">$2 per seated diner. No setup fee.</p>
   </section>
 
   <section class="p-sec">

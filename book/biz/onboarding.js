@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261129n16";
-import { showRaw } from "../app.js?v=20261129n16";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261129n17";
+import { showRaw } from "../app.js?v=20261129n17";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261129n16"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261129n17"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -50,13 +50,12 @@ function cardPage(body, { one = true } = {}) {
   ensureCss();
   showRaw(`${minBar()}<main class="ob ls-login"><section class="ls-card ${one ? "ls-one" : ""}">${body}</section></main>${foot}`);
 }
-// The two restaurant prices, shown before any box that accepts the Restaurant Terms (owner rule). Plain text, no choice here:
-// the price is chosen on the restaurant's Billing page.
+// The restaurant price, shown before any box that accepts the Restaurant Terms (owner rule). One price since 29 Nov (owner:
+// "only the 2 dollar per seated guest"; the $1,080 annual plan is gone).
 const PRICE_BOX = `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
     <div class="price-opt"><span><b>$2 per seated diner</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
-    <div class="price-opt"><span><b>$1,080 a year</b><br><span class="muted">Paid up front for the year. No per-diner charge.</span></span></div>
   </div>
-  <p class="small muted ob-price-note">Free to list. No setup fee. You choose one of the two on your restaurant's Billing page.</p>`;
+  <p class="small muted ob-price-note">Free to list. No setup fee. You pay only for guests who came.</p>`;
 
 /* ───────────────────────────── home: pitch, or your restaurants ───────────────────────────── */
 export async function viewBizHome() {
@@ -326,7 +325,7 @@ export function termsHtml(c) {
   const link = (t) => `<a class="link" href="${esc(termsUrl(c))}" target="_blank" rel="noopener">${t}</a>`;
   if (termsCurrent(c)) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
   if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")} before this deal goes live. Ask them to sign in to Early Bird and accept them.</p>`;
-  return `<div class="ob ob-terms"><p class="small">Before your deal goes live: there is no setup fee. Read the two restaurant prices, the deal, cancellations and how you honor bookings.</p>
+  return `<div class="ob ob-terms"><p class="small">Before your deal goes live: there is no setup fee. Read the restaurant price, the deal, cancellations and how you honor bookings.</p>
     ${PRICE_BOX}
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>

@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261129n16";
+import { termsGate, withTerms } from "./onboarding.js?v=20261129n17";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -53,7 +53,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261129n16";
+const CSS_HREF = "/assets/css/listing.css?v=20261129n17";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -133,7 +133,7 @@ export default async function dealSetup(venueId, q, h) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
         <div class="crd"><ol class="three"><li><b>Guests get 50% off food</b><small>Only in the quiet times you pick. Drinks stay full price.</small></li>
         <li><b>They pay a separate booking fee</b><small>Your restaurant plan is charged only from finalized seated diners, not unseated bookings.</small></li>
-        <li><b>No setup fee</b><small>$2 per seated diner, or $1,080 a year. No setup fee. Pause or change your deal any time.</small></li></ol></div>
+        <li><b>No setup fee</b><small>$2 per seated diner. No setup fee. Pause or change your deal any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest a deal. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
       case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">Click a day to switch it. Hours are from your listing.</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>

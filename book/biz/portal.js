@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n20";
-import { showRaw } from "../app.js?v=20261129n20";
-import { termsGate, withTerms } from "./onboarding.js?v=20261129n20";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n21";
+import { showRaw } from "../app.js?v=20261130n21";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n21";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n20"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n21"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -256,11 +256,16 @@ export async function viewBillingTab(vid, q) {
     const box = document.getElementById("vc-card"); if (!box) return;
     let v; try { v = await rpc("venuu_cash_settings", { p_venue: vid }); } catch { return; }
     if (!v || v.offset_against !== "fees") { box.innerHTML = ""; return; }
-    const state = v.on ? (v.accepts ? `On · ${money(v.remaining_cents || 0)} left this month` : (v.limit_line ? "On" : esc(v.message || "On, but not taking it right now"))) : "Off. Turn it on to lower your bill.";
+    // 0427 (venuu-cash-model-02): guests reserve Venuu cash ahead; remaining_cents is then a one-payment ceiling, not money left,
+    // and the month's figures are in limit_line. The server sends how_it_works only on that rule, so the card reads it from that.
+    const reserve = Array.isArray(v.how_it_works);
+    const state = reserve ? (v.on ? "On. Guests can reserve it." : "Paused. Turn it on to lower your bill.")
+      : v.on ? (v.accepts ? `On · ${money(v.remaining_cents || 0)} left this month` : (v.limit_line ? "On" : esc(v.message || "On, but not taking it right now"))) : "Off. Turn it on to lower your bill.";
     box.innerHTML = `<div class="pt-card vc-card"><span class="small muted">${esc(v.title || "Lower your Early Bird bill")}</span>
       <label class="check"><input type="checkbox" id="vc-on" ${v.on ? "checked" : ""} ${v.can_edit ? "" : "disabled"}><span><b>${esc(v.switch_label || "Take Venuu cash")}</b><br><span class="small muted">${state}</span></span></label>
       <p class="small muted">Guests can use it with or without your Early Bird deal.</p>
-      ${v.limit_line ? `<p class="small"><b>${esc(v.limit_line)}</b></p>` : ""}${v.explainer ? `<p class="small muted">${esc(v.explainer)}</p>` : ""}<div id="vc-msg"></div></div>`;
+      ${v.limit_line ? `<p class="small"><b>${esc(v.limit_line)}</b></p>` : ""}${v.explainer ? `<p class="small muted">${esc(v.explainer)}</p>` : ""}
+      ${reserve && v.how_it_works.length ? `<h4 class="vc-how">${esc(v.how_title || "How Venuu cash works")}</h4><ul class="small vc-howl">${v.how_it_works.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}<div id="vc-msg"></div></div>`;
     const t = document.getElementById("vc-on");
     if (t) t.onchange = async () => {
       t.disabled = true;
@@ -401,4 +406,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n20")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n21")).default(vid, q); }

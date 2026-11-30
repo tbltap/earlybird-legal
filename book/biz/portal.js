@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n19";
-import { showRaw } from "../app.js?v=20261129n19";
-import { termsGate, withTerms } from "./onboarding.js?v=20261129n19";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n20";
+import { showRaw } from "../app.js?v=20261129n20";
+import { termsGate, withTerms } from "./onboarding.js?v=20261129n20";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n19"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n20"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -244,10 +244,31 @@ export async function viewBillingTab(vid, q) {
   showPortal(venue, "billing", "Billing", `${checkoutNote}
     ${tiles(items)}
     <div class="pt-two">${(r.plans || []).filter((p) => p.key === "per_seated_diner" || p.current).map(planCard).join("")}</div>
+    <div id="vc-card"></div>
     <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">When your team checks a booking in, they enter how many people actually sat down. That is the number we count. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
     <div id="billing-msg"></div>
     <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card, see invoices or cancel</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
     <p class="small muted">You set up and manage billing here on the website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. You can't set this up in the app.</p>`);
+  // "Lower your Early Bird bill" (d06, 0419; owner 29 Nov 2026): the restaurant takes its guests' Venuu cash and each $1 comes
+  // off its Early Bird bill, up to half its fees that month. The server's own words (api.venuu_cash_settings), one switch
+  // (api.save_venuu_cash), no limit. Shown only on that rule (offset_against "fees"); on the old rule or any error: nothing.
+  const vc = async () => {
+    const box = document.getElementById("vc-card"); if (!box) return;
+    let v; try { v = await rpc("venuu_cash_settings", { p_venue: vid }); } catch { return; }
+    if (!v || v.offset_against !== "fees") { box.innerHTML = ""; return; }
+    const state = v.on ? (v.accepts ? `On · ${money(v.remaining_cents || 0)} left this month` : (v.limit_line ? "On" : esc(v.message || "On, but not taking it right now"))) : "Off. Turn it on to lower your bill.";
+    box.innerHTML = `<div class="pt-card vc-card"><span class="small muted">${esc(v.title || "Lower your Early Bird bill")}</span>
+      <label class="check"><input type="checkbox" id="vc-on" ${v.on ? "checked" : ""} ${v.can_edit ? "" : "disabled"}><span><b>${esc(v.switch_label || "Take Venuu cash")}</b><br><span class="small muted">${state}</span></span></label>
+      <p class="small muted">Guests can use it with or without your Early Bird deal.</p>
+      ${v.limit_line ? `<p class="small"><b>${esc(v.limit_line)}</b></p>` : ""}${v.explainer ? `<p class="small muted">${esc(v.explainer)}</p>` : ""}<div id="vc-msg"></div></div>`;
+    const t = document.getElementById("vc-on");
+    if (t) t.onchange = async () => {
+      t.disabled = true;
+      try { await rpc("save_venuu_cash", { p_venue: vid, p_on: t.checked, p_monthly_limit_cents: null }); toast(t.checked ? "Venuu cash is on." : "Venuu cash is off."); vc(); }
+      catch (e) { t.checked = !t.checked; t.disabled = false; document.getElementById("vc-msg").innerHTML = note(errText(e)); }
+    };
+  };
+  vc();
   const msg = document.getElementById("billing-msg");
   const openBilling = async (action, plan) => {
     // Choosing a price needs the CURRENT Restaurant Terms, with the price (terms-at-deal-01, billing-terms-01 option A)
@@ -380,4 +401,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n19")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n20")).default(vid, q); }

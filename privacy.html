@@ -60,6 +60,12 @@ you to offers for an area. We keep the general area (for example the
 city or neighbourhood), not your exact position, except where you take a
 receipt photo: we store where it was taken, to check the receipt and
 prevent fraud.</li>
+<li><strong>Friends see only a little about you.</strong> If you add
+friends, they see your first name, your last initial and your photo, and
+only the bookings you add them to. Never your phone number, email, other
+bookings, credit, Venuu cash, saved places or rankings. Nobody can find
+you by name or from their contacts unless you turn on "Let people find
+me" (it starts off).</li>
 <li><strong>You can delete your account in the app</strong>, and with it
 your personal information (§10).</li>
 </ul>
@@ -144,6 +150,14 @@ you liked more, and the ranking and scores that come from that; you can
 rate places that aren't on Early Bird. Your rankings are public, without
 your name (§7)</td>
 <td>you</td>
+</tr>
+<tr>
+<td><strong>Friends</strong></td>
+<td>who you're friends with and since when, friend requests you sent or
+got (until answered), the people you added to a booking or who added
+you, and whether they joined, people you blocked, reports you made about
+someone (reason and your note), your "Let people find me" choice</td>
+<td>you, other diners</td>
 </tr>
 <tr>
 <td><strong>Your taste profile</strong></td>
@@ -284,8 +298,19 @@ on, but it never includes your diet, allergies or anything about your
 health. You can see, change and delete your taste profile, including
 what we've learned, any time in the app, and you can turn off "Show
 recommendations".</p>
-<p>We don't collect contacts, precise location history (other than where
-you take a receipt photo), browsing history from other apps or sites, or
+<p>We don't collect your contacts. If you tap "Find friends from
+contacts" and allow it, the app turns each phone number and email in
+your contacts into a scrambled code (a SHA-256 hash) on your phone and
+sends only those codes to us, once, to see which of them belong to
+people on Early Bird who turned on "Let people find me". No names,
+photos or other contact details leave your phone. We compare the codes
+and throw them away straight after; we don't store them, build a list of
+your contacts, or use them for anything else, and we never text, email
+or call anyone in your contacts. We only count how many codes an account
+checks each day, to stop misuse. If you'd rather not allow contacts, you
+can pick one contact instead (only that person is checked) or search by
+name. We don't collect precise location history (other than where you
+take a receipt photo), browsing history from other apps or sites, or
 audio. We don't ask for health information. If you choose to tell us
 about a diet or a food allergy (in your taste profile or on a booking),
 we keep only what you type or pick, use it only for your bookings and
@@ -309,6 +334,10 @@ birthday and restaurant rewards, and whether a review qualifies (for
 example, that you had a checked-in booking there); find and choose
 offers from restaurants that suit you, show them to you in Early Bird,
 and count what they brought.</li>
+<li><strong>For friends:</strong> show your friends and requests, let
+people who you allow find you, let you add people to a booking and tell
+them, tell you when someone asks to be friends, accepts, joins or leaves
+a booking, and keep blocked people away from you.</li>
 <li><strong>For safety and fraud prevention:</strong> stop fake
 accounts, fake reviews, booking abuse and payment fraud; enforce our
 terms; keep Early Bird secure.</li>
@@ -552,6 +581,17 @@ case our databases, including your information and anything built from
 it (such as our models), may transfer to the buyer or new owner, who
 must keep to this policy for it unless you're told before a different
 policy applies.</p>
+<p><strong>Other diners, only what you choose.</strong> Someone who
+finds you (only if you turned on "Let people find me") sees your first
+name and last initial. Your friends, people with a friend request with
+you, and people on a booking with you also see your photo. People you
+add to a booking see the restaurant, date, time, party size and who's
+going; they don't see your phone number, email, booking code or what you
+paid. Restaurants never see your friends. If several different people
+report you, your name and photo are hidden from other diners
+automatically (you show as "Diner") and you can't be found by name or
+from contacts until our team has reviewed the reports; after that, we
+may keep them hidden.</p>
 <p><strong>The public.</strong> Your reviews and review photos are
 public, with your first name and last initial. Your Tried rankings are
 public too, without your name: how you rated a place counts toward its
@@ -666,6 +706,28 @@ limits</td>
 <td>2 years after the conversation ends</td>
 </tr>
 <tr>
+<td>Friends and friend requests</td>
+<td>until you or the other person removes them, or one of you deletes
+the account; a declined or cancelled request is deleted at once</td>
+</tr>
+<tr>
+<td>Booking invites</td>
+<td>as long as the booking</td>
+</tr>
+<tr>
+<td>Blocks</td>
+<td>until you unblock, or either account is deleted</td>
+</tr>
+<tr>
+<td>Reports about a person</td>
+<td>2 years for safety, then deleted; if you delete your account, your
+reports stay without your name on them</td>
+</tr>
+<tr>
+<td>Contact codes (from "Find friends from contacts")</td>
+<td>not kept: thrown away right after matching</td>
+</tr>
+<tr>
 <td>Backups</td>
 <td>overwritten within 30 days</td>
 </tr>
@@ -687,6 +749,11 @@ including what we've learned, in the app;</li>
 <li><strong>turn off</strong> location access in your device's settings,
 "Show recommendations", marketing emails, and any restaurant's access to
 your contact details;</li>
+<li><strong>choose who finds you:</strong> turn "Let people find me" on
+or off (Settings → Friends); remove a friend, block or unblock someone
+any time (they aren't told); turn friends notifications off in Settings
+→ Notifications; allow or stop contacts access in your iPhone's
+Settings;</li>
 <li><strong>ask us questions or complain</strong> at
 privacy@eatearlybird.com.</li>
 </ul>
@@ -729,7 +796,7 @@ sources (§2), purposes (§3) and who receives them:</p>
 <td>name, phone, email, account ID, device ID, IP address (and, for
 guest checkout limits, a hashed IP address and a card fingerprint)</td>
 <td>service providers; restaurants you book (name) or consent to
-(contact)</td>
+(contact); other diners you choose (first name and last initial)</td>
 </tr>
 <tr>
 <td>Customer records (§1798.80(e))</td>
@@ -755,8 +822,9 @@ prevent fraud); the general area, kept with your activity</td>
 </tr>
 <tr>
 <td>Audio/visual information</td>
-<td>review photos and photos you add of a place</td>
-<td>the public; service providers</td>
+<td>review photos and photos you add of a place; your profile photo</td>
+<td>the public; service providers; your friends and people on a booking
+with you (profile photo)</td>
 </tr>
 <tr>
 <td>Inferences</td>
@@ -860,7 +928,7 @@ requires, ask for your consent.</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-11-29.earlybird-privacy-v2.12</p>
+<p class="version">Version 2026-11-29.earlybird-privacy-v2.13</p>
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

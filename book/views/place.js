@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n42";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n42";
-import { loadLeaflet } from "./find.js?v=20261130n42";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n42";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n43";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n43";
+import { loadLeaflet } from "./find.js?v=20261130n43";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n43";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -62,7 +62,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n42";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n43";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -304,6 +304,10 @@ export async function viewVenue(slug, q) {
 
 
 
+  // Bar height is the percent off and nothing else, on one fixed scale for every day and place: 60% or more is full height
+  // (owner, 30 Nov 2026, same as the app's "Best times to go": "it shows one level for one percent then drops level for the
+  // same percent thats confusing"). App sizes: 22 pt at 0%, 72 pt at 60%+; here as a percent of the chart's height.
+  const barH = (pct) => Math.round(((22 + 50 * Math.min(Math.max(+pct || 0, 0), 60) / 60) / 72) * 100);
   function drawFc() {
     const el = $("#pl-fc"); if (!el) return;
     // No diners picker here (owner, 30 Nov 2026: "remove the diner number from the web and the app please in the best times to
@@ -313,9 +317,9 @@ export async function viewVenue(slug, q) {
     if (F.loading) { el.innerHTML = ctrl + '<p class="loading">Checking tables…</p>'; bind(); return; }
     const days = F.days || [];
     if (!days.some((d) => freeOf(d).length)) { el.innerHTML = ctrl + `<div class="pnote"><b>No ${esc(F.meal)} tables in the next ${days.length || 8} days.</b> Try another meal.</div>`; bind(); drawOffer(); drawBar(); return; }
-    const day = days[F.di], all = slotsOf(day), fr = freeOf(day), sel = selSlot(), top = Math.max(1, ...fr.map((s) => s.discount)), nx = nextDay();
+    const day = days[F.di], all = slotsOf(day), fr = freeOf(day), sel = selSlot(), nx = nextDay();
     el.innerHTML = ctrl + (fr.length
-      ? `<div class="bars">${all.map((s) => s.left > 0 ? `<button type="button" class="${sel && sel.time === s.time ? "on" : ""}" data-t="${s.time}" style="height:${Math.max(14, Math.round((s.discount / top) * 100))}%" title="${esc(time12(s.time))}: ${s.discount}%" aria-label="${esc(time12(s.time))}, ${s.discount}% off food"></button>` : `<button type="button" class="none" disabled style="height:16%" title="${esc(time12(s.time))}: full" aria-label="${esc(time12(s.time))}, full"></button>`).join("")}</div>
+      ? `<div class="bars">${all.map((s) => s.left > 0 ? `<button type="button" class="${sel && sel.time === s.time ? "on" : ""}" data-t="${s.time}" style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: ${s.discount}%" aria-label="${esc(time12(s.time))}, ${s.discount}% off food"></button>` : `<button type="button" class="none" disabled style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: full" aria-label="${esc(time12(s.time))}, full"></button>`).join("")}</div>
          <div class="bar-x">${all.map((s) => `<span>${esc(time12(s.time).replace(/[AP]M$/, ""))}</span>`).join("")}</div>`
       : `<div class="pnote"><b>No deal times ${day.date === today ? "today" : "on " + esc(dayWord(day.date))}.</b>${nx ? ` The next one is <b>${esc(dayWord(nx.date))} ${esc(time12(freeOf(nx)[0].time))}</b>.` : ""}</div>`)
       + `<div class="pl-days">${days.map((d, i) => { const p = pctOf(d); return `<button type="button" class="${i === F.di ? "on" : ""}" data-di="${i}">${esc(dayWord(d.date))}<span>${p ? p + "%" : "—"}</span></button>`; }).join("")}</div>

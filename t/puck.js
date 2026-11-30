@@ -125,7 +125,7 @@
   var SHOW_EMAIL = false, SHOW_APP = false;
   // restaurant messages: on once the server is live (0438; it also gives join_venue, the name-link join, the same two choices)
   var MSGS = !!(window.EB_FEATURES && window.EB_FEATURES.messages);
-  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = true, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
+  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = false, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
   var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
   function load() {
@@ -212,7 +212,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import("/book/shell.js?v=20261130n36").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import("/book/shell.js?v=20261130n37").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
@@ -389,7 +389,8 @@
   function rewards(v) {
     var h = '<div class="pk-box">' + offerLine();
     var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
-    // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet; share on by default, owner Q4 20 Nov).
+    // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet). "Share my phone and email" starts OFF
+    // (coordinator, 30 Nov 2026: off everywhere, as Privacy v2.16 promises), like the texts box.
     var tick = '<div class="tiny" style="color:var(--ink)">' + esc(v.name) + " will see your name, phone and email, your birthday month and how often you visit. It can send you rewards and contact you directly.</div>" +
       '<label class="share"><input type="checkbox" id="share"' + (share ? " checked" : "") + '><span><b style="color:var(--ink)">Share my phone and email</b><br>Off: ' + esc(v.name) +
       " sees your first name, birthday month and visit counts only, and reaches you through Early Bird only. You can leave any time.</span></label>" +

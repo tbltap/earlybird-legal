@@ -8,7 +8,8 @@
   "use strict";
   var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
   var SKEY = "eb.web.session", APP_LINK = "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join";   // TestFlight until the App Store listing is live
-  var SMS_LINE = 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.';
+  // a function: on venuu.menu its links point at eatearlybird.com (ebu, below)
+  function smsLine() { return 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a> and <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>.'; }
 
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var money = function (c) { return c == null ? "" : (c % 100 === 0 ? "$" + c / 100 : "$" + (c / 100).toFixed(2)); };
@@ -33,8 +34,21 @@
   // window.EB_MENU_NAME and a <base> pointing here, so the page runs in name mode on venuu.menu. There the address is
   // left as the guest opened it (venuu.menu/zinque stays venuu.menu/zinque, even when the page's own name is longer).
   var VM = typeof window.EB_MENU_NAME === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(window.EB_MENU_NAME) ? window.EB_MENU_NAME : null;
-  var SLUG = VM || (/^m\/[A-Za-z0-9_-]{1,80}$/.test(path) ? path.slice(2) : null);
-  var PUCK = !SLUG && /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/.test(path) ? "https://venuu.menu/t/" + path : null;
+  // venuu.menu (owner rule): guests stay on venuu.menu for the menu, rewards and receipt; only booking leaves ("Book on Early
+  // Bird"). Its Worker serves this page with no <base>, so anything that lives on eatearlybird.com gets its full address (ebu).
+  // Off venuu.menu every address stays as it was.
+  var ON_VM = window.EB_ON_VENUU === true || !!VM || window.EB_MENU_MODE === "rewards" || location.host === "venuu.menu";   // EB_ON_VENUU: set by the Worker on every page it serves (also on a test host)
+  var EBO = "https://eatearlybird.com";
+  var ebu = function (p) { return ON_VM ? EBO + p : p; };
+  // venuu.menu/<name> or a place card on venuu.menu: the place's own venuu.menu address (its link name, else its slug)
+  var vmHref = function (x) { return location.origin + "/" + encodeURIComponent(x.link || x.slug); };
+  // "My rewards" (venuu.menu/rewards: the Worker sets EB_MENU_MODE = "rewards"): no restaurant, no check-in, no scan counted;
+  // signed out the phone-code sign-in, signed in the Venuu cash and "Your places".
+  var RM = window.EB_MENU_MODE === "rewards";
+  // "Book on Early Bird" (venuu.menu only): the restaurant's own Early Bird page when it has one, else the booking site.
+  var bookBtn = function (v) { return '<a class="btn" href="' + esc(EBO + (v && v.page && v.slug ? "/restaurant/" + encodeURIComponent(v.slug) + "/" : "/book/")) + '">Book on Early Bird</a>'; };
+  var SLUG = !RM && (VM || (/^m\/[A-Za-z0-9_-]{1,80}$/.test(path) ? path.slice(2) : null)) || null;
+  var PUCK = !RM && !SLUG && /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/.test(path) ? "https://venuu.menu/t/" + path : null;
 
   /* ── sign-in: Supabase Auth, the same calls as the booking site ── */
   var Auth = {
@@ -139,10 +153,10 @@
   var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
   function load() {
-    if (!PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
-    countScan();
+    if (!RM && !PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
+    if (!RM) countScan();
     reload().catch(function (e) {
-      APP.innerHTML = '<div class="pk-unset"><p class="muted">' + esc(e.message === "error" ? "We couldn't load the menu. Try again in a moment." : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';
+      APP.innerHTML = '<div class="pk-unset"><p class="muted">' + esc(e.message === "error" ? (RM ? "We couldn't load your rewards. Try again in a moment." : "We couldn't load the menu. Try again in a moment.") : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';
     });
   }
   // One scan counted per browser session per code (api.puck_seen, 0404: a number per code per day, nothing about who).
@@ -155,13 +169,19 @@
   // sticker the restaurant printed itself). Unknown on an older server: treated as yes, as before.
   var CHECKS = true;
   function reload() {
+    // My rewards: the cash answer for everyone, the places (api.my_venuu_cash_places, as book/views/account.js) once signed in
+    if (RM) return Auth.token().then(function (t) {
+      return Promise.all([rpc("my_venuu_cash", {}).catch(function () { return null; }),
+                          t ? rpc("my_venuu_cash_places", {}).catch(function () { return []; }) : Promise.resolve([])])
+        .then(function (r) { C = r[0]; P = { ok: true, signed_in: !!t, places: r[1] || [] }; render(); });
+    });
     return Promise.all([SLUG ? rpc("menu_page", { p_slug: SLUG, p_device: deviceId() }) : rpc("puck_page", { p_puck: PUCK, p_device: deviceId() }),
                         rpc("my_venuu_cash", {}).catch(function () { return null; }),
                         SLUG ? Promise.resolve(false) : rpc("code_checks_in", { p_puck: PUCK }).catch(function () { return true; })])
       .then(function (r) {
         P = r[0]; C = r[1]; CHECKS = r[2] !== false;
         // an old or Venuu spelling: show the restaurant's own name in the address
-        if (SLUG && P && P.canonical_slug && P.canonical_slug !== SLUG) { SLUG = P.canonical_slug; if (!VM) { try { history.replaceState(null, "", "/t/#m/" + SLUG); } catch (e) {} } }
+        if (SLUG && P && P.canonical_slug && P.canonical_slug !== SLUG) { SLUG = P.canonical_slug; if (!ON_VM) { try { history.replaceState(null, "", "/t/#m/" + SLUG); } catch (e) {} } }
         render();
       });
   }
@@ -169,6 +189,7 @@
   var pct = function () { var p = C.rate_bps / 100; return (p % 1 === 0 ? p : p.toFixed(1)) + "%"; };
 
   function render() {
+    if (RM) return renderMine();
     // 0448: a name several places share ("zinque") -> "Which Zinque?": each row opens that place (owner 30 Nov: a name
     // shows one specific place; a shared bare name never guesses)
     if (!P.ok && P.reason === "choose" && (P.choices || []).length) {
@@ -188,7 +209,7 @@
       document.title = "Early Bird";
       APP.innerHTML = '<div class="pk-unset">' + brand() + '<h1>' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : P.reason === "not_found" ? "We can’t find this place" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
         // a guest at an unlinked puck can still find the restaurant (0407: until each puck is paired)
-        (P.reason === "not_linked" || P.reason === "not_found" ? '<a class="btn" href="/book/">Find this restaurant on Early Bird</a>' : "") + '</div>' + footer(null, "");
+        (P.reason === "not_linked" || P.reason === "not_found" ? (ON_VM ? bookBtn(null) : '<a class="btn" href="/book/">Find this restaurant on Early Bird</a>') : "") + '</div>' + footer(null, "");
       BAR.hidden = true; return;
     }
     var v = P.venue;
@@ -213,7 +234,7 @@
     h = '<div class="pk-grid"><div class="pk-id">' + h + '<div class="pk-under">' +   // owner, 30 Nov: no Early Bird mark at the top of the listing (the footer keeps it)
 
       (addr ? '<p class="muted addr">' + esc(addr) + "</p>" : "") + checkInBox() +
-      (v.page ? '<a class="link seeus" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>" : "") +
+      (v.page && !ON_VM ? '<a class="link seeus" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>" : "") +
       '</div></div><div class="pk-main">' + menu();
     h += '<section id="rewards" class="rewards">' + rewards(v) + "</section>";
     h += offers() + "</div></div>";
@@ -222,7 +243,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import("/book/shell.js?v=20261130n49").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import(ebu("/book/shell.js?v=20261130n48")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
@@ -231,20 +252,22 @@
     // "Partner" only for restaurants on Early Bird (venue.page); a place not on Early Bird says Venuu Rewards: receipts
     // there still earn (0313: any real restaurant, 3% of the food) (coordinator, 30 Nov 2026).
     var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "");   // no rate: no second line (the mark already says Venuu Rewards)
-    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="/img/venuu-glass-mark.png" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Rewards' + (P.venue.page ? " Partner" : "") + '"><span class="v1">VENUU</span> <span class="v2">REWARDS' + (P.venue.page ? " PARTNER" : "") + '</span></b>' +
+    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") + '" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Rewards' + (P.venue.page ? " Partner" : "") + '"><span class="v1">VENUU</span> <span class="v2">REWARDS' + (P.venue.page ? " PARTNER" : "") + '</span></b>' +
       (line ? "<span>" + esc(line) + "</span>" : "") + '</span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
   }
   function footer(v, addr) {
     var h = "";
-    h += '<footer class="pk-foot"><div class="fmark"><img src="/img/bird-white.png?v=20261122" alt="" width="26" height="22"><span>Early Bird</span></div>' +
+    h += '<footer class="pk-foot"><div class="fmark"><img src="' + ebu("/img/bird-white.png?v=20261122") + '" alt="" width="26" height="22"><span>Early Bird</span></div>' +
       // Under the mark (owner, 29 Nov 2026: "the policy stuff and links to the main thing"): the main site in this tab,
       // the policies in a new one like the page's own policy links.
-      '<nav class="flinks" aria-label="Early Bird"><a href="/">Early Bird home</a><a href="/book/">Find a table</a>' +
-      '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>' +
-      '<nav class="flinks fpol" aria-label="Policies"><a href="/terms.html" target="_blank" rel="noopener">Terms</a>' +
-      '<p class="fscan">This page remembers this phone&rsquo;s scans so we can show your visits. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>' +
-      '<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
-      '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' +
+      // venuu.menu: Help only (no links that leave to the main site), in a new tab at its full address.
+      (ON_VM ? '<nav class="flinks" aria-label="Early Bird"><a href="' + EBO + '/support.html" target="_blank" rel="noopener">Help</a></nav>'
+        : '<nav class="flinks" aria-label="Early Bird"><a href="/">Early Bird home</a><a href="/book/">Find a table</a>' +
+          '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>') +
+      '<nav class="flinks fpol" aria-label="Policies"><a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a>' +
+      '<p class="fscan">This page remembers this phone&rsquo;s scans so we can show your visits. <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy</a></p>' +
+      '<a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>' +
+      '<a href="' + ebu("/venuu-cash.html") + '" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' +
       '<div class="pk-apps"></div>' + (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
     return h;
   }
@@ -269,14 +292,26 @@
     };
     CAROUSEL = setInterval(tick, 5000);
   }
-  function brand() { return '<div class="pk-brand"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24">Early Bird</div>'; }
+  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/bird-mark-gradient.png?v=20261122") + '" alt="" width="29" height="24">Early Bird</div>'; }
 
+  // Check-in without the app (owner, 30 Nov 2026: "if u scan a puck and dont have the app i want our cookies to do the check in
+  // from that or for the menu scan"): the sign-in stays in this browser (eb.web.session), so a later scan finds the booking.
+  // A puck checks in by its code (check_in_puck); a name link is public, so it checks in by location (api.check_in, as
+  // book/views/bookings.js). Only at a restaurant on Early Bird (venue.page), the only places with bookings.
+  var canCheck = function () { return SLUG ? true : CHECKS; };
+  var ciAsk = function () { return !RM && P && P.ok && !P.signed_in && !P.booking && P.venue.page && canCheck(); };
   function checkInBox() {
     var b = P.booking;
-    if (!b) return "";
+    if (!b) {
+      if (!P.venue.page || !canCheck()) return "";
+      // signed out: the same phone-code steps as Venuu rewards, here above the menu (the rewards box then points up here)
+      if (!P.signed_in) return '<div class="pk-box pk-ciask"><h2>Have a booking here today?</h2><div class="muted">Sign in to check in.</div>' +
+        signIn(msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "", "Text me a code") + "</div>";
+      return '<p class="muted small pk-nobook">You don’t have an Early Bird booking here today.</p>';
+    }
     var tbl = "Table for " + b.party_size + " at " + esc(b.time);
     if (b.status === "redeemed") return '<div class="pk-checkin done"><div><b class="ok">✓ You’re checked in</b><br><span>' + tbl + ". Enjoy your meal.</span></div></div>";
-    if (!CHECKS) return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl +
+    if (!canCheck()) return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl +
       '</span><div class="small pk-checknote">This code shows the menu and rewards. To check in, scan the puck on your table or a menu sticker, or tap Check in in the Early Bird app.</div></div></div>';
     return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl + '</span></div>' +
       '<button class="btn" id="checkin">Check in</button>' + (checkMsg ? '<div class="err">' + esc(checkMsg) + "</div>" : "") + "</div>";
@@ -336,7 +371,7 @@
   function localSpots() {
     var n = (P.nearby || []).filter(function (x) { return x.photo; });
     if (n.length < 2) return "";
-    var card = function (x) { return '<a class="ls" href="/book/#/r/' + encodeURIComponent(x.slug) + '"><img src="' + esc(x.photo) + '" alt="" loading="lazy" onerror="var t=this.closest(\'.ls\');if(t)t.remove()"><b>' + esc(x.name) + "</b></a>"; };
+    var card = function (x) { return '<a class="ls" href="' + (ON_VM ? esc(vmHref(x)) : "/book/#/r/" + encodeURIComponent(x.slug)) + '"><img src="' + esc(x.photo) + '" alt="" loading="lazy" onerror="var t=this.closest(\'.ls\');if(t)t.remove()"><b>' + esc(x.name) + "</b></a>"; };
     return '<div class="lsh">PLACES NEAR YOU</div><div class="lsw"><div class="lst">' + n.map(card).join("") + "</div></div>";
   }
 
@@ -347,7 +382,7 @@
   function venuuCard() {
     var n = P.signed_in && P.has_name && P.card_name ? P.card_name.toUpperCase() : "YOUR NAME";
     return '<div class="vcard" role="img" aria-label="The Venuu card"><div><div class="vname">venuu</div><div class="vmember">MEMBER</div></div>' +
-      '<img src="/img/venuu-glass-mark.png" alt=""><div class="vholder">' + esc(n) + "</div></div>";
+      '<img src="' + ebu("/img/venuu-glass-mark.png") + '" alt=""><div class="vholder">' + esc(n) + "</div></div>";
   }
   var rulesLine = function () {
     var caps = [];
@@ -378,7 +413,7 @@
       var bits = [];
       if (p.earned_cents > 0) bits.push("Earned $" + (p.earned_cents / 100).toFixed(2) + " here");   // the app's Credit.format
       if (p.checking > 0) bits.push(p.checking === 1 ? "1 receipt being checked" : p.checking + " receipts being checked");
-      return '<a class="ypr" href="/book/#/r/' + encodeURIComponent(p.slug) + '"><b>' + esc(p.name) + "</b>" +
+      return '<a class="ypr" href="' + (ON_VM ? esc(vmHref(p)) : "/book/#/r/" + encodeURIComponent(p.slug)) + '"><b>' + esc(p.name) + "</b>" +
         (bits.length ? '<span class="muted small">' + esc(bits.join(" · ")) + "</span>" : "") +
         (p.offers || []).map(function (o) { return '<span class="ypo">🎁 ' + esc(o.title) + "</span>"; }).join("") + "</a>";
     }).join("") + "</div>";
@@ -393,9 +428,55 @@
         " It can only be used at restaurants that choose to accept it, and there may be none near you. It can’t pay Early Bird booking fees.",
       "To read a receipt we send the photo to Anthropic, our AI provider, only after you agree. Photos are private to you and Early Bird’s team, and deleted 30 days after the receipt is checked."];
     return '<details class="pk-how" id="how"><summary>How it works</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
-      (P.cash_spending ? "" : '<p class="tiny">' + CASH_NOTICE + ' <a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></p>') + "</details>";
+      (P.cash_spending ? "" : '<p class="tiny">' + CASH_NOTICE + ' <a href="' + ebu("/venuu-cash.html") + '" target="_blank" rel="noopener">Venuu Cash Terms</a></p>') + "</details>";
   }
 
+  // The signed-out steps (number, code, password; email when SHOW_EMAIL), shared by the puck page and My rewards.
+  function signIn(err, label) {
+    var h = "";
+    if (step === "email" || step === "ecode") {
+      h += step === "email"
+        ? '<input class="field" id="lemail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email" value="' + esc(email) + '">' +
+          '<button class="btn" id="lsend">Email me a code</button><button class="btn light" id="usephone">Use my mobile number</button>' + err
+        : '<div class="muted small" style="margin-top:12px">We emailed a code to ' + esc(email) + '.</div>' +
+          '<input class="field" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
+          '<button class="btn" id="lverify">Sign in</button><button class="btn light" id="usephone">Use my mobile number</button>' + err;
+      return h;
+    }
+    if (step === "pw") {
+      h += '<div class="muted small" style="margin-top:12px">Your Early Bird password for ' + esc(pretty(phone)) + '.</div>' +
+        '<input class="field" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">' +
+        '<button class="btn" id="pwgo">Sign in</button><button class="btn light" id="tocode">Text me a code instead</button>' + err;
+      return h;
+    }
+    if (step === "code") {
+      h += '<div class="muted small" style="margin-top:12px">We texted a code to ' + esc(pretty(phone)) + '.</div>' +
+        '<input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
+        '<button class="btn" id="verify">Continue</button>' +
+        '<button class="linkbtn" id="usepw">Use my password instead</button><button class="btn light" id="back">Use a different number</button>' + err;
+    } else {
+      h += '<input class="field" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your mobile number" aria-label="Your mobile number" value="' + esc(phone) + '">' +
+        '<button class="btn" id="send">' + esc(label || "Get Venuu rewards") + "</button>" + err + '<div class="tiny">' + smsLine() + "</div>" +
+        (SHOW_EMAIL ? '<button class="linkbtn" id="useemail">Sign in with your email</button>' : "");
+    }
+    return h;
+  }
+  function balance() {
+    return '<div class="pk-bal"><div class="muted small">Venuu cash</div><div class="amt">' + money(C.balance_cents || 0) + "</div>" +
+      (C.held_cents ? '<div class="muted small">' + money(C.held_cents) + " more if the receipts being checked go through</div>" : "") + "</div>";
+  }
+  // My rewards (venuu.menu/rewards): the Venuu card, then signed out the same phone-code sign-in, signed in the balance and
+  // "Your places" (links stay on venuu.menu), then How it works and the footer. No restaurant, no bar.
+  function renderMine() {
+    document.title = "Your Venuu rewards | Early Bird";
+    var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
+    var h = '<div class="pk-box"><h2>Your Venuu rewards</h2>' + venuuCard();
+    if (!P.signed_in) h += signIn(err);
+    else h += (cashOn() ? balance() : "") + places();
+    APP.innerHTML = '<div class="pk-unset">' + brand() + '<section id="rewards" class="rewards">' + h + howItWorks() + "</div></section></div>" + footer(null, "");
+    BAR.hidden = true;
+    bind();
+  }
   function rewards(v) {
     var h = '<div class="pk-box">' + offerLine();
     var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
@@ -413,31 +494,8 @@
       // Number first (owner, 29 Nov 2026: "if it is a known guest their number then they enter their password or pin"): the
       // same screen and the same "we texted a code" for everyone, so a stranger never learns whether a number has an
       // account. After the code (or the account's own password) the page asks only what this guest hasn't done yet.
-      if (step === "email" || step === "ecode") {
-        h += step === "email"
-          ? '<input class="field" id="lemail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" aria-label="Your email" value="' + esc(email) + '">' +
-            '<button class="btn" id="lsend">Email me a code</button><button class="btn light" id="usephone">Use my mobile number</button>' + err
-          : '<div class="muted small" style="margin-top:12px">We emailed a code to ' + esc(email) + '.</div>' +
-            '<input class="field" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
-            '<button class="btn" id="lverify">Sign in</button><button class="btn light" id="usephone">Use my mobile number</button>' + err;
-        return h + howItWorks() + "</div>";
-      }
-      if (step === "pw") {
-        h += '<div class="muted small" style="margin-top:12px">Your Early Bird password for ' + esc(pretty(phone)) + '.</div>' +
-          '<input class="field" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">' +
-          '<button class="btn" id="pwgo">Sign in</button><button class="btn light" id="tocode">Text me a code instead</button>' + err;
-        return h + howItWorks() + "</div>";
-      }
-      if (step === "code") {
-        h += '<div class="muted small" style="margin-top:12px">We texted a code to ' + esc(pretty(phone)) + '.</div>' +
-          '<input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">' +
-          '<button class="btn" id="verify">Continue</button>' +
-          '<button class="linkbtn" id="usepw">Use my password instead</button><button class="btn light" id="back">Use a different number</button>' + err;
-      } else {
-        h += '<input class="field" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your mobile number" aria-label="Your mobile number" value="' + esc(phone) + '">' +
-          '<button class="btn" id="send">Get Venuu rewards</button>' + err + '<div class="tiny">' + SMS_LINE + "</div>" +
-          (SHOW_EMAIL ? '<button class="linkbtn" id="useemail">Sign in with your email</button>' : "");
-      }
+      // the sign-in is already in the check-in box above (one set of fields on the page)
+      h += ciAsk() ? '<p class="muted small" style="margin-top:12px">Sign in above with your mobile number to get Venuu rewards.</p>' : signIn(err);
       return h + howItWorks() + "</div>";
     }
     // A restaurant that isn't on Early Bird (venue.page false): no restaurant to join and nothing shared with it; Venuu
@@ -461,8 +519,7 @@
     }
     // Signed in: the balance as the app shows it, then Snap (the same receipt check as the app).
     if (cashOn()) {
-      h += '<div class="pk-bal"><div class="muted small">Venuu cash</div><div class="amt">' + money(C.balance_cents || 0) + "</div>" +
-        (C.held_cents ? '<div class="muted small">' + money(C.held_cents) + " more if the receipts being checked go through</div>" : "") + "</div>";
+      h += balance();
       // Owner, 30 Nov 2026: reading receipts with AI is how earning works; no yes, no Venuu cash.
       var consent = C.ai_consent ? "" : '<p class="small"><b>To earn Venuu cash, we read your receipt with AI. If you say no, you can\u2019t earn until you turn this on.</b></p>' +
         '<div class="tiny">' + esc(C.ai_consent_text || "") + "</div>";
@@ -490,7 +547,7 @@
   function offers() {
     return '<div class="pk-box"><h2>Claim offers at all your favourite local spots</h2><div class="muted">In the Early Bird app or online.</div>' +
       '<a class="btn" href="' + APP_LINK + '" target="_blank" rel="noopener">Get the Early Bird app</a>' +
-      '<a class="btn light" href="/book/">Browse offers online</a></div>';
+      (ON_VM ? bookBtn(P.venue) : '<a class="btn light" href="/book/">Browse offers online</a>') + "</div>";
   }
 
   /* ── the receipt: the app's flow on the web (upload to the private receipts bucket → submit_receipt → receipt-check) ── */
@@ -574,7 +631,20 @@
     if (q("msgs")) q("msgs").onchange = function () { msgsOn = this.checked; };
     if (q("texts")) q("texts").onchange = function () { textsOn = this.checked; };
     if (q("name")) q("name").oninput = function () { name = this.value; };
-    if (q("checkin")) q("checkin").onclick = function () {
+    var tooMany = function (e) { return e.code === "too_many_attempts" ? "Too many tries. Wait a few minutes and try again." : "We couldn't check you in. Try again."; };
+    if (q("checkin") && !PUCK) q("checkin").onclick = function () {
+      // a name link: by location (api.check_in checks the time window and the distance to the restaurant)
+      var btn = this, nogeo = function () { checkMsg = "Turn on location to check in, or scan the puck on your table."; render(); };
+      if (!navigator.geolocation) { nogeo(); return; }
+      busy(btn, true, "Checking in…");
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        rpc("check_in", { p_device: deviceId(), p_booking: P.booking.id, p_lat: pos.coords.latitude, p_lng: pos.coords.longitude }).then(function (r) {
+          checkMsg = r && r.ok ? "" : (r && r.message) || "We couldn't check you in. Try again.";
+          return reload();
+        }, function (e) { checkMsg = tooMany(e); render(); });
+      }, nogeo, { timeout: 10000, maximumAge: 60000 });
+    };
+    if (q("checkin") && PUCK) q("checkin").onclick = function () {
       busy(this, true, "Checking in…");
       rpc("check_in_puck", { p_device: deviceId(), p_booking: P.booking.id, p_puck: PUCK }).then(function (r) {
         checkMsg = r && r.ok ? "" : (r && r.message) || "We couldn't check you in. Try again.";

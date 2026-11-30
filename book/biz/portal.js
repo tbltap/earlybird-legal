@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n14";
-import { showRaw } from "../app.js?v=20261129n14";
-import { termsGate, withTerms } from "./onboarding.js?v=20261129n14";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n15";
+import { showRaw } from "../app.js?v=20261129n15";
+import { termsGate, withTerms } from "./onboarding.js?v=20261129n15";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n14"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n15"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -222,41 +222,41 @@ export async function viewBillingTab(vid, q) {
   const date = (v) => v ? new Date(v).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
   const current = (r.plans || []).find((p) => p.current);
   const month = r.month || {};
-  const checkoutNote = q.checkout === "done" ? note("Stripe is confirming your plan. This page will update after the webhook arrives.", "ok")
-    : q.checkout === "cancelled" ? note("Checkout was canceled. Your pricing did not change.", "info") : "";
+  const checkoutNote = q.checkout === "done" ? note("We're confirming your plan with Stripe. This page will update in a minute or two.", "ok")
+    : q.checkout === "cancelled" ? note("You didn't finish checkout. Your price hasn't changed.", "info") : "";
   const planCard = (p) => {
     const payg = p.key === "per_seated_diner";
-    const price = payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.monthly_equivalent_cents)}/month`;
+    const price = payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
     const detail = payg
       ? "Billed monthly in arrears for finalized seated covers. No charge for cancellations, no-shows or reversed visits."
       : `${money(p.annual_cents)} charged upfront for 12 months. The monthly figure is an equivalent, not a monthly payment.`;
     const action = p.current ? `<span class="pt-st ok">Current plan</span>`
       : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>Choose ${payg ? "pay as you go" : "annual"}</button>`;
-    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${payg ? "Flexible" : "Best above 45 seated diners/month"}</span><h3>${esc(p.name)}</h3></div>${action}</div>
-      <div class="pt-price">${price}</div><p class="small">${detail}</p>${!p.available ? `<p class="small muted">Checkout is unavailable until this Stripe price is configured.</p>` : ""}</article>`;
+    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${payg ? "Pay only for diners who come" : "Best if more than 45 diners a month sit down"}</span><h3>${esc(p.name)}</h3></div>${action}</div>
+      <div class="pt-price">${price}</div><p class="small">${detail}</p>${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
   const items = [["Current price", "card", current ? esc(current.name) : "Choose a price", "", "", ""]];
-  if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} awaiting final verification` : "", ""]);
+  if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} still being checked` : "", ""]);
   if (r.renews_at) items.push(["Annual renewal", "cal", esc(date(r.renews_at)), "", "", ""]);
   if (r.ends_at) items.push(["Ends", "cal", esc(date(r.ends_at)), "", "", ""]);
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
   showPortal(venue, "billing", "Billing", `${checkoutNote}
     ${tiles(items)}
     <div class="pt-two">${(r.plans || []).map(planCard).join("")}</div>
-    <div class="pt-two"><div class="pt-card"><h3>How the comparison works</h3><p class="small">The prices are equal at 540 finalized seated diners a year—an average of 45 a month. Below that, pay as you go costs less. Above that, annual costs less. Taxes, credits and the timing of the annual upfront payment are separate.</p></div>
-    <div class="pt-card"><h3>What counts as seated</h3><p class="small">A restaurant-confirmed check-in records the number who actually sat down. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
+    <div class="pt-two"><div class="pt-card"><h3>Which price costs less?</h3><p class="small">The prices are equal at 540 finalized seated diners a year—an average of 45 a month. Below that, pay as you go costs less. Above that, annual costs less. Taxes, credits and the timing of the annual upfront payment are separate.</p></div>
+    <div class="pt-card"><h3>Who we count</h3><p class="small">When your team checks a booking in, they enter how many people actually sat down. That is the number we count. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
     <div id="billing-msg"></div>
-    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Manage payment, invoices or cancellation</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
-    <p class="small muted">Pricing is selected and managed on this website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. Native apps do not sell these plans.</p>`);
+    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card, see invoices or cancel</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
+    <p class="small muted">You choose and change your price here on the website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. You can't buy these plans in the app.</p>`);
   const msg = document.getElementById("billing-msg");
   const openBilling = async (action, plan) => {
     // Choosing a price needs the CURRENT Restaurant Terms, with the price (terms-at-deal-01, billing-terms-01 option A)
     if (action === "restaurant_checkout" && !(await termsGate(vid))) { msg.innerHTML = note("Accept the Restaurant Terms to choose a price. Only the restaurant's owner can accept them."); return; }
-    msg.innerHTML = note("Opening secure billing…", "info");
+    msg.innerHTML = note("Opening the secure payment page…", "info");
     try {
       const x = await withTerms(vid, () => billingCall({ action, venue_id: vid, ...(plan ? { plan } : {}) }));
-      if (!x.url || !/^https:\/\/[^/]*stripe\.com\//i.test(x.url)) throw new Error("Stripe did not return a secure billing page.");
+      if (!x.url || !/^https:\/\/[^/]*stripe\.com\//i.test(x.url)) throw new Error("We couldn't open the payment page. Please try again.");
       location.assign(x.url);
     } catch (e) { msg.innerHTML = note(errText(e)); }
   };
@@ -381,4 +381,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n14")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n15")).default(vid, q); }

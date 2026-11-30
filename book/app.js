@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n53";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n53";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n53";
-import { viewVenue } from "./views/place.js?v=20261130n53";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n53";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n53";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n53";
+import { renderShell } from "./shell.js?v=20261130n54";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n54";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n54";
+import { viewVenue } from "./views/place.js?v=20261130n54";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n54";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n54";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n54";
 
 export const APP = document.getElementById("app");
 
@@ -126,7 +126,9 @@ export function drawTabs(path) {
 // website layout with the app's pill-style nav buttons.
 export const DESK_MQ = matchMedia("(min-width: 1024px)");
 export const isDesk = () => DESK_MQ.matches;
-DESK_MQ.addEventListener?.("change", () => route());
+// Re-draw for the desktop/phone layout when the 1024 px line is crossed, except in deal setup: it has its own full-screen
+// layout, and re-routing sent the owner back a step (restaurant-e2e H3-6: desktop resize, tablet rotation).
+DESK_MQ.addEventListener?.("change", () => { if (!/^#\/biz\/deal\//.test(location.hash)) route(); });
 export async function drawChrome(path) {
   const desk = isDesk(), signedIn = !!Auth.session(), minimal = path === "/book", owner = isOwnerFlow();
   document.body.classList.toggle("desk", desk);

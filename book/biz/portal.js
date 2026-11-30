@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261130n53";
-import { showRaw } from "../app.js?v=20261130n53";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n53";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261130n54";
+import { showRaw } from "../app.js?v=20261130n54";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n54";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n53"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n54"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -165,9 +165,15 @@ export async function viewBookingsTab(vid, q) {
   setTitle("Bookings");
   const T = q.date ? "Bookings" : "Today";
   loadingFrame(vid, "bookings", T);
-  let r, venue;
-  try { [r, venue] = await Promise.all([rpc("venue_bookings", { p_venue: vid, p_date: /^\d{4}-\d{2}-\d{2}$/.test(q.date || "") ? q.date : null }), venueInfo(vid)]); }
+  let r, venue, codes;
+  try { [r, venue, codes] = await Promise.all([rpc("venue_bookings", { p_venue: vid, p_date: /^\d{4}-\d{2}-\d{2}$/.test(q.date || "") ? q.date : null }), venueInfo(vid),
+    rpc("venue_codes", { p_venue: vid }).catch(() => null)]); }
   catch (e) { return failFrame(vid, "bookings", T, e); }
+  // H2-7: not live yet: one line with the next step (listing_status, as the setup page) and a link to the setup page.
+  const notLive = venue.live ? "" : await nextStepLine(vid);
+  // The puck line only once the restaurant has a code that checks guests in (venue_codes: a puck or an Early Bird menu
+  // sticker). No answer (null): keep the line as before.
+  const canScan = !Array.isArray(codes) || codes.some((c) => c.kind === "puck" || c.kind === "menu");
   const d = r.date, list = r.bookings || [];
   const url = (date) => `#/biz/v/${vid}?tab=bookings&date=${date}`;
   const st = { confirmed: ["", "Booked"], redeemed: ["ok", "Checked in"], no_show: ["bad", "No-show"] };
@@ -196,7 +202,7 @@ export async function viewBookingsTab(vid, q) {
         <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${b.status === "redeemed" ? esc(inLabel(b)) : esc(st[b.status]?.[1] || b.status)}</span>
           ${b.status === "confirmed" ? `<button class="btn sm bk-in" type="button" data-code="${esc(b.code)}" data-diners="${b.diners}">Check in ${b.diners}</button><button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}
           ${b.status === "redeemed" && Object.prototype.hasOwnProperty.call(b, "seated_diners") ? `<label class="seat-correct"><span>Seated</span><input class="bk-seated" type="number" min="1" max="${b.diners}" value="${b.seated_diners || b.diners}" aria-label="Actual seated diners"><button class="btn sm pt-ghost bk-seat-save" type="button" data-id="${esc(b.id)}">Correct</button></label>` : ""}</div></div>`).join("");
-  showPortal(venue, "bookings", T, `
+  showPortal(venue, "bookings", T, `${notLive}
     ${tiles([[q.date ? "Booked" : "Booked today", "cal", num(list.length), pl(diners, "diner"), "booked", ""],
       ["Checked in", "users", num(inn.length), `${seated} seated`, "so far", ""],
       ["Late or missed", "pause", num(late), late ? pl(late, "booking") : "none", "late or no-show", ""],
@@ -206,7 +212,7 @@ export async function viewBookingsTab(vid, q) {
       foot: list.length ? `${pl(diners, "diner")} in ${pl(list.length, "booking")}` : "", empty: "No Early Bird bookings on this day." })}
     ${darkCard(q.date ? "Bookings" : "Today's bookings", list.length ? rows : `<p class="pt-none">No Early Bird bookings on this day.</p>`,
       { right: `<span class="pt-note0">${list.length} booking${list.length === 1 ? "" : "s"} · ${diners} diner${diners === 1 ? "" : "s"}</span>` })}
-    <p class="fine">Guests check in by scanning the Venuu puck on their table. If a guest can't, tap Check in for the number who sat down. You can mark a no-show once the booking time has passed.</p>`,
+    <p class="fine">${canScan ? "Guests check in by scanning the Venuu puck on their table. If a guest can't, tap Check in for the number who sat down." : "When guests arrive, tap Check in for the number who sat down."} You can mark a no-show once the booking time has passed.</p>`,
     { toggle, extra: dayNav });
   const redeem = async (code, seated, msgEl) => {
     seated = Math.round(Number(seated));
@@ -237,13 +243,45 @@ export async function viewBookingsTab(vid, q) {
   }; });
 }
 
+// "Your listing isn't live yet: <the next step>" for a restaurant that isn't live, from listing_status (the setup page's call).
+const NEXT_STEP = { verified: "add a photo of your ownership document", document: "add a photo of your ownership document",
+  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-deal promise and send it",
+  review: "agree to the fair-deal promise and send it", card: "add a card for billing" };
+async function nextStepLine(vid) {
+  const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null);
+  if (!ls || ls.live) return "";
+  let step;
+  if (ls.status === "submitted") step = ls.checking?.message || "we're checking it";
+  else {
+    const todo = (ls.checklist || []).find((c) => !c.done && c.key !== "terms" && c.key !== "live");
+    step = todo ? NEXT_STEP[todo.key] || todo.title : "send it";
+    if (todo && (todo.key === "verified" || todo.key === "document")) {
+      const c = ((await claims()) || []).find((x) => x.venue_id === vid && x.status !== "withdrawn");
+      if ((c?.documents || []).length) step = "we're checking your document. A person checks it within a working day";
+    }
+  }
+  step = String(step).replace(/\.$/, "");
+  // H3-1: the card is still to do even while the wait line talks about ownership: say it, with its link.
+  const card = (ls.checklist || []).some((c) => c.key === "card" && !c.done) && step !== NEXT_STEP.card && window.EB_FEATURES?.billing
+    ? ` It also needs a card on file. <a class="link" href="#/biz/v/${esc(vid)}?tab=billing">Add a card</a>` : "";
+  return `<div class="msg info pt-notlive" role="status"><b>Your listing isn't live yet:</b> ${esc(step.charAt(0).toLowerCase() + step.slice(1))}.${card} <a class="link" href="#/biz/v/${esc(vid)}">Finish setting up</a></div>`;
+}
+
 /* ───────────────────────────── Billing ───────────────────────────── */
+// H2-10: Billing reads fresh every time it shows: tapping Billing while on it, coming back with the browser's Back from
+// Stripe (a page from the back/forward cache), and after checkout (?checkout=done) until Stripe's answer has arrived.
+let billingOff = null;
 export async function viewBillingTab(vid, q) {
+  billingOff?.(); billingOff = null;
   setTitle("Restaurant billing");
   loadingFrame(vid, "billing", "Billing");
-  let r, venue;
-  try { [r, venue] = await Promise.all([rpc("restaurant_pricing", { p_venue: vid }), venueInfo(vid)]); }
+  let r, venue, card;
+  // H2-4: the card on file, from the billing function's own "card" answer ({ card: {brand,last4,exp_month,exp_year} | null },
+  // owners only). Any error or no card: nothing is shown for it.
+  try { [r, venue, card] = await Promise.all([rpc("restaurant_pricing", { p_venue: vid }), venueInfo(vid),
+    billingCall({ action: "card", venue_id: vid }).then((x) => x?.card || null).catch(() => null)]); }
   catch (e) { return failFrame(vid, "billing", "Billing", e); }
+  if (!location.hash.includes("tab=billing")) return;   // left while it loaded
   const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
   const date = (v) => v ? new Date(v).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
   // No "plan" / "subscription" words for restaurants (owner, 30 Nov 2026: "no language about a plan for restraunts
@@ -253,21 +291,24 @@ export async function viewBillingTab(vid, q) {
   (r.plans || []).forEach((p) => { if (!live) p.current = false; });
   const current = (r.plans || []).find((p) => p.current);
   const month = r.month || {};
-  const checkoutNote = q.checkout === "done" ? note("We're confirming your card with Stripe. This page will update in a minute or two.", "ok")
+  const waiting = q.checkout === "done" && !current;
+  const checkoutNote = q.checkout === "done" ? (waiting ? note("We're confirming your card with Stripe. This page updates by itself when it's done.", "ok") : note("Your card is on file.", "ok"))
     : q.checkout === "cancelled" ? note("You didn't finish checkout. Your price hasn't changed.", "info") : "";
   const planCard = (p) => {
     const payg = p.key === "per_seated_diner";
     const price = payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
     const detail = payg
-      ? "Billed monthly in arrears for finalized seated covers. No charge for cancellations, no-shows or reversed visits."
+      ? "You pay $2 for each guest who sits down, billed once a month. No charge for cancellations, no-shows or reversed visits."
       : `${money(p.annual_cents)} charged upfront for 12 months. The monthly figure is an equivalent, not a monthly payment.`;
-    const action = p.current ? `<span class="pt-st ok">Set up</span>`
+    const action = p.current ? `<span class="pt-st ok">${card ? "Card on file" : "Your price"}</span>`
       : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Start pay as you go" : "Choose annual"}</button>`;
     return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${payg ? "Pay only for diners who come" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
       <div class="pt-price">${price}</div><p class="small">${detail}</p>${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
   const items = [["Current price", "card", current ? esc(current.name) : "Not set up yet", "", "", ""]];
+  const cardName = card ? `${String(card.brand || "Card").replace(/^./, (x) => x.toUpperCase()).replace(/^Amex$/, "American Express")} •••• ${card.last4 || ""}` : "";
+  if (card) items.push(["Card on file", "card", esc(cardName), card.exp_month && card.exp_year ? `Expires ${String(card.exp_month).padStart(2, "0")}/${String(card.exp_year).slice(-2)}` : "", "", ""]);
   if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} still being checked` : "", ""]);
   if (r.renews_at) items.push(["Renews", "cal", esc(date(r.renews_at)), "", "", ""]);
   if (r.ends_at) items.push(["Ends", "cal", esc(date(r.ends_at)), "", "", ""]);
@@ -276,7 +317,7 @@ export async function viewBillingTab(vid, q) {
     ${tiles(items)}
     <div class="pt-two">${(r.plans || []).filter((p) => p.key === "per_seated_diner" || p.current).map(planCard).join("")}</div>
     <div id="vc-card"></div>
-    <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">When your team checks a booking in, they enter how many people actually sat down. That is the number we count. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
+    <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">When your team checks a booking in, they enter how many people actually sat down. That is the number we count. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. If a guest checks themselves in, we count it after 7 days, so you have time to tell us they didn't come.</p></div></div>
     <div id="billing-msg"></div>
     <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card or see bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
     <p class="small muted">You pay ${money((r.plans || []).find((p) => p.key === "per_seated_diner")?.seat_cents || 200)} for each guest who sits down. We bill your card once a month. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
@@ -292,6 +333,9 @@ export async function viewBillingTab(vid, q) {
     const reserve = Array.isArray(v.how_it_works);
     // settings-qa (coordinator, 30 Nov): while opt-in is closed (0437) an owner can't switch it back on; say so plainly.
     const closed = v.optin_open === false;
+    // H-B-web-16 (restaurant-e2e): off and closed means nothing on the web can act on it ("Opens with the next app update"):
+    // hide the card here until it works; if it's on, it stays so the owner can still turn it off.
+    if (closed && !v.on) { box.innerHTML = ""; return; }
     const state = reserve ? (v.on ? "On. Guests can reserve it." : closed ? "You can turn it off any time. If you turn it off, you can't turn it back on for now." : "Paused. Turn it on to lower your bill.")
       : v.on ? (v.accepts ? `On · ${money(v.remaining_cents || 0)} left this month` : (v.limit_line ? "On" : esc(v.message || "On, but not taking it right now"))) : "Off. Turn it on to lower your bill.";
     box.innerHTML = `<div class="pt-card vc-card"><span class="small muted">${esc(v.title || "Lower your Early Bird bill")}</span>
@@ -338,6 +382,22 @@ export async function viewBillingTab(vid, q) {
   document.querySelectorAll(".price-choose").forEach((b) => { b.onclick = () => openBilling("restaurant_checkout", b.dataset.plan); });
   const manage = document.getElementById("billing-manage");
   if (manage) manage.onclick = () => openBilling("restaurant_portal");
+  // H2-10: read again on a tap of the Billing link itself (same address, so the router doesn't run) and on Back from Stripe.
+  const again = () => viewBillingTab(vid, q);
+  const onClick = (e) => { const a = e.target.closest?.("a[href]"); if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); again(); } };
+  const onShow = (e) => { if (e.persisted) again(); };
+  document.addEventListener("click", onClick); addEventListener("pageshow", onShow);
+  // Back from checkout and Stripe hasn't told us yet: look again every 5 seconds for up to 2 minutes.
+  let tries = 0, t = null;
+  const poll = async () => {
+    const r2 = await rpc("restaurant_pricing", { p_venue: vid }).catch(() => null);
+    if (!billingOff) return;
+    if (r2 && (r2.plans || []).some((p) => p.current) && (!r2.status || ["active", "past_due"].includes(r2.status))) return again();
+    if (++tries < 24) t = setTimeout(poll, 5000);
+  };
+  if (waiting) t = setTimeout(poll, 5000);
+  billingOff = () => { document.removeEventListener("click", onClick); removeEventListener("pageshow", onShow); clearTimeout(t); };
+  EB.setCleanup(() => { billingOff?.(); billingOff = null; });
 }
 
 /* ───────────────────────────── Message your guests ───────────────────────────── */
@@ -547,4 +607,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n53")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n54")).default(vid, q); }

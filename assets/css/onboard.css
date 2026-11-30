@@ -195,3 +195,12 @@ a.ls-rrow:hover,button.ls-rrow:not([disabled]):hover{border-color:var(--ink)}
 .ob .check input{flex:none}
 
 .ob-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* H5: the map pin ("Is the pin on your door?") in the add-a-restaurant panel and the listing's pop-up */
+.ob-pinmap{position:relative;z-index:0;height:280px;border-radius:18px;overflow:hidden;margin:12px 0 10px;background:var(--pale)}
+.ob-pinmap .loading,.ob-pinmap .ob-pinfail{padding:20px;margin:0}
+.ob-pinaddr{margin:6px 0 0}
+/* H18: the tick boxes stay real checkboxes (reachable with Tab, read out by screen readers); show where the focus is */
+.check input[type=checkbox]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* selfserve-docs-01: the AI-check tick and the privacy line under the document upload */
+.ob-docai{margin:14px 0 6px}.ob-docai span{font-size:14px;line-height:1.42}
+.ob-docprivacy{margin:0 0 8px}

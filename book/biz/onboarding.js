@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261130n53";
-import { showRaw } from "../app.js?v=20261130n53";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261130n54";
+import { showRaw } from "../app.js?v=20261130n54";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261130n53"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261130n54"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -23,26 +23,27 @@ const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
 const minBar = () => `<header class="ls-min ob-top"><div class="wrap">${LOGO}<a class="btn line sm" href="/restaurants/contact/">Need help?</a></div></header>`;
 const foot = `<footer class="ob-foot"><div class="wrap foot-low">${LOGO.replace(" <small>for restaurants</small>", "")}
   <a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">Restaurant FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="../restaurant-terms.html">Restaurant Terms</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div></footer>`;
-// The live flow's four steps: find → you (name, role, ticks) → proof → set up the listing.
+// The live flow's steps: find → you (name, role, ticks) → proof → set up the listing. Round 3: no "of 4" and no 4-dot bar.
+// A new restaurant goes from step 2 straight to the deal setup and the listing page (their own screens and counters), so
+// "Step 2 of 4" never reached 3 or 4. The label now says only the step it is on: "Step 2 · About you".
 const STEPS = ["Find your place", "About you", "Proof you run it", "Set up your listing"];
-const progressHtml = (n) => `<div class="progress" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div><p class="stepnum" id="ob-step">Step ${n} of ${STEPS.length} · ${STEPS[n - 1]}</p>`;
+const progressHtml = (n) => `<p class="stepnum" id="ob-step">Step ${n} · ${STEPS[n - 1]}</p>`;
 const setStep = (n) => {
-  document.querySelectorAll(".ls-panel .progress i").forEach((i, k) => i.classList.toggle("on", k < n));
-  const s = document.getElementById("ob-step"); if (s) s.textContent = `Step ${n} of ${STEPS.length} · ${STEPS[n - 1]}`;
+  const s = document.getElementById("ob-step"); if (s) s.textContent = `Step ${n} · ${STEPS[n - 1]}`;
 };
 // The slide-in panel over a dimmed restaurants page.
 function panel(body, { step = 0, backHref = "", label = "List your restaurant" } = {}) {
   ensureCss();
   showRaw(`${topBar()}<main class="ob ls-scene">
     <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Fill your quiet tables.</p>
-      <p class="lead">Free to list. You set the deal, the times and how many tables.</p>
+      <p class="lead">You set the deal, the times and how many tables.</p>
       <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
     <div class="ls-dim"></div>
     <section class="ls-panel" aria-label="${esc(label)}">
       <div class="ls-bar">${backHref ? `<a class="ls-back" href="${backHref}">← Back</a>` : "<span></span>"}<a class="ls-x" href="/restaurants/" aria-label="Close">✕</a></div>
       ${step ? progressHtml(step) : ""}
       <div class="ob-body">${body.includes("<h2") ? body.replace("<h2", "<h1").replace(/<\/h2>/, "</h1>") : `<h1 class="ob-sr">${esc(label)}</h1>${body}`}</div>
-      <p class="ls-foot small muted">Free to list. <a class="link" href="/restaurants/contact/">Rather talk to us?</a></p>
+      <p class="ls-foot small muted"><a class="link" href="/restaurants/contact/">Rather talk to us?</a></p>
     </section></main>${foot}`);
 }
 // The sign-in card: one rounded card under a minimal bar.
@@ -73,16 +74,17 @@ export async function viewBizHome() {
     return `<li><a class="ls-rrow" href="${href}"><div><b>${esc(c.venue_name || "Your restaurant")}</b><br><span class="muted small">${esc(c.venue_address || "")}</span></div><span class="ls-st ${k}">${esc(st)}</span><span class="btn line sm" aria-hidden="true">Open</span></a></li>`;
   };
   cardPage(`<p class="eyebrow">For restaurants</p><h1>Your restaurants</h1>
-    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the quiet times and deal rules you want. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a></div>`}
+    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the quiet times and deal rules you want. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new">New to Early Bird? Add your restaurant</a></div>`}
     ${claims.length ? `<a class="btn line lg block" href="#/biz/start">Add another restaurant</a>` : ""}
     <p class="fine">Free to list. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
 }
 function conciergeHomeHtml() {
-  return `<div class="ls-head"><p class="eyebrow">Early Bird for restaurants</p><h1>Manage or claim your restaurant</h1></div>
+  return `<div class="ls-head"><p class="eyebrow">Early Bird for restaurants</p><h1>Add, claim or manage your restaurant</h1></div>
     <div class="ob-acts">
-      <p class="ls-lead">Free to list. Sign in to see your restaurants, or find yours to claim it.</p>
+      <p class="ls-lead">Free to list. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
       <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}">Already listed? Sign in</a>
       <a class="btn line lg block" href="#/biz/start">Find and claim your restaurant</a>
+      <a class="btn line lg block" href="#/biz/new">New to Early Bird? Add your restaurant</a>
       <p class="ls-alt small muted">Rather talk to us? <a class="ls-ul" href="/restaurants/contact/">We'll set it up</a></p>
     </div>`;
 }
@@ -121,7 +123,7 @@ export async function viewFind(q, onboarding = false) {
     <label class="ls-f ob-search">${ic("search")}<input id="bf-q" type="search" placeholder="Restaurant name and city" aria-label="Restaurant name and city" autocomplete="off" value="${esc(startQuery)}"></label></div>
     <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>
     <p class="small ls-or" id="bf-manual">Not there? <a class="link" href="#/biz/new">Add it manually</a></p>
-    <div class="ls-note ob-next"><p class="eyebrow">What happens next</p><p class="small">You'll verify that you run the restaurant, upload its menu, choose your deal, and send it for review. We review every signup and restaurant for fit and will reach out if we need anything. Once approved, the listing goes live and can accept bookings.</p></div>`,
+    <div class="ls-note ob-next"><p class="eyebrow">What happens next</p><p class="small">You'll verify that you run the restaurant, upload its menu, choose your deal and add a card. When every step is done, your listing goes live by itself and can take bookings.</p></div>`,
     { step: 1, backHref: "#/biz" });
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0;
@@ -229,36 +231,120 @@ export async function viewNew(q = {}) {
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
       clearPrefill();
-      go(c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
+      const next = c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`;
+      // H5: the address didn't place on the map. Say so now and let the owner put the pin on their door (the app's
+      // "Is the pin on your door?", api.set_venue_location), instead of finding out at Send.
+      if (!pos && c.venue_id) return pinPanel(c.venue_id, v("bn-a"), () => go(next));
+      go(next);
     } catch (err) { msg.innerHTML = note(errText(err)); btn.disabled = false; }
   };
 }
 
+/* ───────────────────────────── the map pin (the app's "Is the pin on your door?") ───────────────────────────── */
+// A new restaurant whose address didn't place on the map can't go live until it has a pin. The owner taps the map where the
+// door is; api.set_venue_location(p_venue, p_lat, p_lng) saves it (0155: a draft's pin, by its editor). Same words as the app.
+const PIN_START = { lat: 34.0522, lng: -118.2437 };   // Los Angeles, when even the city can't be found
+export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
+    ${address ? `<p class="small muted ob-pinaddr">${esc(address)}</p>` : ""}
+    <div class="ob-pinmap" id="pin-map" aria-label="Map. Tap where your door is to put the pin there."><p class="loading">Loading the map…</p></div>
+    <p class="small muted">Guests nearby see you first. Tap the map where your door is to put the pin there.</p>
+    <div id="pin-msg" aria-live="polite"></div><button class="btn lg block" type="button" id="pin-go" disabled>Tap the map to set the pin</button>
+    ${skip ? `<p class="center small"><button class="linkbtn link" type="button" id="pin-skip">Do it later</button></p>` : ""}</div>`;
+export async function wirePin(venueId, address, after) {
+  const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
+  if (!box || !b) return;
+  try { await (await import("../views/find.js?v=20261130n54")).loadLeaflet(); }
+  catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
+  if (!box.isConnected) return;
+  // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
+  // Early Bird area or city named in the address (api.cities, the list the site already uses); else Los Angeles.
+  const a = String(address || ""), rest = a.split(",").slice(1).join(",").trim(), zip = (/\b\d{5}\b/.exec(a) || [])[0];
+  let near = (rest && await geocode(rest)) || (zip && await geocode(zip)) || null, zoom = near ? 15 : 11;
+  if (!near) {
+    const cities = await rpc("cities").catch(() => []), low = a.toLowerCase();
+    const named = (x) => x?.name && x.lat != null && x.lng != null && low.includes(String(x.name).toLowerCase());
+    const area = (cities || []).flatMap((x) => x.areas || []).find(named), city = (cities || []).find(named);
+    if (area) { near = { lat: area.lat, lng: area.lng }; zoom = 14; } else if (city) { near = { lat: city.lat, lng: city.lng }; zoom = 12; }
+  }
+  if (!box.isConnected) return;
+  const c = near || PIN_START, L = window.L;
+  box.innerHTML = "";
+  const map = L.map(box, { scrollWheelZoom: false }).setView([c.lat, c.lng], zoom);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
+  let pin = null;
+  map.on("click", (e) => {
+    if (pin) pin.setLatLng(e.latlng);
+    else pin = L.marker(e.latlng, { draggable: true, title: "Your door", alt: "Map pin: your door", icon: L.divIcon({ className: "ebpin", html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 22] }) }).addTo(map);
+    b.disabled = false; b.textContent = "Yes, that's it"; msg.innerHTML = "";
+    const h = document.getElementById("pin-h"); if (h) h.textContent = "Is the pin on your door?";   // a pin exists now: ask
+  });
+  b.onclick = async () => {
+    if (!pin) return;
+    const ll = pin.getLatLng();
+    b.disabled = true; msg.innerHTML = note("Saving the pin…", "info");
+    try { await rpc("set_venue_location", { p_venue: venueId, p_lat: ll.lat, p_lng: ll.lng }); toast("Pin saved."); after(); }
+    catch (err) { msg.innerHTML = note(errText(err)); b.disabled = false; }
+  };
+}
+// Right after "Add the restaurant": the pin question in the same panel. "Do it later" goes on; the listing asks again.
+function pinPanel(venueId, address, after) {
+  setTitle("Drop the pin on your door");
+  panel(`<h2 id="pin-h">Drop the pin on your door</h2><p class="ls-sub">We couldn't find your address on the map. Tap where your door is, so guests can find you. Your listing can't go live without it.</p>
+    ${pinHtml(address, { skip: true })}`, { step: 2, label: "Drop the pin on your door" });
+  document.getElementById("pin-skip").onclick = after;
+  wirePin(venueId, address, after);
+}
+// The same question in a pop-up, from the listing page. Resolves true once the pin is saved, false if closed.
+export function pinSheet(venueId, address) {
+  ensureCss();
+  return new Promise((resolve) => {
+    const bg = document.createElement("div"); bg.className = "sheet-bg open ob-tsheet";
+    bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pin-h"><div class="head"><h3 id="pin-h">Drop the pin on your door</h3><button class="x" type="button" aria-label="Close">✕</button></div>${pinHtml(address)}</div>`;
+    const done = (v) => { removeEventListener("hashchange", away); bg.remove(); resolve(v); };
+    const away = () => done(false);
+    addEventListener("hashchange", away);
+    bg.querySelector(".x").onclick = () => done(false);
+    bg.onclick = (e) => { if (e.target === bg) done(false); };
+    document.body.appendChild(bg);
+    wirePin(venueId, address, () => done(true));
+  });
+}
+
 // The tick before a claim (never pre-ticked). No Terms here (terms-at-deal-01): they come with the first deal, price shown.
+// Its own words are also the checkbox's accessible name (run 3: it was read out as "on").
+const RIGHTS_LINE = "I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.";
 export function setupAcknowledgements(pre) {
   return `<div class="setup-ack ob-ack">
     <p class="ob-lab">Price</p>
     ${PRICE_BOX}
-    <label class="check"><input type="checkbox" id="${pre}-rights"><span>I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.</span></label>
+    <label class="check" for="${pre}-rights"><input type="checkbox" id="${pre}-rights" name="${pre}-rights" value="agree" required aria-labelledby="${pre}-rights-l" aria-label="${RIGHTS_LINE}"><span id="${pre}-rights-l">${RIGHTS_LINE}</span></label>
     <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
-    <p class="small muted">Free to list. You agree to the Restaurant Terms, with the price, only when you make your first deal.</p>
+    <p class="small muted">You agree to the Restaurant Terms, with the price, only when you make your first deal.</p>
   </div>`;
 }
 
 /* ───────────────────────────── proof: ownership documents ───────────────────────────── */
 export const DOC_KINDS = "a business license or business tax registration, a state LLC or corporation filing, an IRS EIN letter, a seller's or health permit, a liquor license, or a utility bill or lease in the business name at the restaurant's address";
+// H13: a document the automatic check couldn't decide (unclear) or couldn't reach (no verdict) waits for a person. Say so, with the time.
+const BY_HAND = "A person at Early Bird checks it within one working day.";
+// selfserve-docs-01 (owner yes): the AI reads a document only after this named tick (off by default). Words as the app (eb-copy).
+const DOC_AI_VERSION = "2026-12-01.doc-ai-v1";
+const docName = (c) => c?.venue_name || "your restaurant";
 export function docsHtml(c) {
   ensureCss();
   const docs = c.documents || [];
   const row = (d) => {
     const ok = d.verdict === "accepted" && d.match?.overall === "match";
     return `<div class="ls-file ob-doc ${ok ? "done" : ""}"><span class="ls-tick ${ok ? "" : "wait"}" aria-hidden="true">${ok ? "✓" : d.verdict === "accepted" ? "✓" : "…"}</span>
-    <div class="ls-fname"><span class="ls-st ${ok ? "live" : "check"}">${d.verdict === "accepted" ? (d.match?.overall === "match" ? "Checks out" : "Received") : d.verdict === "unclear" ? "We'll look at it" : "Checking…"}</span><b>${esc(d.kind ? d.kind.charAt(0).toUpperCase() + d.kind.slice(1) : "Document")}</b><span class="small muted">${esc(d.message || "")}</span>
+    <div class="ls-fname"><span class="ls-st ${ok ? "live" : d.verdict === "rejected" ? "bad" : "check"}">${d.verdict === "accepted" ? (d.match?.overall === "match" ? "Checks out" : "Received") : d.verdict === "rejected" ? "Didn't work" : "A person will check it"}</span><b>${esc(d.kind ? d.kind.charAt(0).toUpperCase() + d.kind.slice(1) : "Document")}</b><span class="small muted">${esc(d.message || "")}</span>
+    ${d.verdict !== "accepted" && d.verdict !== "rejected" ? `<span class="small muted">${esc(BY_HAND)}</span>` : ""}
     ${d.verdict === "accepted" && d.match?.missing?.length ? `<span class="small muted">This one doesn't show your ${esc(d.match.missing.join(" or ").replace("business ", ""))}. Add another that does if you have one.</span>` : ""}</div></div>`;
   };
   return `${docs.length ? docs.map(row).join("") : ""}
     ${c.status === "pending" && docs.length < 4 ? `<label class="ls-drop ob-upload">${ic("share")}<b>${docs.length ? "Add another document" : "Add a photo of your document"}</b><input type="file" id="doc-file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
-      <span class="small muted">Take a clear photo of the whole page, flat and in good light. It should show the restaurant's name and address.</span></label>` : ""}
+      <span class="small muted">Take a clear photo of the whole page, flat and in good light. It should show the restaurant's name and address.</span></label>
+      <label class="check ob-docai" for="doc-ai"><input type="checkbox" id="doc-ai" name="doc-ai" aria-labelledby="doc-ai-l"><span id="doc-ai-l">Check it now with AI. We send this photo to Anthropic, an AI company. It reads the business name and address and checks them against ${esc(docName(c))}, so we can verify you faster. Leave this off and a person at Early Bird checks it within one working day.</span></label>
+      <p class="small muted ob-docprivacy">Only Early Bird staff see your document. If you tick the box, Anthropic's AI also reads it. We delete it 30 days after we decide.</p>` : ""}
     <div id="doc-msg"></div>`;
 }
 export function wireDocUpload(c, after) {
@@ -266,17 +352,37 @@ export function wireDocUpload(c, after) {
   if (!inp) return;
   inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
-    msg.innerHTML = note("Uploading and checking your document… this takes a few seconds.", "info");
+    const ai = !!document.getElementById("doc-ai")?.checked, name = docName(c);   // read before anything redraws
+    const HAND = "A person at Early Bird will check it within one working day.";
+    msg.innerHTML = note(ai ? "Uploading and checking your document… this takes a few seconds." : "Uploading your document…", "info");
     try {
       const { blob } = await prepareImage(file);
       const path = `${uid()}/${c.id}/${fname()}`;
       await upload("claim-docs", path, blob);
       const d = await rpc("add_claim_document", { p_claim: c.id, p_path: path });
-      const token = await Auth.token();
-      const r = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/claim-doc-check`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ doc_id: d.id, tz_offset_minutes: new Date().getTimezoneOffset() }) }).then((x) => x.json().catch(() => ({}))).catch(() => ({}));
-      msg.innerHTML = note(r.message || "Thanks. We've got your document.", r.verdict === "rejected" || r.error ? "err" : "ok");
-      setTimeout(after, r.verdict === "rejected" ? 2500 : 1200);
+      // Not ticked: no AI. The document waits for a person; claim-doc-check is not called.
+      if (!ai) { msg.innerHTML = note("Added. A person at Early Bird checks it within one working day.", "ok"); setTimeout(after, 3000); inp.value = ""; return; }
+      // Ticked: record the consent for this document (versioned), then ask for the check. Any failure: a person checks it.
+      let r = null;
+      try {
+        await rpc("claim_document_ai_consent", { p_doc: d.id, p_version: DOC_AI_VERSION });
+        const token = await Auth.token();
+        r = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/claim-doc-check`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          // tz_offset_minutes: same sign as the app (ClaimProofSheet.swift: -secondsFromGMT/60, e.g. 480 in Los Angeles)
+          body: JSON.stringify({ doc_id: d.id, tz_offset_minutes: new Date().getTimezoneOffset() }) })
+          .then(async (x) => { const j = await x.json().catch(() => ({})); return x.ok && !j.error ? j : null; });
+      } catch { r = null; }
+      let text, kind = "info", wait = 3000;
+      // H4-3: an "unclear" with no real match answer means nothing was read (AI off, no key, read failed): don't blame the photo
+      if (!r || !r.verdict || (r.verdict === "unclear" && (!r.match?.overall || r.match.overall === "unknown"))) text = `We couldn't check it right now. ${HAND}`;
+      else if (r.claim_status === "approved") { text = `You're verified. The name and address match ${name}.`; kind = "ok"; wait = 1500; }
+      else if (r.verdict === "accepted" && r.match?.overall === "match") { text = `The name and address match ${name}. A person at Early Bird will confirm it within one working day.`; kind = "ok"; }
+      else if (r.verdict === "accepted" && r.match?.overall === "mismatch") text = `The name or address doesn't match ${name}. ${HAND} You can also add another document.`;
+      else if (r.verdict === "rejected") { text = r.message || `That doesn't look like a license, permit or bill. Add one that shows ${name}'s name and address.`; kind = "err"; }
+      else if (r.verdict === "unclear") text = `We couldn't read it clearly. Try a clearer photo, or a person at Early Bird will check it within one working day.`;
+      else text = "Added. A person at Early Bird checks it within one working day.";   // accepted, but no clear match answer
+      msg.innerHTML = note(text, kind);
+      setTimeout(after, wait);
     } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); }
     inp.value = "";
   };
@@ -319,7 +425,15 @@ export async function viewClaim(id) {
 // terms_update_required. No "what's new" blurb (0382).
 // The constants here are only fallbacks for a server that doesn't send them yet.
 export const TERMS_SUMMARY = "By listing, you let Early Bird use your restaurant's name, logo, photos, menu and public social posts to promote your tables and offers in the app, on our website and social accounts, in ads and with partners, without asking each time. Only share what you have the rights to. Ask us any time to take something down.";
-export const termsUrl = (c) => (/^https:\/\/eatearlybird\.com\//.test(c?.terms_url || "") ? c.terms_url : "../restaurant-terms.html");
+// H2-5: one Terms link everywhere. Off live it opens this site's own copy (same section); "#2-listing-is-free" is not an
+// anchor on the page, so it points at section 2's real one. (The fair-deal anchor keeps the page's own "honouring" id.)
+export const termsHref = (u) => {
+  const m = /^https:\/\/eatearlybird\.com\/restaurant-terms(?:\.html)?(#.*)?$/.exec(u || "");
+  if (!m) return "../restaurant-terms.html";
+  const hash = (m[1] || "").replace(/^#2-listing-is-free$/, "#2-listing-and-core-pricing");
+  return CFG.env === "production" ? `https://eatearlybird.com/restaurant-terms.html${hash}` : `../restaurant-terms.html${hash}`;
+};
+export const termsUrl = (c) => termsHref(c?.terms_url);
 // L19 (30 Nov 2026, owner: "never ask again"): any accepted version counts, so newer Terms are never asked for again and no
 // "updated terms" notice is shown (owner, 29 Nov: "remove the weve updated terms blurb permanently"). Only a restaurant
 // that never accepted is asked.
@@ -334,12 +448,16 @@ export function termsHtml(c) {
     ${PRICE_BOX}
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
-    <label class="check"><input type="checkbox" id="t-ok"><span>I've read the Restaurant Terms, including the per-location pricing and marketing license in section 2, and accept them for this restaurant</span></label>
+    <label class="check" for="t-ok"><input type="checkbox" id="t-ok" name="t-ok" required aria-labelledby="t-ok-l"><span id="t-ok-l">I've read the Restaurant Terms, including the per-location pricing and marketing license in section 2, and accept them for this restaurant</span></label>
     <div id="t-msg"></div><button class="btn lg block" type="button" id="t-go">Accept the terms</button></div>`;
 }
 // The same box in a pop-up, at deal time. Resolves true once the current Terms are accepted (or already were),
 // false if closed or if only the owner can accept (a manager). Fails safe: if the claim can't be read, it still shows.
-export async function termsGate(venueId, { force = false } = {}) {
+// H6 (ask once): the deal setup (dealsetup.js) calls this as it opens; on that screen the box no longer pops up then. It
+// shows once, when the owner saves the deal (withTerms below asks first there), so it never sits over "Let's set it up".
+const onDealSetup = () => /^#\/biz\/deal\//.test(location.hash);
+export async function termsGate(venueId, { force = false, now = false } = {}) {
+  if (!force && !now && onDealSetup()) return true;
   let c = null;
   try { c = (await myClaims()).find((x) => x.venue_id === venueId && x.status !== "withdrawn" && x.status !== "rejected") || null; } catch { c = null; }
   if (!c) {
@@ -369,6 +487,9 @@ export async function termsGate(venueId, { force = false } = {}) {
 }
 // Run a deal call; if the server wants the current Terms first, show the box and, once accepted, try once more.
 export async function withTerms(venueId, call) {
+  // Saving a deal in the deal setup is when the Terms are asked (terms-at-deal-01). Closing the box (or a manager, who can't
+  // accept) still saves the draft when the server allows it; if the server needs the Terms, the catch below asks again.
+  if (onDealSetup()) await termsGate(venueId, { now: true });
   try { return await call(); }
   catch (e) {
     if (!isTermsError(e)) throw e;
@@ -382,7 +503,8 @@ export function wireTerms(venueId, c, after) {
     const msg = document.getElementById("t-msg");
     if (!document.getElementById("t-ok").checked) { msg.innerHTML = note("Check the box to accept the terms."); return; }
     b.disabled = true;
-    try { await rpc("accept_restaurant_terms", { p_venue: venueId, p_version: c.terms_current_version || TERMS_VERSION }); toast("Terms accepted."); after(); }
+    // No "Terms accepted." toast: the box closes and the deal goes on saving, so the toast only covered the next button.
+    try { await rpc("accept_restaurant_terms", { p_venue: venueId, p_version: c.terms_current_version || TERMS_VERSION }); after(); }
     catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
   };
 }

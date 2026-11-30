@@ -5,14 +5,27 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n53";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n54";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const SHORT = DAYS.map((d) => d.slice(0, 3));
 const STEPS = 8;
-const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other offers."];
+// H-B-web-8: phones say "Tap", as the app does; a mouse says "Click".
+const TAP = (() => { try { return window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"; } catch { return "Tap"; } })();
+// H-B-web-10: one plain line for a menu read that fails (network, server error); server refusals keep aiErr's words.
+const READ_FAIL = "We couldn't read that. You can type your menu instead.";
+// H-B-web-11: one typical guest, the same model as the app's pitch (ListingPitchSheet.swift, PitchNumbers; deal-scope-01:
+// the deal is off the whole bill, so the required item is half price too). Food $28 at 32% cost, the required item $13
+// at 20%, desserts (1 in 5, $11, 25% cost) and starters (15%, $14, 30% cost) at half price.
+const PITCH = (() => {
+  const food = 28, fc = 0.32, req = 13, rc = 0.20, dS = 0.20, dP = 11, dC = 0.25, sS = 0.15, sP = 14, sC = 0.30;
+  const pays = food * 0.5 + req * 0.5 + dS * dP * 0.5 + sS * sP * 0.5;                    // 22.65
+  const ingredients = food * fc + req * rc + dS * dP * dC + sS * sP * sC;                   // 12.74
+  return { pays, keep: pays - ingredients };                                                // keep 9.91
+})();
+const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals. You can still use Venuu cash."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
   { id: "breakfast", title: "Breakfast", meal: "breakfast", start: "08:00", end: "10:00" },
@@ -53,7 +66,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261130n53";
+const CSS_HREF = "/assets/css/listing.css?v=20261130n54";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -79,15 +92,11 @@ export default async function dealSetup(venueId, q, h) {
     : S.plan.required_item === "none" ? [] : [S.plan.required_item || "drink"];   // older plans had one required_item
   const items = () => [];   // offer-only (0265): no deal menu, the 50% covers the food menu
   const tables = () => Math.min(5, S.plan.tables ?? option()?.tables ?? 4);   // up to 5 a time (0265)
-  // staff (0211): what the quiet windows cost and how many tables cover it
+  // staff (0211): count and wage, sent to the server
   const staffN = () => S.plan.staff_count ?? S.rec?.staff?.count ?? 3;
   const wage = () => S.plan.staff_wage ?? S.rec?.staff?.wage ?? 20;
-  const winDays = () => windows().reduce((a, w) => a + w.weekdays.length, 0);
-  const hoursPer = () => { const n = winDays(); return n ? windows().reduce((a, w) => a + ((mins(w.end) - mins(w.start)) / 60 + 1) * w.weekdays.length, 0) / n : (S.rec?.staff?.hours_per_window ?? 2.5); };
-  const staffWin = () => Math.round(staffN() * wage() * hoursPer());
-  const quietMonth = () => Math.round(staffWin() * Math.max(1, winDays()) * 52 / 12);
-  const perTable = () => option()?.kept_per_table ?? S.rec?.staff?.kept_per_table ?? (option() ? option().guest.keep * 2 : 33);
-  const breakEven = () => Math.max(1, Math.ceil(staffWin() / Math.max(1, perTable())));
+  // 0504 (coordinator, 30 Nov): "Don't show a break-even or staff-cost warning to the owner at all" (step 6, step 7 and the
+  // review); the server keeps break_even_tables as a number only.
   const signed = (v) => `<span class="nw">${v < 0 ? "−" : "+"}${usd(Math.abs(v))}</span>`;
   const fits = (c, d) => { const [o, cl] = hoursOf(d); return mins(c.start) >= o && mins(c.end) <= cl - 30; };
 
@@ -115,6 +124,15 @@ export default async function dealSetup(venueId, q, h) {
     return (await rpc("add_setup_file", { p_venue: venueId, p_kind: kind, p_path: path, p_file_name: file.name.slice(0, 120), p_mime: type })).id;
   };
   const busy = async (text, work) => { S.busy = text; draw(); try { await work(); } catch (e) { S.msg = e instanceof EB.ApiError ? errText(e) : e.message; } S.busy = ""; draw(); };
+  // H-B-web-10: a menu read (photo or link). Any failure leaves a plain line and a "Type it instead" button; a network or
+  // server failure ("Failed to fetch", a 5xx, an upload that didn't go) becomes READ_FAIL, never the raw browser text.
+  // The server's own refusals (aiErr, "not a menu"…) and the 15 MB check keep their words.
+  const readMenu = (work) => busy("Reading your menu…", async () => {
+    S.readFail = false;
+    try { await work(); }
+    catch (e) { S.readFail = true; throw e instanceof EB.ApiError || e instanceof TypeError || !e?.message ? new Error(READ_FAIL) : e; }
+  });
+  const failBox = () => (S.readFail && S.msg ? `<div class="msg info" role="alert">${esc(S.msg)}<div class="pills"><button type="button" class="pill" id="ds-typeit">Type it instead</button></div></div>` : "");
 
   function preview() {
     if (S.step === 0) return "";
@@ -130,18 +148,18 @@ export default async function dealSetup(venueId, q, h) {
   const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
   const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? "Tick “Allow” first, so we can read it with AI." : r.reason === "human_or_on_device_only" ? "Reading files and links isn't available right now. Type your menu here, or use the Early Bird app." : fallback;
   const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
-  const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg ? note(S.msg) : ""}
+  const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg && !S.readFail ? note(S.msg) : ""}
     ${primary ? `<button class="btn" type="button" id="ds-go" ${enabled ? "" : "disabled"}>${esc(primary)}</button>` : ""}${later ? `<button class="later" type="button" id="ds-later">${esc(later)}</button>` : ""}</div>`;
 
   function body() {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
-        <div class="crd"><ol class="three"><li><b>Guests get 50% off the bill</b><small>Only in the quiet times you pick. You can add a rule, like drinks at full price.</small></li>
+        <div class="crd"><ol class="three"><li><b>Guests get 50% off the bill</b><small>Only in the quiet times you pick. You can add a rule, like drinks at full price. For example, one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
         <li><b>No setup fee</b><small>$2 per seated diner. No setup fee. Pause or change your deal any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest a deal. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
-      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">Click a day to switch it. Hours are from your listing.</p>
+      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>
         <div class="crd hrs">${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? `<select class="hr" data-day="${k}" data-w="0" aria-label="${d} opens">${opts(o, 300, 840)}</select>–<select class="hr" data-day="${k}" data-w="1" aria-label="${d} closes">${opts(c, o + 60, 1410)}</select>` : `<span class="closed">Closed</span>`}</span></div>`; }).join("")}</div>
         ${foot("Next", null, open().length > 0)}`;
@@ -175,7 +193,7 @@ export default async function dealSetup(venueId, q, h) {
     }
     const perDay = mode === "per_day", day = S.sub ?? open()[0];
     const days = perDay ? [day] : open();
-    return `<h1 class="q">When is it quiet?</h1><p class="sub">${perDay ? "Pick a day, then click its quiet times." : "Click all that apply, for every day you're open."}</p>
+    return `<h1 class="q">When is it quiet?</h1><p class="sub">${perDay ? `Pick a day, then ${TAP.toLowerCase()} its quiet times.` : `${TAP} all that apply, for every day you're open.`}</p>
       ${perDay ? `<div class="days">${open().map((d) => `<button type="button" class="dchip pd" data-day="${d}" aria-pressed="${d === day}">${SHORT[d]}</button>`).join("")}</div>` : ""}
       ${CHIPS.filter((c) => days.some((d) => fits(c, d))).map((c) => big("chip:" + c.id, "clock", `${c.title}, ${time12(c.start)}–${time12(c.end)}`, `First booking ${time12(c.start)}, last ${time12(c.end)}`, chipOn(c, days))).join("")}
       ${perDay ? `<div class="crd">${open().map((d) => { const ws = windows().filter((w) => w.weekdays.includes(d)).map(winLabel); return `<div class="kv"><span>${DAYS[d]}</span><span>${ws.length ? ws.join(", ") : "None yet"}</span></div>`; }).join("")}</div>` : ""}
@@ -215,17 +233,18 @@ export default async function dealSetup(venueId, q, h) {
     }
     if (S.sub === "link") return `<h1 class="q">Paste your menu link</h1><p class="sub">The menu page of your website, or your restaurant on Toast, Square or another ordering site. We read that one page.</p>
       <input type="url" id="ds-link" placeholder="https://" aria-label="Menu link" value="${esc(S.plan.menu_source?.url || "")}">
-      <p class="sub small">DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.</p>${foot("Get my menu", "Back")}`;
+      <p class="sub small">DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.</p>${failBox()}${foot("Get my menu", "Back")}`;
     if (S.sub === "type") return `<h1 class="q">Type your menu</h1><p class="sub">One dish per line with its price, like “Margherita pizza 19”. A line without a price starts a new section.</p>
       <textarea id="ds-typed" rows="10" aria-label="Your menu"></textarea>${foot("Check it", "Back")}`;
     if ((data.dishes || []).length && S.sub !== "replace") return `<h1 class="q">We have your menu</h1><p class="sub">${data.dishes.length} dishes are on your Early Bird page. We'll use them to suggest your deal.</p>
       <div class="crd">${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${usd(d.price)}</span></div>`).join("")}${data.dishes.length > 6 ? `<p class="sub small">and ${data.dishes.length - 6} more</p>` : ""}</div>${foot("Use this menu", "Replace it with my latest menu")}`;
     return `<h1 class="q">Add your menu</h1><p class="sub">We need your current menu and prices so we can price the listing properly and suggest deal rules.</p>
       ${aiLine("your menu file or menu page")}
-      ${S.aiOk ? "" : `<p class="sub small ai-no">Without this, type your menu yourself below.</p>${big("type", "type", "Type it", "One dish per line, with its price")}`}
+      ${failBox()}
       <div class="${S.aiOk ? "" : "ai-off"}">${big("link", "link", "Import it from your website", "Your website's menu page, Toast, Square…").replace("<button ", S.aiOk ? "<button " : "<button disabled ")}
       <label class="big"><span class="ic">${IC.photo}</span><span><b>Upload a photo, screenshot or PDF</b><small>A paper menu, your DoorDash page as a screenshot, or a PDF</small></span><input type="file" id="ds-menu" accept="image/*,.pdf" hidden ${S.aiOk ? "" : "disabled"}></label></div>
-      ${S.aiOk ? big("type", "type", "Type it", "One dish per line, with its price") : ""}<p class="sub small">Your listing cannot go live until a menu with prices is saved.</p>`;
+      ${big("type", "type", "Type it", "One dish per line, with its price")}
+      <p class="sub small">${S.aiOk ? "" : "Without “Allow”, type your menu yourself. "}Your listing cannot go live until a menu with prices is saved.</p>`;
   }
   function typedMenu(text) {
     const out = []; let cur = { name: "Menu", items: [] };
@@ -244,8 +263,9 @@ export default async function dealSetup(venueId, q, h) {
     const pill = (k, l, dis) => `<button type="button" class="pill cm" data-k="${k}" aria-pressed="${mode === k}" ${dis ? "disabled" : ""}>${l}</button>`;
     let inner;
     if (mode === "per_dish") inner = `<div class="crd">${dealDishes().map((d) => `<div class="kv"><span>${esc(d.name)}<br><small>${usd(d.price)}${d.cost_source === "invoice_estimate" ? " · from your invoices" : ""}</small></span><span><label class="field"><input type="number" class="dc" data-id="${esc(d.id)}" min="5" max="80" value="${Math.round(d.cost_pct)}" aria-label="${esc(d.name)} food cost %"><i>%</i></label></span></div>`).join("")}</div>`;
-    else if (mode === "upload") inner = `${aiLine("your cost sheet or invoices")}${S.aiOk ? "" : `<p class="sub small ai-no">Without this, enter your costs yourself below.</p><button type="button" class="pill cm" data-k="${dealDishes().length ? "per_dish" : "overall"}">Enter costs myself</button>`}<div class="${S.aiOk ? "" : "ai-off"}"><label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden ${S.aiOk ? "" : "disabled"}></label></div>
-      <p class="sub small">Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.</p>`;
+    else if (mode === "upload") inner = `${aiLine("your cost sheet or invoices")}<div class="${S.aiOk ? "" : "ai-off"}"><label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden ${S.aiOk ? "" : "disabled"}></label></div>
+      <div class="pills"><button type="button" class="pill cm" data-k="${dealDishes().length ? "per_dish" : "overall"}">Enter costs myself</button></div>
+      <p class="sub small">${S.aiOk ? "" : "Without “Allow”, enter your costs yourself. "}Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.</p>`;
     else inner = `<div class="crd"><b>Food cost</b><div class="stat"><span class="big-n" id="ds-pct">${pct}%</span><span>of the menu price</span></div>
       <input type="range" id="ds-fc" min="15" max="45" step="1" value="${pct}" aria-label="Food cost percent"><p class="sub small">Not sure? Leave it at 30%.</p></div>`;
     return `<h1 class="q">What does your food cost you?</h1><p class="sub">Ingredients as a share of the menu price. Most restaurants are 28–32%.</p>
@@ -253,69 +273,76 @@ export default async function dealSetup(venueId, q, h) {
   }
 
   function staffBody() {
-    const n = staffN(), be = breakEven();
-    return `<h1 class="q">Who works your quiet hours?</h1><p class="sub">The people on shift while the deal runs. It shows how many tables pay for them.</p>
+    const n = staffN();
+    return `<h1 class="q">Who works your quiet hours?</h1><p class="sub">The people on shift while the deal runs.</p>
       <div class="crd"><div class="kv"><span><b>People on shift</b><br><small>A cook, a server and a dishwasher is typical</small></span><span><label class="field"><input type="number" id="ds-staff" min="1" max="30" value="${n}" inputmode="numeric" aria-label="People on shift"></label></span></div>
         <div class="kv"><span><b>Pay an hour, each</b><br><small>Average pay, with payroll taxes if you like</small></span><span><label class="field"><i>$</i><input type="number" id="ds-wage" min="10" max="80" step="1" value="${wage()}" inputmode="numeric" aria-label="Pay an hour"></label></span></div></div>
-      <div class="crd"><b>What your quiet times cost now</b><div class="stat"><span class="big-n" id="ds-sw">${usd(staffWin())}</span><span>in staff each time</span></div>
-        <p class="sub small" id="ds-sm">About ${usd(quietMonth())} a month for your ${Math.max(1, winDays())} quiet window${winDays() === 1 ? "" : "s"} a week, while those tables sit empty.</p></div>
-      <div class="crd"><b>What covers it</b><div class="stat"><span class="big-n" id="ds-be">${be}</span><span id="ds-bel">${be === 1 ? "table pays" : "tables pay"} for your staff</span></div>
-        <p class="sub small" id="ds-bet">Each Early Bird table keeps about ${usd(perTable())} after food cost (2 guests). Every table after ${be} is money you weren't making.</p>
-        <p class="sub small">An estimate from your answers, not a promise of bookings.</p></div>
       ${foot("Next", "Skip: use 3 people at $20")}`;
   }
   function recBody() {
+    // rec-plain-01 (owner 30 Nov: "this screen on the thing makes it feel like that is our cost please 8thgrade level on
+    // this please simplify what things look like"): the money is what THEY could earn, said in words; no fill %, party
+    // size or ranges of guests; the "Based on" lines and our sums sit behind "How we got this".
     const r = S.rec;
     if (!r) return `<h1 class="q">Here's what we'd do</h1>${foot("Try again")}`;
     const o = option();
-    // 0224: a low–likely range from demand near the restaurant; older backends: half the tables to every table
-    const range = (x) => (x.estimate ? `${usd(x.estimate.kept_per_month.low)}–${usd(x.estimate.kept_per_month.likely)}/mo` : `${usd(x.kept_per_month_half_full)}–${usd(x.kept_per_month)}/mo`);
-    const pct = (f) => `${Math.round(f * 100)}%`;
+    // H3-3: the server can suggest more tables than the 5 a restaurant can pick; show 5, and scale its money to 5
+    // (its estimate is tables x windows x fill x party, so linear in tables)
+    const cap = (x) => (x.tables > 5 ? 5 / x.tables : 1);
+    const capLine = (x) => (x.tables > 5 ? String(x.line).replace(new RegExp(`\\b${x.tables} tables\\b`, "g"), "5 tables") : x.line);
+    const low = (x) => cap(x) * (x.estimate ? x.estimate.kept_per_month.low : x.kept_per_month_half_full);
+    const high = (x) => cap(x) * (x.estimate ? x.estimate.kept_per_month.likely : x.kept_per_month);
+    const earn = (x) => `Extra money for you: about ${usd(low(x))}–${usd(high(x))} a month`;
+    // Two options with the same money show it once: the later one says "About the same money as …" instead.
+    const seen = new Map();
+    const money = (x) => { const k = `${Math.round(low(x))}|${Math.round(high(x))}`;
+      if (seen.has(k)) return `About the same as ${esc(seen.get(k))}`; seen.set(k, x.title); return earn(x); };
     const est = o?.estimate;
-    // the restaurants page talks about up to 5 early tables: never suggest more than that
-    const offerLine = (e) => (e.offer_for_break_even <= 5
-      ? `To cover your staff at a likely ${pct(e.fill.likely)} of tables booked, offer about ${e.offer_for_break_even} tables each time.`
-      : `At a likely ${pct(e.fill.likely)} of tables booked, even 5 tables won't cover your staff on their own. Every table that books still brings in money those quiet hours aren't making.`);
+    // Never a negative "you make": a gain after staff shows as one plain row.
+    const netHi = o ? (o.staff_cost_per_month != null ? high(o) - o.staff_cost_per_month : (est ? est.net_per_month.likely : o.net_per_month)) : null;
     const list = r.dishes.filter((d) => d.kind === "main" || d.kind === "starter");
     const whole = o?.whole_menu && S.plan.deal_items == null, chosen = new Set(items());
-    return `<h1 class="q">Here's what we'd do</h1><p class="sub">Pick one. You can change anything after.</p><span class="est">${esc(r.label)}</span>
-      ${(r.based_on || []).length ? `<div class="crd"><b>Based on</b><ul class="sub small" style="margin:6px 0 0;padding-left:18px">${r.based_on.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>` : ""}
-      ${r.options.map((x) => `<button type="button" class="opt" data-o="${x.key}" aria-pressed="${(S.plan.option || "balanced") === x.key}"><div class="t"><b>${esc(x.title)}${x.recommended ? '<span class="tag">Our pick</span>' : ""}</b><span class="n">${range(x)}</span></div><p>${esc(x.line)}</p></button>`).join("")}
-      ${o ? `<div class="crd"><b>${esc(o.title)}, in detail</b>
-        <div class="kv"><span>Deal times</span><span>${(windows().length ? windows() : o.windows).map(winLabel).join(", ") || "5:00–6:30PM"}</span></div>
+    const back = o ? cap(o) * (est ? est.come_back_per_month : o.come_back_per_month) : null;
+    // 0491/0492 (eb-copy): the server's required-item line, shown as sent; ours only when it sends none
+    // Only 0492's exact wording (0491: "…at your deal price, like the rest of the bill." / "Drinks are full price at this deal." /
+    // "Guests don't have to order anything extra."):
+    // an older server's "…at full price" line would contradict the whole-bill rule, so then the web's own sentence shows.
+    const reqLine = (r.assumptions?.lines || []).find((l) => /^Each guest orders one |^Guests don't have to order anything/.test(l) && (/at your deal price, like the rest of the bill|Drinks are full price at this deal|have to order anything extra/.test(l)));
+    // rec-plain-01 r2 (eb-deal-editor): "How we worked this out" shows based_on, then only the assumption lines it doesn't
+    // already say (party size and fill are in both). Gap 3 (coordinator): no red staff line on this screen at all.
+    // Party size and fill can come in both lists (and in 0504's plain words): keep the first line of each kind.
+    const kind = (l) => /party size|guests a table on average|tables of about .* people/i.test(l) ? "party" : /fill|of the tables you offer book|tables you offer get booked/i.test(l) ? "fill" : null;
+    const kinds = new Set(), how = [...(r.based_on || []), ...(r.assumptions?.lines || [])].filter((l, n, all) => {
+      if (all.indexOf(l) !== n) return false; const k = kind(l); if (!k) return true; if (kinds.has(k)) return false; kinds.add(k); return true; });
+    return `<h1 class="q">Here's what we'd do</h1><p class="sub">Pick one. You can change anything after.</p>
+      ${r.options.map((x) => `<button type="button" class="opt" data-o="${x.key}" aria-pressed="${(S.plan.option || "balanced") === x.key}"><div class="t"><b>${esc(x.title)}${x.recommended ? '<span class="tag">Our pick</span>' : ""}</b></div><p><b>${money(x)}</b></p><p>${esc(capLine(x))}</p></button>`).join("")}
+      ${o ? `<div class="crd"><b>${esc(o.title)}</b>
+        <div class="kv"><span>When</span><span>${(windows().length ? windows() : o.windows).map(winLabel).join(", ") || "5:00–6:30PM"}</span></div>
         <div class="kv"><span>Tables each time</span><span>${tables()}</span></div>
-        ${est ? `<div class="kv"><span>Tables that book, likely</span><span>${pct(est.fill.likely)} (${pct(est.fill.low)}–${pct(est.fill.high)})</span></div>
-          <div class="kv"><span>Guests a month, likely</span><span>${Math.round(est.guests_per_month.likely)} (${Math.round(est.guests_per_month.low)}–${Math.round(est.guests_per_month.high)})</span></div>
-          <div class="kv"><span>Party size</span><span>${est.party_size}</span></div>`
-          : `<div class="kv"><span>Guests a month, if every table books</span><span>${Math.round(o.guests_per_month)}</span></div>`}
-        <div class="kv"><span>You keep per guest, after food cost</span><span>${usd(o.guest.keep, true)}</span></div>
-        <div class="kv"><span>Kept per deal time${est ? ", likely" : ""}</span><span>${usd(est ? est.kept_per_month.likely / Math.max(1, o.windows_per_week * 52 / 12) : o.kept_per_window)}</span></div>
-        <div class="kv"><span>Guests who come back at full price</span><span>+${usd(est ? est.come_back_per_month : o.come_back_per_month)}/mo</span></div>
-        ${o.break_even_tables != null ? `<div class="kv"><span>Staff on each deal time</span><span>${usd(staffWin())}</span></div><div class="kv"><span>Tables that cover your staff, if every table books</span><span>${o.break_even_tables}</span></div>` : ""}
-        <div class="kv tot"><b>Kept a month, after ingredients</b><b>${range(o)}</b></div>
-        ${o.net_per_month != null ? `<div class="kv"><span>Quiet hours now (staff, empty tables)</span><span>${signed(-o.staff_cost_per_month)}/mo</span></div><div class="kv tot"><b>With Early Bird, after staff</b><b>${est ? `${signed(est.net_per_month.low)} to ${signed(est.net_per_month.likely)}` : `${signed(o.net_per_month_half_full)} to ${signed(o.net_per_month)}`}/mo</b></div>` : ""}
-        ${est && est.offer_for_break_even ? `<p class="sub small">${offerLine(est)}</p>` : ""}
-        <p class="sub small">${est ? "Estimate: a likely range from demand near you, not a promise of bookings." : "Estimate: half the tables booked to every table booked. Not a promise of bookings."}</p></div>` : ""}
-      <div class="crd"><b>Each guest also orders, at full price</b><p class="sub small">Up to two: a drink, and one side, starter or dessert.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
-        <p class="sub small">${items2().length === 2 ? "A second item makes each booking worth more, but fewer may book: our estimate is about 20% fewer bookings. An estimate; we haven't measured this yet." : items2().length ? "That's where most of your margin is. A drink is the usual choice." : "Nothing at full price: each guest is worth less. A drink is the usual choice."}</p></div>
-      <!-- offer-only (0265, owner 23 Nov 2026): no deal menu; the 50% covers the food on the menu -->
-      <details><summary>How we worked this out</summary><ul>${r.assumptions.lines.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>
+        <div class="kv"><span>What you make per guest, after paying for the food</span><span>${usd(o.guest.keep, true)}</span></div>
+        ${back ? `<div class="kv"><span>Guests who come back and pay full price</span><span>about ${usd(back)} a month</span></div>` : ""}
+        <div class="kv tot"><b>Extra money for you</b><b>about ${usd(low(o))}–${usd(high(o))} a month</b></div>
+        ${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? `<div class="kv"><span>Left after paying your staff</span><span>about ${usd(netHi)} a month</span></div>` : ""}
+                <p class="sub small">This is a guess, not a promise. It depends on how many guests book.</p></div>` : ""}
+      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : "They're at your deal price too, unless you add the rule that drinks are full price."}</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
+        <p class="sub small">${items2().length === 2 ? "Two items: you make more per guest, but fewer may book." : items2().length ? "Most places pick a drink." : "Nothing extra: you make less per guest. Most places pick a drink."}</p></div>
+      <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->
+      <details><summary>How we worked this out</summary><ul>${how.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>
       ${foot(`Use ${(o?.title || "this").toLowerCase()}`, null, !(S.check && !S.check.ok))}`;
   }
+
 
   const reqs = () => items2().map((k) => REQ[k]).filter(Boolean);
   const uncovered = () => open().filter((d) => !(S.leave || []).includes(d) && !windows().some((w) => w.weekdays.includes(d)));
   const wordingChanged = () => approved && JSON.stringify((ls.setup?.requirements || []).map((r) => r.label)) !== JSON.stringify(reqs().map((r) => r.label));
-  const beLine = () => { const be = breakEven(), t = tables(); return t >= be ? `${be} ${be === 1 ? "table covers" : "tables cover"} your staff (${usd(staffWin())} each time). Every table after that is extra.` : `You need ${be} tables to cover your staff (${usd(staffWin())} each time). Add ${be - t} more.`; };
   function reviewBody() {
     const pl = ls.pledge || {};
     return `<h1 class="q">Your deal</h1><p class="sub">This is what diners will see.</p>
       <div class="crd"><div class="kv"><span>Days</span><span>${dayList(open().filter((d) => !(S.leave || []).includes(d)))}</span></div>
         <div class="kv"><span>When</span><span>${windows().map((w) => `${winLabel(w)} ${dayList(w.weekdays)}`).join("<br>") || "—"}</span></div>
         <div class="kv"><span>Tables each time</span><span><label class="field"><input type="number" id="ds-tables" min="1" max="5" value="${tables()}" inputmode="numeric" aria-label="Tables each time"></label></span></div>
-        <p class="small ${tables() >= breakEven() ? "okt" : "warn"}" id="ds-ber">${beLine()}</p>
         <div class="kv"><span>Deal</span><span>${items().length ? `50% off ${items().length} dishes` : "50% off the bill"}</span></div>
-        <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") + ", full price" : "Nothing"}</span></div></div>
+        <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : "Nothing"}</span></div></div>
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no deal time.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
       ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-deal promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
       <p class="sub small">${approved ? "Saving changes your live deal at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
@@ -336,8 +363,8 @@ export default async function dealSetup(venueId, q, h) {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
         <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png" alt="">Set your deal</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
-      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
-      <div class="dsstep">Step ${S.step + 1} of ${STEPS}</div>
+      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your deal, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
+      <div class="dsstep">Your deal · ${S.step + 1} of ${STEPS}</div>
       ${body()}`);
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
@@ -345,7 +372,7 @@ export default async function dealSetup(venueId, q, h) {
   function wire() {
     const $ = (id) => document.getElementById(id), all = (sel) => document.querySelectorAll(sel);
     const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
-    on("ds-back", () => { S.msg = ""; if (S.sub) { S.sub = null; } else if (S.step === 2 && S.plan.busy_mode) { S.plan.busy_mode = null; } else S.step--; draw(); });
+    on("ds-back", () => { S.msg = ""; S.readFail = false; if (S.sub) { S.sub = null; } else if (S.step === 2 && S.plan.busy_mode) { S.plan.busy_mode = null; } else S.step--; draw(); });
     const go = $("ds-go"), later = $("ds-later");
     if (S.step === 0) go.onclick = next;
     if (S.step === 1) {
@@ -378,22 +405,23 @@ export default async function dealSetup(venueId, q, h) {
     }
     const ok = $("ds-aiok"); if (ok) ok.onchange = () => { S.aiOk = ok.checked; draw(); };
     if (S.step === 3) {
-      all(".big[data-a]").forEach((b) => (b.onclick = () => { S.sub = b.dataset.a; draw(); }));
+      all(".big[data-a]").forEach((b) => (b.onclick = () => { S.sub = b.dataset.a; S.msg = ""; S.readFail = false; draw(); }));
+      on("ds-typeit", () => { S.sub = "type"; S.msg = ""; S.readFail = false; draw(); });   // H-B-web-10
       const mf = $("ds-menu");
-      if (mf) mf.onchange = () => { const f = mf.files?.[0]; if (!f) return; S.plan.menu_source = { kind: "photo" }; busy("Reading your menu…", async () => {
+      if (mf) mf.onchange = () => { const f = mf.files?.[0]; if (!f) return; S.plan.menu_source = { kind: "photo" }; readMenu(async () => {
         const id = await addFile(f, "menu"), r = await fn({ action: "read_menu_file", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
-        if (!r.ok) throw new Error(aiErr(r, r.reason === "not_a_menu" ? "We couldn't find a menu in that. Try a clearer photo or a PDF." : "We couldn't read that. Try another photo."));
+        if (!r.ok) throw new Error(aiErr(r, r.reason === "not_a_menu" ? "We couldn't find a menu in that. Try a clearer photo or a PDF." : READ_FAIL));
         S.menu = { ...r.menu, name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
       }); };
       if (S.sub === "link") {
         go.onclick = () => { let u = $("ds-link").value.trim(); if (!u) return; if (!/^https?:/i.test(u)) u = "https://" + u;
           S.plan.menu_source = { kind: /doordash|order\.online/i.test(u) ? "doordash" : /ubereats/i.test(u) ? "ubereats" : "website", url: u };
-          busy("Reading your menu…", async () => {
+          readMenu(async () => {
             const r = await fn({ action: "read_menu_url", venue_id: venueId, url: u, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
             if (!r.ok) throw new Error(aiErr(r, r.open_in_app ? "That page doesn't open for us. Upload screenshots or a PDF of your menu instead, or use the Early Bird app." : r.reason === "not_a_menu" ? "We couldn't find a menu there. Try the page that lists your dishes and prices." : "We couldn't open that page. Check the link."));
             S.menu = { ...r.menu, name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
           }); };
-        later.onclick = () => { S.sub = null; draw(); };
+        later.onclick = () => { S.sub = null; S.msg = ""; S.readFail = false; draw(); };
       } else if (S.sub === "type") {
         go.onclick = () => { const secs = typedMenu($("ds-typed").value); if (!secs.length) { S.msg = "Add at least one dish with a price."; return draw(); } S.menu = { sections: secs }; S.plan.menu_source = { kind: "typed" }; S.sub = "confirm"; S.msg = ""; draw(); };
         later.onclick = () => { S.sub = null; draw(); };
@@ -435,11 +463,9 @@ export default async function dealSetup(venueId, q, h) {
       later.onclick = () => { S.plan.food_cost_pct = S.plan.food_cost_pct ?? 30; next(); };
     }
     if (S.step === 5) {
-      const upd = () => { $("ds-sw").textContent = usd(staffWin()); $("ds-sm").textContent = `About ${usd(quietMonth())} a month for your ${Math.max(1, winDays())} quiet window${winDays() === 1 ? "" : "s"} a week, while those tables sit empty.`;
-        const be = breakEven(); $("ds-be").textContent = be; $("ds-bel").textContent = `${be === 1 ? "table pays" : "tables pay"} for your staff`;
-        $("ds-bet").textContent = `Each Early Bird table keeps about ${usd(perTable())} after food cost (2 guests). Every table after ${be} is money you weren't making.`; };
-      $("ds-staff").oninput = (e) => { S.plan.staff_count = Math.min(30, Math.max(1, Math.round(+e.target.value || 1))); upd(); };
-      $("ds-wage").oninput = (e) => { S.plan.staff_wage = Math.min(80, Math.max(10, +e.target.value || 20)); upd(); };
+      // 0504 (coordinator): step 6 asks staff count and wage only; the cost is in "How we worked this out"
+      $("ds-staff").oninput = (e) => { S.plan.staff_count = Math.min(30, Math.max(1, Math.round(+e.target.value || 1))); };
+      $("ds-wage").oninput = (e) => { S.plan.staff_wage = Math.min(80, Math.max(10, +e.target.value || 20)); };
       go.onclick = () => { S.plan.staff_count = staffN(); S.plan.staff_wage = wage(); next(); };
       later.onclick = () => { S.plan.staff_count = 3; S.plan.staff_wage = 20; next(); };
     }
@@ -457,7 +483,7 @@ export default async function dealSetup(venueId, q, h) {
     if (S.step === 7) {
       // came back straight to the review without times: use the recommendation's
       if (!windows().length && (option()?.windows?.length || S.rec?.windows?.length)) { S.plan.windows = option()?.windows?.length ? option().windows : S.rec.windows; return draw(); }
-      const t = $("ds-tables"); if (t) t.oninput = () => { S.plan.tables = Math.min(5, Math.max(1, +t.value || 1)); const b = $("ds-ber"); b.textContent = beLine(); b.className = "small " + (tables() >= breakEven() ? "okt" : "warn"); };
+      const t = $("ds-tables"); if (t) t.oninput = () => { S.plan.tables = Math.min(5, Math.max(1, +t.value || 1)); };
       all(".fix").forEach((b) => (b.onclick = () => { S.plan.windows = [...(S.plan.windows || []), { meal: "dinner", start: "17:00", end: "18:30", weekdays: [+b.dataset.day] }]; draw(); }));
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {

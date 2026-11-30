@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n53";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261130n54";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -125,9 +125,10 @@ export const Auth = {
   async addPhone(phone) { return this.call("user", { phone }, { method: "PUT", token: await this.token() }); },
   async confirmPhoneChange(phone, code) { const j = await this.call("verify", { type: "phone_change", phone, token: code }); if (j.access_token) this.save(j); return j; },
   async signIn(email, password) { const j = await this.call("token?grant_type=password", { email: email.toLowerCase(), password }); this.save(j); funnel("email_login", null, { method: "email" }); return j; },
-  async signUp(email, password, first, last) {
-    const j = await this.call("signup" + redirectQuery(), { email: email.toLowerCase(), password, data: { first_name: first, last_name: last } });
-    if (!j.access_token) throw new ApiError("confirm_email", "Check your email to confirm your account, then sign in.");
+  // H3: `next` is where the person started (a #/ screen). The confirm link brings them back there, signed in.
+  async signUp(email, password, first, last, next = "") {
+    const j = await this.call("signup" + redirectQuery({ next: next || "#/" }), { email: email.toLowerCase(), password, data: { first_name: first, last_name: last } });
+    if (!j.access_token) throw new ApiError("confirm_email", "Check your email and tap the link to confirm your account. It brings you back here, signed in.");
     this.save(j);
     return j;
   },
@@ -153,7 +154,37 @@ addEventListener("storage", (e) => {
 });
 // Coming back to a tab: renew the session quietly so the next tap doesn't wait on it.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Auth.session()) Auth.token(); });
-export const redirectQuery = () => (CFG.env === "production" ? `?redirect_to=${encodeURIComponent(CFG.siteUrl + "/reset-password.html")}` : "");
+// Where Supabase Auth's email links land. Password reset and a new email: the reset page, as before. A sign-up confirm (H3):
+// back to the web app on the screen the person started from (?next=), where the session in the link signs them in (below).
+// Local: this browser's own address (siteUrl is live's). Supabase only follows addresses it allows; others go to its Site URL.
+const safeNext = (n) => (/^#\/[^#]*$/.test(n || "") ? n : "#/");
+export const redirectQuery = ({ next } = {}) => {
+  if (next != null) return `?redirect_to=${encodeURIComponent(`${CFG.env === "production" ? CFG.siteUrl : location.origin}/book/?next=${encodeURIComponent(safeNext(next))}`)}`;
+  return CFG.env === "production" ? `?redirect_to=${encodeURIComponent(CFG.siteUrl + "/reset-password.html")}` : "";
+};
+// H3: back from the sign-up confirm email. Supabase Auth adds the new session to the address
+// (#access_token=…&refresh_token=…&expires_at=…&type=signup), or #error=… when the link is old or used. Keep the session
+// (the user id comes from the token itself), take it out of the address and open ?next=, so the owner carries on signed in
+// where they started (e.g. #/biz/start). A bad link opens sign-in, then the same screen. Runs before the first screen draws.
+(() => {
+  const h = location.hash, tail = h.slice(h.lastIndexOf("#") + 1);
+  if (tail.startsWith("/") || !/(^|&)(access_token|error_description)=/.test(tail)) return;   // a normal screen address
+  const frag = new URLSearchParams(tail), sq = new URLSearchParams(location.search);
+  const cut = h.indexOf("#", 1);
+  let next = safeNext(sq.get("next") || (h.startsWith("#/") && cut > 0 ? h.slice(0, cut) : ""));
+  sq.delete("next");
+  const at = frag.get("access_token"), rt = frag.get("refresh_token");
+  if (at && rt) {
+    let claims = {};
+    try { claims = JSON.parse(atob(at.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch { /* keep going without */ }
+    const expIn = Number(frag.get("expires_in")) || 3600;
+    Auth.save({ access_token: at, refresh_token: rt, token_type: frag.get("token_type") || "bearer", expires_in: expIn,
+      expires_at: Number(frag.get("expires_at")) || claims.exp || Math.floor(Date.now() / 1000) + expIn,
+      user: claims.sub ? { id: claims.sub, email: claims.email || "", phone: claims.phone || "" } : null });
+    rpc("link_device", { p_device: deviceId }).catch(() => {});   // as after any sign-in: this browser's things join the account
+  } else if (!Auth.session()) next = `#/signin?next=${encodeURIComponent(next)}`;
+  history.replaceState(null, "", location.pathname + (sq.toString() ? `?${sq}` : "") + next);
+})();
 export const TEXT_CAP = "You've used today's text codes for this number. Try again tomorrow, or use email and password instead.";
 export function authMessage(j, status) {
   const code = j.error_code || j.error || "";

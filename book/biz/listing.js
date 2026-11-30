@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { ERRS, errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261130n53";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261130n54";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms } from "./onboarding.js?v=20261130n53";
-import * as Portal from "./portal.js?v=20261130n53";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261130n54";
+import * as Portal from "./portal.js?v=20261130n54";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261130n53"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261130n54"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -62,23 +62,46 @@ export async function viewSetup(venueId, q) {
   ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms");
   const S = { setup: normSetup(ls.setup), dirty: false };
   // A new restaurant can set everything up while its claim waits for the document (0153): don't show it as verified yet.
-  if (claim.status === "pending") ls.checklist = (ls.checklist || []).map((c) => (c.key === "verified" ? { ...c, done: false, title: "Verified as the restaurant (your document does this)" } : c));
+  if (claim.status === "pending") ls.checklist = (ls.checklist || []).map((c) => (c.key === "verified" ? { ...c, done: false } : c));
+  // H12: ownership shows once. "Verified as the restaurant" and "Ownership document checked" were two rows for one step
+  // (the document): one row, done when both are, in the verified row's place. US spelling in owner text ("honor").
+  {
+    const cl = ls.checklist || [], ver = cl.find((c) => c.key === "verified"), doc = cl.find((c) => c.key === "document");
+    if (ver && doc) {
+      const own = { key: "document", title: doc.title || "Ownership document checked", done: !!(ver.done && doc.done) };   // the server's own words
+      ls.checklist = cl.filter((c) => c !== doc).map((c) => (c === ver ? own : c));
+    }
+    ls.checklist = (ls.checklist || []).map((c) => ({ ...c, title: String(c.title || "").replace(/\bhonour/g, "honor").replace(/\bHonour/g, "Honor") }));
+  }
   const done = Object.fromEntries((ls.checklist || []).map((c) => [c.key, c.done]));
+  done.verified = done.document;
   const live = ls.live || ls.status === "approved";
-  const hero = (cls, icon, h, p) => `<div class="lp-hero ${cls}"><span class="dot">${ic(icon)}</span><div><h2>${esc(h)}</h2><p>${esc(p)}</p></div></div>`;
+  const hero = (cls, icon, h, p) => `<div class="lp-hero ${cls}"><span class="dot">${ic(icon)}</span><div><h2>${esc(h)}</h2><p id="lp-hero-p" aria-live="polite">${esc(p)}</p></div></div>`;
   const statusLine = ls.status === "submitted" ? hero("", "clock", "We're checking your listing", ls.checking?.message || "We're checking your listing now.")
+      + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">It also needs a card on file to go live. <a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>` : "")
     : ls.status === "sent_back" ? hero("back", "info", "Early Bird asked for a change", `Early Bird asked for a change: ${ls.note || "see below."}`)
     : live ? hero("live", "check", "Your listing is live", "Your listing is live for diners. Changes to days, times and tables apply at once.") : "";
-  const sec = (key, n, title, body, open) => `<details class="lp-sec" id="s-${key}" ${open ? "open" : ""}><summary><span class="n ${done[key] ? "ok" : ""}">${done[key] ? ic("check") : n}</span><b>${title}</b></summary><div class="body">${body}</div></details>`;
+  const secHtml = (key, n, title, body, open) => `<details class="lp-sec" id="s-${key}" ${open ? "open" : ""}><summary><span class="n ${done[key] ? "ok" : ""}">${done[key] ? ic("check") : n}</span><b>${title}</b></summary><div class="body">${body}</div></details>`;
   const firstOpen = (ls.checklist || []).find((c) => !c.done)?.key;
+  // H2-3: the server's 'card' row (0493) is step 2, in the pricing card's place: one card step, ticked when billing is on.
+  const cardStep = (ls.checklist || []).find((c) => c.key === "card");
+  // H3-2: the numbered cards follow the server's checklist order and count 1, 2, 3… without gaps; a done row shows a tick in
+  // place of its number. The menu has no checklist row: it comes right after the page. No card row (an older server): the
+  // unnumbered pricing card sits after the first step, as before.
+  const rowAt = (k) => { const i = (ls.checklist || []).findIndex((c) => c.key === k); return i < 0 ? 999 : i; };
+  const steps = [
+    [rowAt("document"), (n) => secHtml("document", n, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
+    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}$2 per seated diner, billed once a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
+    [rowAt("deal"), (n) => secHtml("deal", n, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
+    [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", pageHtml(prof), firstOpen === "page")],
+    [rowAt("page") + 0.5, (n) => menuSection(n)],
+    [Math.min(rowAt("pledge"), rowAt("review")), (n) => secHtml("pledge", n, "Agree and send", sendHtml(ls, venueId), firstOpen === "pledge" || firstOpen === "review")],
+  ].sort((a, b) => a[0] - b[0]);
+  const pricingCard = cardStep ? "" : `<div class="lp-card"><h3>Free to list</h3><p class="small">$2 per seated diner. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>`;
+  if (pricingCard) { const first = steps[0][1]; steps[0][1] = (n) => first(n) + pricingCard; }
   const body = `${statusLine}
     <ol class="lp-check">${(ls.checklist || []).map((c) => `<li class="${c.done ? "ok" : ""}">${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`).join("")}</ol>
-    ${sec("document", 1, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))}
-    <div class="lp-card"><h3>Free to list</h3><p class="small">$2 per seated diner. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>
-    ${sec("deal", 3, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")}
-    ${sec("page", 4, "Your page: photos and description", pageHtml(prof), firstOpen === "page")}
-    ${menuSection(prof)}
-    ${sec("pledge", 6, "Agree and send", sendHtml(ls), firstOpen === "pledge" || firstOpen === "review")}
+    ${steps.map(([, html], i) => html(i + 1)).join("")}
     ${live ? `<p class="center" style="margin-top:20px"><a class="btn line" href="#/r/id:${esc(venueId)}">See your page as diners do</a></p>` : ""}`;
   if (live) page(frame(venueOf(venueId, ls, prof), "page", "Set up your listing", body));
   else page(`${back("#/biz", "Your restaurants")}<div class="lp"><div class="lp-title"><div><h1>${esc(ls.venue_name || prof.name)}</h1><p class="lp-sub">${esc(prof.address || "")}</p></div></div>${body}</div>`);
@@ -87,14 +110,30 @@ export async function viewSetup(venueId, q) {
   wirePage(venueId, prof, () => viewVenue(venueId, q));
   wireMenu(venueId);
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
-  // While it's being checked, look again every 15 seconds for up to 3 minutes.
+  // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.
+  const pinB = document.getElementById("p-pin");
+  if (pinB) pinB.onclick = async () => { if (await pinSheet(venueId, prof.address || "")) viewVenue(venueId, q); };
+  // H14: while it's being checked, look again every 15 seconds for the first 3 minutes, then every minute up to 15 minutes,
+  // then every 3 minutes while the page is open. A new message shows in place; a new state redraws the page (so "Add a
+  // card" appears when checking.reason is card_needed).
   if (ls.status === "submitted" && ls.checking?.state === "checking") {
-    let n = 0; const t = setInterval(async () => {
-      if (++n > 12) return clearInterval(t);
+    const t0 = Date.now(); let t = null, gone = false;
+    const wait = () => { const age = Date.now() - t0; return age < 180000 ? 15000 : age < 900000 ? 60000 : 180000; };
+    const look = async () => {
+      if (gone) return;
       const s2 = await rpc("listing_status", { p_venue: venueId }).catch(() => null);
-      if (s2 && (s2.status !== ls.status || s2.checking?.state !== ls.checking?.state)) { clearInterval(t); viewVenue(venueId, q); }
-    }, 15000);
-    EB.setCleanup(() => clearInterval(t));
+      if (gone) return;
+      if (s2 && (s2.status !== ls.status || s2.checking?.state !== ls.checking?.state || s2.checking?.reason !== ls.checking?.reason)) { gone = true; return viewVenue(venueId, q); }
+      const m = s2?.checking?.message;
+      if (m && m !== ls.checking?.message) {
+        ls.checking = { ...ls.checking, message: m };
+        const hp = document.getElementById("lp-hero-p"); if (hp) hp.textContent = m;
+        const sp = document.getElementById("p-checking"); if (sp) sp.textContent = m;
+      }
+      t = setTimeout(look, wait());
+    };
+    t = setTimeout(look, wait());
+    EB.setCleanup(() => { gone = true; clearTimeout(t); });
   }
 }
 
@@ -124,7 +163,7 @@ function mealRow(m, i) {
 }
 // The offer (0265 + 0275, owner 23 Nov 2026): up to two full-price items per diner, a drink and/or one of side, starter or
 // dessert, one of each; the standard three conditions; up to 5 tables a window. As the iOS deal setup.
-const STD_CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other offers."];
+const STD_CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals. You can still use Venuu cash."];
 const ITEM_REQ = { drink: { label: "Drink", counts_as: ["Soft drinks", "Beer", "Wine", "Cocktails", "Coffee & tea"], excludes: ["Tap water"] },
   side: { label: "Side", counts_as: ["Sides"], excludes: [] }, starter: { label: "Starter", counts_as: [], excludes: [] }, dessert: { label: "Dessert", counts_as: [], excludes: [] } };
 const itemKind = (label) => { const l = String(label || "").toLowerCase(); return /drink/.test(l) ? "drink" : /side/.test(l) ? "side" : /starter|app/.test(l) ? "starter" : /dessert/.test(l) ? "dessert" : null; };
@@ -287,8 +326,8 @@ async function viewPageTab(venueId, q) {
 }
 
 /* ── the menu: a CSV file or typed in, a link to their online ordering page, and a photo per dish (0153) ── */
-function menuSection() {
-  return `<details class="lp-sec" id="s-menu"><summary><span class="n">5</span><b>Your menu and food photos</b></summary><div class="body" id="mn-body"><p class="loading">Loading your menu…</p></div></details>`;
+function menuSection(n = 5) {
+  return `<details class="lp-sec" id="s-menu"><summary><span class="n" data-n="${n}">${n}</span><b>Your menu and food photos</b></summary><div class="body" id="mn-body"><p class="loading">Loading your menu…</p></div></details>`;
 }
 // A small CSV reader (quotes, commas and new lines inside quotes).
 function parseCsv(text) {
@@ -326,10 +365,16 @@ async function wireMenu(venueId, opts = {}) {
   let menu;
   try { menu = await rpc("venue_menu", { p_venue: venueId }); } catch (e) { body.innerHTML = note(errText(e)); return; }
   const count = (m) => (m.sections || []).reduce((a, s) => a + (s.items || []).length, 0);
+  // H12: the setup page's "5" turns into a tick once a menu is saved (typed, from a photo or from a file), like the other cards.
+  const markSaved = () => {
+    const n5 = document.querySelector("#s-menu > summary .n"); if (!n5) return;
+    const has = count(menu) > 0; n5.classList.toggle("ok", has); n5.innerHTML = has ? ic("check") : (n5.dataset.n || "5");
+  };
   const draw = (pending, info) => {
-    const m = pending || menu, n = count(m);
+    const m = pending || menu, n = count(m), saved = count(menu);
+    markSaved();
     // No online price: the menu holds one price per dish (the dine-in price), so only that is shown or edited.
-    body.innerHTML = `<p class="small">Upload your menu as a spreadsheet saved as CSV, or give us the link to your online ordering page. Add a photo to any dish: food photos are what diners look at most.</p>
+    body.innerHTML = `<p class="small">${saved && !pending ? `Your menu is saved: ${saved} dish${saved === 1 ? "" : "es"}. Add a photo to any dish: food photos are what diners look at most. To change the whole menu, upload a new file.` : "Upload your menu as a spreadsheet saved as CSV, or give us the link to your online ordering page. Add a photo to any dish: food photos are what diners look at most."}</p>
       <div class="btnrow"><label class="btn line bizupload">${ic("share")}${count(menu) ? "Replace the menu with a file (CSV)" : "Upload a menu file (CSV)"}<input type="file" id="mn-file" accept=".csv,text/csv" hidden></label>
         ${opts.photo ? `<a class="btn line" href="#/biz/deal/${esc(venueId)}?step=3">Add from a photo</a>` : ""}${opts.edit && !pending ? `<button class="btn" type="button" id="mn-add">Add a dish</button>` : ""}</div>
       <p class="small muted">Columns: section, name, description, price. One dish per row. <a href="#" id="mn-sample">Get an example file</a></p>
@@ -428,21 +473,24 @@ async function viewMenuTab(venueId, q) {
 
 /* ── the fair-deal promise and sending ── */
 const BLOCK = { setup_needed: "Set your days, times and tables.", menu_needed: "Add and confirm your menu with prices.", page_needed: "Add a photo and a short description on your page.",
-  location_needed: ERRS.location_needed, document_needed: "Add a photo of your ownership document.", verified_needed: "Show that you run the restaurant." };
-function sendHtml(ls) {
+  location_needed: "Put a pin on your door on the map, so guests can find you.", document_needed: "Add a photo of your ownership document.", verified_needed: "Show that you run the restaurant." };
+// H3-1: the card is still to do (the server's 'card' row, or its card_needed reason), whatever the wait line says.
+const cardOpen = (ls) => ls.checking?.reason === "card_needed" || (ls.checklist || []).some((c) => c.key === "card" && !c.done);
+function sendHtml(ls, venueId) {
   const pl = ls.pledge || {};
   // terms_required isn't a blocker here: Send asks for the Terms itself, in the pop-up (terms-at-deal-01)
   const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => (b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b)).filter(Boolean);
-  if (ls.status === "submitted") return `<p class="small">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>`;
+  // selfserve-golive-01 (owner "Yes, go live automatically", 0485): the only thing left can be the card for billing.
+  if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>${cardOpen(ls) && venueId ? `<p class="small">Your listing also needs a card on file before it can go live.</p><a class="btn" href="#/biz/v/${encodeURIComponent(venueId)}?tab=billing">Add a card</a>` : ""}`;
   if (ls.live || ls.status === "approved") return `<p class="small">Sent and approved. ${pl.agreed ? "Your fair-deal promise covers the deal as it is." : "If you change what each diner orders or the conditions, check the box again when you save."}</p>${pledgeBox(pl, ls.venue_name)}`;
   return `${pledgeBox(pl, ls.venue_name)}
-    ${blockers.length ? `<div class="msg info"><b>Before you send it:</b><ul class="bizblock">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>` : ""}
-    <div id="p-msg"></div><button class="btn" type="button" id="p-go" ${blockers.length ? "disabled" : ""}>Send to Early Bird</button>
-    <p class="small muted">We review every signup and restaurant for fit. We'll reach out if we need anything. After approval, your listing is live and can accept bookings.</p>`;
+    ${blockers.length ? `<div class="msg info"><b>Before you send it:</b><ul class="bizblock">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>${(ls.blockers || []).includes("location_needed") ? `<div class="btnrow"><button class="btn line sm" type="button" id="p-pin">Put the pin on the map</button></div>` : ""}</div>` : ""}
+    <div id="p-msg"></div><button class="btn" type="button" id="p-go" ${blockers.length ? "disabled" : ""}>Send it</button>
+    <p class="small muted">When you send it, we check it automatically. It goes live by itself as soon as every step is done, card on file included.</p>`;
 }
 const pledgeBox = (pl, name) => (pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-deal promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-  <label class="check"><input type="checkbox" id="p-ok"><span>${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, name || "our restaurant"))}</span></label>
-  <p class="small"><a href="${esc(pl.terms_url || "../restaurant-terms.html")}" target="_blank" rel="noopener">Read it in the Restaurant Terms</a></p></div>` : "");
+  <label class="check" for="p-ok"><input type="checkbox" id="p-ok" name="p-ok" required aria-labelledby="p-ok-l"><span id="p-ok-l">${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, name || "our restaurant"))}</span></label>
+  <p class="small"><a href="${esc(termsHref(pl.terms_url))}" target="_blank" rel="noopener">Read it in the Restaurant Terms</a></p></div>` : "");
 function wireSend(venueId, S, ls, after) {
   const b = document.getElementById("p-go"); if (!b) return;
   b.onclick = async () => {

@@ -256,11 +256,25 @@ store where it was taken (your device's location at that moment)</td>
 <tr>
 <td><strong>Device and app</strong></td>
 <td>an app-generated device ID (so you can browse and hold a booking
-before signing in), app version, device model and operating system, IP
-address and time in our server logs; on the website, a random device ID
-the site creates in your browser (used the same way) and your browser's
-IP address and type in our server logs</td>
+before signing in; the app keeps this ID in your phone's Keychain, so it
+stays the same if you reinstall the app), app version, device model and
+operating system, IP address and time in our server logs; on the
+website, a random device ID the site creates in your browser (used the
+same way) and your browser's IP address and type in our server logs</td>
 <td>your device or browser</td>
+</tr>
+<tr>
+<td><strong>Welcome credit checks</strong></td>
+<td>when you get a new-account welcome credit: the device ID (the app's,
+or the one your browser holds), a scrambled (SHA-256) version of your
+mobile number, and our check results. In the app we also ask Apple's
+DeviceCheck whether this device already got a welcome credit; Apple
+keeps a yes/no for the device that isn't linked to you, and we don't
+keep Apple's token. We ask Twilio Lookup what kind of line your number
+is (for example mobile or internet/VoIP) and keep only that line type.
+Used only to stop the same person getting the welcome credit more than
+once</td>
+<td>from your device and your account</td>
 </tr>
 <tr>
 <td><strong>Activity in the app and on the website</strong></td>
@@ -667,7 +681,8 @@ billing</td>
 </tr>
 <tr>
 <td>Twilio Inc.</td>
-<td>sending sign-in text messages</td>
+<td>sending sign-in text messages, and checking the line type of a
+number for welcome-credit fraud checks</td>
 </tr>
 <tr>
 <td>Our email delivery provider</td>
@@ -676,9 +691,9 @@ Early Bird news and offers if you agreed</td>
 </tr>
 <tr>
 <td>Apple Inc.</td>
-<td>App Store distribution, Apple Pay, and Venuu Club memberships bought
-in the Early Bird app (Apple tells us when they renew, are cancelled or
-are refunded)</td>
+<td>App Store distribution, Apple Pay, DeviceCheck (welcome-credit fraud
+checks), and Venuu Club memberships bought in the Early Bird app (Apple
+tells us when they renew, are cancelled or are refunded)</td>
 </tr>
 <tr>
 <td>GitHub, Inc.</td>
@@ -787,6 +802,13 @@ separate choice for that restaurant (§7).</p>
 <td>Account, birthday, favourites, consents</td>
 <td>while your account is open; deleted within 30 days of account
 deletion</td>
+</tr>
+<tr>
+<td>Welcome credit checks (the device ID, the scrambled mobile number
+and its line type)</td>
+<td>kept after you delete your account, without your name or account, so
+a new account on the same phone or number can't get the welcome credit
+again; refused attempts: 90 days</td>
 </tr>
 <tr>
 <td>Places you add from a list</td>

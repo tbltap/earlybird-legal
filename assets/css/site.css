@@ -122,6 +122,7 @@ section{padding:clamp(48px,6vw,96px) 0}
 .how{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,96px);align-items:center}
 .phone{width:min(340px,80%);margin:0 auto;aspect-ratio:9/19;border-radius:44px;border:10px solid var(--ink);background:#fff;overflow:hidden;display:flex}
 .phone .ph{border-radius:0;flex:1}
+.phone .ph.shot img{object-fit:cover;object-position:top}   /* real screenshots: show the top of the screen */
 .steps-list{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:22px;counter-reset:s}
 .steps-list li{display:grid;grid-template-columns:48px 1fr;gap:16px;counter-increment:s}
 .steps-list li::before{content:counter(s);width:48px;height:48px;border-radius:50%;background:var(--pale);color:var(--blue);font:700 22px/48px var(--serif);text-align:center}

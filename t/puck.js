@@ -212,14 +212,16 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import("/book/shell.js?v=20261130n33").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import("/book/shell.js?v=20261130n34").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
     BAR.hidden = false;
     // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
+    // "Partner" only for restaurants on Early Bird (venue.page); a place not on Early Bird says Venuu Rewards: receipts
+    // there still earn (0313: any real restaurant, 3% of the food) (coordinator, 30 Nov 2026).
     var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "");   // no rate: no second line (the mark already says Venuu Rewards)
-    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="/img/venuu-glass-mark.png" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Rewards Partner"><span class="v1">VENUU</span> <span class="v2">REWARDS PARTNER</span></b>' +
+    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="/img/venuu-glass-mark.png" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Rewards' + (P.venue.page ? " Partner" : "") + '"><span class="v1">VENUU</span> <span class="v2">REWARDS' + (P.venue.page ? " PARTNER" : "") + '</span></b>' +
       (line ? "<span>" + esc(line) + "</span>" : "") + '</span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
   }
   function footer(v, addr) {
@@ -661,20 +663,8 @@
   document.getElementById("bar-btn").addEventListener("click", function (e) {
     e.preventDefault(); var r = document.getElementById("rewards"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  // the sticky button steps aside once the rewards box is on screen (it would cover the form)
-  // ... and at the footer too (puck-round-01: it sat over the dark footer). It slides and fades (puck.css), never pops.
-  if ("IntersectionObserver" in window) {
-    var seen = new Map();
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
-      var on = false; seen.forEach(function (v) { if (v) on = true; }); BAR.classList.toggle("away", on);
-    });
-    new MutationObserver(function () {
-      io.disconnect(); seen.clear(); BAR.classList.remove("away");
-      ["rewards"].map(function (id) { return document.getElementById(id); }).concat([APP.querySelector(".pk-foot")])
-        .forEach(function (el) { if (el) io.observe(el); });
-    }).observe(APP, { childList: true });
-  }
+  // The bar stays pinned the whole time (owner, 30 Nov 2026: "the card i dont want it to drop whe u scroll down please");
+  // the footer's bottom padding (puck.css) keeps the last lines clear of it.
   // a different puck code in the address (same page, only the #… changes) loads that place
   window.addEventListener("hashchange", function () { location.reload(); });
   load();

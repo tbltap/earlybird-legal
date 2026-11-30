@@ -1,6 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n33";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n33";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n34";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n34";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n34";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -187,6 +188,7 @@ export async function viewSignIn(q) {
   const done = async () => {
     rpc("link_device", { p_device: deviceId }).catch(() => {}); // moves anything made on this browser to the account
     if (location.search) history.replaceState(null, "", location.pathname);
+    if (passkeysOn() && !next.startsWith("#/book?")) { const shown = await accountSafe({ owner: ownerSetup, then: () => navigate(next.startsWith("#") ? next : "#/") }).catch(() => false); if (shown) return; }
     navigate(next.startsWith("#") ? next : "#/");
   };
   if (Auth.session() && (await Auth.token())) return done();
@@ -201,16 +203,22 @@ export async function viewSignIn(q) {
   const legalSms = `<p class="fine" style="margin:12px 0 0">Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
   const frame = (inner) => { if (ownerSetup) return showPage(inner); ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
   const msgHtml = (m, k) => (m ? `<div class="notice ${(k || "err") === "err" ? "gold" : ""} ac-msg" role="alert">${esc(m)}</div>` : "");
+  // "Sign in with Face ID" (account-safe-01): only where this device can do it and the switch is on
+  const pkOk = await canUsePasskeys(), pkWord = passkeyWord();
+  const pkHtml = () => (pkOk ? `<div class="ac-pk"><button class="btn line lg" id="pk-go" type="button">Sign in with ${esc(pkWord)}</button><p class="fine" style="margin:8px 0 0;text-align:center">or</p></div>` : "");
+  const bindPk = (redraw) => { const b = document.getElementById("pk-go"); if (!b) return;
+    b.onclick = async () => { b.disabled = true; b.textContent = "One moment…"; try { await passkeySignIn(); await done(); } catch (e) { redraw(e.message || "That didn't work. Try again."); } }; };
 
   function drawPhone(msg = "", kind = "err") {
     st.method = "phone"; st.step = 0;
-    frame(`${head()}${msgHtml(msg, kind)}
+    frame(`${head()}${msgHtml(msg, kind)}${pkHtml()}
       <div class="panel ac-form"><form id="pf" novalidate>
         <label class="field"><span>Phone number</span><input id="p-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="(310) 555-0101 or +1" value="${esc(st.phone)}"></label>
         <button class="btn lg" id="p-go" type="submit">${ownerSetup ? "Text me a code" : "Next"}</button>
         ${legalSms}</form></div>
       <p class="ac-note"><button class="linklike" type="button" id="use-email">Use email and password instead</button></p>`);
     document.getElementById("use-email").onclick = () => { st.method = "email"; drawEmail(); };
+    bindPk((m) => drawPhone(m));
     document.getElementById("pf").onsubmit = async (e) => {
       e.preventDefault();
       st.phone = val("p-num");
@@ -244,7 +252,7 @@ export async function viewSignIn(q) {
   }
   function drawEmail(msg = "", kind = "err") {
     st.method = "email";
-    frame(`${head()}${msgHtml(msg, kind)}
+    frame(`${head()}${msgHtml(msg, kind)}${st.mode === "in" ? pkHtml() : ""}
       <div class="panel ac-form"><form id="af" novalidate>
         ${st.mode === "up" ? `<label class="field"><span>First name</span><input id="a-first" type="text" autocomplete="given-name" value="${esc(st.first)}" required></label><label class="field"><span>Last name</span><input id="a-last" type="text" autocomplete="family-name" value="${esc(st.last)}" required></label>` : ""}
         <label class="field"><span>Email</span><input id="a-email" type="email" autocomplete="email" inputmode="email" value="${esc(st.email)}" required></label>
@@ -254,6 +262,7 @@ export async function viewSignIn(q) {
       </form></div>
       <p class="ac-note">${st.mode === "in" ? `New to Early Bird? <button class="linklike" type="button" id="a-swap">Create an account</button>` : `Already have an account? <button class="linklike" type="button" id="a-swap">Sign in</button>`}<br><button class="linklike" type="button" id="use-phone" style="margin-top:10px">Use my phone number instead</button></p>`);
     document.getElementById("use-phone").onclick = () => drawPhone();
+    bindPk((m) => drawEmail(m));
     document.getElementById("a-swap").onclick = () => { st.mode = st.mode === "in" ? "up" : "in"; drawEmail(); };
     const forgot = document.getElementById("a-forgot");
     if (forgot) forgot.onclick = async () => {
@@ -281,10 +290,55 @@ export async function viewSignIn(q) {
   else drawPhone(q.reset ? "Your password was changed. Sign in with it." : "", "ok");
 }
 
+/* ───────────────────────────── keep your account safe (account-safe-01) ───────────────────────────── */
+// Once after sign-in (the app's AccountSafe.swift, same words): add an email (a 6-digit code confirms it) and "Use Face ID
+// next time". Shown when the account has no email, or this device can make a passkey and hasn't. "Not now" is kept on this
+// browser; a restaurant owner without an email can't skip it (sign-in help and bills go there). Returns true if it showed.
+async function accountSafe({ owner, then }) {
+  const u = await Auth.user().catch(() => null); if (!u || !u.id) return false;
+  const NOT_NOW = `eb.safe.notnow.${u.id}`; let notNow = false; try { notNow = localStorage.getItem(NOT_NOW) === "1"; } catch { /* private mode */ }
+  const pkOk = await canUsePasskeys(), word = passkeyWord();
+  const st = { email: u.email || "", emailDone: !!u.email, pkDone: !pkOk || passkeyHere(u.id), step: "list", newEmail: "", msg: "", kind: "err", busy: false };
+  const required = owner && !st.emailDone;
+  if (st.emailDone && st.pkDone) return false;
+  if (notNow && !required) return false;
+  setTitle("Keep your account safe");
+  const draw = () => {
+    const m = st.msg ? `<div class="notice ${st.kind === "err" ? "gold" : ""} ac-msg" role="alert">${esc(st.msg)}</div>` : "";
+    const emailRow = st.emailDone ? `<div class="safe-row done">✓ <b>${esc(st.email)}</b></div>`
+      : st.step === "email" ? `<form id="sf-e" class="safe-row" novalidate><label class="field"><span>Your email</span><input id="sf-email" type="email" autocomplete="email" inputmode="email" value="${esc(st.newEmail)}"></label><button class="btn lg" type="submit">Send me a code</button></form>`
+      : st.step === "code" ? `<form id="sf-c" class="safe-row" novalidate><p>We sent a 6-digit code to <b>${esc(st.newEmail)}</b>.</p><label class="field"><span>The 6-digit code</span><input id="sf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><button class="btn lg" type="submit">Confirm my email</button></form>`
+      : `<button class="safe-row btn line" type="button" id="sf-add-email"><b>Add an email</b><span class="small muted">${required ? "Needed for your restaurant: sign-in help and bills go here" : "A second way in. We send a 6-digit code to confirm it."}</span></button>`;
+    const pkRow = !pkOk ? "" : st.pkDone ? `<div class="safe-row done">✓ <b>${esc(word === "a passkey" ? "Passkey" : word)} sign-in is on</b></div>`
+      : `<button class="safe-row btn line" type="button" id="sf-add-pk"${st.busy ? " disabled" : ""}><b>${st.busy ? "Adding…" : `Use ${esc(word)} next time`}</b><span class="small muted">Sign in with a look next time, without waiting for a text.</span></button>`;
+    showRaw(`<div class="ac-page ac-one"><div class="ac-main"><h1>Keep your account safe</h1>
+      <p class="muted ac-lead">Two quick things so you can always get back in, even on a new phone or when a text doesn't come.</p>${m}
+      <div class="panel ac-form safe">${emailRow}${pkRow}</div>
+      <div class="btnrow ac-gap"><button class="btn lg" id="sf-done" type="button"${required && !st.emailDone ? " disabled" : ""}>Done</button>${required && !st.emailDone ? "" : '<button class="btn line" id="sf-later" type="button">Not now</button>'}</div></div></div>`);
+    const say = (msg, kind = "err") => { st.msg = msg; st.kind = kind; draw(); };
+    const ae = document.getElementById("sf-add-email"); if (ae) ae.onclick = () => { st.step = "email"; st.msg = ""; draw(); document.getElementById("sf-email")?.focus(); };
+    const fe = document.getElementById("sf-e"); if (fe) fe.onsubmit = async (e) => { e.preventDefault(); st.newEmail = val("sf-email").toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(st.newEmail)) return say("Check your email address and try again.");
+      try { await Auth.call("user", { email: st.newEmail }, { method: "PUT", token: await Auth.token() }); st.step = "code"; say("", "ok"); document.getElementById("sf-code")?.focus(); }
+      catch (err) { say(/already|exists|in use/i.test(err.message || "") ? "That email is already on another account. Use another, or sign in with it." : err.message || "That didn't work. Try again."); } };
+    const fc = document.getElementById("sf-c"); if (fc) fc.onsubmit = async (e) => { e.preventDefault(); const code = val("sf-code").replace(/\s+/g, "");
+      if (!/^\d{6}$/.test(code)) return say("Type the 6-digit code.");
+      try { const j = await Auth.call("verify", { type: "email_change", email: st.newEmail, token: code }); if (j.access_token) Auth.save(j); st.emailDone = true; st.email = st.newEmail; st.step = "list"; say("Your email is added.", "ok"); }
+      catch { say("That code didn't work. It may be mistyped or too old."); } };
+    const ap = document.getElementById("sf-add-pk"); if (ap) ap.onclick = async () => { st.busy = true; st.msg = ""; draw();
+      try { await addPasskey(); markPasskeyHere(u.id); st.pkDone = true; st.busy = false; say(`${word === "a passkey" ? "Passkey" : word} sign-in is on.`, "ok"); }
+      catch (err) { st.busy = false; say(err.message || "That didn't work. Try again."); } };
+    const dn = document.getElementById("sf-done"); if (dn) dn.onclick = () => then();
+    const lt = document.getElementById("sf-later"); if (lt) lt.onclick = () => { try { localStorage.setItem(NOT_NOW, "1"); } catch { /* private mode */ } then(); };
+  };
+  ensureCss(); draw();
+  return true;
+}
+
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n33"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n34"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

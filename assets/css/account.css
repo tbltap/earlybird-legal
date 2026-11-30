@@ -119,3 +119,10 @@
   .ac-links,.ac-cards{grid-template-columns:minmax(0,1fr)}
   .ac-form .btn.lg,.ac-form form>.btn{display:flex;width:100%}
 }
+
+/* Passkeys / Keep your account safe (account-safe-01) */
+.ac-pk{margin:0 0 14px}.ac-pk .btn{width:100%}
+.panel.safe{display:grid;gap:12px}
+.safe-row{display:grid;gap:4px;text-align:left;width:100%;white-space:normal;padding:14px 16px}
+.safe-row.done{display:block;padding:12px 4px;color:var(--ink)}
+form.safe-row{padding:0}

@@ -12,4 +12,6 @@ window.EB_LINKS = { testflight: "https://xopcdblqmmrvyocqomqz.supabase.co/functi
 // no link to it; the price still shows before agreeing (terms step, listing card, /h sign-off).
 // messages: restaurant messages (0438, live 30 Nov 2026 01:28): /biz "Message your guests" + Guest chats, and the two Join
 // boxes on the table puck page ("Get messages" ticked, texts unticked). Off: none of it shows.
-window.EB_FEATURES = Object.assign({ emailChange: true, membership: false, billing: true, messages: true }, window.EB_FEATURES || {});
+// passkeys: "Sign in with Face ID" and the "Keep your account safe" step (account-safe-01). Off until checked on a real
+// device against live (local passkeys are off). Off: no button, no step; sign-in works as before.
+window.EB_FEATURES = Object.assign({ emailChange: true, membership: false, billing: true, messages: true, passkeys: false }, window.EB_FEATURES || {});

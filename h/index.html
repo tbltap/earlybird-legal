@@ -10,10 +10,10 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261129n6">
-<link rel="stylesheet" href="/assets/css/onboard.css?v=20261129n6">
-<script src="/book/config.js?v=20261129n6"></script>
-<script src="/book/links.js?v=20261129n6"></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n9">
+<link rel="stylesheet" href="/assets/css/onboard.css?v=20261129n9">
+<script src="/book/config.js?v=20261129n9"></script>
+<script src="/book/links.js?v=20261129n9"></script>
 </head>
 <body class="ob-h">
 <!-- W6 (29 Nov 2026): new look from the approved mock-ups sign-off.html / sign-off-wrong.html / sign-off-done.html.
@@ -122,6 +122,12 @@
 
   function session() { try { var s = JSON.parse(localStorage.getItem(SKEY) || "null"); return s && s.url === CFG.url ? s : null; } catch (e) { return null; } }
   function saveSession(s) { try { s ? localStorage.setItem(SKEY, JSON.stringify(Object.assign({}, s, { url: CFG.url }))) : localStorage.removeItem(SKEY); } catch (e) {} }
+  // 0411 ("2 per surface so 2 web 2 app"): tell the server this text code is asked for on the web. Fail safe: a missing
+  // function, any error or a slow answer (4 s) changes nothing and the code is sent exactly as before.
+  function smsRequest(phone) {
+    var call = fetch(CFG.url + "/rest/v1/rpc/sms_request", { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Profile": "api", "Accept-Profile": "api" }, body: JSON.stringify({ p_phone: phone, p_surface: "web" }) }).catch(function () {});
+    return Promise.race([call, new Promise(function (r) { setTimeout(r, 4000); })]).then(function () {}, function () {});
+  }
   function auth(path, body) {
     return fetch(CFG.url + "/auth/v1/" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error_code || j.msg || "auth_failed"); e.msg = String(j.msg || j.message || ""); throw e; } return j; }); });
@@ -214,7 +220,7 @@
     if (phone.charAt(0) !== "+") phone = "+1" + phone.replace(/^1/, "");
     if (phone.length < 10) { err("Enter your mobile number."); return; }
     err(""); $("sendCode").disabled = true;
-    auth("otp", { phone: phone, create_user: true, channel: "sms" })
+    smsRequest(phone).then(function () { return auth("otp", { phone: phone, create_user: true, channel: "sms" }); })
       .then(function () { $("phoneStep").hidden = true; $("codeStep").hidden = false; $("code").focus(); $("phone").dataset.e164 = phone; })
       .catch(function (e) { err(/payload sent to hook/i.test((e && e.msg) || "") ? "You've used today's text codes for this number. Try again tomorrow, or use email and password instead." : "We couldn't text that number. Check it and try again."); })
       .then(function () { $("sendCode").disabled = false; });

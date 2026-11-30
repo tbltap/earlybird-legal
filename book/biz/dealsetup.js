@@ -52,7 +52,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261129n6";
+const CSS_HREF = "/assets/css/listing.css?v=20261129n9";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;

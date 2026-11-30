@@ -201,11 +201,21 @@
   .place .v-media{order:-1}
   .place .v-top{display:flex;flex-direction:column}
 }
+.bookbar .bar-short{display:none}
+/* Phones (eb-ui-08): one row, "50% off · 5:00PM" + one yellow Book, pinned above the browser's own toolbar (safe area).
+   Before, the bar wrapped to two rows and its Book sat below the screen edge. */
 @media (max-width:767px){
-  .bookbar .wrap{flex-wrap:wrap}
-  .bookbar .what{flex:1 1 100%}
-  .bookbar .what b{white-space:normal;font-size:15px}
-  .bookbar .btn:last-child{flex:1 1 0;margin-left:0}
+  /* Phones: the bar is always pinned above the browser's toolbar and is the page's one Book; the offer block keeps its deal
+     line and "View times" but not its own Book (option B, web-l17-l9-04: a swap between two Books can't be frame-exact
+     under Safari's own scrolling). */
+  .bookbar{position:fixed;left:0;right:0;bottom:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+  .v-offer a.btn{display:none}
+  .bookbar .wrap{flex-wrap:nowrap;gap:10px;padding-top:10px;padding-bottom:10px}
+  .bookbar .what{flex:1 1 auto;border:0;padding:0;background:none}
+  .bookbar .what .deal,.bookbar .what div,.bookbar .viewall{display:none}
+  .bookbar .bar-short{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bookbar .btn:last-child{flex:none;margin-left:auto;padding-left:28px;padding-right:28px}
+  .place{padding-bottom:84px}
 }
 @media (max-width:639px){
   .v-offer .btn{width:100%;margin-left:0}

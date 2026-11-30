@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n41";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n41";
-import { loadLeaflet } from "./find.js?v=20261130n41";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n41";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261130n42";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261130n42";
+import { loadLeaflet } from "./find.js?v=20261130n42";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261130n42";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -62,7 +62,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n41";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261130n42";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -297,9 +297,13 @@ export async function viewVenue(slug, q) {
     const bar = $("#pl-bar"), s = selSlot(), d = (F.days || [])[F.di];
     if (!bar) return; if (F.loading || !s) { bar.hidden = true; return; }
     bar.hidden = false;
-    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${s.discount}% off food</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${s.discount}% off food · ${left(s.left)}</b><span>${esc(v.name)} · drinks full price</span></div></div><button type="button" class="btn line viewall" data-to="pl-forecast">View all</button><a class="btn" href="${href(d.date, s)}">Book</a></div>`;
+    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${s.discount}% off food</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${s.discount}% off food · ${left(s.left)}</b><span>${esc(v.name)} · drinks full price</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast">View all</button><a class="btn" href="${href(d.date, s)}">Book</a></div>`;
     bar.querySelector("[data-to]").onclick = () => scrollTo("pl-forecast");
   }
+
+
+
+
   function drawFc() {
     const el = $("#pl-fc"); if (!el) return;
     // No diners picker here (owner, 30 Nov 2026: "remove the diner number from the web and the app please in the best times to

@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261129n4";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261129n6";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -144,6 +144,7 @@ addEventListener("storage", (e) => {
 // Coming back to a tab: renew the session quietly so the next tap doesn't wait on it.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Auth.session()) Auth.token(); });
 export const redirectQuery = () => (CFG.env === "production" ? `?redirect_to=${encodeURIComponent(CFG.siteUrl + "/reset-password.html")}` : "");
+export const TEXT_CAP = "You've used today's text codes for this number. Try again tomorrow, or use email and password instead.";
 export function authMessage(j, status) {
   const code = j.error_code || j.error || "";
   const m = String(j.msg || j.error_description || j.message || "").toLowerCase();
@@ -152,6 +153,9 @@ export function authMessage(j, status) {
   if (code === "weak_password") return "Choose a longer password (8+ characters).";
   if (code === "same_password") return "Choose a different password.";
   if (code === "otp_expired" || m.includes("expired or is invalid")) return "That code is wrong or has expired.";
+  // Our own cap of 2 text codes per number per 24 h: the SMS hook answers 400, which Supabase Auth reports as
+  // "Invalid payload sent to hook" (eb-go-live, 29 Nov 2026).
+  if (m.includes("payload sent to hook")) return TEXT_CAP;
   if (code === "phone_provider_disabled" || code === "sms_send_failed" || m.includes("unsupported phone")) return "Couldn't send a text right now. Use email instead.";
   if (code === "phone_exists") return "That number already belongs to another Early Bird account.";
   if (code === "validation_failed" && m.includes("phone")) return "Check your phone number and try again.";

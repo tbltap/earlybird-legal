@@ -1,6 +1,6 @@
 // Account: sign-in screen, account, AI bookings, Eat Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261129n4";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261129n4";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261129n6";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261129n6";
 
 export async function viewMembership(q = {}) {
   setTitle("Eat Club");
@@ -283,7 +283,7 @@ export async function viewSignIn(q) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261129n4"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261129n6"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

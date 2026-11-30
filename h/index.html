@@ -10,10 +10,10 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
-<link rel="stylesheet" href="/assets/css/onboard.css?v=20261129n4">
-<script src="/book/config.js?v=20261129n4"></script>
-<script src="/book/links.js?v=20261129n4"></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n6">
+<link rel="stylesheet" href="/assets/css/onboard.css?v=20261129n6">
+<script src="/book/config.js?v=20261129n6"></script>
+<script src="/book/links.js?v=20261129n6"></script>
 </head>
 <body class="ob-h">
 <!-- W6 (29 Nov 2026): new look from the approved mock-ups sign-off.html / sign-off-wrong.html / sign-off-done.html.
@@ -124,7 +124,7 @@
   function saveSession(s) { try { s ? localStorage.setItem(SKEY, JSON.stringify(Object.assign({}, s, { url: CFG.url }))) : localStorage.removeItem(SKEY); } catch (e) {} }
   function auth(path, body) {
     return fetch(CFG.url + "/auth/v1/" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error_code || j.msg || "auth_failed"); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error_code || j.msg || "auth_failed"); e.msg = String(j.msg || j.message || ""); throw e; } return j; }); });
   }
   function token() {
     var s = session();
@@ -216,7 +216,7 @@
     err(""); $("sendCode").disabled = true;
     auth("otp", { phone: phone, create_user: true, channel: "sms" })
       .then(function () { $("phoneStep").hidden = true; $("codeStep").hidden = false; $("code").focus(); $("phone").dataset.e164 = phone; })
-      .catch(function () { err("We couldn't text that number. Check it and try again."); })
+      .catch(function (e) { err(/payload sent to hook/i.test((e && e.msg) || "") ? "You've used today's text codes for this number. Try again tomorrow, or use email and password instead." : "We couldn't text that number. Check it and try again."); })
       .then(function () { $("sendCode").disabled = false; });
   });
   $("checkCode").addEventListener("click", function () {

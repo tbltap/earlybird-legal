@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save up to 50% on food"><meta property="og:description" content="Book an early table and save up to 50% off the food. Drinks are full price.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130n30">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261130n30">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261130n31">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261130n31">
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -56,15 +56,17 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 
 <section id="how" class="phone-sec"><div class="wrap">
   <h2 class="indent">Book a table, check in, and the saving comes off your food</h2>
-  <div class="how2">
-    <div class="phone-panel"><div class="phone"><div class="ph has-img shot" data-label="The booking step on the website"><img src="/assets/img/app/web-booking-step.jpg" alt="The Early Bird booking step on a phone: your table is held, party size and the booking fee" loading="lazy"></div></div></div>
-    <ol class="nsteps">
+</div>
+  <!-- Owner, 30 Nov 2026: "those how it works images need to stretch to be horizontally full bleed": edge to edge, no panel. -->
+  <figure class="hiw-bleed"><picture><source media="(min-width:1024px)" srcset="/assets/img/generated/howitworks-phone-app-wide.jpg" width="2400" height="1000"><img src="/assets/img/generated/howitworks-phone-app-daylight.jpg" width="1200" height="1320" loading="lazy" alt="A hand holding a phone at a restaurant table, showing the Early Bird booking step: 50% off the food at Juniper Kitchen, a $6.00 booking fee and Confirm booking"></picture></figure>
+  <div class="wrap">
+    <ol class="nsteps nsteps-row">
       <li class="on"><span class="n">01</span><p>Find a place with an early table. Each time shows its deal, like 50% off the food at 5:30.</p></li>
       <li><span class="n">02</span><p>Pick 1 to 8 people and pay a small booking fee to hold the table. It is held for <span data-hold>7</span> minutes while you pay.</p></li>
       <li><span class="n">03</span><p>Arrive within 15 minutes of your time. Scan the puck on your table or tap Check in. The deal comes off the food on your bill. Drinks are full price.</p></li>
     </ol>
   </div>
-</div></section>
+</section>
 
 <section class="tick-sec"><div class="wrap">
   <div class="ticks3">
@@ -124,11 +126,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261130n30"></script>
-<script src="/book/links.js?v=20261130n30"></script>
-<script type="module" src="/assets/js/shell.js?v=20261130n30" data-active=""></script>
+<script src="/book/config.js?v=20261130n31"></script>
+<script src="/book/links.js?v=20261130n31"></script>
+<script type="module" src="/assets/js/shell.js?v=20261130n31" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261130n30";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261130n31";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

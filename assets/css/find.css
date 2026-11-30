@@ -86,6 +86,16 @@
 .how2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(32px,6vw,120px);align-items:center;margin-top:clamp(32px,4vw,64px)}
 .phone-panel{background:var(--pale);border-radius:28px;padding:clamp(28px,4vw,64px) 0 0;display:flex;justify-content:center;overflow:hidden;aspect-ratio:1/1.1}
 .phone-panel .phone{margin:0;width:min(330px,56%);aspect-ratio:9/19;border-bottom:0;border-radius:44px 44px 0 0;align-self:flex-end;height:100%}
+/* How it works photo, full bleed (owner, 30 Nov 2026): edge to edge at every width, no side margins or rounded panel. The
+   photo is cropped (cover) around the phone's booking card; on wide screens its height is capped so it doesn't get huge. */
+.hiw-bleed{margin:clamp(32px,4vw,64px) 0 0;width:100%;height:min(110vw,88vh,880px);overflow:hidden;background:var(--pale)}
+.hiw-bleed picture{display:block;height:100%}
+.hiw-bleed img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+/* Computers: the wide version (2400x1000, same hand, phone and screen, the table extended; eb-banners). The band keeps the
+   photo's shape and is capped at 1200 px / 85% of the screen height; at the cap the whole phone still shows. */
+@media (min-width:1024px){.hiw-bleed{height:min(calc(100vw / 2.4),max(85vh,640px),1200px)}.hiw-bleed img{object-position:50% 50%}}
+.nsteps-row{margin-top:clamp(28px,3vw,48px)}
+@media (min-width:1024px){.nsteps-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,56px)}.nsteps-row li{padding:0;border-bottom:0}.nsteps-row li:first-child{padding-top:0}}
 .nsteps{list-style:none;margin:0;padding:0;display:grid}
 .nsteps li{display:grid;grid-template-columns:clamp(40px,4vw,64px) 1fr;gap:12px;padding:clamp(22px,2.4vw,34px) 0;border-bottom:1px solid var(--line);color:var(--muted)}
 .nsteps li:first-child{padding-top:0}

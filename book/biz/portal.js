@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n30";
-import { showRaw } from "../app.js?v=20261130n30";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n30";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n31";
+import { showRaw } from "../app.js?v=20261130n31";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n31";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n30"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n31"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -86,7 +86,7 @@ export function portalShell(venue, active, title, body, opts = {}) {
     ? `<details class="pt-venue"><summary>${vcard}${pic("down")}</summary><div class="pt-vlist"><span class="small muted">Switch restaurant</span>${others.map((o) => `<a href="#/biz/v/${esc(o.id)}?tab=${esc(active === "setup" ? "bookings" : active)}">${esc(o.name)}</a>`).join("")}<a href="#/biz">All your restaurants</a></div></details>`
     : `<div class="pt-venue">${vcard}</div>`;
   return `<div class="pt-mtop"><a class="logo" href="#/biz">${LOGO}</a><button class="pt-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="pt-side"><span></span></button></div>
-<div class="pt-app">
+<div class="pt-app" data-vid="${esc(venue.id || "")}">
   <aside class="pt-side" id="pt-side">
     <a class="logo pt-logo" href="#/biz">${LOGO}</a>
     ${switcher}
@@ -101,15 +101,36 @@ export function portalShell(venue, active, title, body, opts = {}) {
   </main>
 </div>`;
 }
+// Owner, 30 Nov 2026 ("it full reloads and feels super un smooth"): moving between screens of the same restaurant swaps
+// only the main area in place. The sidebar, its photo and its scroll stay; the menu and restaurant card change only when
+// their markup differs. A different restaurant (or no portal on screen) draws the whole frame.
+const portalOnScreen = (vid) => { const cur = document.querySelector("#app > .pt-app"); return cur && cur.dataset.vid === String(vid || "") ? cur : null; };
 export function showPortal(venue, active, title, body, opts) {
   ensureCss();
-  showRaw(portalShell(venue, active, title, body, opts));
+  const html = portalShell(venue, active, title, body, opts), cur = portalOnScreen(venue.id);
+  if (cur) {
+    const t = document.createElement("div"); t.innerHTML = html;
+    const next = t.querySelector(".pt-app");
+    for (const sel of [".pt-side .pt-venue", ".pt-side nav"]) { const a = cur.querySelector(sel), b = next.querySelector(sel); if (a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b); }
+    cur.querySelector(".pt-main").replaceWith(next.querySelector(".pt-main"));
+  } else showRaw(html);
   const side = document.getElementById("pt-side"), burger = document.querySelector(".pt-burger"), scrim = document.querySelector(".pt-scrim");
   const set = (open) => { side.classList.toggle("open", open); scrim.hidden = !open; burger.setAttribute("aria-expanded", String(open)); };
   burger.onclick = () => set(!side.classList.contains("open"));
   scrim.onclick = () => set(false);
-  side.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => set(false)));
+  side.onclick = (e) => { if (e.target.closest("nav a, .pt-vlist a")) set(false); };
 }
+// Called by the router (app.js) the moment a portal link is followed: the tapped item is marked and the main area shows
+// the loading skeleton under that item's name, so the tap answers at once while the calls run. False = not handled here.
+window.EB_PORTAL_PENDING = (path) => {
+  const m = /^\/biz\/v\/([^/?]+)$/.exec(path), cur = m && portalOnScreen(m[1]);
+  if (!cur) return false;
+  let label = "";
+  cur.querySelectorAll(".pt-side nav a").forEach((a) => { const on = a.getAttribute("href") === location.hash; a.classList.toggle("on", on); if (on) { a.setAttribute("aria-current", "page"); label = a.textContent.trim(); } else a.removeAttribute("aria-current"); });
+  const main = cur.querySelector(".pt-main"), h = main.querySelector(".pt-title h1");
+  main.innerHTML = `<div class="pt-title"><h1>${esc(label || h?.textContent || "")}</h1></div>${skeleton()}`;
+  return true;
+};
 
 /* ───────────────────────────── parts: tiles, chart card, dark list, loading ───────────────────────────── */
 // items: [label, icon, value (html), change (html), note (html), direction "up" | "down" | "upbad" | "downgood" | ""] (arrow, then green or red)
@@ -496,4 +517,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n30")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n31")).default(vid, q); }

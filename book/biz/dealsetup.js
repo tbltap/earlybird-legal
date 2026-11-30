@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n30";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n31";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -53,7 +53,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261130n30";
+const CSS_HREF = "/assets/css/listing.css?v=20261130n31";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;

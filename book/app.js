@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n30";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n30";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n30";
-import { viewVenue } from "./views/place.js?v=20261130n30";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n30";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n30";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n30";
+import { renderShell } from "./shell.js?v=20261130n31";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n31";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n31";
+import { viewVenue } from "./views/place.js?v=20261130n31";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n31";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n31";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n31";
 
 export const APP = document.getElementById("app");
 
@@ -227,16 +227,31 @@ export function claimInvite(quiet = false) {
     .finally(() => { claiming = null; });
   return claiming;
 }
+const LOADING = '<div class="col"><p class="loading">Loading…</p></div>';
+let holdTimer = null, holdObs = null;
+function holdScreen(wait) {
+  clearTimeout(holdTimer); holdObs?.disconnect(); holdObs = null;
+  if (!wait) return;
+  const shown = APP.firstElementChild && !APP.querySelector(":scope > .col > .loading:only-child");
+  if (!shown) { window.scrollTo(0, 0); APP.innerHTML = LOADING; return; }
+  const done = (fill) => { clearTimeout(holdTimer); holdObs?.disconnect(); holdObs = null; APP.removeAttribute("aria-busy"); if (fill) APP.innerHTML = LOADING; window.scrollTo(0, 0); };
+  APP.setAttribute("aria-busy", "true");
+  holdObs = new MutationObserver(() => done(false));
+  holdObs.observe(APP, { childList: true });
+  holdTimer = setTimeout(() => done(true), 400);
+}
 export async function route() {
   if (view.cleanup) { try { await view.cleanup(); } catch { /* ignore */ } view = { cleanup: null }; }
   const { path, q } = parseHash();
   document.body.classList.toggle("owner-flow", isOwnerFlow());
   // Local-only flow previews let us review later onboarding screens without texting a real phone.
   document.body.classList.toggle("flow-preview", CFG.env !== "production" && !!q.preview);
-  window.scrollTo(0, 0);
   drawTabs(path);
   drawChrome(path);
-  APP.innerHTML = '<div class="col"><p class="loading">Loading…</p></div>';
+  // No blank screen between screens (owner, 30 Nov 2026: "it full reloads and feels super un smooth"): a portal screen
+  // of the same restaurant shows its skeleton in place (portal.js); anything else keeps the current screen until the
+  // new one draws, and shows "Loading…" only if that takes longer than 0.4 s.
+  if (window.EB_PORTAL_PENDING?.(path, q)) { window.scrollTo(0, 0); holdScreen(false); } else holdScreen(true);
   try {
     // Visitors can browse, open restaurant pages and fill in the booking form without an account (owner, 22 Nov 2026:
     // sign-in at the highest intent). The booking form asks for sign-in on its last button; "My bookings" and Profile

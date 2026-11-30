@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261130n30";
-import { showRaw } from "../app.js?v=20261130n30";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261130n31";
+import { showRaw } from "../app.js?v=20261130n31";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261130n30"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261130n31"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -353,7 +353,9 @@ export async function termsGate(venueId, { force = false } = {}) {
   return new Promise((resolve) => {
     const bg = document.createElement("div"); bg.className = "sheet-bg open ob-tsheet";
     bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ts-h"><div class="head"><h3 id="ts-h">Restaurant Terms</h3><button class="x" type="button" aria-label="Close">✕</button></div>${termsHtml(c)}</div>`;
-    const done = (v) => { bg.remove(); resolve(v); };
+    const done = (v) => { removeEventListener("hashchange", away); bg.remove(); resolve(v); };
+    const away = () => done(false);   // leaving the screen (Back, a menu link) closes the box like ✕, so it never sits over the next screen
+    addEventListener("hashchange", away);
     bg.querySelector(".x").onclick = () => done(false);
     bg.onclick = (e) => { if (e.target === bg) done(false); };
     document.body.appendChild(bg);

@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { ERRS, errText, note, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261130n30";
+import { ERRS, errText, note, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261130n31";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms } from "./onboarding.js?v=20261130n30";
-import * as Portal from "./portal.js?v=20261130n30";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms } from "./onboarding.js?v=20261130n31";
+import * as Portal from "./portal.js?v=20261130n31";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261130n30"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261130n31"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -33,6 +33,9 @@ function frame(venue, active, title, body, opts = {}) {
   return `${back("#/biz", "Your restaurants")}<div class="lp"><div class="lp-title"><h1>${esc(title)}</h1><span class="lp-sub">${esc(venue.name || "")}</span></div>
     <nav class="lp-nav" aria-label="Your restaurant">${[["bookings", "Bookings"], ["guests", "Guests"], ["offers", "Offers"], ...(window.EB_FEATURES?.billing ? [["billing", "Billing"]] : [])].map(([k, l]) => `<a href="${hv(venue.id, k)}">${l}</a>`).join("")}${PORTAL_NAV.map(([k, l]) => `<a href="${hv(venue.id, k)}" class="${k === active ? "on" : ""}" ${k === active ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>${body}</div>`;
 }
+// Already inside this restaurant's portal: the router has put the skeleton in place, so the frame stays (owner, 30 Nov
+// 2026: no blank page between screens). Otherwise the plain loading page, as before.
+const loadingPage = (venueId, text) => { if (document.querySelector("#app > .pt-app")?.dataset.vid !== String(venueId)) page(`<div class="lp"><p class="loading">${esc(text)}</p></div>`); };
 const bar = (left, right) => `<div class="lp-fh">${left || "<span></span>"}<div class="btnrow" style="margin:0">${right || ""}</div></div>`;
 const fail = (venueId, e) => page(`${back("#/biz", "Your restaurants")}<div class="lp">${note(errText(e))}</div>`);
 const tile = (k, v, d) => `<div class="lp-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${d ? `<div class="d">${esc(d)}</div>` : ""}</div>`;
@@ -50,7 +53,7 @@ export async function viewSetup(venueId, q) {
   if (t === "schedule") return viewScheduleTab(venueId, q);
   if (t === "pause") return viewPauseTab(venueId, q);
   setTitle("Set up your listing");
-  page(`<div class="lp"><p class="loading">Loading your restaurant…</p></div>`);
+  loadingPage(venueId, "Loading your restaurant…");
   let ls, prof, claims;
   try { [ls, prof, claims] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId }), myClaims()]); }
   catch (e) { return page(`${back("#/biz", "Your restaurants")}<div class="lp">${note(errText(e))}</div>`); }
@@ -264,7 +267,7 @@ function wirePage(venueId, p, after) {
 /* ── the portal's Page screen ── */
 async function viewPageTab(venueId, q) {
   setTitle("Your page");
-  page(`<div class="lp"><p class="loading">Loading your page…</p></div>`);
+  loadingPage(venueId, "Loading your page…");
   let ls, prof, menu;
   try { [ls, prof] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId })]); menu = await rpc("venue_menu", { p_venue: venueId }).catch(() => null); }
   catch (e) { return fail(venueId, e); }
@@ -413,7 +416,7 @@ async function wireMenu(venueId, opts = {}) {
 /* ── the portal's Menu screen ── */
 async function viewMenuTab(venueId, q) {
   setTitle("Menu");
-  page(`<div class="lp"><p class="loading">Loading your menu…</p></div>`);
+  loadingPage(venueId, "Loading your menu…");
   let ls, prof;
   try { [ls, prof] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId })]); }
   catch (e) { return fail(venueId, e); }
@@ -471,7 +474,7 @@ const statusCell = (paused, live) => `<div class="st ${paused || !live ? "off" :
 
 async function viewDealsTab(venueId, q) {
   setTitle("Deals");
-  page(`<div class="lp"><p class="loading">Loading your deals…</p></div>`);
+  loadingPage(venueId, "Loading your deals…");
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
   const { ls, prof, vd, cm, S, live } = d, meals = S.setup.meals, paused = vd?.status === "paused";
@@ -502,7 +505,7 @@ async function viewDealsTab(venueId, q) {
 /* Add a deal: every week (the setup page's editor, quick_deal) or one day only (deal_one_day). */
 async function viewDealTab(venueId, q) {
   setTitle("Add a deal");
-  page(`<div class="lp"><p class="loading">Loading…</p></div>`);
+  loadingPage(venueId, "Loading…");
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
   const { ls, prof, vd, S, live } = d, one = q.view === "one";
@@ -548,7 +551,7 @@ async function viewDealTab(venueId, q) {
 /* Schedule: each day's deal times with their tables (deal_day), for this week or next. */
 async function viewScheduleTab(venueId, q) {
   setTitle("Schedule");
-  page(`<div class="lp"><p class="loading">Loading your schedule…</p></div>`);
+  loadingPage(venueId, "Loading your schedule…");
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
   const { ls, prof, cm, live } = d, next = q.week === "next", from = next ? 7 : 0;
@@ -583,7 +586,7 @@ async function viewScheduleTab(venueId, q) {
 /* Pause: the whole deal (set_deal_status) or one day (deal_day). Guests already booked keep their tables. */
 async function viewPauseTab(venueId, q) {
   setTitle("Pause");
-  page(`<div class="lp"><p class="loading">Loading…</p></div>`);
+  loadingPage(venueId, "Loading…");
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
   const { ls, prof, vd, live } = d, paused = vd?.status === "paused";

@@ -222,7 +222,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import("/book/shell.js?v=20261130n46").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import("/book/shell.js?v=20261130n47").then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
@@ -463,7 +463,9 @@
     if (cashOn()) {
       h += '<div class="pk-bal"><div class="muted small">Venuu cash</div><div class="amt">' + money(C.balance_cents || 0) + "</div>" +
         (C.held_cents ? '<div class="muted small">' + money(C.held_cents) + " more if the receipts being checked go through</div>" : "") + "</div>";
-      var consent = C.ai_consent ? "" : '<div class="tiny">' + esc(C.ai_consent_text || "") + "</div>";
+      // Owner, 30 Nov 2026: reading receipts with AI is how earning works; no yes, no Venuu cash.
+      var consent = C.ai_consent ? "" : '<p class="small"><b>To earn Venuu cash, we read your receipt with AI. If you say no, you can\u2019t earn until you turn this on.</b></p>' +
+        '<div class="tiny">' + esc(C.ai_consent_text || "") + "</div>";
       h += consent + '<label class="btn" id="snap-label" for="snap"' + (sending ? ' aria-disabled="true" style="opacity:.55"' : "") + ">" +
         (sending ? "Sending…" : C.ai_consent ? "Snap a receipt" : "Agree and snap a receipt") + "</label>" +
         '<input type="file" id="snap" accept="image/*" capture="environment" hidden' + (sending ? " disabled" : "") + ">" +

@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n46";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n46";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n46";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261130n47";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261130n47";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261130n47";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -20,9 +20,7 @@ export async function viewMembership(q = {}) {
       `<a class="btn" href="#/membership${query ? "?" + esc(query) : ""}" style="margin-top:12px">Try again</a>`);
   }
   if (!m.enabled) return statusPage("Venuu Club isn't available right now.");
-  const usd = (c) => new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD", currencyDisplay: "code",
-  }).format(c / 100);
+  const usd = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(c / 100);   // "$8.99"
   // a YYYY-MM-DD date (or the date part of a timestamp) is a calendar date: shown as given, not shifted by the local time zone
   const day = (t) => { const ymd = /^\d{4}-\d{2}-\d{2}/.exec(String(t || "")); return (ymd ? new Date(`${ymd[0]}T12:00:00Z`) : new Date(t)).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", ...(ymd ? { timeZone: "UTC" } : {}) }); };
   const cur = (m.mine || []).find((x) => x.current);
@@ -62,7 +60,7 @@ export async function viewMembership(q = {}) {
   if (!plans.length) return statusPage("Venuu Club web checkout is currently unavailable.", Auth.session() ? "" :
     `<a class="btn" href="${signIn("#/membership")}" style="margin-top:12px">Sign in to manage your plan</a>`);
   const selected = plans.some((p) => p.plan === q.plan) ? q.plan : plans[0].plan;
-  const line = (p) => p.period === "year" ? `${usd(p.web_per_month_cents)} a month, billed yearly at ${usd(p.web_cents)}` : `${usd(p.web_cents)} a month`;
+  const line = (p) => p.period === "year" ? `${usd(p.web_per_month_cents)} a month, billed yearly (${usd(p.web_cents)})` : `${usd(p.web_cents)} a month`;   // web prices from the server (eb-club, 30 Nov 2026)
   const terms = (p) => `Renews automatically at ${usd(p.web_cents)} every ${p.period} until you cancel. Cancel any time on this page.`;
   // exp-04 (0368): booking credit expires when membership starts and becomes Venuu cash. Same wording as the app, from the
   // server. A server without 0368 (no membership_credit) or a guest with no credit: no box, nothing else changes.
@@ -341,7 +339,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n46"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261130n47"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

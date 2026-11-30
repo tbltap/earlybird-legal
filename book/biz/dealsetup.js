@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n46";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n47";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -53,7 +53,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261130n46";
+const CSS_HREF = "/assets/css/listing.css?v=20261130n47";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -125,6 +125,8 @@ export default async function dealSetup(venueId, q, h) {
   }
   // ai-menu-read-01 = B (owner, 30 Nov 2026): a menu, menu page or cost file is read by AI only with the restaurant's
   // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
+  // If they don't allow it, they do it themselves (owner, 30 Nov: "if they say no they need to do it themselves"): a plain
+  // line and the way to type the menu / enter costs right there, no dead end.
   const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
   const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? "Tick “Allow” first, so we can read it with AI." : r.reason === "human_or_on_device_only" ? "Reading files and links isn't available right now. Type your menu here, or use the Early Bird app." : fallback;
   const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
@@ -220,9 +222,10 @@ export default async function dealSetup(venueId, q, h) {
       <div class="crd">${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${usd(d.price)}</span></div>`).join("")}${data.dishes.length > 6 ? `<p class="sub small">and ${data.dishes.length - 6} more</p>` : ""}</div>${foot("Use this menu", "Replace it with my latest menu")}`;
     return `<h1 class="q">Add your menu</h1><p class="sub">We need your current menu and prices so we can price the listing properly and suggest deal rules.</p>
       ${aiLine("your menu file or menu page")}
+      ${S.aiOk ? "" : `<p class="sub small ai-no">Without this, type your menu yourself below.</p>${big("type", "type", "Type it", "One dish per line, with its price")}`}
       <div class="${S.aiOk ? "" : "ai-off"}">${big("link", "link", "Import it from your website", "Your website's menu page, Toast, Square…").replace("<button ", S.aiOk ? "<button " : "<button disabled ")}
       <label class="big"><span class="ic">${IC.photo}</span><span><b>Upload a photo, screenshot or PDF</b><small>A paper menu, your DoorDash page as a screenshot, or a PDF</small></span><input type="file" id="ds-menu" accept="image/*,.pdf" hidden ${S.aiOk ? "" : "disabled"}></label></div>
-      ${big("type", "type", "Type it", "One dish per line, with its price")}<p class="sub small">Your listing cannot go live until a menu with prices is saved.</p>`;
+      ${S.aiOk ? big("type", "type", "Type it", "One dish per line, with its price") : ""}<p class="sub small">Your listing cannot go live until a menu with prices is saved.</p>`;
   }
   function typedMenu(text) {
     const out = []; let cur = { name: "Menu", items: [] };
@@ -241,7 +244,7 @@ export default async function dealSetup(venueId, q, h) {
     const pill = (k, l, dis) => `<button type="button" class="pill cm" data-k="${k}" aria-pressed="${mode === k}" ${dis ? "disabled" : ""}>${l}</button>`;
     let inner;
     if (mode === "per_dish") inner = `<div class="crd">${dealDishes().map((d) => `<div class="kv"><span>${esc(d.name)}<br><small>${usd(d.price)}${d.cost_source === "invoice_estimate" ? " · from your invoices" : ""}</small></span><span><label class="field"><input type="number" class="dc" data-id="${esc(d.id)}" min="5" max="80" value="${Math.round(d.cost_pct)}" aria-label="${esc(d.name)} food cost %"><i>%</i></label></span></div>`).join("")}</div>`;
-    else if (mode === "upload") inner = `${aiLine("your cost sheet or invoices")}<label class="big${S.aiOk ? "" : " ai-off"}"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden ${S.aiOk ? "" : "disabled"}></label>
+    else if (mode === "upload") inner = `${aiLine("your cost sheet or invoices")}${S.aiOk ? "" : `<p class="sub small ai-no">Without this, enter your costs yourself below.</p><button type="button" class="pill cm" data-k="${dealDishes().length ? "per_dish" : "overall"}">Enter costs myself</button>`}<div class="${S.aiOk ? "" : "ai-off"}"><label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden ${S.aiOk ? "" : "disabled"}></label></div>
       <p class="sub small">Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.</p>`;
     else inner = `<div class="crd"><b>Food cost</b><div class="stat"><span class="big-n" id="ds-pct">${pct}%</span><span>of the menu price</span></div>
       <input type="range" id="ds-fc" min="15" max="45" step="1" value="${pct}" aria-label="Food cost percent"><p class="sub small">Not sure? Leave it at 30%.</p></div>`;

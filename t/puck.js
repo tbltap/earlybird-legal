@@ -94,7 +94,9 @@
   var SHOW_EMAIL = false, SHOW_APP = false;
   // App download badges at the bottom (owner, 29 Nov 2026: "the download thing at the bottom o the menu"). They go to the
   // beta (owner): set each link here when it's known. A badge with an empty link isn't shown.
-  var APP_LINKS = window.EB_APP_LINKS || { testflight: "", android: "" };
+  // App Store: the same public beta link as "Get the Early Bird app" (beta-join → TestFlight join/YBDjS7rX, counts clicks).
+  // Google Play: empty until there's a test track the public can join (only an internal test exists, 29 Nov 2026).
+  var APP_LINKS = window.EB_APP_LINKS || { testflight: APP_LINK, android: "" };
   var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = true, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
   var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
@@ -171,7 +173,7 @@
     // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
     var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "Snap your receipt");
     document.getElementById("bar-btn").innerHTML = '<span class="minicard" aria-hidden="true"></span><span class="bt"><b>Venuu rewards</b><span>' +
-      esc(line) + '</span></span><span class="go">' + (P.signed_in && P.has_name && P.member ? "Snap" : "Join") + "</span>";
+      esc(line) + '</span></span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
   }
   // The official, unmodified App Store and Google Play badges (img/badges/, same files and sizes as website-next): Apple's
   // 40 px tall; Google's PNG carries its own clear space, so it's drawn 58 px with -9 px margins to match.
@@ -369,7 +371,14 @@
       }
       return h + howItWorks() + "</div>";
     }
-    if (!P.has_name || !P.member) {
+    // A restaurant that isn't on Early Bird (venue.page false): no restaurant to join and nothing shared with it; Venuu
+    // rewards is Early Bird's own, so a new guest only adds a name, then snaps receipts (coordinator, 29 Nov 2026).
+    if (!v.page && !P.has_name) {
+      h += '<input class="field" id="name" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(name) + '">' +
+        '<button class="btn" id="savename">Continue</button>' + err;
+      return h + howItWorks() + "</div>";
+    }
+    if (v.page && (!P.has_name || !P.member)) {
       // Joining this restaurant: the consent is shown here, at the moment of joining (a known guest skips the name).
       h += (P.has_name ? "" : '<input class="field" id="name" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(name) + '">') +
         tick + '<button class="btn" id="join">' + (P.has_name ? "Join " + esc(v.name) : "Continue") + "</button>" + err;
@@ -532,6 +541,14 @@
         Auth.save(j); step = "start";
         return reload();
       }).catch(function (e) { msg = e.message === "error" ? "Something went wrong. Please try again." : e.message; render(); });
+    };
+    if (q("savename")) q("savename").onclick = function () {
+      var nm = splitName(name);
+      if (!nm[0]) { msg = "Add your name."; render(); return; }
+      busy(this, true, "Saving…");
+      rpc("save_profile", { p_first: nm[0], p_last: nm[1] })
+        .then(function () { step = "start"; msg = ""; return reload(); })
+        .catch(function (e) { msg = e.message === "error" ? "That didn't save. Try again." : e.message; render(); });
     };
     if (q("join")) q("join").onclick = function () {
       if (!P.has_name && !String(name).trim()) { msg = "Add your name."; render(); return; }

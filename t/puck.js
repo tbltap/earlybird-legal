@@ -32,7 +32,15 @@
   /* ── sign-in: Supabase Auth, the same calls as the booking site ── */
   var Auth = {
     session: function () { try { var s = JSON.parse(store.get(SKEY) || "null"); return s && s.url === CFG.url ? s : null; } catch (e) { return null; } },
-    save: function (s) { var o = s ? Object.assign({}, s, { url: CFG.url }) : null; if (o && !o.expires_at && o.expires_in) o.expires_at = Math.floor(Date.now() / 1000) + o.expires_in; store.set(SKEY, o ? JSON.stringify(o) : null); },
+    save: function (s) {
+      var prev = this.session(), o = s ? Object.assign({}, s, { url: CFG.url }) : null;
+      if (o && !o.expires_at && o.expires_in) o.expires_at = Math.floor(Date.now() / 1000) + o.expires_in;
+      store.set(SKEY, o ? JSON.stringify(o) : null);
+      // 0421: a guest who just signed in on this phone gets this phone's earlier scans (and web bookings) in their account
+      if (o && o.access_token && o.user && (!prev || !prev.user || prev.user.id !== o.user.id)) {
+        setTimeout(function () { rpc("link_device", { p_device: deviceId() }).catch(function () {}); }, 0);
+      }
+    },
     call: function (p, body) {
       return fetch(CFG.url + "/auth/v1/" + p, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw authError(j, r.status); return j; }); },
@@ -110,7 +118,7 @@
   // One scan counted per browser session per code (api.puck_seen, 0404: a number per code per day, nothing about who).
   function countScan() {
     try { var k = "eb.t.seen." + PUCK; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
-    rpc("puck_seen", { p_puck: PUCK }).catch(function () {});
+    rpc("puck_scan", { p_puck: PUCK, p_device: deviceId() }).catch(function () { return rpc("puck_seen", { p_puck: PUCK }); }).catch(function () {});   // 0421: count + this device's scan (older server: count only)
   }
   // CHECKS: whether this code can check a booking in (0404: table pucks and menu stickers Early Bird sent; never a
   // sticker the restaurant printed itself). Unknown on an older server: treated as yes, as before.
@@ -162,6 +170,7 @@
       '<nav class="flinks" aria-label="Early Bird"><a href="/">Early Bird home</a><a href="/book/">Find a table</a>' +
       '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>' +
       '<nav class="flinks fpol" aria-label="Policies"><a href="/terms.html" target="_blank" rel="noopener">Terms</a>' +
+      '<p class="fscan">This page remembers this phone&rsquo;s scans so we can show your visits. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>' +
       '<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>' +
       '<a href="/venuu-cash.html" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' + badges() +
       (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";

@@ -1,0 +1,140 @@
+/* Checkout (W3, 29 Nov 2026): #/book and the Stripe return. Follows review/2026-11-29-web-mockups/site/book*.html.
+   Layout only: colours come from var(--…) in site.css; no font-family here. */
+
+/* the scene: the dimmed place page behind a centred panel */
+.ck-scene{position:relative;min-height:calc(100vh - 80px);padding:clamp(16px,4vw,48px) var(--gut) 64px;display:flex;justify-content:center;align-items:flex-start}
+.ck-bg{position:absolute;inset:0;overflow:hidden;padding-top:28px}
+.ck-bg .wrap{max-width:1720px}
+.ck-bgrow{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;margin-top:40px}
+.ck-bgph{aspect-ratio:16/9;border-radius:24px;overflow:hidden}
+.ck-bgph img{width:100%;height:100%;object-fit:cover}
+.ck-dim{position:absolute;inset:0;background:var(--ink);opacity:.55}
+.ck-modal{position:relative;z-index:2;width:min(1170px,100%);background:var(--paper);border-radius:20px;overflow:hidden;margin-top:8px;padding:0}
+.ck-bar{background:var(--well);height:42px;display:flex;justify-content:flex-end;align-items:center;padding:0 12px}
+.ck-x{display:flex;align-items:center;justify-content:center;width:32px;height:32px;text-decoration:none}
+.ck-x .i{width:20px;height:20px}
+.ck-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,3vw,48px);padding:clamp(20px,3vw,40px)}
+.ck-body.solo{grid-template-columns:minmax(0,1fr);max-width:720px}
+.ck-body>*{min-width:0}
+
+/* the step */
+.ck-main .progress{margin:0 0 10px}
+.ck-main .hold{margin-top:12px}
+.ck-main .hold .i{width:20px;height:20px;flex:none}
+.ck-main .hold .timer{font-variant-numeric:tabular-nums}
+.ck-main .hold .timer.low{color:var(--red)}
+.ck-main h2{font-size:clamp(30px,3.6vw,48px);line-height:1.08;margin-top:16px}
+.ck-main .lead{font-size:18px;margin-top:12px;max-width:34em}
+.ck-main h4{margin:0 0 12px;font-size:15px}
+.ck-alert{margin-top:16px}
+.ck-alert+h2{margin-top:18px}
+.ck-expired{margin-top:4px}
+.ck-expiredbox{margin-top:16px}
+.ck-expiredbox[hidden]{display:none}
+.ck-expiredbox .btn{margin-top:14px}
+.ck-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.ck-main>.fine{margin-top:14px}
+
+.ck-grp{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.ck-grp>p{margin:0 0 12px}
+.ck-grp .party{flex-wrap:wrap}
+.ck-grp .party button[disabled]{opacity:.4;cursor:default}
+.ck-note{margin-top:16px}
+.ck-seg{display:flex;margin-top:16px;width:100%}
+.ck-seg button{flex:1;display:grid;gap:2px;text-align:center;padding:10px 12px}
+.ck-seg button small{font-weight:400;font-size:12px}
+.ck-seg button[aria-checked="true"]{background:var(--card)}
+
+/* fields */
+.ck-f{margin-top:16px}
+.ck-f>label:not(.check){display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.ck-main .field input{border-radius:999px;padding:14px 20px}
+.ck-f .hint a{color:inherit}
+.ck-err{margin-top:8px;font-size:14px;font-weight:600;color:var(--red)}
+.ck-err[hidden]{display:none}
+.ck-err.notice{color:var(--ink)}
+.ck-f.bad input{border-color:var(--red)}
+.ck-f .check{margin-top:0}
+.ck-chips{border:0;padding:0;margin:18px 0 0;min-width:0}
+.ck-chips legend{padding:0;font-weight:600;font-size:14px;margin-bottom:10px}
+.ck-chips .chip{margin:0 8px 8px 0;cursor:pointer}
+.ck-chips .chip input{position:absolute;opacity:0;width:1px;height:1px}
+.ck-chips .chip:has(input:checked){background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ck-chips .chip:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+
+/* sign-in on the sheet */
+.ck-si .codebox{margin-top:4px}
+.ck-silinks{margin-top:12px}
+.ck-sihint{margin-top:18px}
+.ck-lk{background:none;border:0;padding:0;font-size:inherit}
+.ck-lk[disabled]{color:var(--muted);cursor:default}
+
+/* payment */
+.ck-express{margin-bottom:4px}
+.ck-card{margin-top:8px}
+.ck-main .ordiv{margin:14px 0;text-align:center}
+
+/* conditions and policy */
+.ck-disc{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.ck-disc summary{cursor:pointer;display:grid;gap:2px;list-style:none}
+.ck-disc summary::-webkit-details-marker{display:none}
+.ck-rules{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.ck-rules li{display:flex;gap:8px;align-items:flex-start}
+.ck-rules .i{width:18px;height:18px;flex:none;margin-top:2px;color:var(--green)}
+.ck-policy{margin-top:10px}
+.ck-policy table{width:100%;border-collapse:collapse;margin-top:10px}
+.ck-policy td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+.ck-policy td+td{text-align:right;font-weight:600;padding-left:12px}
+
+/* the pay row */
+.ck-paybar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.ck-paysum{display:grid;gap:2px;min-width:0}
+.ck-paysum span{line-height:1.3}
+.ck-paysum b{font-size:24px;line-height:1.1}
+.ck-main .ck-paybar .btn{width:auto;min-width:0;max-width:100%;margin:0;white-space:nowrap}
+.ck-next{margin-top:10px}
+.ck-main .testbadge{display:block;margin-top:14px}
+
+/* the summary card */
+.ck-side{align-self:start;position:sticky;top:96px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2vw,24px)}
+.ck-photo{aspect-ratio:16/9;border-radius:16px;overflow:hidden;margin-bottom:14px;background:var(--well)}
+.ck-photo img{width:100%;height:100%;object-fit:cover}
+.ck-side h3{margin:0}
+.ck-side>.muted{margin-top:4px}
+.ck-when{margin-top:10px}
+.ck-addr{display:flex;gap:6px;align-items:flex-start;margin-top:4px}
+.ck-addr .i{width:16px;height:16px;flex:none;margin-top:3px}
+.ck-lines{display:grid;gap:10px;margin-top:16px}
+.ck-lines>div{display:flex;justify-content:space-between;gap:12px}
+.ck-lines .tot{border-top:1px solid var(--line);padding-top:12px;font-weight:700;font-size:18px}
+.ck-lines .save{color:var(--green);font-weight:600}
+.ck-lines .kept,.ck-lines .earn{font-size:14px;color:var(--muted)}
+.ck-lines .earn .i{width:16px;height:16px;vertical-align:-3px}
+.ck-side .fine{margin-top:14px}
+.ck-assure{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px;font-weight:600}
+.ck-assure span{display:inline-flex;gap:6px;align-items:center}
+.ck-assure .i{width:16px;height:16px;color:var(--green)}
+
+/* breakpoints: 1536 / 1280 / 1024 / 768 / 640 */
+@media (max-width:1279px){.ck-body{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+@media (max-width:1023px){
+  .ck-body{grid-template-columns:minmax(0,1fr)}
+  .ck-side{order:2;position:static}
+  .ck-bgrow{grid-template-columns:1fr}
+}
+@media (max-width:639px){
+  .ck-scene{padding:0;min-height:0;display:block}
+  .ck-bg,.ck-dim{display:none}
+  .ck-modal{border-radius:0;margin:0;width:100%}
+  .ck-body{padding:20px 16px 28px}
+  .ck-main h2{font-size:30px}
+  .ck-main .lead{font-size:16px}
+  .ck-acts .btn{display:flex;width:100%}
+  /* phones: the pay row stays on screen, like the live sheet */
+  .ck-paybar{position:sticky;bottom:0;z-index:5;background:var(--paper);margin:20px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .ck-paybar .btn{padding:14px 20px;font-size:16px}
+}
+@media (max-width:639px){
+  .ck-paysum b{font-size:20px}
+  .ck-seg button{padding:8px}
+}

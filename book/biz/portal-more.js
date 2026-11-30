@@ -1,0 +1,309 @@
+// Early Bird for restaurants: the newer owner portal screens (W7, 29 Nov 2026), drawn in the shared portal frame from portal.js.
+// Results (api.venue_results), What guests like (api.guest_likes + api.guest_insights), one guest (api.guest_profile,
+// api.add_guest_note, api.delete_guest_note, with the row from api.customers), Reviews (api.venue_reviews, api.reply_review),
+// QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
+// and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
+// Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
+import { errText, note, confirmInline } from "./biz.js?v=20261129n4";
+import { rate10 } from "../core.js?v=20261129n4";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261129n4";
+const EB = window.EB;
+const { rpc, esc, toast, go, setTitle } = EB;
+
+const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
+const dollars = (n) => "$" + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const short = (iso) => (iso ? new Date(String(iso).length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: String(iso).length === 10 ? "UTC" : undefined }) : "");
+const pl = (n, w, ws = w + "s") => `${num(n)} ${n === 1 ? w : ws}`;
+const cap = (s) => String(s || "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+const kv = (k, v, sub = "") => `<div class="pt-kv"><span>${k}${sub ? `<small>${sub}</small>` : ""}</span><b>${v}</b></div>`;
+// change from the period before: "↑ 12%" style, only when there is a period before with data
+const change = (a, b) => {
+  if (b === undefined || b === null) return ["", ""];
+  if (!b) return a ? ["new", "up"] : ["same", ""];
+  const p = Math.round(((a - b) / b) * 100);
+  return [p === 0 ? "same" : `${Math.abs(p)}%`, p > 0 ? "up" : p < 0 ? "down" : ""];
+};
+
+export default async function viewMore(vid, q) {
+  if (q.tab === "results") return viewResults(vid, q);
+  if (q.tab === "likes") return viewLikes(vid, q);
+  if (q.tab === "guest") return viewGuest(vid, q);
+  if (q.tab === "reviews") return viewReviews(vid, q);
+  if (q.tab === "codes") return viewCodes(vid, q);
+  if (q.tab === "statement") return viewStatement(vid, q);
+}
+
+/* ───────────────────────────── Results ───────────────────────────── */
+async function viewResults(vid, q) {
+  setTitle("Results");
+  const period = q.period === "month" ? "month" : "week";
+  const toggle = `<div class="pt-seg">${[["week", "Week"], ["month", "Month"]].map(([k, l]) => k === period ? `<span class="on">${l}</span>` : `<a href="#/biz/v/${vid}?tab=results&period=${k}">${l}</a>`).join("")}</div>`;
+  loadingFrame(vid, "results", "Results", { toggle });
+  let r, venue;
+  try { [r, venue] = await Promise.all([rpc("venue_results", { p_venue: vid, p_period: period, p_count: period === "week" ? 8 : 6 }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "results", "Results", e); }
+  const rows = r.rows || [], cur = rows[rows.length - 1] || {}, prev = rows[rows.length - 2];
+  const label = (x) => period === "week" ? short(x.start) : new Date(x.start + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+  const curName = period === "week" ? `Week of ${short(cur.start)}` : new Date((cur.start || "2026-01-01") + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const was = (f, k) => (prev ? `${f(prev[k] || 0)} the ${period} before` : "");
+  const t = (k) => change(cur[k] || 0, prev ? prev[k] || 0 : undefined);
+  const T = r.totals || {}, meal = cur.covers_by_meal || {}, src = cur.bookings_by_source || {};
+  const srcTxt = [["app", "the app"], ["web", "the website"], ["ai", "AI assistants"], ["link", "your links"], ["unknown", "other"]].filter(([k]) => src[k]).map(([k, l]) => `${src[k]} from ${l}`).join(" · ");
+  const mealTxt = [["breakfast", "breakfast"], ["lunch", "lunch"], ["dinner", "dinner"]].filter(([k]) => meal[k]).map(([k, l]) => `${meal[k]} at ${l}`).join(" · ");
+  const body = `
+    ${tiles([["Guests seated", "users", num(cur.covers), t("covers")[0], was(num, "covers"), t("covers")[1]],
+      ["Bookings", "cal", num(cur.bookings), t("bookings")[0], was(num, "bookings"), t("bookings")[1]],
+      ["Guests paid for food", "card", dollars(cur.food_paid), t("food_paid")[0], was(dollars, "food_paid"), t("food_paid")[1]],
+      ["No-shows", "pause", num(cur.no_shows), t("no_shows")[0], was(num, "no_shows"), t("no_shows")[1] === "up" ? "upbad" : t("no_shows")[1] === "down" ? "downgood" : ""]])}
+    ${lineChart({ title: `Guests seated by ${period}`, vals: rows.map((x) => x.covers || 0), labels: rows.map(label), pick: rows.length - 1,
+      right: `<span class="pt-period">Last ${rows.length} ${period}s</span>`, foot: r.has_data ? `${pl(T.covers || 0, "guest")} seated in the last ${rows.length} ${period}s` : "",
+      btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=bookings">Today</a>`, empty: "Your results show here after your first Early Bird guests check in." })}
+    ${darkCard(curName, [
+      kv("Bookings", num(cur.bookings)), kv("Diners booked", num(cur.booked_covers)), kv("Diners seated", num(cur.covers), mealTxt),
+      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the deal. Drinks are full price and not counted here."),
+      kv("Deal discount given", dollars(cur.discount)),
+      ...(r.extras_item ? [kv(`Estimated ${esc(String(r.extras_item).toLowerCase())} sold`, dollars(cur.extras_estimate), `${num(cur.covers)} seated × ${dollars(r.extras_price)} from your menu`)] : []),
+      kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
+    <section class="pt-card"><h3>Last ${rows.length} ${period}s</h3>
+      ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Deal discount given", dollars(T.discount))}</section>
+    <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the deal; the estimate of extras uses your menu price.</p>`;
+  showPortal(venue, "results", "Results", body, { toggle });
+}
+
+/* ───────────────────────────── What guests like ───────────────────────────── */
+async function viewLikes(vid, q) {
+  setTitle("What guests like");
+  loadingFrame(vid, "likes", "What guests like");
+  let L, ins, venue;
+  try { [L, ins, venue] = await Promise.all([rpc("guest_likes", { p_venue: vid }), rpc("guest_insights", { p_venue: vid }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "likes", "What guests like", e); }
+  const g = ins.guests || {}, lp = g.lapsed || {}, lapsed = (lp.d30_60 || 0) + (lp.d60_90 || 0) + (lp.d90_plus || 0);
+  const busy = (ins.when || []).slice().sort((a, b) => b.bookings - a.bookings)[0];
+  const looked = L.looked || [], ordered = L.ordered || [], rated = L.rated || [], away = L.elsewhere || [];
+  const taste = ins.taste || null;
+  const chips = (arr, key = "key") => `<div class="pt-chips">${arr.map((x) => `<span class="chip"><b>${esc(cap(x[key]))}</b> ${num(x.guests)}</span>`).join("")}</div>`;
+  const body = `
+    ${tiles([["New in the last 30 days", "users", num(g.new_30d), "", g.total ? `of ${pl(g.total, "guest")}` : "", ""],
+      ["Came back more than once", "star", num(g.repeat), "", g.total ? `of ${pl(g.total, "guest")}` : "", ""],
+      ["Not back in over 30 days", "clock", num(lapsed), "", lapsed ? `${lp.d30_60 || 0} + ${lp.d60_90 || 0} + ${lp.d90_plus || 0}` : "", ""],
+      ["Busiest", "cal", busy ? DAYS[busy.weekday] : "—", "", busy ? `${busy.meal ? `at ${esc(busy.meal)}, ` : ""}${pl(busy.bookings, "booking")}` : "last 180 days", ""]])}
+    ${lineChart({ title: "Most looked at on your menu", vals: looked.map((x) => x.views), labels: looked.map((x) => x.name), fmt: (v) => `${num(v)} views`,
+      right: `<span class="pt-period">Last 30 days</span>`, foot: looked.length ? `${esc(looked[0].name)} was opened ${pl(looked[0].views, "time")}` : "",
+      empty: "Shows once a dish on your menu has been opened 5 times in 30 days." })}
+    ${darkCard("Most ordered here", ordered.length ? ordered.map((x) => `<div class="pt-row pt-lr"><div class="pt-mc"><b>${esc(x.name)}</b></div><div class="pt-c pt-r">${pl(x.guests, "guest")}</div></div>`).join("")
+        : `<p class="pt-none">Nothing yet. A dish shows here once ${L.min_here} or more guests added it on a receipt.</p>`,
+      { right: `<span class="pt-note0">From receipts guests added</span>`, foot: `A dish shows once ${L.min_here} or more guests are behind it. Nothing here names a guest.` })}
+    <div class="pt-two">
+      <section class="pt-card"><h3>Best rated here</h3>${rated.length ? rated.map((x) => kv(esc(x.name), `★ ${x.score} · ${pl(x.guests, "guest")}`)).join("") : `<p class="small muted">Shows once ${L.min_here} guests rate a dish.</p>`}
+        <p class="small muted">Dishes your guests rated here, out of 10.</p></section>
+      <section class="pt-card"><h3>Out and about</h3>
+        ${away.length ? `<p class="small muted">Also order elsewhere</p>${chips(away)}` : ""}
+        ${taste?.cuisines?.length ? `<p class="small muted">Food they love</p>${chips(taste.cuisines)}` : ""}
+        ${taste?.vibes?.length ? `<p class="small muted">The kind of night out</p>${chips(taste.vibes)}` : ""}
+        ${!away.length && !taste ? `<p class="small muted">Not enough guests yet.</p>` : ""}
+        <p class="small muted">${esc(L.elsewhere_note || "")} ${esc(ins.taste_note || "")}</p></section>
+    </div>
+    <p class="fine">${esc(ins.privacy || "")} This fills in as guests visit, add receipts and rate dishes.</p>`;
+  showPortal(venue, "likes", "What guests like", body);
+}
+
+/* ───────────────────────────── One guest ───────────────────────────── */
+async function viewGuest(vid, q) {
+  setTitle("Guest");
+  const back = [`#/biz/v/${vid}?tab=guests`, "Your guests"];
+  loadingFrame(vid, "guests", "Guest");
+  let p, cs, venue;
+  try { [p, cs, venue] = await Promise.all([rpc("guest_profile", { p_venue: vid, p_guest: q.g }), rpc("customers", { p_venue: vid, p_limit: 200 }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "guests", "Guest", e); }
+  const c = (cs.customers || []).find((x) => x.id === q.g) || {};
+  const name = [c.first_name, c.last_name].filter(Boolean).join(" ") || "Guest";
+  if (!p.listed) return showPortal(venue, "guests", name, `${note("This guest isn't in your list any more.", "info")}<p><a class="btn line sm" href="${back[0]}">Your guests</a></p>`);
+  const h = p.habits || null, notes = p.notes || [], orders = p.orders || [], rated = p.rated || [], reviews = p.reviews || [], reqs = p.requests || [];
+  const said = reviews.map((r) => `<div class="pt-said"><b>★ ${r.score}${r.dish ? ` · ${esc(r.dish)}` : ""} · ${esc(short(r.at))}</b>${r.text ? `<p>“${esc(r.text)}”</p>` : ""}${r.reply ? `<small>Your reply: ${esc(r.reply)}</small>` : ""}</div>`)
+    .concat(reqs.map((r) => `<div class="pt-said"><b>Asked when booking · ${esc(short(r.at))}</b><p>“${esc(r.text)}”</p><small>Booking requests are kept for 30 days.</small></div>`)).join("");
+  const body = `
+    ${tiles([["Visits here", "users", num(c.visits), "", `${pl(c.bookings || 0, "booking")}`, ""],
+      ["Usually a table for", "cal", h?.party ? num(h.party) : "—", "", h ? `from ${pl(h.kept, "booking")}` : "shows after 2 bookings", ""],
+      ["Last visit", "clock", c.last_visit ? esc(short(c.last_visit)) : "—", "", c.last_booking ? `last booked ${esc(short(c.last_booking))}` : "", ""],
+      ["Rated a dish here", "star", num(rated.length), "", rated[0] ? `${esc(rated[0].name)}, ${rated[0].score}` : "", ""]])}
+    <div class="pt-split">
+      <div class="pt-col">
+        ${darkCard("Visits", [kv("Visits", num(c.visits)), kv("Bookings", num(c.bookings)), kv("Diners brought", num(c.covers)),
+          kv("Cancellations", num(c.cancellations)), kv("No-shows", num(c.no_shows)), kv("First seen", c.first_seen ? esc(short(c.first_seen)) : "—"),
+          ...(c.receipt_visits ? [kv("Visits with a receipt", num(c.receipt_visits))] : []), ...(c.reviews ? [kv("Reviews", num(c.reviews))] : [])].join(""),
+          { cls: "pt-kvs", right: `<span class="pt-note0">${[c.share_contact ? "Shared contact" : "", c.marketing ? "Hears your offers" : "", c.favourite ? "♥ Favorite" : "", c.following ? "Follows you" : ""].filter(Boolean).join(" · ")}</span>`,
+            foot: "Only this restaurant's visits. Deals are a percent off food. Drinks are full price." })}
+        ${said ? `<section class="pt-card"><h3>What they've said</h3>${said}<p class="small muted">Their reviews of you and what they asked for when booking.</p></section>` : ""}
+      </div>
+      <div class="pt-col">
+        <section class="pt-card"><h3>Notes from your team</h3>
+          ${notes.map((n) => `<div class="pt-noteitem"><p>${esc(n.body)}</p><small>${esc(n.by)} · ${esc(short(n.at))}</small><button class="btn sm line gn-del" type="button" id="gn-${esc(n.id)}" data-id="${esc(n.id)}">Delete</button></div>`).join("") || `<p class="small muted">No notes yet.</p>`}
+          <form class="pt-addnote" id="gn" novalidate><label class="field"><span>Add a note</span><textarea id="gn-body" rows="3" maxlength="500" placeholder="Add a note, like “Likes the window table”"></textarea></label><button class="btn navy sm" type="submit">Save</button></form>
+          <div id="gn-msg"></div>
+          <p class="small muted">Only your team sees notes. No card numbers, phone numbers or anything unkind.</p></section>
+        <section class="pt-card"><h3>Contact</h3>${c.share_contact ? `${c.email ? kv("Email", `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`) : ""}${c.phone ? kv("Phone", `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`) : ""}
+          <p class="small muted">Shown only because this guest chose to share it.</p>` : `<p class="small muted">This guest hasn't shared their phone or email.</p>`}</section>
+        <section class="pt-card"><h3>What they order here</h3>${orders.map((o) => kv(esc(o.name), o.times === 1 ? "Once" : `${o.times} times`)).join("")}${rated.map((d) => kv(`Rated ${esc(d.name)}`, `★ ${d.score}`)).join("")}
+          ${(p.likes || []).length ? `<p class="small muted">Tends to like: ${esc(p.likes.map(cap).join(", "))}</p>` : ""}
+          <p class="small muted">${orders.length || rated.length ? "From receipts they added here and dishes they rated here." : "Nothing yet. This fills in from receipts they add here and dishes they rate."}</p></section>
+        <section class="pt-card"><h3>How they come</h3>${h ? `${h.party ? kv("Usually a table for", num(h.party)) : ""}${h.weekday !== undefined || h.meal ? kv("Usually comes", `${h.weekday !== undefined ? DAYS[h.weekday] : ""}${h.meal ? `${h.weekday !== undefined ? " for " : ""}${esc(h.meal)}` : ""}`) : ""}${(h.occasions || []).length ? kv("Has told you about", esc(h.occasions.map(cap).join(", "))) : ""}
+          <p class="small muted">From ${pl(h.kept, "booking")} here. A habit shows once it happened at least twice.</p>` : `<p class="small muted">Shows after 2 bookings here.</p>`}</section>
+      </div>
+    </div>`;
+  showPortal(venue, "guests", name, body, { extra: `<a class="btn line sm" href="${back[0]}">${pic("back")}Your guests</a>` });
+  document.getElementById("gn").onsubmit = async (e) => {
+    e.preventDefault();
+    const t = document.getElementById("gn-body").value.trim(), msg = document.getElementById("gn-msg");
+    if (!t) { msg.innerHTML = note("Type a note first."); return; }
+    try { const x = await rpc("add_guest_note", { p_venue: vid, p_guest: q.g, p_body: t }); if (!x.ok) { msg.innerHTML = note(x.reason || "That note couldn't be saved."); return; } toast("Note saved."); viewGuest(vid, q); }
+    catch (err) { msg.innerHTML = note(errText(err)); }
+  };
+  document.querySelectorAll(".gn-del").forEach((b) => { b.onclick = async () => {
+    if (!confirmInline(b.id, "Tap again to delete")) return;
+    try { await rpc("delete_guest_note", { p_venue: vid, p_note: b.dataset.id }); toast("Note deleted."); viewGuest(vid, q); }
+    catch (err) { toast(errText(err)); }
+  }; });
+}
+
+/* ───────────────────────────── Reviews ───────────────────────────── */
+async function viewReviews(vid, q) {
+  setTitle("Reviews");
+  loadingFrame(vid, "reviews", "Reviews");
+  let r, venue;
+  try { [r, venue] = await Promise.all([rpc("venue_reviews", { p_venue: vid, p_limit: 50 }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "reviews", "Reviews", e); }
+  const list = (r.reviews || []).slice().sort((a, b) => (!!a.reply - !!b.reply) || (new Date(b.date) - new Date(a.date)));
+  const waiting = list.filter((x) => !x.reply).length, replied = list.length - waiting;
+  const sub = (x) => [x.ratings?.service ? `Service ${x.ratings.service * 2}` : "", x.ratings?.atmosphere ? `Atmosphere ${x.ratings.atmosphere * 2}` : ""].filter(Boolean).join(" · ");
+  const rows = list.map((x) => `<article class="pt-rv" data-id="${esc(x.id)}">
+      <div class="pt-rh"><b>${esc(x.author || "Guest")}</b><span>★ ${x.rating * 2}</span>${x.verified ? `<span class="pt-pill gold">Verified booking</span>` : ""}<small>${esc(short(x.date))}${x.edited ? " · edited" : ""}</small></div>
+      ${sub(x) ? `<small class="pt-meta">${sub(x)}</small>` : ""}${x.earned_credit ? `<small class="pt-meta">Earned Early Bird credit</small>` : ""}
+      ${x.dish ? `<b class="pt-dish">Had the ${esc(x.dish)}</b>` : ""}${x.text ? `<p>${esc(x.text)}</p>` : ""}
+      ${(x.good_for || []).length ? `<small class="pt-meta">Good for: ${esc(x.good_for.join(", "))}</small>` : ""}
+      ${x.reply ? `<div class="pt-reply"><b>Your reply</b><p>${esc(x.reply.text)}</p></div>` : ""}
+      ${r.can_reply ? `<div class="pt-act"><button class="btn sm ${x.reply ? "pt-ghost" : ""} rv-open" type="button">${x.reply ? "Edit reply" : `${pic("reply")}Reply`}</button></div>` : ""}</article>`).join("");
+  const body = `
+    ${tiles([["Rating", "star", r.rating ? `${rate10(r.rating)}` : "—", "", r.rating ? `(${num(r.review_count)})` : "no rating yet", ""],
+      ["Reviews in all", "chat", num(r.review_total), "", "from guests", ""],
+      ["Waiting for a reply", "reply", num(waiting), "", waiting ? "shown first below" : "", ""],
+      ["Replied", "check", num(replied), "", "in this list", ""]])}
+    ${darkCard("All reviews", list.length ? `<p class="pt-sum">${r.rating ? `${rate10(r.rating)} (${num(r.review_count)}) · ` : ""}${pl(r.review_total || 0, "review")} in all.${(r.review_total || 0) > list.length ? ` Showing the ${list.length} newest.` : ""}</p>${rows}` : `<p class="pt-none">No reviews yet. They show here after guests visit.</p>`,
+      { right: `<span class="pt-note0">${r.can_reply ? "Replies waiting first, then newest" : "Only an owner or manager can reply"}</span>`, foot: list.length ? "Ratings only count reviews from checked-in visits. Reviews without one still list here." : "" })}`;
+  showPortal(venue, "reviews", "Reviews", body);
+  document.querySelectorAll(".rv-open").forEach((b) => { b.onclick = () => {
+    const art = b.closest(".pt-rv"), x = list.find((y) => y.id === art.dataset.id);
+    if (art.querySelector(".rv-box")) return;
+    b.closest(".pt-act").hidden = true;
+    art.insertAdjacentHTML("beforeend", `<form class="pt-replybox rv-box" novalidate><label class="field"><span>Reply to ${esc(x.author || "this guest")}</span><textarea rows="3" maxlength="600" placeholder="Thanks for coming in…">${esc(x.reply?.text || "")}</textarea></label>
+      <p class="small muted">Guests see it under the review. Up to 600 characters.${x.reply ? " Send it empty to remove your reply." : ""} Early Bird may check a reply before guests see it.</p><div class="rv-msg"></div>
+      <div class="pt-btns"><button class="btn navy sm" type="submit">Send reply</button><button class="btn line sm rv-cancel" type="button">Cancel</button></div></form>`);
+    const f = art.querySelector(".rv-box");
+    f.querySelector("textarea").focus();
+    f.querySelector(".rv-cancel").onclick = () => { f.remove(); b.closest(".pt-act").hidden = false; };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const t = f.querySelector("textarea").value.trim();
+      if (!t && !x.reply) { f.querySelector(".rv-msg").innerHTML = note("Type a reply first."); return; }
+      try { const y = await rpc("reply_review", { p_review: x.id, p_text: t }); toast(y.held ? "Early Bird is checking your reply first." : t ? "Reply sent." : "Reply removed."); viewReviews(vid, q); }
+      catch (err) { f.querySelector(".rv-msg").innerHTML = note(/reply_too_long/.test(err.code || err.message || "") ? "Keep the reply to 600 characters." : errText(err)); }
+    };
+  }; });
+}
+
+/* ───────────────────────────── QR codes and pucks ───────────────────────────── */
+const CODE_KIND = { puck: "Table puck · checks guests in", menu: "Menu sticker from Early Bird · checks guests in", sticker: "Your own code · menu and rewards only" };
+const ORDER_ST = { requested: "Requested", sent: "Sent", cancelled: "Cancelled" };
+async function viewCodes(vid, q) {
+  setTitle("QR codes and pucks");
+  loadingFrame(vid, "codes", "QR codes and pucks");
+  let codes, orders, venue;
+  try { [codes, orders, venue] = await Promise.all([rpc("venue_codes", { p_venue: vid }), rpc("venue_supply_orders", { p_venue: vid }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "codes", "QR codes and pucks", e); }
+  codes = codes || []; orders = orders || [];
+  const n = (k) => codes.filter((c) => c.kind === k).length;
+  const scans = codes.reduce((a, c) => a + (c.scans_30d || 0), 0), joins = codes.reduce((a, c) => a + (c.joins || 0), 0);
+  const rows = codes.map((c) => `<div class="pt-row pt-qr" data-id="${esc(c.id)}">
+      <div class="pt-mc"><b>${esc(c.label)}</b><span>${esc(CODE_KIND[c.kind] || c.kind)}</span></div>
+      <div class="pt-c"><small>Last 30 days</small>${pl(c.scans_30d || 0, "scan")} · ${num(c.joins)} joined</div>
+      <div class="pt-c pt-url"><small>Link</small><span>${esc(c.url)}</span></div>
+      <div class="pt-act"><button class="btn sm pt-ghost qr-copy" type="button" data-url="${esc(c.url)}">Copy link</button><button class="btn sm pt-ghost qr-ren" type="button">Rename</button>${c.kind === "sticker" ? `<button class="btn sm pt-ghost qr-del" type="button" id="qd-${esc(c.id)}">Remove</button>` : ""}</div></div>`).join("");
+  const body = `
+    ${tiles([["Codes", "puck", num(codes.length), "", [n("puck") ? pl(n("puck"), "puck") : "", n("menu") ? pl(n("menu"), "sent sticker") : "", n("sticker") ? `${n("sticker")} your own` : ""].filter(Boolean).join(", "), ""],
+      ["Scans in 30 days", "bars", num(scans), "", codes.length > 1 && scans ? codes.map((c) => c.scans_30d || 0).join(" + ") : "", ""],
+      ["Guests who joined", "users", num(joins), "", codes.length > 1 && joins ? codes.map((c) => c.joins || 0).join(" + ") : "", ""],
+      ["Check guests in", "cal", num(codes.filter((c) => c.can_check_in).length), "", "puck and menu sticker", ""]])}
+    ${lineChart({ title: "Scans by code, last 30 days", vals: codes.map((c) => c.scans_30d || 0), labels: codes.map((c) => c.label), right: `<span class="pt-period">Last 30 days</span>`,
+      foot: "Guests scan to see your photo menu and join your rewards", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=guests">Your guests</a>`,
+      empty: codes.length ? "No scans in the last 30 days." : "No codes yet. Make one below, or order a table puck." })}
+    ${darkCard("Your QR codes", `<p class="pt-sum">Guests scan to see your photo menu and join your rewards, straight from the menu. Table pucks and menu stickers we send you also check guests in for their booking.</p>
+      ${rows || `<p class="pt-none">No codes yet.</p>`}
+      <form class="pt-make" id="qm" novalidate><label class="field"><span>Make a QR code</span><input id="qm-label" maxlength="40" placeholder="Name it, like “Front window”"></label><button class="btn" type="submit">${pic("plus")}Make a QR code</button></form><div id="qm-msg"></div>`,
+      { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}
+    <section class="pt-card"><h3>Order pucks and stickers</h3>
+      <form id="so" novalidate><div class="pt-two"><label class="field"><span>Table pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
+        <label class="field"><span>Menu stickers</span><input id="so-s" type="number" min="0" max="200" value="0" inputmode="numeric"><small class="hint">For your menus: menu, rewards and check-in</small></label></div>
+        <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea></label>
+        <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
+        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>
+      ${orders.map((o) => kv(`${[o.pucks ? pl(o.pucks, "puck") : "", o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}`, esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
+      <p class="small muted">Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app.</p></section>`;
+  showPortal(venue, "codes", "QR codes and pucks", body);
+  const reload = () => viewCodes(vid, q);
+  document.querySelectorAll(".qr-copy").forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.url); toast("Link copied."); } catch { toast(b.dataset.url); } }; });
+  document.querySelectorAll(".qr-ren").forEach((b) => { b.onclick = () => {
+    const row = b.closest(".pt-qr"), c = codes.find((x) => x.id === row.dataset.id);
+    if (row.querySelector(".qr-renf")) return;
+    row.insertAdjacentHTML("beforeend", `<form class="pt-make qr-renf" novalidate><label class="field"><span>New name</span><input maxlength="40" value="${esc(c.label)}"></label><button class="btn sm" type="submit">Save</button><button class="btn sm pt-ghost qr-x" type="button">Cancel</button></form>`);
+    const f = row.querySelector(".qr-renf");
+    f.querySelector(".qr-x").onclick = () => f.remove();
+    f.onsubmit = async (e) => { e.preventDefault(); try { await rpc("rename_code", { p_venue: vid, p_code: c.id, p_label: f.querySelector("input").value.trim() }); toast("Renamed."); reload(); } catch (err) { toast(errText(err)); } };
+  }; });
+  document.querySelectorAll(".qr-del").forEach((b) => { b.onclick = async () => {
+    if (!confirmInline(b.id, "Tap again to remove")) return;
+    try { await rpc("remove_sticker_code", { p_venue: vid, p_code: b.closest(".pt-qr").dataset.id }); toast("Code removed."); reload(); }
+    catch (err) { toast(errText(err)); }
+  }; });
+  document.getElementById("qm").onsubmit = async (e) => {
+    e.preventDefault(); const l = document.getElementById("qm-label").value.trim(), msg = document.getElementById("qm-msg");
+    if (!l) { msg.innerHTML = note("Give the code a name first."); return; }
+    try { await rpc("make_sticker_code", { p_venue: vid, p_label: l }); toast("QR code made."); reload(); }
+    catch (err) { msg.innerHTML = note(/too_many_codes/.test(err.code || err.message || "") ? "You have 50 codes. Remove one first." : errText(err)); }
+  };
+  document.getElementById("so").onsubmit = async (e) => {
+    e.preventDefault(); const msg = document.getElementById("so-msg");
+    const P = Math.round(+document.getElementById("so-p").value || 0), St = Math.round(+document.getElementById("so-s").value || 0);
+    const why = { nothing_ordered: "Ask for at least one puck or sticker.", too_many: "Up to 50 pucks and 200 stickers at a time.", address_required: "Add the address to send them to.", orders_waiting: "You have 3 requests waiting. We'll send those first." };
+    try { await rpc("order_supplies", { p_venue: vid, p_pucks: P, p_stickers: St, p_address: document.getElementById("so-a").value.trim(), p_note: document.getElementById("so-n").value.trim() || null }); toast("Request sent."); reload(); }
+    catch (err) { const k = Object.keys(why).find((x) => (err.code || err.message || "").includes(x)); msg.innerHTML = note(k ? why[k] : errText(err)); }
+  };
+}
+
+/* ───────────────────────────── Monthly statement ───────────────────────────── */
+const LINE_KIND = { ad: "Ads", credit: "Venuu cash", offer: "Offer rewards", ad_offset: "Venuu cash, off your ads" };
+async function viewStatement(vid, q) {
+  setTitle("Statement");
+  const back = [`#/biz/v/${vid}?tab=billing`, "Billing"];
+  loadingFrame(vid, "billing", "Statement", { back });
+  const m = /^\d{4}-\d{2}-01$/.test(q.month || "") ? q.month : null;
+  let s, venue;
+  try { [s, venue] = await Promise.all([rpc("statement", { p_venue: vid, p_month: m }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "billing", "Statement", e); }
+  const mo = s.month || m || "";
+  const step = (k) => { const d = new Date(mo + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + k, 1); return d.toISOString().slice(0, 10); };
+  const mName = mo ? new Date(mo + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "This month";
+  const stTxt = { open: "This month so far", closed: "Final", upcoming: "Not started" }[s.status] || "";
+  const lines = s.lines || [];
+  const cash = s.venuu_cash_accepted_cents ?? s.cash_accepted_cents ?? s.credit_accepted_cents ?? 0;
+  const nav = mo ? `<div class="pt-daynav"><a class="pt-round" href="#/biz/v/${vid}?tab=statement&month=${step(-1)}" aria-label="Month before">${pic("back")}</a><b>${esc(mName)}</b>${s.status !== "open" ? `<a class="pt-round" href="#/biz/v/${vid}?tab=statement&month=${step(1)}" aria-label="Next month">${pic("next")}</a>` : ""}</div>` : "";
+  const body = `
+    ${tiles([["Bill", "card", money(s.bill_cents), "", stTxt, ""],
+      ["Ads", "bars", money(s.spend_cents), "", s.budget_cents ? `of ${money(s.budget_cents)} budget` : "no ad budget", ""],
+      ["Offer rewards", "tag", money(s.offers_funded_cents), "", "paid to guests as credit", ""],
+      ["Venuu cash accepted", "users", money(cash), "", "", ""]])}
+    ${darkCard(mName, lines.length ? lines.map((l) => `<div class="pt-row pt-line"><div class="pt-mc"><b>${esc(l.label || LINE_KIND[l.kind] || cap(l.kind))}</b><span>${esc(LINE_KIND[l.kind] || cap(l.kind))} · ${esc(short(l.date))}</span></div><div class="pt-c pt-r">${l.cents < 0 ? "−" : ""}${money(Math.abs(l.cents || 0))}</div></div>`).join("")
+        + `<div class="pt-row pt-line pt-total"><div class="pt-mc"><b>Bill</b></div><div class="pt-c pt-r"><b>${money(s.bill_cents)}</b></div></div>`
+        : `<p class="pt-none">Nothing on this statement${s.status === "open" ? " yet" : ""}.</p>`,
+      { right: `<span class="pt-note0">${esc(stTxt)}${s.payment_status ? ` · ${esc(cap(s.payment_status))}` : ""}</span>`, foot: "This statement covers ads, offer rewards and Venuu cash. Seated-diner pricing is on the Billing page." })}`;
+  showPortal(venue, "billing", "Statement", body, { back, extra: nav });
+}

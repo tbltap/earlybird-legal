@@ -5,16 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | Early Bird</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f2a43">
+<meta name="theme-color" content="#F3EEE5">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<style>
-body{margin:0;font:16px/1.6 "Open Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#272b2e;background:#fff}
-main{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}
-h1{font:400 40px/1.1 "Abril Fatface",Georgia,serif;color:#0f2a43;margin:0 0 12px}
-a.btn{display:inline-block;background:#265682;color:#fff;border-radius:3px;padding:13px 24px;font-weight:700;text-decoration:none;margin:6px}
-</style>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261129n4">
 <script>
 // Restaurant links (https://eatearlybird.com/v/<slug>, the ones restaurants share and the iPhone app opens) land on the
 // restaurant's page in the web booking app.
@@ -49,7 +46,7 @@ a.btn{display:inline-block;background:#265682;color:#fff;border-radius:3px;paddi
   if (a) location.replace("/book/#/a/" + a[1].toLowerCase() + location.search);
 })();
 </script>
-<script src="/book/config.js"></script>
+<script src="/book/config.js?v=20261129n4"></script>
 <script>
 // Tagged links for posts and ads (https://eatearlybird.com/go/<code>, made in the app's admin, migration 0204). On an
 // iPhone with the app, the link opens the app instead and this page never loads. Here: count the tap with the
@@ -101,12 +98,22 @@ a.btn{display:inline-block;background:#265682;color:#fff;border-radius:3px;paddi
 })();
 </script>
 <style>html.going main{display:none}html.going body:after{content:"Opening Early Bird…";display:block;margin:30vh auto;text-align:center;color:#0f2a43}</style>
+<script src="/book/links.js?v=20261129n4"></script>
 </head>
 <body>
-<main>
-  <h1>We couldn't find that page</h1>
-  <p>Try the home page, or find an early table to book.</p>
-  <a class="btn" href="/">Home</a><a class="btn" href="/book/">Find a table</a>
+<header class="top" id="site-top"></header>
+<div class="drawer" id="site-drawer"></div>
+<main><div class="wrap g404">
+  <img class="art" src="/assets/img/generated/bird-404.svg" alt="">
+  <div class="oops s15-oops"><i>i</i><div class="s15-t"><h1>We couldn't find that page.</h1><p>Try the <a href="/">home page</a>, or <a href="/book/#/">find an early table</a> to book.</p></div></div>
+</div>
+<section class="fusp gusp"><div class="wrap"><div class="usp">
+  <div><i>%</i><span>Up to 50% off<br>the food</span></div>
+  <div><i>1–8</i><span>Tables for<br>1 to 8 people online</span></div>
+  <div><i>✓</i><span>Check in yourself,<br>no codes</span></div>
+</div></div></section>
 </main>
+<footer class="site" id="site-foot"></footer>
+<script type="module" src="/assets/js/shell.js?v=20261129n4"></script>
 </body>
 </html>

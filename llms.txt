@@ -214,4 +214,4 @@
 - Name: Early Bird (not affiliated with restaurants or businesses that use the name "Earlybird")
 - Cities: Los Angeles, New York
 - Contact: support@eatearlybird.com
-- Updated: 2026-11-29
+- Updated: 2026-11-30

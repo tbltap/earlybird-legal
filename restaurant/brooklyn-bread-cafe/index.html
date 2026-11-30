@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- eb-prerender -->
 <script>if (!location.hash) history.replaceState(null, "", "/book/#/r/brooklyn-bread-cafe");</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +10,14 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<link rel="stylesheet" href="/book/book.css?v=20261122vt">
-<link rel="stylesheet" href="/book/brand.css?v=20261123pf">
+<link rel="stylesheet" href="/book/book.css?v=20261129n4">
+<link rel="stylesheet" href="/book/brand.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261129n4">
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/place.css?v=20261129n4" id="pl-css">
 <title>Brooklyn Bread Cafe in Tribeca | Early Bird</title>
 <meta name="description" content="Brooklyn Bread Cafe is a restaurant in Tribeca, New York. It has no active Early Bird deals right now. Tap Notify me and we'll tell you when it has one.">
 <link rel="canonical" href="https://eatearlybird.com/restaurant/brooklyn-bread-cafe/">
@@ -22,362 +29,418 @@
 </head>
 <body>
 <div id="testbar" class="testbar" hidden></div>
+<header class="top" id="site-top"><div class="wrap">
+  <button class="burger" type="button" aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
+  <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+  <nav class="nav" aria-label="Main"><a href="/book/" class="on" aria-current="page">Find a table</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a></nav>
+  <div class="right">
+    <a class="btn line sm hide-sm" href="/restaurants/">For restaurants</a>
+    <a class="btn sm" href="/book/">Find a table</a>
+  </div>
+</div></header>
+<div class="drawer" id="site-drawer"><a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a><a href="/restaurants/">For restaurants</a>
+  <a class="btn block" href="/book/">Find a table</a></div>
 <header id="dhead" class="dhead" hidden></header>
-<main id="app" aria-live="polite"><div class="col">
-    <div class="hero"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b77-7e5f-b61f-5b00ce160b91/site/brooklyn-bread-cafe-1.jpg" alt="" onerror="this.remove()" loading="lazy"><a class="round l" href="/book/" aria-label="Back"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"></path></svg></a></div>
-    <h1 class="vtitle">Brooklyn Bread Cafe</h1>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=Brooklyn%20Bread%20Cafe%20111%20Murray%20St%2C%20NY%2C%20NY%2010007" target="_blank" rel="noopener" style="color:inherit">111 Murray St, NY, NY 10007</a></div>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.3 1-3.5 3.6-3.5 7 0 1.6 1.2 2.5 3.5 2.5"></path></svg><span>American, Breakfast &amp; brunch, Sandwiches</span></div>
-    <div class="photos foodstrip" style="margin:14px -18px 4px;padding:0 18px"><figure class="fdish"><span class="fcap"><span>S5. Goat Cheese Salad</span><b>$14.99</b></span></figure><figure class="fdish"><span class="fcap"><span>B7. BB French Toast</span><b>$11.99</b></span></figure><figure class="fdish"><span class="fcap"><span>50. Savory Chick</span><b>$15.49</b></span></figure><figure class="fdish"><span class="fcap"><span>48. My Blue Fried Heaven</span><b>$14.79</b></span></figure><figure class="fdish"><span class="fcap"><span>S7. Cobb Salad</span><b>$15.49</b></span></figure><figure class="fdish"><span class="fcap"><span>B8. Nutella French Toast</span><b>$13.99</b></span></figure><figure class="fdish"><span class="fcap"><span>A1. Berry Blast Bowl</span><b>$13.49</b></span></figure></div>
-    <a class="btn pale" href="#menu" id="menu-btn" style="margin:14px 0"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"></path></svg>&nbsp; Menu</a>
-    <hr class="rule">
-    <p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span><button type="button" class="pvlink" aria-pressed="false" title="Get notified when Brooklyn Bread Cafe has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></p>
-    <hr class="rule"><div class="menu" id="menu"><h2 class="title" style="margin-bottom:6px">Menu</h2>
-      <details open=""><summary>Signature Egg Sandwiches</summary>
-        <div class="item"><div><span>E1. Eggwich (3 organic eggs)</span><div class="d">Over-stuffed egg sandwich</div></div><div class="p">$5.79</div></div>
-        <div class="item"><div><span>E2. Egg &amp; Cheese</span><div class="d">3 organic egg sandwich with American cheese</div></div><div class="p">$6.79</div></div>
-        <div class="item"><div><span>E3. Paisano's BEC</span><div class="d">3 organic eggs, Paisano's crispy bacon, melted American cheese</div></div><div class="p">$9.79</div></div>
-        <div class="item"><div><span>E4. Pork Roll</span><div class="d">3 organic scrambled eggs, Taylor ham, melted Cheddar, ketchup, cholula hot sauce</div></div><div class="p">$9.99</div></div>
-        <div class="item"><div><span>E5. 3 Cheese BEC</span><div class="d">3 organic scrambled eggs, Paisano's crispy bacon, melted muenster, smoked Gouda, and schmear of scallion cream cheese.</div></div><div class="p">$11.49</div></div>
-        <div class="item"><div><span>E6. The Healthy One</span><div class="d">3 organic egg whites, tomato, onion, peppers, zucchini, mushroom, provolone.</div></div><div class="p">$12.69</div></div>
-        <div class="item"><div><span>E7. 5th Ave.</span><div class="d">3 organic eggs, turkey, muenster, avocado, mayo.</div></div><div class="p">$11.49</div></div>
-        <div class="item"><div><span>E8. The Caprese</span><div class="d">3 organic eggs, mozz, tomato, basil, everything seeds.</div></div><div class="p">$10.49</div></div>
-        <div class="item"><div><span>E9.The LEO</span><div class="d">Lox, 3 organic eggs, red onions, scallion cream cheese.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>E10. Red Hook</span><div class="d">3 organic eggs, potato, onions.</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>E11 Montague St</span><div class="d">3 organic eggs, hot pastrami, melted swiss, hash brown, chipotle mayo</div></div><div class="p">$11.79</div></div>
-        <div class="item"><div><span>E12. Malibu</span><div class="d">Egg, portobella mushroom, Goat cheese, spinach.</div></div><div class="p">$11.49</div></div>
-        <div class="item"><div><span>E13. Spicy Diablo</span><div class="d">3 organic eggs, Taylor ham, bacon, hash brown, pepper jack, jalapenos chipotle mayo.</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>E14. Bond St.</span><div class="d">3 organic eggs, sausage patty, melted American cheese, hot honey sauce.</div></div><div class="p">$10.29</div></div>
-        <div class="item"><div><span>E15. South Beach</span><div class="d">3 organic egg whites, melted Mozz, turkey bacon, avocado, tomato, everything seeds.</div></div><div class="p">$14.79</div></div>
-        <div class="item"><div><span>E16. Bushwick</span><div class="d">Smashed avocado, 3 organic eggs, bacon, sun-dried tomato, Sriracha mayo.</div></div><div class="p">$14.29</div></div>
-        <div class="item"><div><span>E17. Green Eggs &amp; Mozz</span><div class="d">3 organic eggs, roasted peppers, mozz, pesto</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>E18. Jammin' BEC</span><div class="d">3 organic eggs, bacon, melted brie, strawberry jam on toasted croissant</div></div><div class="p">$13.79</div></div>
-        <div class="item"><div><span>E19. Salsa Burrito</span><div class="d">3 organic eggs, Spanish chorizo, peppers, onions, cheddar cheese, mild salsa, fresh cilantro, spinach wrap</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>E20. Mornin' Eggstacy</span><div class="d">3 organic eggs, Spanish chorizo, pepper jack cheese, caramelized onions, hash brown, fresh cilantro, sriracha mayo</div></div><div class="p">$14.79</div></div>
-        <div class="item"><div><span>E21.Sausage+Egg+Cheese</span><div class="d">3 organic eggs, Paisano's sausage patty, melted American cheese</div></div><div class="p">$9.79</div></div>
-        <div class="item"><div><span>E22. Ham+Egg+Cheese</span><div class="d">3 organic eggs, Boar's Head ham, melted American cheese</div></div><div class="p">$9.79</div></div>
-        <div class="item"><div><span>E23. Turkey Bacon+Egg+Cheese</span><div class="d">3 organic eggs, Paisano's turkey bacon, melted American cheese</div></div><div class="p">$10.79</div></div></details><details><summary>That New New</summary>
-        <div class="item"><div><span>Rainbow Dream</span><div class="d">A vibrant rainbow bagel paired perfectly with smooth, fruity triple berry cream cheese. The perfect sweet and playful bite.</div></div><div class="p">$6.99</div></div>
-        <div class="item"><div><span>Strawberry Fields</span><div class="d">A slightly sweet strawberry bagel paired with smooth, rich strawberry cream cheese for a double dose of fruity, creamy goodness in every bite.</div></div><div class="p">$6.99</div></div>
-        <div class="item"><div><span>The Juan Soto</span><div class="d">Dominican Delight breakfast sandwich:
-a bold and flavorful sandwich that packs a punch. Crispy salami, golden-brown fried cheese, fried egg, tangy pickled onions, homemade BB sauce.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>The Sunny Egg Everything</span><div class="d">Egg everything bagel toasted to perfection and generously smeared with our house-made rich and savory Sun-Dried Tomato cream cheese. Must try!!</div></div><div class="p">$6.99</div></div></details><details><summary>Sides</summary>
-        <div class="item"><div><span>Bacon (4 Strips)</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>French Fries</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Fried Dominican Cheese (2 Pieces)</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Hash Brown (2 Pieces)</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Home Fries</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Plain Pancakes (2)</span></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>Sausage (2 Patties)</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Turkey Bacon</span></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Turkey Sausage (2 patties)</span></div><div class="p">$6.00</div></div></details><details><summary>Daily Brunch - Sweet Side</summary>
-        <div class="item"><div><span>B1. Paris</span><div class="d">Raspberry jam-green Apple-Brie melted cheese ciabatta.</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>B2: Carroll Gardens</span><div class="d">French toast bagel with almond butter and raspberry jam.</div></div><div class="p">$7.99</div></div>
-        <div class="item"><div><span>B3. Honey Apple</span><div class="d">French toast bagel with Ricotta cheese, green apple slices, honey drizzle.</div></div><div class="p">$8.49</div></div>
-        <div class="item"><div><span>B4. Nirvana</span><div class="d">Croissant with Nutella, fresh strawberries, bananas and shaved almonds.</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>B5. PBB&amp;J</span><div class="d">w/ peanut butter,raspberry jam, banana slices.</div></div><div class="p">$7.99</div></div>
-        <div class="item"><div><span>B6. The Millenial</span><div class="d">Chocolate bagel, peanut butter, raspberry jam, granola, honey drizzle.</div></div><div class="p">$9.49</div></div>
-        <div class="item"><div><span>B7. BB French Toast</span><div class="d">Ciabatta French toast mixed with banana, blueberry or strawberry and topped with shaved almonds and maple syrup.</div></div><div class="p">$11.99</div></div>
-        <div class="item"><div><span>B8. Nutella French Toast</span><div class="d">Ciabatta French toast topped with nutella, bananas, granola.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>B9. BB Pancakes</span><div class="d">3 pancakes mixed with banana, blueberry or strawberry and topped with shaved almonds and maple syrup.</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>B10. Rise -N- Grind</span><div class="d">Steel cut oatmeal, cranberries, walnuts, honey and choice of apple, strawberry or banana.</div></div><div class="p">$9.99</div></div></details><details><summary>Daily Brunch -Savory Side</summary>
-        <div class="item"><div><span>B11. Traditional B.L.T.</span><div class="d">Bacon, lettuce, tomato (mayo optional) on bagel or roll.</div></div><div class="p">$7.99</div></div>
-        <div class="item"><div><span>B12. B.A.L.T.</span><div class="d">Bacon, avocado, lettuce, tomato (mayo optional) on bagel or roll.</div></div><div class="p">$9.99</div></div>
-        <div class="item"><div><span>B13. Avocado Ciabatta</span><div class="d">Avocado smash, Feta crumbs,cilantro, everything seeds, lemon , balsamic glaze</div></div><div class="p">$12.79</div></div>
-        <div class="item"><div><span>B14. Avocado &amp; Egg Smash</span><div class="d">Avocado smash, poached eggs, Feta crumbs, sea salt, chili flakes, cilantro on toasted ciabatta roll.</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>B15. Court St Special</span><div class="d">French toast bagel with cream cheese and bacon.</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>B16. Pizza Bagel</span><div class="d">Bagel with melted mozz &amp; parmesan, topped with homade tomato sauce</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>B17. Breakfast of Champions Platter</span><div class="d">3 eggs, protein (sausage, taylor ham, or bacon), home fries, toasted bialy with butter</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>B18. Creamy Tuna</span><div class="d">Veggie cream cheese, homemade tuna salad, Swiss, avocado, shredded lettuce, honey mustard on bagel or roll.</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>B19. Notorious B.L.T.</span><div class="d">Homemade chicken salad, crispy bacon, Swiss, avocado, jalapenos, tomato, lettuce on a bagel or roll.</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>B20. Surf Ave</span><div class="d">Homemade chicken salad, BBQ chips, shredded lettuce, tomato, sriracha hot sauce on bagel or roll.</div></div><div class="p">$11.99</div></div>
-        <div class="item"><div><span>B21. 3-Cheese Monte</span><div class="d">Grilled cheese with melted butter, muenster, Provolone and smoked gouda on a bagel or roll.</div></div><div class="p">$9.99</div></div></details><details><summary>The Lox Corner</summary>
-        <div class="item"><div><span>L1. The Go-To</span><div class="d">Nova lox and cream cheese.</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>L2. The Go-To-Deluxe</span><div class="d">Nova lox, cream cheese, red onion, tomato, capers.</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>L3. Gowanus (open-face)</span><div class="d">Egg salad, nova lox, red onion, everything seeds.</div></div><div class="p">$15.69</div></div>
-        <div class="item"><div><span>L4. Lenny’s Nova &amp; Egg (open-face)</span><div class="d">cream cheese, Nova lox, poached eggs, red onion, tomato, everything seeds. (open-face sandwich)</div></div><div class="p">$17.99</div></div>
-        <div class="item"><div><span>L5. Emmons Ave</span><div class="d">Avocado smash, nova lox, tomato, pickled red onion, everything seeds.</div></div><div class="p">$15.99</div></div>
-        <div class="item"><div><span>L6. Manhattan Beach</span><div class="d">Avocado smash, nova lox, poached eggs, chili flakes. (open-face sandwich)</div></div><div class="p">$18.49</div></div>
-        <div class="item"><div><span>L7. Park Slope</span><div class="d">Veggie cream cheese, Nova lox, hard boiled egg, red onion, everything seeds</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>L8. Sunset Park</span><div class="d">jalapeño cream cheese, nova lox, avocado, everything seeds</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>L9. Cobble Hill</span><div class="d">Smoked salmon salad, tomato, cucumber, black pepper</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>L10. Sheepshead Bay</span><div class="d">Smoked whitefish salad, tomato, onion, black pepper.</div></div><div class="p">$13.79</div></div></details><details><summary>Bb Specials &amp; Custom Sandwiches</summary>
-        <div class="item"><div><span>Vodka Chicken</span><div class="d">crispy chicken cutlet, creamy vodka sauce fresh ricotta, basil</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>BB Cheesesteak</span><div class="d">Paisano's flank steak melted yellow and white American cheese peppers grilled onions sweet peppers</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>Chicken Cutlet Caesar Wrap</span><div class="d">Romaine lettuce, croutons, parmesan cheese, crispy chicken cutlet, homemade Caesar dressing.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>Create Your Own Sandwich</span></div><div class="p">$5.49</div></div></details><details><summary>Brooklyn Bread'S Top 20</summary>
-        <div class="item"><div><span>1. Lucky Luciano</span><div class="d">Prosciutto di parma, smoked Mozzarella, roasted peppers, arugula, olive oil balsamic glaze</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>2. Tuna Bella</span><div class="d">Genova tuna, Mozz, roasted peppers, bel Paese cheese, arugula, olive oil, balsamic glaze</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>3. BLT Benny</span><div class="d">Homemade turkey, bacon, Provolone, mesclun,tomato, onion, mayo.</div></div><div class="p">$13.79</div></div>
-        <div class="item"><div><span>4. Mott St</span><div class="d">Chicken cutlet, Mozz, roasted peppers, mesclun, olive oil, balsamic glaze.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>5. Mulberry St.</span><div class="d">Marinated grilled chicken, broccoli rabe, melted Mozz, olive oil, balsamic glaze.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>6. Chicken Parma</span><div class="d">Chicken cutlet, melted Mozz and Provolone, homemade tomato sauce.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>7. Veggie Pesto</span><div class="d">Mozz, tomato, arugula, pesto.</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>8. BB Reuben</span><div class="d">Hot pastrami, melted Swiss, caramelized onions, Iceberg lettuce, Russian dressing.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>9. Healthy Chick</span><div class="d">Grilled chicken, Mozz, roasted peppers, mesclun, olive oil red wine vinegar salt pepper</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>10. The Gabagool</span><div class="d">Prosciutto di parma, hot soppressata, Genoa salami, Provolone, Iceberg lettuce, tomato, onions, cherry peppers, olive oil, red wine vinegar.</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>11. The Brooklyn Combo</span><div class="d">Chicken cutlet, prosciutto di Parma, Mozz, onions, mesclun, balsamic vinegar</div></div><div class="p">$15.79</div></div>
-        <div class="item"><div><span>12. Il Padreino | The Godfather</span><div class="d">Prosciutto di parma, sweet soppressata, Mozz, Provolone, mesclun, olive oil, balsamic glaze.</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>13. Brighton Beach</span><div class="d">Hot roast beef, melted Cheddar, avocado, onions, mesclun, Russian dressing.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>14. Ranch Chick</span><div class="d">Grilled chicken, melted pepper jack, bacon, roasted peppers, Iceberg lettuce, ranch dressing</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>15. Tuna De Salud</span><div class="d">Genova tuna mashed with avocado, pesto and olive oil, tomato, onion.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>16. G-Dogz</span><div class="d">Homemade turkey, Mozz, roasted peppers, arugula, olive oil, balsamic glaze.</div></div><div class="p">$13.79</div></div>
-        <div class="item"><div><span>17. Chopped Cheese</span><div class="d">Paisano’s ground beef, melted American, tomato, onion mayo ketchup</div></div><div class="p">$12.79</div></div>
-        <div class="item"><div><span>18. The Mila</span><div class="d">Honey turkey, Swiss, lettuce, tomato, red onion, Chipotle mayo.</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>19. Spicy Tuna</span><div class="d">Genova tuna in olive oil, crushed BBQ chips, cherry peppers, tomato, mesclun, Chipotle mayo.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>20. Tuscany</span><div class="d">Fried eggplant, broccoli rabe, Mozz, hot honey sauce.</div></div><div class="p">$13.79</div></div></details><details><summary>Cured Meats &amp; Cold Cuts</summary>
-        <div class="item"><div><span>21. The General</span><div class="d">Prosciutto di parma, Mozz, arugula, olive oil, balsamic glaze. Served on your choice of bread or wrap.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>22. Pesto Presto</span><div class="d">Prosciutto di parma, Mozz. basil, homemade BB pesto sauce.</div></div><div class="p">$13.79</div></div>
-        <div class="item"><div><span>23. Milano</span><div class="d">prosciutto di parma, goat cheese, tomato, arugula, fig jam</div></div><div class="p">$13.79</div></div>
-        <div class="item"><div><span>24. The Godmother</span><div class="d">Prosciutto di parma, fried eggplant, provolone, roasted peppers, basil, olive oil, balsamic glaze</div></div><div class="p">$15.99</div></div>
-        <div class="item"><div><span>25. Mr. Punchy</span><div class="d">ham, Genoa salami, smoked Gouda, roasted peppers, tomato, lettuce, mayo, red wine vinegar.</div></div><div class="p">$14.79</div></div>
-        <div class="item"><div><span>26. The Lafayette</span><div class="d">Ham, Brie, tomato, mesclun, honey mustard.</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>27. Hot American</span><div class="d">Turkey ham, American cheese, hot cherry pepper, lettuce, tomato, mayo, red wine vinegar, olive oil</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>28. The Mary B</span><div class="d">Homemade turkey, Swiss, avocado, sun-dried tomato, mesclun, Russian dressing.</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>29. The G.O.A.T</span><div class="d">Honey turkey, Brie, cucumber, Sun-Dried tomato, mesclun, honey mustard.</div></div><div class="p">$14.29</div></div>
-        <div class="item"><div><span>30. Tasty Turkey</span><div class="d">Homemade turkey, swiss, hummus, banana peppers, tomato, arugula, olive oil, balsamic glaze.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>31. The Palermo</span><div class="d">Roasted turkey breast, provolone, broccoli rabe, mayo, hot honey sauce</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>32. Tutti Frutti</span><div class="d">Honey turkey, Swiss, cranberries, grapes, arugula, mayo.</div></div><div class="p">$12.79</div></div>
-        <div class="item"><div><span>33. The Peter Luger</span><div class="d">Hot roast beef, mozz, crispy bacon, caramelized onions,peter luger's sauce</div></div><div class="p">$16.29</div></div>
-        <div class="item"><div><span>34. Big Papa</span><div class="d">Roast beef, Swiss, tomato, onions, mesclun, red wine vinegar, mayo salt pepper</div></div><div class="p">$13.29</div></div>
-        <div class="item"><div><span>35. The Lenzo</span><div class="d">Hot roast beef, melted Mozz, caramelized onions, Iceberg lettuce, sriracha mayo.</div></div><div class="p">$14.29</div></div>
-        <div class="item"><div><span>36. The Tribeca</span><div class="d">Roast beef, melted mozzarella, fried crispy onions, iceberg lettuce, horseradish sauce</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>37. Bugsy Siegel</span><div class="d">Pastrami, homemade turkey, Swiss, slaw, Russian dressing.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>38. The Scotto Special</span><div class="d">Hot pastrami, melted Pepper Jack, bread and butter pickles, slaw, Dijon mustard.</div></div><div class="p">$13.79</div></div></details><details><summary>Tuna Specials</summary>
-        <div class="item"><div><span>39. BB Tuna Melt</span><div class="d">Tuna salad, Melted Cheddar, tomato, mayo.</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>40. Tuna Club</span><div class="d">Homemade tuna salad, melted cheddar cheese, crispy bacon, arugula, fresh dill, garlic aioli</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>41. Tuna Italiano</span><div class="d">Genova tuna in olive oil, avocado, tomato, mozzarella, black pepper, mayo</div></div><div class="p">$14.79</div></div></details><details><summary>Grilled Chicken</summary>
-        <div class="item"><div><span>42. Honey Chick</span><div class="d">Chicken, arugula, tomato, honey mustard or hot honey sauce.</div></div><div class="p">$12.79</div></div>
-        <div class="item"><div><span>43. The Willy-B</span><div class="d">Chicken, melted Mozzarella, avocado, tomato, mesclun, mayo.</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>44. Chicken Club</span><div class="d">Chicken, melted Cheddar, bacon, avocado, tomato, onion, Iceberg lettuce, sriracha mayo.</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>45. Apple Chick</span><div class="d">Chicken, brie, apple, mesclun, honey mustard.</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>46. Chicken Pesto</span><div class="d">Chicken, Mozzarella, roasted peppers, homemade bb pesto sauce.</div></div><div class="p">$14.49</div></div></details><details><summary>Chicken Cutlet</summary>
-        <div class="item"><div><span>47. Truffle Tex-Mex</span><div class="d">Chicken, crispy bacon, melted cheddar, avacado, sweet peppers, truffle hot sauce</div></div><div class="p">$16.49</div></div>
-        <div class="item"><div><span>48. My Blue Fried Heaven</span><div class="d">Chicken cutlet, fried eggplant, Mozz, arugula, olive oil, balsamic glaze.</div></div><div class="p">$14.79</div></div>
-        <div class="item"><div><span>49. Sweet Chick</span><div class="d">Chicken cutlet, Brie, mesclun, honey or hot honey sauce.</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>50. Savory Chick</span><div class="d">Chicken cutlet, fried eggplant, broccoli rabe, onions, mesclun, homemade BB pesto sauce.</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>51. Tommy Blue Eyes</span><div class="d">Chicken cutlet, melted Swiss, bacon, bread and butter pickles, slaw, honey mustard.</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>52. Spicy Chick</span><div class="d">Chicken cutlet, melted Cheddar, hot cherry peppers, onions, mesclun, olive oil, balsamic glaze.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>53. Hangover Chick</span><div class="d">Chicken cutlet, melted pepper Jack cheese, fried egg, Iceberg lettuce, tomato, chipotle mayo (served til 4pm)</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>54. Buffalo Chick</span><div class="d">Chicken cutlet, melted Cheddar, Buffalo sauce, Blue cheese.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>55. Petey Pablo</span><div class="d">Chicken, provolone, bread and butter, iceberg lettuce, onions, sriracha mayo</div></div><div class="p">$14.29</div></div>
-        <div class="item"><div><span>56. The Rev</span><div class="d">Crispy chicken cutlet, melted white American, crispy bacon, iceberg lettuce, jalapeños, drizzle ranch dressing, hot honey sauce</div></div><div class="p">$14.49</div></div></details><details><summary>Vegetarian + Cheese</summary>
-        <div class="item"><div><span>57. Spicy Mozzarella</span><div class="d">Mozzarella, grilled zucchini, artichoke, freid eggplant, hot cherry peppers, oil, balsamic glaze.</div></div><div class="p">$15.29</div></div>
-        <div class="item"><div><span>58. Veggie King</span><div class="d">broccoli rabe, sun-dried tomato, grilled eggplant, provolone caramelized onions olive oil balsamic glaze</div></div><div class="p">$15.29</div></div>
-        <div class="item"><div><span>59. Eggplant Parma</span><div class="d">Fried eggplant, melted Mozzarella, homemade tomato sauce.</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>60. Veggie Special</span><div class="d">portobello Mushrooms, grilled zucchini, roasted peppers, olive oil, lemon pesto</div></div><div class="p">$13.79</div></div>
-        <div class="item"><div><span>61. Naples</span><div class="d">Avocado, tomato, broccoli rabe, mozz, olive oil balsamic glaze</div></div><div class="p">$13.99</div></div></details><details><summary>Vegan</summary>
-        <div class="item"><div><span>62. Mediterranean Zest</span><div class="d">hummus, avacado, tomato, everything seeds, lemon, olive oil</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>63. Vegan Hash</span><div class="d">avacado, hash brown, vegan cheese, caramelized onions, lettuce, tomato, vegan chipotle mayo</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>64. Hummus Delight</span><div class="d">hummus, cucumber, roasted peppers, tomato, black olives, argula, balsamic glaze</div></div><div class="p">$12.79</div></div>
-        <div class="item"><div><span>65. Tasty Tofu</span><div class="d">avocado, mushrooms, spinach, tomato, onions, tofu spread, balsamic glaze</div></div><div class="p">$14.99</div></div></details><details><summary>Large Gourmet Salads</summary>
-        <div class="item"><div><span>S1. Grilled Vegetable Salad</span><div class="d">Mesclun, grilled eggplant, roasted peppers, grilled mushrooms, grilled zucchini, Mozzarella, balsamic glaze.</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>S2. BB House Salad</span><div class="d">Mesclun, Mozzarella, Provolone, sun-dried tomato, artichoke, grilled eggplant, balsamic vinaigrette</div></div><div class="p">$14.79</div></div>
-        <div class="item"><div><span>S3. BB Chopped Salad</span><div class="d">Chopped iceberg lettuce, chopped tomatoes, cucumbers, onions, roasted peppers, marinated mushrooms, chickpeas, olives, Red wine vinegar</div></div><div class="p">$13.99</div></div>
-        <div class="item"><div><span>S4. Grilled Chicken Balsamic</span><div class="d">Marinated grilled chicken, Mozzarella, sun-dried tomato, artichoke, roasted peppers, mesclun, balsamic vinaigrette</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>S5. Goat Cheese Salad</span><div class="d">Arugula. sliced apples, cranberries, walnuts, Goat cheese, olive oil, balsamic vinaigrette</div></div><div class="p">$14.99</div></div>
-        <div class="item"><div><span>S6.Tuna De Salud Salad</span><div class="d">genova tuna mashed with avocado and pesto on a bed of mesclun, tomato, olive oil, balsamic glaze.</div></div><div class="p">$14.79</div></div>
-        <div class="item"><div><span>S7. Cobb Salad</span><div class="d">Iceberg lettuce, Goat cheese bacon, grilled chicken, hard boiled eggs, avocado, tomato, buttermilk ranch</div></div><div class="p">$15.49</div></div>
-        <div class="item"><div><span>S8. Southwest BBQ Chicken Salad</span><div class="d">Lettuce, avocado, tmato, mayo, corn, black beans, cucumber, onions, BBQ ranch dressing</div></div><div class="p">$15.29</div></div>
-        <div class="item"><div><span>S9. Grilled Chicken Caesar Salad</span><div class="d">Romaine lettuce, croutons, Parmesan cheese, grilled chicken, homemade Caesar dressing w/ anchovy paste.</div></div><div class="p">$14.49</div></div>
-        <div class="item"><div><span>Create Your Own Salad</span></div><div class="p">$5.99</div></div></details><details><summary>Potato Chips</summary>
-        <div class="item"><div><span>Hal's Chips</span></div><div class="p">$2.75</div></div>
-        <div class="item"><div><span>Torres Chips</span></div><div class="p">$3.50</div></div></details><details><summary>Soups</summary>
-        <div class="item"><div><span>Lentil Soup</span></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>Homemade Chicken Noodle Soup</span></div><div class="p">$7.50</div></div></details><details><summary>Duchess Cookies</summary>
-        <div class="item"><div><span>Brookie</span><div class="d">Chocolate chip cookie twisted with white chocolate chip and filled with brownie butter</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Chocolate Chip</span><div class="d">Traditional, crispy and gooey cookie made with the finest quality semi-sweet chocolate drops and baked to perfection.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Churro Nutella</span><div class="d">Snickerdoodle cookie stuffed with nutty and creamy Nutella.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Cookie Monster</span><div class="d">Blue chocolate chip cookie stuffed with chocolate chip cookie dough.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Cookies &amp; Cream</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Dulce de Leche</span><div class="d">Snickerdoodle cookie stuffed w warm and creamy dulce de leche.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Funfetti</span><div class="d">Traditional sugar cookie stuffed w rainbow sprinkle cookie dough</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Oreo Cheesecake</span><div class="d">Delicious dark chocolate cookie filled with large chunks of real Oreo pieces and warm creamy Oreo cheesecake.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Red Velvet</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>The Crookie (half croissant half cookie)</span><div class="d">flakey golden and buttery croissant stuffed with chocolate chip cookie dough and topped with more dough and chips.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Unicorm</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>White Chocolate Chip Macademia</span></div><div class="p">$5.00</div></div></details><details><summary>Muffins &amp; Desserts</summary>
-        <div class="item"><div><span>Apple Strudel</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>Apple Turnover</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Cheese Danish</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Cherry Turnover</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Chocolate Croissant</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Chocolate Twist</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Cinnamon Roll</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Cranberry Twist</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Croissant</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Large  Black &amp; White Cookie</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Mini Black &amp; White</span></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>Muffins</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Strawberry &amp; Cream Cheese Croissant</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Sweet Cheese Strudel</span></div><div class="p">$3.00</div></div></details><details><summary>Acai Bowls/Fruits</summary>
-        <div class="item"><div><span>A1. Berry Blast Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Banana, strawberries, blueberry, granola, agave.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A2. Tropical Paradise Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Banana, pineapple, mango, coconut flakes, shaved almonds.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A3. Green Machine Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Green apple, kiwi, pistachios, chia seeds, honey.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A4. Nutella Heaven Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Bananas, strawberries, Nutella, coconut flakes, shaved almonds.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A5. Bali Spa Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Banana, strawberry, almond butter, chia seeds, honey.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A6. Pineapple Express Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Pineapple, kiwi, strawberry, granola, coconut flakes, agave.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A7. Fiji Island Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Banana, mango, walnuts, coconut flakes, peanut butter.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>A8. Maui Retreat Bowl</span><div class="d">Superfood high in nutrients and antioxidants. Blueberry, banana, granola, chia seeds, shaved almonds, agave.</div></div><div class="p">$13.49</div></div>
-        <div class="item"><div><span>Fruit Salad</span></div><div class="p">$7.49</div></div>
-        <div class="item"><div><span>Banana</span></div><div class="p">$1.00</div></div></details><details><summary>Fresh Squeezed Juices</summary>
-        <div class="item"><div><span>J1. Lemon Zinger</span><div class="d">16 oz. Pineapple, orange, carrot, ginger, lemon.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J2. Eye Opener</span><div class="d">16 oz. Apple, carrot, orange.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J3. Heart Beat</span><div class="d">16 oz. Beet root, apple, carrot, lemon, orange</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J4. Mint Focus</span><div class="d">16 oz. Pineapple, apple, mint, spinach.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J5. Ginger Paradise</span><div class="d">16 oz. Ginger, apple, carrot.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J6. Immune Booster</span><div class="d">16 oz. Ginger, lemon, orange, cayenne pepper (fire emoji)</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J7. Dr. Oz</span><div class="d">16 oz. Apple, lemon, celery, kale, spinach.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J8. Mr. Green</span><div class="d">16 oz. Apple, celery, cucumber, kale, lemon, ginger.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J9. Fruit Escape</span><div class="d">16 oz. Strawberry, pineapple, orange, apple.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>J10. Detox Master</span><div class="d">16 oz Carrot, apple, ginger, kale, cucumber, celery.</div></div><div class="p">$10.99</div></div>
-        <div class="item"><div><span>Custom Juices</span></div><div class="p">$10.99</div></div></details><details><summary>Bottled Fresh Juices</summary>
-        <div class="item"><div><span>lemon zinger 2go</span><div class="d">pineapple, orange, carrot, ginger, lemon</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>Mr. green 2go</span><div class="d">apple, celery, cucumber, kale, lemon, ginger</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>mint focus 2go</span><div class="d">pineapple, apple, mint, spinach</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>immune booster 2go</span><div class="d">ginger, lemon, orange, cayenne, pepper, turmeric</div></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>heart beet 2go</span></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>orange 2go</span><div class="d">fresh squeezed orange juice</div></div><div class="p">$6.99</div></div></details><details><summary>Tropical Smoothies</summary>
-        <div class="item"><div><span>T1. Mango Madness</span><div class="d">kale, mango, banana, pineapple, coconut water, spinach</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>T2. Hawaiian Retreat</span><div class="d">Mango, pineapple, banana, coconut flakes, almond milk, agave</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>T3. Island Energy</span><div class="d">kale, pineapple, banana, honey, coconut water, almond milk</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>T4. Matcha Recharge</span><div class="d">Matcha, mango, banana, avocado, almond milk, agave</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>T5. Tropical Sunshine</span><div class="d">Strawberry, avocado, banana, almond milk, honey</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>T6. Pina Colada Paradise</span><div class="d">Pineapple, banana, coconut, agave, coconut wate</div></div><div class="p">$12.49</div></div>
-        <div class="item"><div><span>Custom Smoothies</span></div><div class="p">$11.49</div></div></details><details><summary>Protein Smoothies</summary>
-        <div class="item"><div><span>P1. Berry Blast</span><div class="d">Blueberry, strawberry, banana, whey protein, coconut water, almond milk</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P2. Almond Bliss</span><div class="d">Banana, coconut flakes, whey protein, almond butter, almond milk, agave</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P3. Cold Brew Dream</span><div class="d">Cold brew coffee,banana, cocoa, whey protein, almond milk, agave</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P4. Lou Ferrigno Acai</span><div class="d">20oz. Acai, banana, blueberry, whey protein, spirulina, peanut butter, almond milk, agave</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P5. Green Reset</span><div class="d">Spinach, kale, banana, pineapple, almond butter, almond milk, whey protein, chia seeds</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P6. Chocolate Heaven</span><div class="d">Nutella, banana, chocolate whey protein, almond milk.</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P7. PB &amp; J</span><div class="d">Mixed berries, peanut butter, vanilla whey, rolled oats, almond milk</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P8. Muscle Magic</span><div class="d">banana, almond butter, chia seeds, chocolate whey protein, cinnamon,almond milk</div></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>P9. Matcha Man Savage</span><div class="d">Matcha, kale, banana, coconut flakes, flax seed, vanilla whey protein, almond milk</div></div><div class="p">$12.99</div></div></details><details><summary>Greek Yogurt Bowls</summary>
-        <div class="item"><div><span>G1. Apple pie parfait</span></div><div class="p">$7.99</div></div>
-        <div class="item"><div><span>G2. Cali parfait</span></div><div class="p">$7.99</div></div>
-        <div class="item"><div><span>G3. Tropical parfait</span></div><div class="p">$7.99</div></div>
-        <div class="item"><div><span>G4. Chia parfait</span></div><div class="p">$7.99</div></div></details><details><summary>Brick Oven Bagels - Bread</summary>
-        <div class="item"><div><span>Bagels</span><div class="d">plain, sesame, poppy, garlic, onion, everything, whole wheat, whole wheat everthing, egg</div></div><div class="p">$1.95</div></div>
-        <div class="item"><div><span>Bialy</span></div><div class="p">$1.95</div></div>
-        <div class="item"><div><span>Ciabatta Roll</span></div><div class="p">$2.25</div></div>
-        <div class="item"><div><span>Whole Wheat Ciabatta Roll</span></div><div class="p">$2.25</div></div>
-        <div class="item"><div><span>Croissant</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Hero - Short</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Hero - Long</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Whole Wheat Hero</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Seeded Hero</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Gluten-Free Ciabatta</span></div><div class="p">$6.00</div></div></details><details><summary>Bagels On The Run</summary>
-        <div class="item"><div><span>w/ avocado (smash or slices)</span></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>w/ Butter</span></div><div class="p">$3.49</div></div>
-        <div class="item"><div><span>w/ Butter &amp; Jelly</span></div><div class="p">$4.49</div></div>
-        <div class="item"><div><span>w/ Chicken Salad</span></div><div class="p">$9.49</div></div>
-        <div class="item"><div><span>w/ Cream Cheese</span></div><div class="p">$4.79</div></div>
-        <div class="item"><div><span>w/ Cream Cheese &amp; Jelly</span></div><div class="p">$5.79</div></div>
-        <div class="item"><div><span>w/ cream cheese, avocado, tomato</span></div><div class="p">$8.99</div></div>
-        <div class="item"><div><span>w/ Egg Salad</span></div><div class="p">$8.49</div></div>
-        <div class="item"><div><span>w/ Flavored Cream Cheese</span><div class="d">Your choice from Low-fat, scallion,vegetable, walnut-raisin, jalapeno Cheddar, olive, blueberry.</div></div><div class="p">$5.79</div></div>
-        <div class="item"><div><span>w/ hummus</span></div><div class="p">$5.79</div></div>
-        <div class="item"><div><span>w/ Lox Spread</span></div><div class="p">$6.79</div></div>
-        <div class="item"><div><span>w/ Nutella Spread</span></div><div class="p">$5.99</div></div>
-        <div class="item"><div><span>w/ Peanut Butter</span></div><div class="p">$4.99</div></div>
-        <div class="item"><div><span>w/ Peanut Butter &amp; Jam</span></div><div class="p">$5.99</div></div>
-        <div class="item"><div><span>w/ Scallion Tofu</span></div><div class="p">$6.49</div></div>
-        <div class="item"><div><span>w/ Sweet Jam</span></div><div class="p">$3.79</div></div>
-        <div class="item"><div><span>w/ Tofu</span></div><div class="p">$5.49</div></div>
-        <div class="item"><div><span>w/ Tuna Salad</span></div><div class="p">$9.49</div></div>
-        <div class="item"><div><span>w/ Veggie Tofu</span></div><div class="p">$6.49</div></div>
-        <div class="item"><div><span>w/ White Fish Salad</span></div><div class="p">$12.99</div></div>
-        <div class="item"><div><span>w/ Salmon Salad</span></div><div class="p">$12.99</div></div></details><details><summary>C.C. &amp; Spreads By Lb.</summary>
-        <div class="item"><div><span>plain cream cheese</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>scallion</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>veggie</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>cucumber dill</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>jalapeno cheddar</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>nova lox cream cheese</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>strawberry</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>blueberry</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>triple berry</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>butter</span></div><div class="p">$2.50</div></div>
-        <div class="item"><div><span>peanut butter</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>almond butter</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>nutella</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>grape jelly</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>strawberry preserve</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>raspberry preserve</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>tofu</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>scallion tofu</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>veggie tofu</span></div><div class="p">$4.50</div></div></details><details><summary>Salads/Deli By Lb.</summary>
-        <div class="item"><div><span>avocado smash</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>broccoli rabe</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>chicken cutlet</span></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>chicken salad</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Cole slaw</span></div><div class="p">$2.50</div></div>
-        <div class="item"><div><span>egg salad</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>grilled chicken</span></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>grilled eggplant</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>grilled zucchini</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>hummus</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>macaroni salad</span></div><div class="p">$2.50</div></div>
-        <div class="item"><div><span>Nova lox slices</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>tuna salad</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>whitefish salad</span></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>salmon salad</span></div><div class="p">$4.00</div></div></details><details><summary>Coffee Bar</summary>
-        <div class="item"><div><span>Americano</span><div class="d">Colombian espresso with hot water</div></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Arnold Palmer</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Cafe Au Lait</span><div class="d">House blend coffee with steamed milk</div></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Cafe Latte</span><div class="d">Espresso with steamed milk</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Cappuccino</span><div class="d">Espresso with foam on top</div></div><div class="p">$4.75</div></div>
-        <div class="item"><div><span>Chai Latte</span><div class="d">Rishi Masala Chai extract</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Cold Brew</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Cortado 8oz.</span><div class="d">espresso with warm milk</div></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Double Espresso 4oz.</span><div class="d">Colombian coffee bean espresso</div></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Drip - House Blend</span><div class="d">Our own custom blend made by D'amico's Coffee in Brooklyn</div></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Espresso Macchiato 4oz.</span><div class="d">Espresso with a dash of steamed milk on top</div></div><div class="p">$4.75</div></div>
-        <div class="item"><div><span>Flat White 8oz.</span><div class="d">espresso with micro foam (mini cappuccino)</div></div><div class="p">$4.75</div></div>
-        <div class="item"><div><span>Flavored Coffee</span><div class="d">Delicious hazelnut brewed coffee from D'amico's Coffee</div></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Frappuccino</span><div class="d">Frozen.</div></div><div class="p">$5.75</div></div>
-        <div class="item"><div><span>Hot Chocolate</span><div class="d">Ghirardelli premium hot cocoa mix</div></div><div class="p">$4.25</div></div>
-        <div class="item"><div><span>Iced Americano</span></div><div class="p">$5.25</div></div>
-        <div class="item"><div><span>Iced Cappuccino</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Iced Chai</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Iced Coffee</span></div><div class="p">$4.75</div></div>
-        <div class="item"><div><span>Iced Flavored Coffee</span></div><div class="p">$5.25</div></div>
-        <div class="item"><div><span>Iced Latte</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Iced Matcha</span></div><div class="p">$6.25</div></div>
-        <div class="item"><div><span>Iced Mocha</span></div><div class="p">$5.75</div></div>
-        <div class="item"><div><span>Iced Tea</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Lemonade</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Matcha Latte</span><div class="d">Man Eating Tiger Japanese Matcha</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Mocha Latte</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Organic Tea</span><div class="d">Selection from Mighty Leaf Teas</div></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>Red Eye</span><div class="d">Our house blend coffee with added espresso</div></div><div class="p">$4.50</div></div></details><details><summary>Beverages</summary>
-        <div class="item"><div><span>apple tropicana</span></div><div class="p">$3.75</div></div>
-        <div class="item"><div><span>brooklyn best</span></div><div class="p">$3.75</div></div>
-        <div class="item"><div><span>coconut water</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Coca-Cola</span><div class="d">Coca-Cola Original Taste — the crisp, refreshing taste you know and love</div></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>Diet Coke</span><div class="d">Take a Diet Coke break with this refreshing, no-calorie soft drink</div></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>essentia</span></div><div class="p">$3.75</div></div>
-        <div class="item"><div><span>ginger ale</span></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>hal's sparkling</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>mash</span></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>orange tropicana</span></div><div class="p">$3.75</div></div>
-        <div class="item"><div><span>poland spring</span></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>snapple</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>Manhattan sepcial </span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Sprite</span><div class="d">Classic, cool, crisp lemon-lime flavored taste that's caffeine free</div></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>San pelegrino</span></div><div class="p">$3.50</div></div></details></div>
-    <hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours"><tbody><tr class=""><td>Monday</td><td>6:00AM – 4:00PM</td></tr><tr class=""><td>Tuesday</td><td>6:00AM – 4:00PM</td></tr><tr class=""><td>Wednesday</td><td>6:00AM – 4:00PM</td></tr><tr class=""><td>Thursday</td><td>6:00AM – 4:00PM</td></tr><tr class=""><td>Friday</td><td>6:00AM – 4:00PM</td></tr><tr class=""><td>Saturday</td><td>6:00AM – 4:00PM</td></tr><tr class=""><td>Sunday</td><td>6:00AM – 4:00PM</td></tr></tbody></table>
-    <div class="legal"><a href="/legal.html">Legal</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></div></div></main>
+<main id="app" aria-live="polite"><div class="wrap place">
+  <div class="v-top">
+    <div class="v-id">
+      <div class="pl-crumbs"><a href="/new-york/">New York</a> / <a href="/new-york/tribeca/">Tribeca</a> / <b>Brooklyn Bread Cafe</b></div>
+      <h1>Brooklyn Bread Cafe</h1>
+      <p class="addr">American, Breakfast &amp; brunch, Sandwiches · Tribeca<br>111 Murray St, NY, NY 10007</p>
+    </div>
+    <div class="v-media">
+      <div class="pl-gallery" id="pl-gal">
+        <img id="pl-gimg" src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b77-7e5f-b61f-5b00ce160b91/site/brooklyn-bread-cafe-1.jpg" alt="" loading="lazy">
+      </div>
+      <div class="v-offer nj"><span class="notyet">Not on Early Bird yet</span><div class="o-txt"><b>No deal and no booking here yet</b><span>We can tell you if it joins.</span></div><button type="button" class="btn" aria-pressed="false" title="Get notified when Brooklyn Bread Cafe has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></div>
+        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="/book/">See places with a deal</a></div>
+    </div>
+  </div>
+  <div class="vrow" id="pl-overview"><h2>Overview</h2><div><p class="lead">Brooklyn Bread Cafe is an American spot in Tribeca, New York.</p></div></div>
+  <div class="vrow" id="pl-menusec"><h2>Menu</h2><div>
+    <div class="menu-top"><span class="muted small">The restaurant's own prices.</span></div>
+    <div id="pl-menu"><div class="pm-sec"><h3>Signature Egg Sandwiches</h3><div class="pl-dish"><div><b>E1. Eggwich (3 organic eggs)</b><div class="d">Over-stuffed egg sandwich</div></div>
+      <div class="pcell"><div class="prices"><span>$5.79</span></div></div></div><div class="pl-dish"><div><b>E2. Egg &amp; Cheese</b><div class="d">3 organic egg sandwich with American cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$6.79</span></div></div></div><div class="pl-dish"><div><b>E3. Paisano's BEC</b><div class="d">3 organic eggs, Paisano's crispy bacon, melted American cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$9.79</span></div></div></div><div class="pl-dish"><div><b>E4. Pork Roll</b><div class="d">3 organic scrambled eggs, Taylor ham, melted Cheddar, ketchup, cholula hot sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$9.99</span></div></div></div><div class="pl-dish"><div><b>E5. 3 Cheese BEC</b><div class="d">3 organic scrambled eggs, Paisano's crispy bacon, melted muenster, smoked Gouda, and schmear of scallion cream cheese.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.49</span></div></div></div><div class="pl-dish"><div><b>E6. The Healthy One</b><div class="d">3 organic egg whites, tomato, onion, peppers, zucchini, mushroom, provolone.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.69</span></div></div></div><div class="pl-dish"><div><b>E7. 5th Ave.</b><div class="d">3 organic eggs, turkey, muenster, avocado, mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.49</span></div></div></div><div class="pl-dish"><div><b>E8. The Caprese</b><div class="d">3 organic eggs, mozz, tomato, basil, everything seeds.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.49</span></div></div></div><div class="pl-dish"><div><b>E9.The LEO</b><div class="d">Lox, 3 organic eggs, red onions, scallion cream cheese.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>E10. Red Hook</b><div class="d">3 organic eggs, potato, onions.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>E11 Montague St</b><div class="d">3 organic eggs, hot pastrami, melted swiss, hash brown, chipotle mayo</div></div>
+      <div class="pcell"><div class="prices"><span>$11.79</span></div></div></div><div class="pl-dish"><div><b>E12. Malibu</b><div class="d">Egg, portobella mushroom, Goat cheese, spinach.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.49</span></div></div></div><div class="pl-dish"><div><b>E13. Spicy Diablo</b><div class="d">3 organic eggs, Taylor ham, bacon, hash brown, pepper jack, jalapenos chipotle mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>E14. Bond St.</b><div class="d">3 organic eggs, sausage patty, melted American cheese, hot honey sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.29</span></div></div></div><div class="pl-dish"><div><b>E15. South Beach</b><div class="d">3 organic egg whites, melted Mozz, turkey bacon, avocado, tomato, everything seeds.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div><div class="pl-dish"><div><b>E16. Bushwick</b><div class="d">Smashed avocado, 3 organic eggs, bacon, sun-dried tomato, Sriracha mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.29</span></div></div></div><div class="pl-dish"><div><b>E17. Green Eggs &amp; Mozz</b><div class="d">3 organic eggs, roasted peppers, mozz, pesto</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>E18. Jammin' BEC</b><div class="d">3 organic eggs, bacon, melted brie, strawberry jam on toasted croissant</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div><div class="pl-dish"><div><b>E19. Salsa Burrito</b><div class="d">3 organic eggs, Spanish chorizo, peppers, onions, cheddar cheese, mild salsa, fresh cilantro, spinach wrap</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>E20. Mornin' Eggstacy</b><div class="d">3 organic eggs, Spanish chorizo, pepper jack cheese, caramelized onions, hash brown, fresh cilantro, sriracha mayo</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div><div class="pl-dish"><div><b>E21.Sausage+Egg+Cheese</b><div class="d">3 organic eggs, Paisano's sausage patty, melted American cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$9.79</span></div></div></div><div class="pl-dish"><div><b>E22. Ham+Egg+Cheese</b><div class="d">3 organic eggs, Boar's Head ham, melted American cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$9.79</span></div></div></div><div class="pl-dish"><div><b>E23. Turkey Bacon+Egg+Cheese</b><div class="d">3 organic eggs, Paisano's turkey bacon, melted American cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$10.79</span></div></div></div></div><div class="pm-sec"><h3>That New New</h3><div class="pl-dish"><div><b>Rainbow Dream</b><div class="d">A vibrant rainbow bagel paired perfectly with smooth, fruity triple berry cream cheese. The perfect sweet and playful bite.</div></div>
+      <div class="pcell"><div class="prices"><span>$6.99</span></div></div></div><div class="pl-dish"><div><b>Strawberry Fields</b><div class="d">A slightly sweet strawberry bagel paired with smooth, rich strawberry cream cheese for a double dose of fruity, creamy goodness in every bite.</div></div>
+      <div class="pcell"><div class="prices"><span>$6.99</span></div></div></div><div class="pl-dish"><div><b>The Juan Soto</b><div class="d">Dominican Delight breakfast sandwich:
+a bold and flavorful sandwich that packs a punch. Crispy salami, golden-brown fried cheese, fried egg, tangy pickled onions, homemade BB sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>The Sunny Egg Everything</b><div class="d">Egg everything bagel toasted to perfection and generously smeared with our house-made rich and savory Sun-Dried Tomato cream cheese. Must try!!</div></div>
+      <div class="pcell"><div class="prices"><span>$6.99</span></div></div></div></div><div class="pm-sec"><h3>Sides</h3><div class="pl-dish"><div><b>Bacon (4 Strips)</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>French Fries</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Fried Dominican Cheese (2 Pieces)</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Hash Brown (2 Pieces)</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Home Fries</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Plain Pancakes (2)</b></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>Sausage (2 Patties)</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Turkey Bacon</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Turkey Sausage (2 patties)</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div></div><div class="pm-sec"><h3>Daily Brunch - Sweet Side</h3><div class="pl-dish"><div><b>B1. Paris</b><div class="d">Raspberry jam-green Apple-Brie melted cheese ciabatta.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>B2: Carroll Gardens</b><div class="d">French toast bagel with almond butter and raspberry jam.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div><div class="pl-dish"><div><b>B3. Honey Apple</b><div class="d">French toast bagel with Ricotta cheese, green apple slices, honey drizzle.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.49</span></div></div></div><div class="pl-dish"><div><b>B4. Nirvana</b><div class="d">Croissant with Nutella, fresh strawberries, bananas and shaved almonds.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>B5. PBB&amp;J</b><div class="d">w/ peanut butter,raspberry jam, banana slices.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div><div class="pl-dish"><div><b>B6. The Millenial</b><div class="d">Chocolate bagel, peanut butter, raspberry jam, granola, honey drizzle.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.49</span></div></div></div><div class="pl-dish"><div><b>B7. BB French Toast</b><div class="d">Ciabatta French toast mixed with banana, blueberry or strawberry and topped with shaved almonds and maple syrup.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.99</span></div></div></div><div class="pl-dish"><div><b>B8. Nutella French Toast</b><div class="d">Ciabatta French toast topped with nutella, bananas, granola.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>B9. BB Pancakes</b><div class="d">3 pancakes mixed with banana, blueberry or strawberry and topped with shaved almonds and maple syrup.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>B10. Rise -N- Grind</b><div class="d">Steel cut oatmeal, cranberries, walnuts, honey and choice of apple, strawberry or banana.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.99</span></div></div></div></div><div class="pm-sec"><h3>Daily Brunch -Savory Side</h3><div class="pl-dish"><div><b>B11. Traditional B.L.T.</b><div class="d">Bacon, lettuce, tomato (mayo optional) on bagel or roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div><div class="pl-dish"><div><b>B12. B.A.L.T.</b><div class="d">Bacon, avocado, lettuce, tomato (mayo optional) on bagel or roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.99</span></div></div></div><div class="pl-dish"><div><b>B13. Avocado Ciabatta</b><div class="d">Avocado smash, Feta crumbs,cilantro, everything seeds, lemon , balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$12.79</span></div></div></div><div class="pl-dish"><div><b>B14. Avocado &amp; Egg Smash</b><div class="d">Avocado smash, poached eggs, Feta crumbs, sea salt, chili flakes, cilantro on toasted ciabatta roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>B15. Court St Special</b><div class="d">French toast bagel with cream cheese and bacon.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>B16. Pizza Bagel</b><div class="d">Bagel with melted mozz &amp; parmesan, topped with homade tomato sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>B17. Breakfast of Champions Platter</b><div class="d">3 eggs, protein (sausage, taylor ham, or bacon), home fries, toasted bialy with butter</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>B18. Creamy Tuna</b><div class="d">Veggie cream cheese, homemade tuna salad, Swiss, avocado, shredded lettuce, honey mustard on bagel or roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>B19. Notorious B.L.T.</b><div class="d">Homemade chicken salad, crispy bacon, Swiss, avocado, jalapenos, tomato, lettuce on a bagel or roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>B20. Surf Ave</b><div class="d">Homemade chicken salad, BBQ chips, shredded lettuce, tomato, sriracha hot sauce on bagel or roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.99</span></div></div></div><div class="pl-dish"><div><b>B21. 3-Cheese Monte</b><div class="d">Grilled cheese with melted butter, muenster, Provolone and smoked gouda on a bagel or roll.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.99</span></div></div></div></div><div class="pm-sec"><h3>The Lox Corner</h3><div class="pl-dish"><div><b>L1. The Go-To</b><div class="d">Nova lox and cream cheese.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>L2. The Go-To-Deluxe</b><div class="d">Nova lox, cream cheese, red onion, tomato, capers.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>L3. Gowanus (open-face)</b><div class="d">Egg salad, nova lox, red onion, everything seeds.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.69</span></div></div></div><div class="pl-dish"><div><b>L4. Lenny’s Nova &amp; Egg (open-face)</b><div class="d">cream cheese, Nova lox, poached eggs, red onion, tomato, everything seeds. (open-face sandwich)</div></div>
+      <div class="pcell"><div class="prices"><span>$17.99</span></div></div></div><div class="pl-dish"><div><b>L5. Emmons Ave</b><div class="d">Avocado smash, nova lox, tomato, pickled red onion, everything seeds.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.99</span></div></div></div><div class="pl-dish"><div><b>L6. Manhattan Beach</b><div class="d">Avocado smash, nova lox, poached eggs, chili flakes. (open-face sandwich)</div></div>
+      <div class="pcell"><div class="prices"><span>$18.49</span></div></div></div><div class="pl-dish"><div><b>L7. Park Slope</b><div class="d">Veggie cream cheese, Nova lox, hard boiled egg, red onion, everything seeds</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>L8. Sunset Park</b><div class="d">jalapeño cream cheese, nova lox, avocado, everything seeds</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>L9. Cobble Hill</b><div class="d">Smoked salmon salad, tomato, cucumber, black pepper</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>L10. Sheepshead Bay</b><div class="d">Smoked whitefish salad, tomato, onion, black pepper.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div></div><div class="pm-sec"><h3>Bb Specials &amp; Custom Sandwiches</h3><div class="pl-dish"><div><b>Vodka Chicken</b><div class="d">crispy chicken cutlet, creamy vodka sauce fresh ricotta, basil</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>BB Cheesesteak</b><div class="d">Paisano's flank steak melted yellow and white American cheese peppers grilled onions sweet peppers</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>Chicken Cutlet Caesar Wrap</b><div class="d">Romaine lettuce, croutons, parmesan cheese, crispy chicken cutlet, homemade Caesar dressing.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>Create Your Own Sandwich</b></div>
+      <div class="pcell"><div class="prices"><span>$5.49</span></div></div></div></div><div class="pm-sec"><h3>Brooklyn Bread'S Top 20</h3><div class="pl-dish"><div><b>1. Lucky Luciano</b><div class="d">Prosciutto di parma, smoked Mozzarella, roasted peppers, arugula, olive oil balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>2. Tuna Bella</b><div class="d">Genova tuna, Mozz, roasted peppers, bel Paese cheese, arugula, olive oil, balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>3. BLT Benny</b><div class="d">Homemade turkey, bacon, Provolone, mesclun,tomato, onion, mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div><div class="pl-dish"><div><b>4. Mott St</b><div class="d">Chicken cutlet, Mozz, roasted peppers, mesclun, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>5. Mulberry St.</b><div class="d">Marinated grilled chicken, broccoli rabe, melted Mozz, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>6. Chicken Parma</b><div class="d">Chicken cutlet, melted Mozz and Provolone, homemade tomato sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>7. Veggie Pesto</b><div class="d">Mozz, tomato, arugula, pesto.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>8. BB Reuben</b><div class="d">Hot pastrami, melted Swiss, caramelized onions, Iceberg lettuce, Russian dressing.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>9. Healthy Chick</b><div class="d">Grilled chicken, Mozz, roasted peppers, mesclun, olive oil red wine vinegar salt pepper</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>10. The Gabagool</b><div class="d">Prosciutto di parma, hot soppressata, Genoa salami, Provolone, Iceberg lettuce, tomato, onions, cherry peppers, olive oil, red wine vinegar.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>11. The Brooklyn Combo</b><div class="d">Chicken cutlet, prosciutto di Parma, Mozz, onions, mesclun, balsamic vinegar</div></div>
+      <div class="pcell"><div class="prices"><span>$15.79</span></div></div></div><div class="pl-dish"><div><b>12. Il Padreino | The Godfather</b><div class="d">Prosciutto di parma, sweet soppressata, Mozz, Provolone, mesclun, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>13. Brighton Beach</b><div class="d">Hot roast beef, melted Cheddar, avocado, onions, mesclun, Russian dressing.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>14. Ranch Chick</b><div class="d">Grilled chicken, melted pepper jack, bacon, roasted peppers, Iceberg lettuce, ranch dressing</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>15. Tuna De Salud</b><div class="d">Genova tuna mashed with avocado, pesto and olive oil, tomato, onion.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>16. G-Dogz</b><div class="d">Homemade turkey, Mozz, roasted peppers, arugula, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div><div class="pl-dish"><div><b>17. Chopped Cheese</b><div class="d">Paisano’s ground beef, melted American, tomato, onion mayo ketchup</div></div>
+      <div class="pcell"><div class="prices"><span>$12.79</span></div></div></div><div class="pl-dish"><div><b>18. The Mila</b><div class="d">Honey turkey, Swiss, lettuce, tomato, red onion, Chipotle mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>19. Spicy Tuna</b><div class="d">Genova tuna in olive oil, crushed BBQ chips, cherry peppers, tomato, mesclun, Chipotle mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>20. Tuscany</b><div class="d">Fried eggplant, broccoli rabe, Mozz, hot honey sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div></div><div class="pm-sec"><h3>Cured Meats &amp; Cold Cuts</h3><div class="pl-dish"><div><b>21. The General</b><div class="d">Prosciutto di parma, Mozz, arugula, olive oil, balsamic glaze. Served on your choice of bread or wrap.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>22. Pesto Presto</b><div class="d">Prosciutto di parma, Mozz. basil, homemade BB pesto sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div><div class="pl-dish"><div><b>23. Milano</b><div class="d">prosciutto di parma, goat cheese, tomato, arugula, fig jam</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div><div class="pl-dish"><div><b>24. The Godmother</b><div class="d">Prosciutto di parma, fried eggplant, provolone, roasted peppers, basil, olive oil, balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$15.99</span></div></div></div><div class="pl-dish"><div><b>25. Mr. Punchy</b><div class="d">ham, Genoa salami, smoked Gouda, roasted peppers, tomato, lettuce, mayo, red wine vinegar.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div><div class="pl-dish"><div><b>26. The Lafayette</b><div class="d">Ham, Brie, tomato, mesclun, honey mustard.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>27. Hot American</b><div class="d">Turkey ham, American cheese, hot cherry pepper, lettuce, tomato, mayo, red wine vinegar, olive oil</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>28. The Mary B</b><div class="d">Homemade turkey, Swiss, avocado, sun-dried tomato, mesclun, Russian dressing.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>29. The G.O.A.T</b><div class="d">Honey turkey, Brie, cucumber, Sun-Dried tomato, mesclun, honey mustard.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.29</span></div></div></div><div class="pl-dish"><div><b>30. Tasty Turkey</b><div class="d">Homemade turkey, swiss, hummus, banana peppers, tomato, arugula, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>31. The Palermo</b><div class="d">Roasted turkey breast, provolone, broccoli rabe, mayo, hot honey sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>32. Tutti Frutti</b><div class="d">Honey turkey, Swiss, cranberries, grapes, arugula, mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.79</span></div></div></div><div class="pl-dish"><div><b>33. The Peter Luger</b><div class="d">Hot roast beef, mozz, crispy bacon, caramelized onions,peter luger's sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$16.29</span></div></div></div><div class="pl-dish"><div><b>34. Big Papa</b><div class="d">Roast beef, Swiss, tomato, onions, mesclun, red wine vinegar, mayo salt pepper</div></div>
+      <div class="pcell"><div class="prices"><span>$13.29</span></div></div></div><div class="pl-dish"><div><b>35. The Lenzo</b><div class="d">Hot roast beef, melted Mozz, caramelized onions, Iceberg lettuce, sriracha mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.29</span></div></div></div><div class="pl-dish"><div><b>36. The Tribeca</b><div class="d">Roast beef, melted mozzarella, fried crispy onions, iceberg lettuce, horseradish sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>37. Bugsy Siegel</b><div class="d">Pastrami, homemade turkey, Swiss, slaw, Russian dressing.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>38. The Scotto Special</b><div class="d">Hot pastrami, melted Pepper Jack, bread and butter pickles, slaw, Dijon mustard.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div></div><div class="pm-sec"><h3>Tuna Specials</h3><div class="pl-dish"><div><b>39. BB Tuna Melt</b><div class="d">Tuna salad, Melted Cheddar, tomato, mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>40. Tuna Club</b><div class="d">Homemade tuna salad, melted cheddar cheese, crispy bacon, arugula, fresh dill, garlic aioli</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>41. Tuna Italiano</b><div class="d">Genova tuna in olive oil, avocado, tomato, mozzarella, black pepper, mayo</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div></div><div class="pm-sec"><h3>Grilled Chicken</h3><div class="pl-dish"><div><b>42. Honey Chick</b><div class="d">Chicken, arugula, tomato, honey mustard or hot honey sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.79</span></div></div></div><div class="pl-dish"><div><b>43. The Willy-B</b><div class="d">Chicken, melted Mozzarella, avocado, tomato, mesclun, mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>44. Chicken Club</b><div class="d">Chicken, melted Cheddar, bacon, avocado, tomato, onion, Iceberg lettuce, sriracha mayo.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>45. Apple Chick</b><div class="d">Chicken, brie, apple, mesclun, honey mustard.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>46. Chicken Pesto</b><div class="d">Chicken, Mozzarella, roasted peppers, homemade bb pesto sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div></div><div class="pm-sec"><h3>Chicken Cutlet</h3><div class="pl-dish"><div><b>47. Truffle Tex-Mex</b><div class="d">Chicken, crispy bacon, melted cheddar, avacado, sweet peppers, truffle hot sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$16.49</span></div></div></div><div class="pl-dish"><div><b>48. My Blue Fried Heaven</b><div class="d">Chicken cutlet, fried eggplant, Mozz, arugula, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div><div class="pl-dish"><div><b>49. Sweet Chick</b><div class="d">Chicken cutlet, Brie, mesclun, honey or hot honey sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>50. Savory Chick</b><div class="d">Chicken cutlet, fried eggplant, broccoli rabe, onions, mesclun, homemade BB pesto sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>51. Tommy Blue Eyes</b><div class="d">Chicken cutlet, melted Swiss, bacon, bread and butter pickles, slaw, honey mustard.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>52. Spicy Chick</b><div class="d">Chicken cutlet, melted Cheddar, hot cherry peppers, onions, mesclun, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>53. Hangover Chick</b><div class="d">Chicken cutlet, melted pepper Jack cheese, fried egg, Iceberg lettuce, tomato, chipotle mayo (served til 4pm)</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>54. Buffalo Chick</b><div class="d">Chicken cutlet, melted Cheddar, Buffalo sauce, Blue cheese.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>55. Petey Pablo</b><div class="d">Chicken, provolone, bread and butter, iceberg lettuce, onions, sriracha mayo</div></div>
+      <div class="pcell"><div class="prices"><span>$14.29</span></div></div></div><div class="pl-dish"><div><b>56. The Rev</b><div class="d">Crispy chicken cutlet, melted white American, crispy bacon, iceberg lettuce, jalapeños, drizzle ranch dressing, hot honey sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div></div><div class="pm-sec"><h3>Vegetarian + Cheese</h3><div class="pl-dish"><div><b>57. Spicy Mozzarella</b><div class="d">Mozzarella, grilled zucchini, artichoke, freid eggplant, hot cherry peppers, oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.29</span></div></div></div><div class="pl-dish"><div><b>58. Veggie King</b><div class="d">broccoli rabe, sun-dried tomato, grilled eggplant, provolone caramelized onions olive oil balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$15.29</span></div></div></div><div class="pl-dish"><div><b>59. Eggplant Parma</b><div class="d">Fried eggplant, melted Mozzarella, homemade tomato sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>60. Veggie Special</b><div class="d">portobello Mushrooms, grilled zucchini, roasted peppers, olive oil, lemon pesto</div></div>
+      <div class="pcell"><div class="prices"><span>$13.79</span></div></div></div><div class="pl-dish"><div><b>61. Naples</b><div class="d">Avocado, tomato, broccoli rabe, mozz, olive oil balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div></div><div class="pm-sec"><h3>Vegan</h3><div class="pl-dish"><div><b>62. Mediterranean Zest</b><div class="d">hummus, avacado, tomato, everything seeds, lemon, olive oil</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>63. Vegan Hash</b><div class="d">avacado, hash brown, vegan cheese, caramelized onions, lettuce, tomato, vegan chipotle mayo</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>64. Hummus Delight</b><div class="d">hummus, cucumber, roasted peppers, tomato, black olives, argula, balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$12.79</span></div></div></div><div class="pl-dish"><div><b>65. Tasty Tofu</b><div class="d">avocado, mushrooms, spinach, tomato, onions, tofu spread, balsamic glaze</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div></div><div class="pm-sec"><h3>Large Gourmet Salads</h3><div class="pl-dish"><div><b>S1. Grilled Vegetable Salad</b><div class="d">Mesclun, grilled eggplant, roasted peppers, grilled mushrooms, grilled zucchini, Mozzarella, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>S2. BB House Salad</b><div class="d">Mesclun, Mozzarella, Provolone, sun-dried tomato, artichoke, grilled eggplant, balsamic vinaigrette</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div><div class="pl-dish"><div><b>S3. BB Chopped Salad</b><div class="d">Chopped iceberg lettuce, chopped tomatoes, cucumbers, onions, roasted peppers, marinated mushrooms, chickpeas, olives, Red wine vinegar</div></div>
+      <div class="pcell"><div class="prices"><span>$13.99</span></div></div></div><div class="pl-dish"><div><b>S4. Grilled Chicken Balsamic</b><div class="d">Marinated grilled chicken, Mozzarella, sun-dried tomato, artichoke, roasted peppers, mesclun, balsamic vinaigrette</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>S5. Goat Cheese Salad</b><div class="d">Arugula. sliced apples, cranberries, walnuts, Goat cheese, olive oil, balsamic vinaigrette</div></div>
+      <div class="pcell"><div class="prices"><span>$14.99</span></div></div></div><div class="pl-dish"><div><b>S6.Tuna De Salud Salad</b><div class="d">genova tuna mashed with avocado and pesto on a bed of mesclun, tomato, olive oil, balsamic glaze.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.79</span></div></div></div><div class="pl-dish"><div><b>S7. Cobb Salad</b><div class="d">Iceberg lettuce, Goat cheese bacon, grilled chicken, hard boiled eggs, avocado, tomato, buttermilk ranch</div></div>
+      <div class="pcell"><div class="prices"><span>$15.49</span></div></div></div><div class="pl-dish"><div><b>S8. Southwest BBQ Chicken Salad</b><div class="d">Lettuce, avocado, tmato, mayo, corn, black beans, cucumber, onions, BBQ ranch dressing</div></div>
+      <div class="pcell"><div class="prices"><span>$15.29</span></div></div></div><div class="pl-dish"><div><b>S9. Grilled Chicken Caesar Salad</b><div class="d">Romaine lettuce, croutons, Parmesan cheese, grilled chicken, homemade Caesar dressing w/ anchovy paste.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.49</span></div></div></div><div class="pl-dish"><div><b>Create Your Own Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$5.99</span></div></div></div></div><div class="pm-sec"><h3>Potato Chips</h3><div class="pl-dish"><div><b>Hal's Chips</b></div>
+      <div class="pcell"><div class="prices"><span>$2.75</span></div></div></div><div class="pl-dish"><div><b>Torres Chips</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div></div><div class="pm-sec"><h3>Soups</h3><div class="pl-dish"><div><b>Lentil Soup</b></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>Homemade Chicken Noodle Soup</b></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div></div><div class="pm-sec"><h3>Duchess Cookies</h3><div class="pl-dish"><div><b>Brookie</b><div class="d">Chocolate chip cookie twisted with white chocolate chip and filled with brownie butter</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Chocolate Chip</b><div class="d">Traditional, crispy and gooey cookie made with the finest quality semi-sweet chocolate drops and baked to perfection.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Churro Nutella</b><div class="d">Snickerdoodle cookie stuffed with nutty and creamy Nutella.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Cookie Monster</b><div class="d">Blue chocolate chip cookie stuffed with chocolate chip cookie dough.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Cookies &amp; Cream</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Dulce de Leche</b><div class="d">Snickerdoodle cookie stuffed w warm and creamy dulce de leche.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Funfetti</b><div class="d">Traditional sugar cookie stuffed w rainbow sprinkle cookie dough</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Oreo Cheesecake</b><div class="d">Delicious dark chocolate cookie filled with large chunks of real Oreo pieces and warm creamy Oreo cheesecake.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Red Velvet</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>The Crookie (half croissant half cookie)</b><div class="d">flakey golden and buttery croissant stuffed with chocolate chip cookie dough and topped with more dough and chips.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Unicorm</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>White Chocolate Chip Macademia</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div></div><div class="pm-sec"><h3>Muffins &amp; Desserts</h3><div class="pl-dish"><div><b>Apple Strudel</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>Apple Turnover</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Cheese Danish</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Cherry Turnover</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Chocolate Croissant</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Chocolate Twist</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Cinnamon Roll</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Cranberry Twist</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Croissant</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Large  Black &amp; White Cookie</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Mini Black &amp; White</b></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>Muffins</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Strawberry &amp; Cream Cheese Croissant</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Sweet Cheese Strudel</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div></div><div class="pm-sec"><h3>Acai Bowls/Fruits</h3><div class="pl-dish"><div><b>A1. Berry Blast Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Banana, strawberries, blueberry, granola, agave.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A2. Tropical Paradise Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Banana, pineapple, mango, coconut flakes, shaved almonds.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A3. Green Machine Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Green apple, kiwi, pistachios, chia seeds, honey.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A4. Nutella Heaven Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Bananas, strawberries, Nutella, coconut flakes, shaved almonds.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A5. Bali Spa Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Banana, strawberry, almond butter, chia seeds, honey.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A6. Pineapple Express Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Pineapple, kiwi, strawberry, granola, coconut flakes, agave.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A7. Fiji Island Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Banana, mango, walnuts, coconut flakes, peanut butter.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>A8. Maui Retreat Bowl</b><div class="d">Superfood high in nutrients and antioxidants. Blueberry, banana, granola, chia seeds, shaved almonds, agave.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.49</span></div></div></div><div class="pl-dish"><div><b>Fruit Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$7.49</span></div></div></div><div class="pl-dish"><div><b>Banana</b></div>
+      <div class="pcell"><div class="prices"><span>$1.00</span></div></div></div></div><div class="pm-sec"><h3>Fresh Squeezed Juices</h3><div class="pl-dish"><div><b>J1. Lemon Zinger</b><div class="d">16 oz. Pineapple, orange, carrot, ginger, lemon.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J2. Eye Opener</b><div class="d">16 oz. Apple, carrot, orange.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J3. Heart Beat</b><div class="d">16 oz. Beet root, apple, carrot, lemon, orange</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J4. Mint Focus</b><div class="d">16 oz. Pineapple, apple, mint, spinach.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J5. Ginger Paradise</b><div class="d">16 oz. Ginger, apple, carrot.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J6. Immune Booster</b><div class="d">16 oz. Ginger, lemon, orange, cayenne pepper (fire emoji)</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J7. Dr. Oz</b><div class="d">16 oz. Apple, lemon, celery, kale, spinach.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J8. Mr. Green</b><div class="d">16 oz. Apple, celery, cucumber, kale, lemon, ginger.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J9. Fruit Escape</b><div class="d">16 oz. Strawberry, pineapple, orange, apple.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>J10. Detox Master</b><div class="d">16 oz Carrot, apple, ginger, kale, cucumber, celery.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div><div class="pl-dish"><div><b>Custom Juices</b></div>
+      <div class="pcell"><div class="prices"><span>$10.99</span></div></div></div></div><div class="pm-sec"><h3>Bottled Fresh Juices</h3><div class="pl-dish"><div><b>lemon zinger 2go</b><div class="d">pineapple, orange, carrot, ginger, lemon</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>Mr. green 2go</b><div class="d">apple, celery, cucumber, kale, lemon, ginger</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>mint focus 2go</b><div class="d">pineapple, apple, mint, spinach</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>immune booster 2go</b><div class="d">ginger, lemon, orange, cayenne, pepper, turmeric</div></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>heart beet 2go</b></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>orange 2go</b><div class="d">fresh squeezed orange juice</div></div>
+      <div class="pcell"><div class="prices"><span>$6.99</span></div></div></div></div><div class="pm-sec"><h3>Tropical Smoothies</h3><div class="pl-dish"><div><b>T1. Mango Madness</b><div class="d">kale, mango, banana, pineapple, coconut water, spinach</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>T2. Hawaiian Retreat</b><div class="d">Mango, pineapple, banana, coconut flakes, almond milk, agave</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>T3. Island Energy</b><div class="d">kale, pineapple, banana, honey, coconut water, almond milk</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>T4. Matcha Recharge</b><div class="d">Matcha, mango, banana, avocado, almond milk, agave</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>T5. Tropical Sunshine</b><div class="d">Strawberry, avocado, banana, almond milk, honey</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>T6. Pina Colada Paradise</b><div class="d">Pineapple, banana, coconut, agave, coconut wate</div></div>
+      <div class="pcell"><div class="prices"><span>$12.49</span></div></div></div><div class="pl-dish"><div><b>Custom Smoothies</b></div>
+      <div class="pcell"><div class="prices"><span>$11.49</span></div></div></div></div><div class="pm-sec"><h3>Protein Smoothies</h3><div class="pl-dish"><div><b>P1. Berry Blast</b><div class="d">Blueberry, strawberry, banana, whey protein, coconut water, almond milk</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P2. Almond Bliss</b><div class="d">Banana, coconut flakes, whey protein, almond butter, almond milk, agave</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P3. Cold Brew Dream</b><div class="d">Cold brew coffee,banana, cocoa, whey protein, almond milk, agave</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P4. Lou Ferrigno Acai</b><div class="d">20oz. Acai, banana, blueberry, whey protein, spirulina, peanut butter, almond milk, agave</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P5. Green Reset</b><div class="d">Spinach, kale, banana, pineapple, almond butter, almond milk, whey protein, chia seeds</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P6. Chocolate Heaven</b><div class="d">Nutella, banana, chocolate whey protein, almond milk.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P7. PB &amp; J</b><div class="d">Mixed berries, peanut butter, vanilla whey, rolled oats, almond milk</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P8. Muscle Magic</b><div class="d">banana, almond butter, chia seeds, chocolate whey protein, cinnamon,almond milk</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>P9. Matcha Man Savage</b><div class="d">Matcha, kale, banana, coconut flakes, flax seed, vanilla whey protein, almond milk</div></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div></div><div class="pm-sec"><h3>Greek Yogurt Bowls</h3><div class="pl-dish"><div><b>G1. Apple pie parfait</b></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div><div class="pl-dish"><div><b>G2. Cali parfait</b></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div><div class="pl-dish"><div><b>G3. Tropical parfait</b></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div><div class="pl-dish"><div><b>G4. Chia parfait</b></div>
+      <div class="pcell"><div class="prices"><span>$7.99</span></div></div></div></div><div class="pm-sec"><h3>Brick Oven Bagels - Bread</h3><div class="pl-dish"><div><b>Bagels</b><div class="d">plain, sesame, poppy, garlic, onion, everything, whole wheat, whole wheat everthing, egg</div></div>
+      <div class="pcell"><div class="prices"><span>$1.95</span></div></div></div><div class="pl-dish"><div><b>Bialy</b></div>
+      <div class="pcell"><div class="prices"><span>$1.95</span></div></div></div><div class="pl-dish"><div><b>Ciabatta Roll</b></div>
+      <div class="pcell"><div class="prices"><span>$2.25</span></div></div></div><div class="pl-dish"><div><b>Whole Wheat Ciabatta Roll</b></div>
+      <div class="pcell"><div class="prices"><span>$2.25</span></div></div></div><div class="pl-dish"><div><b>Croissant</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Hero - Short</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Hero - Long</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Whole Wheat Hero</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Seeded Hero</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Gluten-Free Ciabatta</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div></div><div class="pm-sec"><h3>Bagels On The Run</h3><div class="pl-dish"><div><b>w/ avocado (smash or slices)</b></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>w/ Butter</b></div>
+      <div class="pcell"><div class="prices"><span>$3.49</span></div></div></div><div class="pl-dish"><div><b>w/ Butter &amp; Jelly</b></div>
+      <div class="pcell"><div class="prices"><span>$4.49</span></div></div></div><div class="pl-dish"><div><b>w/ Chicken Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$9.49</span></div></div></div><div class="pl-dish"><div><b>w/ Cream Cheese</b></div>
+      <div class="pcell"><div class="prices"><span>$4.79</span></div></div></div><div class="pl-dish"><div><b>w/ Cream Cheese &amp; Jelly</b></div>
+      <div class="pcell"><div class="prices"><span>$5.79</span></div></div></div><div class="pl-dish"><div><b>w/ cream cheese, avocado, tomato</b></div>
+      <div class="pcell"><div class="prices"><span>$8.99</span></div></div></div><div class="pl-dish"><div><b>w/ Egg Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$8.49</span></div></div></div><div class="pl-dish"><div><b>w/ Flavored Cream Cheese</b><div class="d">Your choice from Low-fat, scallion,vegetable, walnut-raisin, jalapeno Cheddar, olive, blueberry.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.79</span></div></div></div><div class="pl-dish"><div><b>w/ hummus</b></div>
+      <div class="pcell"><div class="prices"><span>$5.79</span></div></div></div><div class="pl-dish"><div><b>w/ Lox Spread</b></div>
+      <div class="pcell"><div class="prices"><span>$6.79</span></div></div></div><div class="pl-dish"><div><b>w/ Nutella Spread</b></div>
+      <div class="pcell"><div class="prices"><span>$5.99</span></div></div></div><div class="pl-dish"><div><b>w/ Peanut Butter</b></div>
+      <div class="pcell"><div class="prices"><span>$4.99</span></div></div></div><div class="pl-dish"><div><b>w/ Peanut Butter &amp; Jam</b></div>
+      <div class="pcell"><div class="prices"><span>$5.99</span></div></div></div><div class="pl-dish"><div><b>w/ Scallion Tofu</b></div>
+      <div class="pcell"><div class="prices"><span>$6.49</span></div></div></div><div class="pl-dish"><div><b>w/ Sweet Jam</b></div>
+      <div class="pcell"><div class="prices"><span>$3.79</span></div></div></div><div class="pl-dish"><div><b>w/ Tofu</b></div>
+      <div class="pcell"><div class="prices"><span>$5.49</span></div></div></div><div class="pl-dish"><div><b>w/ Tuna Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$9.49</span></div></div></div><div class="pl-dish"><div><b>w/ Veggie Tofu</b></div>
+      <div class="pcell"><div class="prices"><span>$6.49</span></div></div></div><div class="pl-dish"><div><b>w/ White Fish Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div><div class="pl-dish"><div><b>w/ Salmon Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$12.99</span></div></div></div></div><div class="pm-sec"><h3>C.C. &amp; Spreads By Lb.</h3><div class="pl-dish"><div><b>plain cream cheese</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>scallion</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>veggie</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>cucumber dill</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>jalapeno cheddar</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>nova lox cream cheese</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>strawberry</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>blueberry</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>triple berry</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>butter</b></div>
+      <div class="pcell"><div class="prices"><span>$2.50</span></div></div></div><div class="pl-dish"><div><b>peanut butter</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>almond butter</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>nutella</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>grape jelly</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>strawberry preserve</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>raspberry preserve</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>tofu</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>scallion tofu</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>veggie tofu</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div></div><div class="pm-sec"><h3>Salads/Deli By Lb.</h3><div class="pl-dish"><div><b>avocado smash</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>broccoli rabe</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>chicken cutlet</b></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>chicken salad</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Cole slaw</b></div>
+      <div class="pcell"><div class="prices"><span>$2.50</span></div></div></div><div class="pl-dish"><div><b>egg salad</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>grilled chicken</b></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>grilled eggplant</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>grilled zucchini</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>hummus</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>macaroni salad</b></div>
+      <div class="pcell"><div class="prices"><span>$2.50</span></div></div></div><div class="pl-dish"><div><b>Nova lox slices</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>tuna salad</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>whitefish salad</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>salmon salad</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div></div><div class="pm-sec"><h3>Coffee Bar</h3><div class="pl-dish"><div><b>Americano</b><div class="d">Colombian espresso with hot water</div></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Arnold Palmer</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Cafe Au Lait</b><div class="d">House blend coffee with steamed milk</div></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Cafe Latte</b><div class="d">Espresso with steamed milk</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Cappuccino</b><div class="d">Espresso with foam on top</div></div>
+      <div class="pcell"><div class="prices"><span>$4.75</span></div></div></div><div class="pl-dish"><div><b>Chai Latte</b><div class="d">Rishi Masala Chai extract</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Cold Brew</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Cortado 8oz.</b><div class="d">espresso with warm milk</div></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Double Espresso 4oz.</b><div class="d">Colombian coffee bean espresso</div></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Drip - House Blend</b><div class="d">Our own custom blend made by D'amico's Coffee in Brooklyn</div></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Espresso Macchiato 4oz.</b><div class="d">Espresso with a dash of steamed milk on top</div></div>
+      <div class="pcell"><div class="prices"><span>$4.75</span></div></div></div><div class="pl-dish"><div><b>Flat White 8oz.</b><div class="d">espresso with micro foam (mini cappuccino)</div></div>
+      <div class="pcell"><div class="prices"><span>$4.75</span></div></div></div><div class="pl-dish"><div><b>Flavored Coffee</b><div class="d">Delicious hazelnut brewed coffee from D'amico's Coffee</div></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Frappuccino</b><div class="d">Frozen.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.75</span></div></div></div><div class="pl-dish"><div><b>Hot Chocolate</b><div class="d">Ghirardelli premium hot cocoa mix</div></div>
+      <div class="pcell"><div class="prices"><span>$4.25</span></div></div></div><div class="pl-dish"><div><b>Iced Americano</b></div>
+      <div class="pcell"><div class="prices"><span>$5.25</span></div></div></div><div class="pl-dish"><div><b>Iced Cappuccino</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Iced Chai</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Iced Coffee</b></div>
+      <div class="pcell"><div class="prices"><span>$4.75</span></div></div></div><div class="pl-dish"><div><b>Iced Flavored Coffee</b></div>
+      <div class="pcell"><div class="prices"><span>$5.25</span></div></div></div><div class="pl-dish"><div><b>Iced Latte</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Iced Matcha</b></div>
+      <div class="pcell"><div class="prices"><span>$6.25</span></div></div></div><div class="pl-dish"><div><b>Iced Mocha</b></div>
+      <div class="pcell"><div class="prices"><span>$5.75</span></div></div></div><div class="pl-dish"><div><b>Iced Tea</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Lemonade</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Matcha Latte</b><div class="d">Man Eating Tiger Japanese Matcha</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Mocha Latte</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Organic Tea</b><div class="d">Selection from Mighty Leaf Teas</div></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>Red Eye</b><div class="d">Our house blend coffee with added espresso</div></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div></div><div class="pm-sec"><h3>Beverages</h3><div class="pl-dish"><div><b>apple tropicana</b></div>
+      <div class="pcell"><div class="prices"><span>$3.75</span></div></div></div><div class="pl-dish"><div><b>brooklyn best</b></div>
+      <div class="pcell"><div class="prices"><span>$3.75</span></div></div></div><div class="pl-dish"><div><b>coconut water</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Coca-Cola</b><div class="d">Coca-Cola Original Taste — the crisp, refreshing taste you know and love</div></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>Diet Coke</b><div class="d">Take a Diet Coke break with this refreshing, no-calorie soft drink</div></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>essentia</b></div>
+      <div class="pcell"><div class="prices"><span>$3.75</span></div></div></div><div class="pl-dish"><div><b>ginger ale</b></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>hal's sparkling</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>mash</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>orange tropicana</b></div>
+      <div class="pcell"><div class="prices"><span>$3.75</span></div></div></div><div class="pl-dish"><div><b>poland spring</b></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>snapple</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>Manhattan sepcial </b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Sprite</b><div class="d">Classic, cool, crisp lemon-lime flavored taste that's caffeine free</div></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>San pelegrino</b></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div></div></div>
+    <p class="fine" style="margin-top:10px">"Online" is the price when you order online, shown only where it is different from eating in.</p>
+    </div></div>
+  <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
+    <p class="muted">No reviews yet. Diners can review after their visit.</p>
+  </div></div>
+  <div class="vrow" id="pl-about"><h2>About</h2><div>
+    <div class="addr-row"><span><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg> 111 Murray St, NY, NY 10007</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Brooklyn%20Bread%20Cafe%20111%20Murray%20St%2C%20NY%2C%20NY%2010007">Get directions</a></div>
+    <div class="hours-card"><div><h4>Weekday hours</h4><div class="pl-hours"><span class="">Monday</span><span class="">6:00AM – 4:00PM</span><span class="">Tuesday</span><span class="">6:00AM – 4:00PM</span><span class="">Wednesday</span><span class="">6:00AM – 4:00PM</span><span class="">Thursday</span><span class="">6:00AM – 4:00PM</span><span class="">Friday</span><span class="">6:00AM – 4:00PM</span></div></div><div><h4>Weekend hours</h4><div class="pl-hours"><span class="">Saturday</span><span class="">6:00AM – 4:00PM</span><span class="">Sunday</span><span class="">6:00AM – 4:00PM</span></div></div></div>
+    <dl class="pl-kv"><dt>Phone</dt><dd><a href="tel:+19295862600">+19295862600</a></dd><dt>Instagram</dt><dd>bkbreadcafe</dd></dl>
+  </div></div>
+  <section class="more-venues" id="pl-nearby"><div class="sec-head"><h2>More great places to try</h2></div><div class="rail cards-rail"><a class="pl-vcard" href="/restaurant/stage-door-delicatessen/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b86-7903-912a-2942029fecdf/site/stage-door-delicatessen-v1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Stage Door Delicatessen</div><div class="where">Tribeca · Burgers</div></div></div></a><a class="pl-vcard" href="/restaurant/zutto-tribeca/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b8d-7e02-bedd-6447595e0ca9/site/zutto-tribeca-demo-2.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Zutto -TriBeCa</div><div class="where">Tribeca</div></div></div></a><a class="pl-vcard" href="/restaurant/keste-pizza-vino/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7d-77f3-8b2a-189e339a4801/site/keste-pizza-vino-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Kesté Pizza e Vino</div><div class="where">Lower Manhattan · Pizza</div></div></div></a><a class="pl-vcard" href="/restaurant/il-brigante/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7d-7135-a49b-1ed197c13a02/site/il-brigante-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Il Brigante</div><div class="where">Lower Manhattan · Italian</div></div></div></a><a class="pl-vcard" href="/restaurant/two-boots-pizza-west-village/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b8a-7512-a1fa-8cc86ebadfae/site/two-boots-pizza-west-village-v1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Two Boots Pizza West Village</div><div class="where">Greenwich Village · Pizza</div></div></div></a><a class="pl-vcard" href="/restaurant/wild/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b8c-7e40-b413-b96ab5ac8ff4/site/wild-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Wild</div><div class="where">Greenwich Village · Italian</div></div></div></a><a class="pl-vcard" href="/restaurant/fireandoakjerseycity/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a20724-a6f1-7965-94a1-7b2cb1dda1a8/site/fire---oak---jersey-city-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Fire &amp; Oak - Jersey City</div><div class="where">Jersey City · American</div></div></div></a><a class="pl-vcard" href="/restaurant/el-castillo-de-jagua/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">El Castillo De Jagua</div><div class="where">Lower East Side · Breakfast &amp; brunch</div></div></div></a></div></section>
+</div>
+</main>
 
 <footer id="dfoot" class="dfoot" hidden></footer>
+<footer class="site" id="site-foot"><div class="wrap">
+  <div><div class="sec-head" style="margin-bottom:0"><h3>Early tables near you</h3></div>
+  <div class="tabs" role="tablist" style="margin-top:14px"><button class="chip on" type="button" role="tab" aria-selected="true">New York</button><button class="chip" type="button" role="tab" aria-selected="false">Los Angeles</button></div>
+  <div class="foot-grid foot-city">
+    <div><a href="/new-york/williamsburg/"><b>Williamsburg</b></a></div><div><a href="/new-york/fort-greene/"><b>Fort Greene</b></a></div><div><a href="/new-york/brooklyn-heights/"><b>Brooklyn Heights</b></a></div><div><a href="/new-york/greenwich-village/"><b>Greenwich Village</b></a></div><div><a href="/new-york/murray-hill/"><b>Murray Hill</b></a></div><div><a href="/new-york/tribeca/"><b>Tribeca</b></a></div><div><a href="/new-york/upper-east-side/"><b>Upper East Side</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Gramercy"><b>Gramercy</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Greenpoint"><b>Greenpoint</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Hell%27s+Kitchen"><b>Hell's Kitchen</b></a></div>
+    <div><a href="/new-york/"><b>All in New York</b></a></div></div><div class="foot-grid foot-city" hidden="">
+    <div><a href="/los-angeles/santa-monica/"><b>Santa Monica</b></a></div><div><a href="/los-angeles/venice/"><b>Venice</b></a></div><div><a href="/los-angeles/fairfax/"><b>Fairfax</b></a></div><div><a href="/los-angeles/west-hollywood/"><b>West Hollywood</b></a></div><div><a href="/los-angeles/sawtelle/"><b>Sawtelle</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Beverly+Hills"><b>Beverly Hills</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Los+Feliz"><b>Los Feliz</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Silver+Lake"><b>Silver Lake</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Alhambra"><b>Alhambra</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Arts+District"><b>Arts District</b></a></div>
+    <div><a href="/los-angeles/"><b>All in Los Angeles</b></a></div></div></div>
+  <div class="foot-low">
+    <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+    <a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/restaurants/">For restaurants</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
+    <span class="muted">Deals are a percent off food. Drinks are full price.</span>
+  </div>
+  <div class="foot-apps"><div class="badges"><a class="badge" href="https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join" aria-label="Download on the App Store (beta)" rel="noopener"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" height="40" style="height:40px;width:auto;" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="badge-slot" style="width:120px;height:40px" hidden="">App Store badge</span></a><span class="badge-note"><b class="beta">Beta</b> In beta: join the test version.</span></div></div>
+  <p class="muted small foot-legal">© 2026 Ngassa Holdings LLC, doing business as Early Bird</p>
+</div></footer>
 <nav id="tabs" class="tabs" aria-label="Main" hidden></nav>
 <dialog id="dlg"></dialog>
-<script src="/book/config.js?v=20261121ab"></script>
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
 <script src="https://js.stripe.com/v3/"></script>
-<script type="module" src="/book/app.js?v=20261123pf"></script>
-<script src="/book/picker.js?v=20261122b" defer></script>
-<script src="/visit.js?v=20261122b" defer></script>
+<!-- one cache stamp everywhere (tools/stamp.py): every importer names app.js with the same ?v=, so it runs once. -->
+<script type="module" src="/book/app.js?v=20261129n4"></script>
+<script src="/book/picker.js?v=20261129n4" defer></script>
+<script src="/visit.js?v=20261129n4" defer></script>
 
 </body>
 </html>

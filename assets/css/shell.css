@@ -1,0 +1,10 @@
+/* The shell inside /book/ while the old screens are still there (foundation, 29 Nov 2026). Layout only, no colours or fonts.
+   The new top bar and footer replace the old desktop header and footer (#dhead, #dfoot), which the router still fills. */
+#dhead,#dfoot{display:none!important}
+body.owner-flow #site-top,body.owner-flow #site-drawer,body.owner-flow #site-foot{display:none}
+#site-top + .drawer{margin:0}
+footer.site .foot-city b{font-weight:600}
+footer.site .foot-grid a b{display:inline;margin:0}
+.foot-legal{margin-top:14px}
+/* the phone tab bar floats over the page bottom: keep the footer clear of it */
+@media (max-width:1023px){body:not(.owner-flow) footer.site{padding-bottom:96px}}

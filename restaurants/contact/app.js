@@ -7,7 +7,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var ENDPOINT = "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/restaurant-inquiry";
+  // Config-driven (PM, 29 Nov) so the local stack can test it; production value unchanged.
+  var ENDPOINT = ((typeof window !== "undefined" && window.EB_CONFIG && window.EB_CONFIG.url) || "https://xopcdblqmmrvyocqomqz.supabase.co") + "/functions/v1/restaurant-inquiry";
   // This is Supabase's public browser key. It identifies the project but grants no private database access.
   var PUBLIC_KEY = "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
   var HELP = ["listing", "menu", "offers", "bookings", "photos", "owner_setup", "other"];

@@ -1,0 +1,360 @@
+// Early Bird web booking: the core that stays verbatim (moved from book/app.js, 29 Nov 2026; nothing changed but "export").
+// Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
+// cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
+// PM-owned after the foundation: builders never edit this file.
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261129n4";
+// Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
+// It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
+// (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
+// Look and wording follow the app (EarlyBird/Theme/Theme.swift, BookingSheet.swift).
+// Everything except the sign-in screen needs a signed-in diner: a signed-out visitor only ever sees "Sign in to book".
+export const CFG = window.EB_CONFIG;
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+export const sstore = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { /* ignore */ } },
+};
+export function loadDeviceId() {
+  let id = store.get("eb.web.device");
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => ((Math.random() * 16) | 0).toString(16))).toLowerCase(); store.set("eb.web.device", id); }
+  return id;
+}
+export let deviceId = loadDeviceId();
+export const CREDIT = CFG.creditName || "Early Bird credit";
+export const BOOKING_PARTY_MIN = 1;
+export const BOOKING_PARTY_MAX = 8; // live reads the server's max_party, which is 8 (0339, od-11); the local 6 was never published
+export const partyMax = (limit = BOOKING_PARTY_MAX) => {
+  const n = Math.trunc(Number(limit));
+  return Number.isFinite(n) && n >= BOOKING_PARTY_MIN ? Math.min(BOOKING_PARTY_MAX, n) : BOOKING_PARTY_MAX;
+};
+export const clampParty = (value, fallback = 2, limit = BOOKING_PARTY_MAX) => {
+  const n = Math.trunc(Number(value));
+  const base = Number.isFinite(n) && n >= BOOKING_PARTY_MIN ? n : fallback;
+  return Math.min(partyMax(limit), Math.max(BOOKING_PARTY_MIN, base));
+};
+export const ERR = {
+  sold_out: "That table was just taken. Please pick another time.",
+  slot_in_past: "That time is too soon to book. Please pick a later one.",
+  slot_not_offered: "That time isn't available. Please pick another.",
+  too_far_ahead: "That date is too far ahead. Please pick an earlier day.",
+  party_too_big: "That's more diners than this time allows.",
+  invalid_diners: "Please choose how many are dining.",
+  deal_not_found: "This restaurant isn't taking bookings right now.",
+  option_not_offered: "That option isn't offered here.",
+  hold_expired: "Your table hold ran out. Please choose a time again.",
+  payment_in_progress: "A payment has already started for this table.",
+  payment_required: "A payment is needed to confirm this booking.",
+  credit_changed: `Your ${CREDIT} changed. Please start the booking again.`,
+  not_cancellable: "This booking can't be canceled anymore.",
+  not_signed_in: "Please sign in to continue.",
+  not_found: "We couldn't find that booking.",
+  code_busy: "Please try again in a moment.",
+  payments_not_configured: "Card payments aren't switched on yet. Please try again later.",
+  config_unavailable: "Payments are temporarily unavailable. Please try again.",
+  terms_required: "Something went wrong. Please try again.",   // 0382: the server no longer asks; no Terms prompt on the web
+  not_yet_bookable: "This restaurant has no active deals right now. Tap Notify me and we'll tell you in the app when it has one.",
+};
+export class ApiError extends Error { constructor(code, message, status) { super(message || code); this.code = code; this.status = status; } }
+export const friendly = (e) => (e?.code === "overlapping_booking" && e.details) || ERR[e?.code] || (e?.code && !/^http_|^\d+$|^PGRST|^\d{5}$/.test(e.code) && /\s/.test(e.message) ? e.message : null) || "Something went wrong. Please try again.";
+
+/* ───────────────────────────── auth (Supabase Auth, same as the app) ───────────────────────────── */
+export const SKEY = "eb.web.session";
+export const Auth = {
+  session() {
+    try {
+      const s = JSON.parse(store.get(SKEY) || "null");
+      return s && s.url === CFG.url ? s : null;
+    } catch { return null; }
+  },
+  save(s) { store.set(SKEY, s ? JSON.stringify({ ...s, url: CFG.url }) : null); },
+  // Stay signed in (owner, 21 Nov: "have cookies so they stay signed in"): the session lives in this browser's local storage
+  // until the diner signs out. The short-lived access token is renewed quietly with the refresh token whenever it is near
+  // its end; one tab renews at a time (Web Locks) and every tab re-reads the stored session, so two tabs never spend the
+  // same refresh token. The sign-in screen only shows once Supabase has refused the refresh token itself.
+  async token() {
+    const s = this.session();
+    if (!s) return null;
+    if (s.expires_at * 1000 - Date.now() > 60000) return s.access_token;
+    if (!this._renewing) {
+      const renew = () => this._renew().finally(() => { this._renewing = null; });
+      this._renewing = navigator.locks?.request ? navigator.locks.request("eb.web.renew", renew) : renew();
+    }
+    return this._renewing;
+  },
+  async _renew() {
+    const s = this.session(); // re-read: another tab may have renewed it while this one waited for the lock
+    if (!s) return null;
+    if (s.expires_at * 1000 - Date.now() > 60000) return s.access_token;
+    try {
+      const n = await this.call("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
+      this.save(n);
+      return n.access_token;
+    } catch (e) {
+      if (!e.status || e.status >= 500 || e.status === 429) return s.access_token; // offline or busy: keep the session, try later
+      if (this.session()?.refresh_token === s.refresh_token) this.save(null); // refused for good: signed out
+      return this.session()?.access_token || null;
+    }
+  },
+  async call(path, body, { method = "POST", token } = {}) {
+    const res = await fetch(`${CFG.url}/auth/v1/${path}`, {
+      method, headers: { "Content-Type": "application/json", apikey: CFG.key, ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body),
+    }).catch(() => { throw new ApiError("offline", "No connection. Check your internet and try again."); });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new ApiError(j.error_code || j.error || "auth_failed", authMessage(j, res.status), res.status);
+    return j;
+  },
+  // Phone sign-in: same two calls as the app (Auth.swift): text a code, then check it. The account is made the first time.
+  async sendPhoneCode(phone) { await this.call("otp", { phone, create_user: true, channel: "sms" }); funnel("code_sent"); },
+  async verifyPhoneCode(phone, code) { const j = await this.call("verify", { type: "sms", phone, token: code }); if (!j.access_token) throw new ApiError("otp_expired", "That code is wrong or has expired."); this.save(j); funnel("code_ok", null, { method: "phone" }); return j; },
+  // The signed-in user's own sign-in details (email, phone, a pending new email).
+  async user() { const t = await this.token(); if (!t) return null; const res = await fetch(`${CFG.url}/auth/v1/user`, { headers: { apikey: CFG.key, Authorization: `Bearer ${t}` } }); return res.ok ? res.json() : null; },
+  // Add the other sign-in method to this account (Supabase Auth "update user"): the account stays the same person.
+  async addEmail(email, password) { return this.call("user" + redirectQuery(), { email: email.toLowerCase(), password }, { method: "PUT", token: await this.token() }); },
+  async addPhone(phone) { return this.call("user", { phone }, { method: "PUT", token: await this.token() }); },
+  async confirmPhoneChange(phone, code) { const j = await this.call("verify", { type: "phone_change", phone, token: code }); if (j.access_token) this.save(j); return j; },
+  async signIn(email, password) { const j = await this.call("token?grant_type=password", { email: email.toLowerCase(), password }); this.save(j); funnel("email_login", null, { method: "email" }); return j; },
+  async signUp(email, password, first, last) {
+    const j = await this.call("signup" + redirectQuery(), { email: email.toLowerCase(), password, data: { first_name: first, last_name: last } });
+    if (!j.access_token) throw new ApiError("confirm_email", "Check your email to confirm your account, then sign in.");
+    this.save(j);
+    return j;
+  },
+  async reset(email) { await this.call("recover" + redirectQuery(), { email: email.toLowerCase() }); },
+  // Sign out leaves nothing of this diner in the browser: the session, any half-finished payment and the device id
+  // (a new one is made on the next booking) are removed, and the refresh token is revoked on the server.
+  async signOut() {
+    const s = this.session();
+    this.save(null);
+    sstore.set("eb.web.pending", null);
+    store.set("eb.web.device", null); deviceId = loadDeviceId();
+    store.set("eb.web.invite", null);
+    if (s) fetch(`${CFG.url}/auth/v1/logout`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${s.access_token}` } }).catch(() => {});
+  },
+};
+// Other tabs: signing in or out in one tab updates the others; a renewed token alone changes nothing on screen.
+addEventListener("storage", (e) => {
+  if (e.key !== SKEY && e.key !== null) return;
+  const who = (v) => { try { return JSON.parse(v || "null")?.user?.id || null; } catch { return null; } };
+  if (e.key === null || who(e.oldValue) !== who(e.newValue)) route();
+});
+// Coming back to a tab: renew the session quietly so the next tap doesn't wait on it.
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Auth.session()) Auth.token(); });
+export const redirectQuery = () => (CFG.env === "production" ? `?redirect_to=${encodeURIComponent(CFG.siteUrl + "/reset-password.html")}` : "");
+export function authMessage(j, status) {
+  const code = j.error_code || j.error || "";
+  const m = String(j.msg || j.error_description || j.message || "").toLowerCase();
+  if (code === "invalid_credentials" || m.includes("invalid login")) return "That email and password don't match.";
+  if (code === "user_already_exists" || code === "email_exists" || m.includes("already registered")) return "There's already an account with this email. Sign in instead.";
+  if (code === "weak_password") return "Choose a longer password (8+ characters).";
+  if (code === "same_password") return "Choose a different password.";
+  if (code === "otp_expired" || m.includes("expired or is invalid")) return "That code is wrong or has expired.";
+  if (code === "phone_provider_disabled" || code === "sms_send_failed" || m.includes("unsupported phone")) return "Couldn't send a text right now. Use email instead.";
+  if (code === "phone_exists") return "That number already belongs to another Early Bird account.";
+  if (code === "validation_failed" && m.includes("phone")) return "Check your phone number and try again.";
+  if (code.startsWith("over_") || status === 429 || m.includes("rate limit") || m.includes("security purposes")) return "Too many tries. Wait a minute and try again.";
+  if (code === "validation_failed" || m.includes("valid email")) return "Check your email address and try again.";
+  return j.msg || j.error_description || j.message || `Something went wrong (${status}).`;
+}
+
+/* ───────────────────────────── API (always with the diner's token) ───────────────────────────── */
+// The booking funnel (0316): one step per screen a person reaches (restaurant page, time picked, sign-in shown, code
+// sent / accepted, email sign-in, details, pay), with one random id for this visit so signed-out and signed-in steps join
+// up. The server adds hold and booked itself, and the visit's ?src= tag. Fire and forget: it never holds anything up.
+export const FUNNEL_SESSION = (() => { try { let s = sessionStorage.getItem("eb.web.fsess"); if (!s) { s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem("eb.web.fsess", s); } return s; } catch { return null; } })();
+export function funnel(step, venue = null, props = {}) {
+  try { rpc("funnel", { p_device: deviceId, p_step: step, p_venue: venue || null, p_props: { ...(FUNNEL_SESSION ? { session: FUNNEL_SESSION } : {}), ...props } }).catch(() => {}); } catch { /* never mind */ }
+}
+export async function rpc(fn, params = {}) {
+  const token = await Auth.token(); // visitors (not signed in) browse with the publishable key
+  const res = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: CFG.key, Authorization: `Bearer ${token || CFG.key}`, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+    body: JSON.stringify(params),
+  }).catch(() => { throw new ApiError("offline", "No connection. Check your internet and try again."); });
+  if (!res.ok) {
+    const j = await res.json().catch(() => ({}));
+    const code = String(j.message || "").split(":")[0].trim();
+    if (res.status === 401 || (res.status === 403 && j.code === "42501")) throw new ApiError("not_signed_in", "Please sign in to continue.", res.status);
+    const err = new ApiError(code || `http_${res.status}`, j.message, res.status);
+    err.details = j.details || null; err.hint = j.hint || null;   // e.g. overlapping_booking: details = the line to show, hint = the other booking (0220)
+    throw err;
+  }
+  return res.status === 204 ? null : res.json();
+}
+export async function pay(action, body = {}) {
+  const token = await Auth.token();
+  const res = await fetch(CFG.payUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: `Bearer ${token || CFG.key}` },
+    body: JSON.stringify({ action, ...body }),
+  }).catch(() => { throw new ApiError("offline", "No connection. Check your internet and try again."); });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(j.error || `http_${res.status}`, j.error, res.status);
+  return j;
+}
+
+/* ───────────────────────────── Eat Club ───────────────────────────── */
+export async function membershipCall(action, body = {}) {
+  const token = await Auth.token();
+  const res = await fetch(CFG.membershipUrl || CFG.payUrl.replace(/\/pay$/, "/membership"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: `Bearer ${token || CFG.key}` },
+    body: JSON.stringify({ action, ...body }),
+  }).catch(() => { throw new ApiError("offline", "No connection. Check your internet and try again."); });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(j.error || `http_${res.status}`, j.detail || j.error, res.status);
+  return j;
+}
+
+/* ───────────────────────────── shared state and chrome ───────────────────────────── */
+export const S = { config: null, cities: null, city: null };
+export async function loadConfig() { if (!S.config) S.config = await rpc("config"); return S.config; }
+export async function loadCities() {
+  if (!S.cities) {
+    S.cities = await rpc("cities");
+    const saved = store.get("eb.web.city");
+    // No guessed city (owner, 21 Nov: "the website auto goes to nyc but i need it to be asking for location or select where
+    // you are looking for"): the saved choice, else none, and Home asks.
+    S.city = S.cities.find((c) => c.slug === saved) || null;
+  }
+  return S.cities;
+}
+
+/* ───────────────────────────── availability columns (results and restaurant page) ───────────────────────────── */
+export async function loadAvail(ids, meal, diners, from = null) {
+  const out = {};
+  const rows = await rpc("availability", { p_venues: ids, p_meal: meal, p_days: 8, p_diners: clampParty(diners), ...(from ? { p_from: from } : {}) });
+  rows.forEach((r) => (out[r.venue_id] = r));
+  return out;
+}
+export function checkoutHref(v, deal, date, time, meal, diners) {
+  return `#/book?${new URLSearchParams({ v: v.slug, deal, date, time, meal, diners: clampParty(diners) }).toString()}`;
+}
+/* Preview listings (backend 0263, 23 Nov 2026): a listed restaurant that hasn't joined Early Bird (not a partner on the
+   current terms, or still on a demo deal) is a preview. Guests see it with its photos, menu and deal, but no times and no
+   Book; instead a Notify me (api.notify_when_bookable, signed in) so the app tells them when it takes bookings. Testers
+   get can_book true and book it as a test booking. Wording (owner, 23 Nov 2026): "No active deals right now" and "Get
+   notified when <name> has a deal", with no discount shown, because the restaurant hasn't agreed to a deal (see the
+   Restaurant Terms notes on unclaimed listings). */
+export const isPreview = (v) => !!(v && v.preview && v.can_book === false);
+
+/* ───────────────────────────── an area (eatearlybird.com/a/<slug>[/follow] → #/a/<slug>[/follow], 0230_area_follows) ─────────────────────────────
+   Owner, 22 Nov 2026: stories per area that people "subscribe" to, so they hear about every new deal there. The page: the
+   area's restaurants with deals (the usual result cards and times), a Follow button, and the app plug (alerts arrive in
+   the app). /follow is the story's "Follow Silver Lake" sticker: the Follow button leads, but nothing is followed until
+   the visitor taps it (the follow is the opt-in). ?l=<code> is the story's tracked link (0204): the tap is counted once. */
+// City and area pages list every restaurant (owner, 29 Nov 2026: "Keep them, no deal"). A joined, bookable one shows its
+// deal; any other shows no percent, fee or deal wording: the preview card (name, area, cuisine, photo, Notify me), as on
+// its own page. Bookable ones come first; the count line says how many are listed and how many have a deal.
+export const hasBookableDeal = (v) => isPartner(v) && !!v?.deal && !isPreview(v) && v.can_book !== false;
+export const dealFirst = (rows) => rows.slice().sort((x, y) => hasBookableDeal(y) - hasBookableDeal(x));
+// Ratings: a star, the score out of 10, the count in brackets, "★ 9.4 (12)", never "9.4/10" (owner, 29 Nov 2026: "the
+// ratings need to be star 9.6 (450) not 9.6/10"; the app's RatingText). Nothing stored changes (ratings stay 1-5); shown
+// only where a rating exists. rate10 gives "★ 9.4"; callers add " (n)" where the count is known.
+export const rate10 = (x) => { const s = (Math.min(5, Math.max(0, Number(x))) * 2).toFixed(1); return `<span aria-label="Rated ${s} out of 10">★ ${s}</span>`; };
+export const review10 = (n) => { const s = Math.min(10, Math.max(0, Number(n) * 2)); return `<span aria-label="Rated ${s} out of 10">★ ${s}</span>`; };
+// A dish's online price (delivery apps), small under the dine-in one, only when it differs (0400, two-price-01; owner,
+// 29 Nov 2026: "this needs the dine in and online price so wehave the 2 to show please"). Dine-in stays the price.
+export const onlineNote = (it) => (it.online_price_cents > 0 && it.price_cents > 0 && it.online_price_cents !== it.price_cents
+  ? `<div class="muted small">Online ${money(it.online_price_cents)}</div>` : "");
+
+/* ───────────────────────────── checkout: "Make a booking" ───────────────────────────── */
+// Diets and allergies: no separate consent prompt (owner, 23 Nov 2026: "Privacy Policy only"). The Privacy Policy and the
+// Consumer Health Data Privacy Policy cover a diet or allergy written in the request.
+// The diet pills on the booking step: the same keys and labels as the iPhone and Android apps (VisitDetails.diets).
+export const DIETS = [["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescatarian", "Pescatarian"], ["gluten_free", "Gluten-free"],
+  ["dairy_free", "Dairy-free"], ["nut_free", "Nut-free"], ["halal", "Halal"], ["kosher", "Kosher"], ["no_pork", "No pork"]];
+// What the restaurant gets for this booking (0299 set_booking_details): exactly what's on the sheet, cleared fields as empty.
+// Sent just before the booking is confirmed (and before a card payment); one retry, and a failure never stops the booking.
+export async function saveVisit(id, d) {
+  if (!id || !d) return;
+  const t = (x) => String(x || "").trim().slice(0, 120) || null;
+  const send = () => rpc("set_booking_details", { p_device: deviceId, p_booking: id, p_details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) } });
+  try { await send(); } catch { try { await sleep(800); await send(); } catch { /* the booking goes ahead */ } }
+}
+export function normalisePhone(raw) {
+  const t = String(raw || "").trim(), digits = t.replace(/\D/g, "");
+  if (t.startsWith("+")) return digits.length >= 8 && digits.length <= 15 ? "+" + digits : null;
+  if (digits.length === 10) return "+1" + digits;
+  if (digits.length === 11 && digits[0] === "1") return "+" + digits;
+  return null;
+}
+
+// The booking's answer to "Email me Early Bird news and offers" (0298): sent once when the booking is made, ticked or
+// not (unticked records a no). It never holds up the booking: one quiet retry, then it's left.
+export function newsConsent(id, d) {
+  if (!d || d.news === undefined || !id) return;
+  const send = () => rpc("set_email_consent", { p_on: !!d.news, p_source: "booking", p_booking: id });
+  send().catch(() => sleep(2000).then(send)).catch(() => {});
+  d.news = undefined;   // once
+}
+/* Guest checkout (0317): finish a visitor's authorised payment. The server takes name, phone and email from the wallet
+   (else from what was typed), refuses before charging on an overlap, an expired hold, a bad number or email, or a limit,
+   and otherwise charges and confirms. The details and the email-news answer travel with it. */
+export const GUEST_REFUSALS = {
+  overlapping_booking: "There's already a table booked then with this phone number. Nothing was charged.",
+  hold_expired: "Your table's hold ran out before the payment finished. Nothing was charged. Pick a time again.",
+  bad_phone: "That phone number doesn't work for a booking (US or Canada numbers only). Nothing was charged. Check it and pay again.",
+  bad_email: "That email address doesn't look right. Nothing was charged. Check it and pay again.",
+  too_many_bookings: "That's more bookings than we can take from one person today. Nothing was charged.",
+};
+export async function guestFinish(id, token, d, wallet) {
+  const t = (x) => String(x || "").trim().slice(0, 120) || null;
+  const body = { action: "guest_finish", booking_id: id, guest_token: token, rules_ack: true,
+    contact: { name: (wallet?.name || d.name || "").trim() || undefined, phone: normalisePhone(wallet?.phone || d.phone) || undefined, email: (wallet?.email || d.email || "").trim() || undefined },
+    details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) },
+    ...(d.news === undefined ? {} : { email_news: !!d.news }) };
+  let j = {};
+  try {
+    const res = await fetch(CFG.payUrl, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.key, Authorization: `Bearer ${CFG.key}` }, body: JSON.stringify(body) });
+    j = await res.json().catch(() => ({}));
+    if (res.ok && j.paid) return j;
+  } catch { j = { error: "offline" }; }
+  return { paid: false, error: j.error || "failed", message: GUEST_REFUSALS[j.error] || j.detail || "The booking didn't go through. If you were charged, contact support; otherwise nothing was charged." };
+}
+// The private link that manages a guest booking: kept in this browser (and shown on the confirmation) until the number is verified.
+export const GUEST_KEY = "eb.web.guest";
+export const guestTokens = () => { try { return JSON.parse(store.get(GUEST_KEY) || "[]"); } catch { return []; } };
+export function guestBooked(r) {
+  try { store.set(GUEST_KEY, JSON.stringify([r.manage_token, ...guestTokens().filter((x) => x !== r.manage_token)].slice(0, 20))); } catch { /* private mode */ }
+  sstore.set("eb.web.pending", null); sstore.set("eb.web.draft", null);
+  navigate(`#/manage?t=${encodeURIComponent(r.manage_token)}&new=1`);
+}
+// Ask the server to check the payment with Stripe (it confirms the booking), then save the diner's details.
+export async function settleBooking(id, d) {
+  let r = null;
+  for (let i = 0; i < 12; i++) {
+    r = await pay("verify", { claim_id: id });
+    if (r.paid) break;
+    if (r.status === "canceled" || r.status === "requires_payment_method") throw new ApiError("payment_failed", "The payment didn't go through. Please go back and try again.");
+    await sleep(1500);
+  }
+  if (!r?.paid) throw new ApiError("pending", "Your payment is still processing.");
+  if (r.payment_status === "credited") {
+    showPage(`<div class="gate"><h1 class="display">That table was taken</h1></div><div class="msg info">Your payment arrived after your hold ran out and the table had gone, so we've kept your fee as ${esc(CREDIT)}. You can use it on your next booking.</div><a class="btn" href="#/">Find another table</a>`, { wash: false });
+    return null;
+  }
+  try {
+    return await rpc("confirm", { p_device: deviceId, p_claim: id, p_name: d.name.trim(), p_phone: d.phone, p_request: null, p_external_ref: d.venueRef || null, p_share_contact: d.share ? true : null, p_marketing: d.marketing ? true : null, p_first_visit: d.firstVisit ?? null });
+  } catch (e) {
+    // Paid already: the payment path confirms the booking itself (verify/webhook → finalize), so a confirm error here
+    // (e.g. overlapping_booking or payment_required while the webhook is a moment behind) means "check the booking".
+    for (let i = 0; i < 6; i++) {
+      const bk = await rpc("booking", { p_device: deviceId, p_booking: id }).catch(() => null);
+      if (bk && bk.status === "confirmed") return { ...bk, id: bk.id || id };
+      await sleep(1500);
+    }
+    throw e;
+  }
+}
+export function cancelPreview(b) {
+  const cfg = S.config, minutes = (Date.now() - new Date(b.confirmed_at || b.created_at)) / 60000, today = todayAt(b.venue?.timezone);
+  let pct = 0, why = `Canceling on the day of your booking doesn't earn any ${CREDIT}.`;
+  if (minutes <= cfg.cancel_full_credit_minutes) { pct = 100; why = `You're within ${cfg.cancel_full_credit_minutes} minutes of booking, so you get the whole fee back.`; }
+  else if (today < b.date) { pct = cfg.cancel_before_day_percent; why = `You're canceling before the day of the booking, so you get ${pct}% of the fee back.`; }
+  return { pct, cents: Math.round((b.fee_cents * pct) / 100), why };
+}

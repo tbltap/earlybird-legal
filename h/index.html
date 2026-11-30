@@ -6,108 +6,105 @@
 <title>Your listing | Early Bird</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0f2a43">
+<meta name="theme-color" content="#F3EEE5">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<style>
-body{margin:0;font:16px/1.55 "Open Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#272b2e;background:#fff}
-main{max-width:560px;margin:0 auto;padding:28px 16px 64px}
-h1{font:400 32px/1.15 "Abril Fatface",Georgia,serif;color:#0f2a43;margin:0 0 6px}
-h2{font-size:18px;margin:28px 0 8px;color:#0f2a43}
-p{margin:0 0 14px}
-.note{font-size:14px;color:#5f6673}
-.box{border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px;margin:0 0 14px}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.photo{border:1px solid #e3e6ea;border-radius:10px;overflow:hidden;background:#f4f6f8}
-.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.photo label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;font-size:14px;cursor:pointer}
-.photo label input{width:auto;margin:4px 0 0;padding:0;flex:none}
-.photo .credit{display:block;font-size:12px;color:#5f6673}
-.photo.off img{opacity:.35}
-.warn{color:#8a5a00}
-ul{margin:0;padding-left:20px}
-ul.windows{list-style:none;padding:0}
-ul.windows li{padding:8px 0;border-top:1px solid #e3e6ea}
-ul.windows li:first-child{border-top:0}
-li{margin:2px 0}
-button{font:700 16px/1 inherit;font-family:inherit;background:#265682;color:#fff;border:0;border-radius:6px;padding:15px 22px;cursor:pointer;width:100%;margin:6px 0}
-button.plain{background:#fff;color:#265682;border:1px solid #c9d3de}
-button[disabled]{opacity:.5;cursor:default}
-input,textarea{font:inherit;width:100%;box-sizing:border-box;border:1px solid #c9d3de;border-radius:6px;padding:12px;margin:0 0 10px}
-textarea{min-height:96px}
-.agree{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
-.agree input{width:auto;margin:5px 0 0;padding:0;flex:none}
-.err{color:#b3261e;font-size:15px}
-a{color:#265682}
-[hidden]{display:none!important}
-</style>
-<script src="/book/config.js"></script>
-<script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="/book/config.local.js"><\/script>');</script>
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/onboard.css?v=20261129n4">
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
 </head>
-<body>
-<main>
-  <section id="loading"><h1>Your listing</h1><p>One moment.</p></section>
+<body class="ob-h">
+<!-- W6 (29 Nov 2026): new look from the approved mock-ups sign-off.html / sign-off-wrong.html / sign-off-done.html.
+     The script at the bottom is unchanged; every id it uses is kept. The price is shown before the boxes that accept the Terms. -->
+<header class="ls-min ob-top"><div class="wrap">
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
+  <a class="btn line sm" href="/restaurants/contact/">Need help?</a>
+</div></header>
+<main class="ob ls-login">
+  <section id="loading" class="ls-card ls-one"><h1>Your listing</h1><p class="muted">One moment.</p></section>
 
-  <section id="bad" hidden>
+  <section id="bad" class="ls-card ls-one" hidden>
     <h1>This link doesn't work</h1>
-    <p id="badText">It may be old, already used, or incomplete. Ask Early Bird for a new link.</p>
+    <p id="badText" class="muted">It may be old, already used, or incomplete. Ask Early Bird for a new link.</p>
+    <a class="btn line lg block" href="/restaurants/contact/">Talk to us</a>
   </section>
 
-  <section id="listing" hidden>
-    <p class="note">Early Bird set this up for you</p>
-    <h1 id="name"></h1>
-    <p id="address" class="note"></p>
-    <p>This is your restaurant's page as guests see it. Check it, then confirm it at the bottom. It takes a minute.</p>
+  <section id="listing" class="ls-card ls-wide" hidden>
+    <div class="ls-head">
+      <p class="eyebrow">Early Bird set this up for you</p>
+      <h1 id="name"></h1>
+      <p id="address" class="muted"></p>
+      <p class="muted">This is your restaurant's page as guests see it. Check it, then confirm it at the bottom. It takes a minute.</p>
+    </div>
+    <div class="ls-rows">
+      <div><h3>1 · Your deal</h3><div class="h-box" id="deal"></div></div>
 
-    <h2>Your deal</h2>
-    <div class="box" id="deal"></div>
+      <div><h3>2 · Your photos</h3>
+        <p class="muted small">Uncheck any photo that isn't yours or that you don't want us to use. Only photos you own can stay.</p>
+        <div class="photos h-photos" id="photos"></div></div>
 
-    <h2>Photos</h2>
-    <p class="note">Uncheck any photo that isn't yours or that you don't want us to use. Only photos you own can stay.</p>
-    <div class="photos" id="photos"></div>
+      <div><h3>3 · Your menu</h3><div class="h-box" id="menu"></div></div>
 
-    <h2>Menu</h2>
-    <div class="box" id="menu"></div>
+      <div><h3>4 · Price</h3>
+        <p class="muted small">Free to list. No setup fee. Read this before you confirm. You pay in one of these two ways:</p>
+        <div class="price-box h-price" role="group" aria-label="Restaurant price">
+          <div class="price-opt"><span><b>$2 per seated diner</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
+          <div class="price-opt"><span><b>$1,080 a year</b><br><span class="muted">Paid up front for the year. No per-diner charge.</span></span></div>
+        </div>
+</div>
 
-    <h2>Confirm</h2>
-    <div id="signin">
-      <p>Sign in with your phone so this is saved under your name.</p>
-      <div id="phoneStep">
-        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. +1 310 555 0100">
-        <button id="sendCode">Text me a code</button>
-      </div>
-      <div id="codeStep" hidden>
-        <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code">
-        <button id="checkCode">Sign in</button>
+      <div><h3>5 · Confirm</h3>
+        <div id="signin">
+          <p class="muted small">Sign in with your phone so this is saved under your name.</p>
+          <div id="phoneStep">
+            <label class="ls-f"><span class="ob-lab">Mobile number</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. +1 310 555 0100"></label>
+            <button id="sendCode" class="btn lg block" type="button">Text me a code</button>
+          </div>
+          <div id="codeStep" hidden>
+            <label class="ls-f ls-code"><span class="ob-lab">6-digit code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"></label>
+            <button id="checkCode" class="btn lg block" type="button">Sign in</button>
+          </div>
+        </div>
+        <div id="confirm" hidden>
+          <label class="check agree"><input type="checkbox" id="ok1"><span>The details and the photos I kept are correct, and Early Bird may use those photos and details to show my restaurant.</span></label>
+          <label class="check agree"><input type="checkbox" id="ok2"><span>I accept the <a class="link" id="termsLink" target="_blank" rel="noopener">Restaurant Terms</a> and our fair-deal promise:</span></label>
+          <ul id="pledge" class="muted small h-pledge"></ul>
+          <div class="ls-end">
+            <button id="sign" class="btn lg block" type="button" disabled>Confirm my listing</button>
+            <button id="wrong" class="btn line block plain" type="button">Something is wrong</button>
+          </div>
+          <div id="wrongBox" hidden>
+            <label class="ls-f"><span class="ob-lab">What needs a fix?</span><textarea id="wrongText" maxlength="600" placeholder="Tell us what to fix"></textarea></label>
+            <button id="sendWrong" class="btn lg block" type="button">Send to Early Bird</button>
+            <p class="muted small h-gap">Sending this hides your listing and stops new bookings until Early Bird fixes it. Existing bookings stay valid.</p>
+          </div>
+        </div>
+        <p id="err" class="notice gold ls-err err" role="alert" hidden></p>
       </div>
     </div>
-    <div id="confirm" hidden>
-      <label class="agree"><input type="checkbox" id="ok1"><span>The details and the photos I kept are correct, and Early Bird may use those photos and details to show my restaurant.</span></label>
-      <label class="agree"><input type="checkbox" id="ok2"><span>I accept the <a id="termsLink" target="_blank" rel="noopener">Restaurant Terms</a> and our fair-deal promise:</span></label>
-      <ul id="pledge" class="note"></ul>
-      <button id="sign" disabled>Confirm my listing</button>
-      <button id="wrong" class="plain">Something is wrong</button>
-      <div id="wrongBox" hidden>
-        <textarea id="wrongText" maxlength="600" placeholder="Tell us what to fix"></textarea>
-        <button id="sendWrong">Send to Early Bird</button>
-        <p class="note">Sending this hides your listing and stops new bookings until Early Bird fixes it. Existing bookings stay valid.</p>
-      </div>
-    </div>
-    <p id="err" class="err" hidden></p>
   </section>
 
-  <section id="done" hidden>
+  <section id="done" class="ls-card ls-one" hidden>
+    <div class="ok-mark" aria-hidden="true">✓</div>
     <h1>You're all set</h1>
-    <p id="doneText">Thanks. Your listing is confirmed and it's yours now.</p>
+    <p id="doneText" class="muted">Thanks. Your listing is confirmed and it's yours now.</p>
+    <dl class="kv ls-kv"><dt>Price</dt><dd>$2 per seated diner, billed monthly after the visit, or $1,080 a year.</dd><dt>Setup fee</dt><dd>None</dd></dl>
     <p>Get the Early Bird app and sign in with the same phone number to see bookings and change your deal.</p>
-    <p><a href="/">eatearlybird.com</a></p>
+    <a class="btn lg block" href="/book/#/biz">Go to your restaurants</a>
+    <p class="fine center"><a class="link" href="/">eatearlybird.com</a></p>
   </section>
 
-  <section id="sent" hidden>
+  <section id="sent" class="ls-card ls-one" hidden>
     <h1>Thanks, we've got it</h1>
-    <p>Early Bird will fix it and get back to you. You can open this link again to confirm once it's right.</p>
+    <p class="muted">Early Bird will fix it and get back to you. You can open this link again to confirm once it's right.</p>
   </section>
 </main>
+<footer class="ob-foot"><div class="wrap foot-low">
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+  <a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">Restaurant FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="/restaurant-terms.html">Restaurant Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
+</div></footer>
 <script>
 // The restaurant's sign-off for a listing Early Bird set up for them (backend 0340): eatearlybird.com/h/<code> (404.html
 // sends it here as /h/#<code>, so the code never reaches a server log or a referrer). Signed out it shows the listing

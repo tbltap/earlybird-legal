@@ -1,0 +1,394 @@
+== live files website-next doesn't carry (left in place, not deleted):
+   .nojekyll
+   book/biz.js
+   book/dealsetup.js
+   img/areas/CREDITS.md
+   img/badges/app-store.svg
+   img/badges/google-play.png
+   img/sms-optin-signin.png
+   restaurants/contact/style.css
+   sms/restaurant-inquiry-optin-consent.png
+   sms/restaurant-inquiry-optin-contact.png
+== website-next: changes against live (9db4c79)
+ 404.html                                           |   31 +-
+ DRYRUN-website-next.txt                            |    0
+ a/la/follow/index.html                             |    1 +
+ a/la/index.html                                    |    1 +
+ a/nyc/follow/index.html                            |    1 +
+ a/nyc/index.html                                   |    1 +
+ ai/index.html                                      |   14 +-
+ app/index.html                                     |   36 +
+ assets/css/account.css                             |  121 +
+ assets/css/checkout.css                            |  140 +
+ assets/css/find.css                                |  399 +++
+ assets/css/listing.css                             |  245 ++
+ assets/css/onboard.css                             |  197 ++
+ assets/css/place.css                               |  213 ++
+ assets/css/portal.css                              |  221 ++
+ assets/css/puck.css                                |  163 ++
+ assets/css/shell.css                               |   10 +
+ assets/css/site.css                                |  489 ++++
+ assets/css/static.css                              |  340 +++
+ assets/fonts/InstrumentSerif-Regular.woff2         |  Bin 0 -> 15040 bytes
+ assets/fonts/InterTight-var.woff2                  |  Bin 0 -> 44916 bytes
+ assets/fonts/OFL-InstrumentSerif-InterTight.txt    |    2 +
+ assets/img/badges/app-store.svg                    |   46 +
+ assets/img/badges/google-play.png                  |  Bin 0 -> 4904 bytes
+ assets/img/banners/CuisineBanner-american-day.jpg  |  Bin 0 -> 96197 bytes
+ .../img/banners/CuisineBanner-american-evening.jpg |  Bin 0 -> 101906 bytes
+ assets/img/banners/CuisineBanner-bagels-day.jpg    |  Bin 0 -> 81535 bytes
+ .../img/banners/CuisineBanner-bagels-evening.jpg   |  Bin 0 -> 87487 bytes
+ assets/img/banners/CuisineBanner-bbq-day.jpg       |  Bin 0 -> 131704 bytes
+ assets/img/banners/CuisineBanner-bbq-evening.jpg   |  Bin 0 -> 130054 bytes
+ .../CuisineBanner-breakfast-and-brunch-day.jpg     |  Bin 0 -> 77552 bytes
+ .../CuisineBanner-breakfast-and-brunch-evening.jpg |  Bin 0 -> 93027 bytes
+ assets/img/banners/CuisineBanner-burgers-day.jpg   |  Bin 0 -> 72834 bytes
+ .../img/banners/CuisineBanner-burgers-evening.jpg  |  Bin 0 -> 77294 bytes
+ .../banners/CuisineBanner-cafe-and-coffee-day.jpg  |  Bin 0 -> 70937 bytes
+ .../CuisineBanner-cafe-and-coffee-evening.jpg      |  Bin 0 -> 72475 bytes
+ assets/img/banners/CuisineBanner-chinese-day.jpg   |  Bin 0 -> 88843 bytes
+ .../img/banners/CuisineBanner-chinese-evening.jpg  |  Bin 0 -> 94780 bytes
+ assets/img/banners/CuisineBanner-desserts-day.jpg  |  Bin 0 -> 72860 bytes
+ assets/img/banners/CuisineBanner-italian-day.jpg   |  Bin 0 -> 86661 bytes
+ .../img/banners/CuisineBanner-italian-evening.jpg  |  Bin 0 -> 98197 bytes
+ assets/img/banners/CuisineBanner-japanese-day.jpg  |  Bin 0 -> 89236 bytes
+ .../img/banners/CuisineBanner-japanese-evening.jpg |  Bin 0 -> 94102 bytes
+ .../banners/CuisineBanner-mediterranean-day.jpg    |  Bin 0 -> 100122 bytes
+ .../CuisineBanner-mediterranean-evening.jpg        |  Bin 0 -> 115238 bytes
+ assets/img/banners/CuisineBanner-mexican-day.jpg   |  Bin 0 -> 100192 bytes
+ .../img/banners/CuisineBanner-mexican-evening.jpg  |  Bin 0 -> 105976 bytes
+ assets/img/banners/CuisineBanner-pizza-day.jpg     |  Bin 0 -> 81141 bytes
+ assets/img/banners/CuisineBanner-pizza-evening.jpg |  Bin 0 -> 94897 bytes
+ assets/img/banners/CuisineBanner-ramen-day.jpg     |  Bin 0 -> 87695 bytes
+ assets/img/banners/CuisineBanner-ramen-evening.jpg |  Bin 0 -> 95111 bytes
+ .../img/banners/CuisineBanner-sandwiches-day.jpg   |  Bin 0 -> 115131 bytes
+ .../banners/CuisineBanner-sandwiches-evening.jpg   |  Bin 0 -> 126312 bytes
+ assets/img/banners/CuisineBanner-seafood-day.jpg   |  Bin 0 -> 131476 bytes
+ .../img/banners/CuisineBanner-seafood-evening.jpg  |  Bin 0 -> 135333 bytes
+ assets/img/banners/CuisineBanner-steak-day.jpg     |  Bin 0 -> 83097 bytes
+ assets/img/banners/CuisineBanner-steak-evening.jpg |  Bin 0 -> 89096 bytes
+ assets/img/banners/CuisineBanner-sushi-day.jpg     |  Bin 0 -> 88630 bytes
+ assets/img/banners/CuisineBanner-sushi-evening.jpg |  Bin 0 -> 96076 bytes
+ assets/img/banners/CuisineBanner-tacos-day.jpg     |  Bin 0 -> 104106 bytes
+ assets/img/banners/CuisineBanner-tacos-evening.jpg |  Bin 0 -> 106874 bytes
+ assets/img/banners/CuisineBanner-thai-day.jpg      |  Bin 0 -> 93742 bytes
+ assets/img/banners/CuisineBanner-thai-evening.jpg  |  Bin 0 -> 99147 bytes
+ .../CuisineBanner-wine-and-cocktails-day.jpg       |  Bin 0 -> 71873 bytes
+ .../CuisineBanner-wine-and-cocktails-evening.jpg   |  Bin 0 -> 81353 bytes
+ assets/img/checkin-puck.png                        |  Bin 0 -> 10765 bytes
+ assets/img/generated/bird-404.svg                  |    1 +
+ assets/img/generated/chef-hands.jpg                |  Bin 0 -> 205274 bytes
+ assets/img/generated/city-los-angeles.jpg          |  Bin 0 -> 350490 bytes
+ assets/img/generated/city-new-york.jpg             |  Bin 0 -> 512167 bytes
+ assets/img/generated/empty-plate.svg               |    1 +
+ assets/img/generated/hero-home-phone.jpg           |  Bin 0 -> 233410 bytes
+ assets/img/generated/hero-home.jpg                 |  Bin 0 -> 320176 bytes
+ assets/img/generated/hero-restaurants-phone.jpg    |  Bin 0 -> 314644 bytes
+ assets/img/generated/hero-restaurants.jpg          |  Bin 0 -> 449608 bytes
+ assets/img/generated/ic-cal-tick.svg               |    1 +
+ assets/img/generated/ic-clock-pct.svg              |    1 +
+ assets/img/generated/ic-clock-plate.svg            |    1 +
+ assets/img/generated/ic-phone-pin.svg              |    1 +
+ assets/img/generated/ic-receipt.svg                |    1 +
+ assets/img/generated/ic-shop-plus.svg              |    1 +
+ assets/img/generated/not-joined.svg                |    1 +
+ assets/img/generated/plates-overhead.jpg           |  Bin 0 -> 490935 bytes
+ assets/img/generated/portal-deal-setup.jpg         |  Bin 0 -> 199471 bytes
+ assets/img/generated/portal-deals.jpg              |  Bin 0 -> 158840 bytes
+ assets/img/generated/portal-pause.jpg              |  Bin 0 -> 167628 bytes
+ assets/img/generated/portal-quiet-times.jpg        |  Bin 0 -> 135544 bytes
+ assets/img/generated/portal-results.jpg            |  Bin 0 -> 204425 bytes
+ assets/img/generated/portal-today.jpg              |  Bin 0 -> 189478 bytes
+ assets/img/generated/puck-on-table.jpg             |  Bin 0 -> 188663 bytes
+ assets/img/generated/share-espresso-mark.jpg       |  Bin 0 -> 38315 bytes
+ assets/img/generated/share.jpg                     |  Bin 0 -> 39013 bytes
+ assets/img/generated/winwin-server.jpg             |  Bin 0 -> 212524 bytes
+ assets/js/shell.js                                 |    7 +
+ assets/js/static.js                                |   41 +
+ book/app.js                                        | 2170 +--------------
+ book/biz/biz.js                                    |  301 ++
+ book/biz/dealsetup.js                              |  473 ++++
+ book/biz/listing.js                                |  624 +++++
+ book/biz/onboarding.js                             |  343 +++
+ book/biz/portal-more.js                            |  309 +++
+ book/biz/portal.js                                 |  381 +++
+ book/book.css                                      |   24 +-
+ book/brand.css                                     |    8 -
+ book/core.js                                       |  360 +++
+ book/index.html                                    |   23 +-
+ book/links.js                                      |   13 +
+ book/shell.js                                      |  133 +
+ book/views/account.js                              |  701 +++++
+ book/views/bookings.js                             |  325 +++
+ book/views/checkout.js                             |  473 ++++
+ book/views/find.js                                 |  637 +++++
+ book/views/place.js                                |  343 +++
+ error.html                                         |   38 +
+ faq/index.html                                     |   44 +
+ h/index.html                                       |  157 +-
+ index.html                                         |  513 ++--
+ links/app/index.html                               |    7 +-
+ links/business/index.html                          |    5 +-
+ links/dinnerat530/index.html                       |    7 +-
+ links/la/index.html                                |   13 +-
+ links/nyc/index.html                               |   13 +-
+ llms.txt                                           |    2 +-
+ los-angeles/cuisine/american/index.html            |  117 +-
+ los-angeles/cuisine/bbq/index.html                 |   95 +-
+ .../cuisine/breakfast-and-brunch/index.html        |  131 +-
+ los-angeles/cuisine/burgers/index.html             |  109 +-
+ los-angeles/cuisine/chinese/index.html             |   89 +-
+ los-angeles/cuisine/desserts/index.html            |   91 +-
+ los-angeles/cuisine/italian/index.html             |  121 +-
+ los-angeles/cuisine/japanese/index.html            |  105 +-
+ los-angeles/cuisine/mediterranean/index.html       |   89 +-
+ los-angeles/cuisine/mexican/index.html             |   95 +-
+ los-angeles/cuisine/pizza/index.html               |   99 +-
+ los-angeles/cuisine/sandwiches/index.html          |  131 +-
+ los-angeles/cuisine/seafood/index.html             |   95 +-
+ los-angeles/cuisine/steak/index.html               |   97 +-
+ los-angeles/cuisine/sushi/index.html               |   95 +-
+ los-angeles/cuisine/thai/index.html                |   91 +-
+ los-angeles/cuisine/vietnamese/index.html          |   88 +-
+ los-angeles/cuisine/wine-and-cocktails/index.html  |  111 +-
+ los-angeles/fairfax/index.html                     |  102 +-
+ los-angeles/index.html                             |  127 +-
+ los-angeles/santa-monica/index.html                |  138 +-
+ los-angeles/sawtelle/index.html                    |   94 +-
+ los-angeles/venice/index.html                      |  136 +-
+ los-angeles/west-hollywood/index.html              |   96 +-
+ new-york/brooklyn-heights/index.html               |   88 +-
+ new-york/cuisine/american/index.html               |   93 +-
+ new-york/cuisine/bagels/index.html                 |   89 +-
+ new-york/cuisine/breakfast-and-brunch/index.html   |  107 +-
+ new-york/cuisine/burgers/index.html                |   91 +-
+ new-york/cuisine/chinese/index.html                |   91 +-
+ new-york/cuisine/desserts/index.html               |   91 +-
+ new-york/cuisine/italian/index.html                |   95 +-
+ new-york/cuisine/japanese/index.html               |   93 +-
+ new-york/cuisine/pizza/index.html                  |  103 +-
+ new-york/cuisine/sandwiches/index.html             |  119 +-
+ new-york/cuisine/thai/index.html                   |   93 +-
+ new-york/fort-greene/index.html                    |   90 +-
+ new-york/greenwich-village/index.html              |   88 +-
+ new-york/index.html                                |  129 +-
+ new-york/murray-hill/index.html                    |   88 +-
+ new-york/tribeca/index.html                        |   88 +-
+ new-york/upper-east-side/index.html                |   88 +-
+ new-york/williamsburg/index.html                   |   94 +-
+ oauth/consent/index.html                           |    3 +-
+ offline.html                                       |   38 +
+ restaurant/1-50-fresh-pizza/index.html             |  198 +-
+ restaurant/1212santamonica/index.html              |  296 +-
+ restaurant/401kfoodandwine/index.html              |  154 +-
+ .../alessandros-pizza-west-hollywood/index.html    |  266 +-
+ restaurant/alisawineandfriends/index.html          |  172 +-
+ restaurant/asakura/index.html                      |  107 +-
+ restaurant/astro-family-los-angeles/index.html     |  596 ++--
+ restaurant/babybluesbbq/index.html                 |  390 +--
+ restaurant/backonthebeach/index.html               |  115 +-
+ restaurant/badmaashvenice/index.html               |  177 +-
+ restaurant/barneysbeanery/index.html               |  498 ++--
+ restaurant/beach-pizza-la-demo/index.html          |    2 +-
+ restaurant/beach-pizza-la/index.html               |  360 ++-
+ restaurant/beachandbrewvenice/index.html           |  166 +-
+ restaurant/bellesbeachhouse/index.html             |  345 ++-
+ restaurant/benihanasantamonica/index.html          |  569 ++--
+ restaurant/bennys/index.html                       |  408 +--
+ restaurant/bludsosbbq/index.html                   |  304 +-
+ restaurant/bludsosbbqsantamonica/index.html        |  308 ++-
+ restaurant/blueplatetaco/index.html                |  313 ++-
+ restaurant/blueribbonsushibargrill/index.html      |  373 +--
+ restaurant/boasteakhouse/index.html                |  232 +-
+ restaurant/bobbys-pizzeria-los-angeles/index.html  |  469 ++--
+ .../brado-nycthincrust-pizza-brado-demo/index.html |    2 +-
+ .../brado-nycthincrust-pizza-brado/index.html      |  472 ++--
+ restaurant/bravo-pizza/index.html                  |  582 ++--
+ restaurant/breeze/index.html                       |  261 +-
+ .../index.html                                     |    2 +-
+ .../broad-nosh-bagels-2-314-west-58th/index.html   |  740 ++---
+ restaurant/brooklyn-bagel-williamsburg/index.html  |  636 +++--
+ restaurant/brooklyn-bread-cafe/index.html          |  767 +++---
+ restaurant/brunositalianrestaurant/index.html      |  187 +-
+ restaurant/bubbagumpshrimpco/index.html            |  248 +-
+ restaurant/cafebelen/index.html                    |  463 ++--
+ restaurant/cafedelfini/index.html                  |  310 ++-
+ restaurant/cafegratitude/index.html                |  491 ++--
+ restaurant/calabra/index.html                      |  117 +-
+ restaurant/cavisushi/index.html                    |  444 +--
+ restaurant/chaokrung/index.html                    |  256 +-
+ restaurant/chi/index.html                          |  405 +--
+ restaurant/chinois/index.html                      |  157 +-
+ restaurant/cobisatdhaba/index.html                 |  358 ++-
+ restaurant/companion/index.html                    |  129 +-
+ restaurant/crudoenudo/index.html                   |  158 +-
+ restaurant/crustartisanbakery/index.html           |  316 ++-
+ restaurant/dearjanes/index.html                    |  177 +-
+ restaurant/duneatwater/index.html                  |  248 +-
+ restaurant/el-castillo-de-jagua/index.html         |  960 ++++---
+ restaurant/emporiumthaimarket/index.html           |  207 +-
+ restaurant/ess-a-bagel-gramercy/index.html         |  555 ++--
+ restaurant/fathersofficesantamonica/index.html     |  187 +-
+ restaurant/felixtrattoria/index.html               |  136 +-
+ restaurant/fiaoutdoorbar/index.html                |  192 +-
+ restaurant/fig/index.html                          |  183 +-
+ restaurant/figo-il-gelato-italiano/index.html      |  308 ++-
+ restaurant/figtree/index.html                      |  158 +-
+ restaurant/fireandoakjerseycity/index.html         |  251 +-
+ restaurant/fitoorsantamonica/index.html            |  277 +-
+ restaurant/fogodechao/index.html                   |  373 +--
+ restaurant/formarestaurant/index.html              |  507 ++--
+ restaurant/formosa/index.html                      |  310 ++-
+ restaurant/franchia-vegan-cafe/index.html          |  473 ++--
+ restaurant/fushimi/index.html                      |  510 ++--
+ restaurant/ghisello/index.html                     |  214 +-
+ restaurant/gjelina/index.html                      |  717 ++---
+ restaurant/goldenbull/index.html                   |  207 +-
+ restaurant/granblanco/index.html                   |  129 +-
+ .../index.html                                     |  475 ++--
+ restaurant/greatwhite/index.html                   |  208 +-
+ restaurant/grill-on-lee/index.html                 |  782 +++---
+ .../grilled-cheese-heaven-los-angeles/index.html   |  187 +-
+ restaurant/gussbbq/index.html                      |  317 ++-
+ restaurant/hermanitosantamonica/index.html         |  248 +-
+ restaurant/highlylikelyhighlandpark/index.html     |  494 ++--
+ restaurant/hinodeyaramenlalittletokyo/index.html   |  331 ++-
+ restaurant/holybasilsantamonica/index.html         |  163 +-
+ restaurant/hopwoorestaurant/index.html             |  501 ++--
+ restaurant/il-brigante/index.html                  |  395 +--
+ restaurant/inti-seated-4521/index.html             |  321 ++-
+ restaurant/ivyattheshore/index.html                |  347 ++-
+ restaurant/kappomiyabi/index.html                  |  429 +--
+ restaurant/kassi/index.html                        |  197 +-
+ restaurant/keste-pizza-vino/index.html             |  991 +++----
+ restaurant/khaosan-brooklyn-heights/index.html     |  540 ++--
+ restaurant/killershrimp/index.html                 |  326 ++-
+ restaurant/koothai/index.html                      |  359 ++-
+ restaurant/lalas/index.html                        |  498 ++--
+ restaurant/lamonique/index.html                    |  133 +-
+ restaurant/lenoxthai/index.html                    |  327 ++-
+ restaurant/libraryalehouse/index.html              |  221 +-
+ restaurant/lobster-place/index.html                |  683 ++---
+ restaurant/locandaportofino/index.html             |  202 +-
+ restaurant/loulourestaurantandlounge/index.html    | 1042 +++----
+ restaurant/lula/index.html                         |  345 ++-
+ restaurant/lunettaallday/index.html                |  174 +-
+ restaurant/malbecartsdistrict/index.html           |  291 +-
+ restaurant/manila-inasal-seated-17551/index.html   |  278 +-
+ restaurant/marellesantamonica/index.html           |  359 ++-
+ restaurant/market/index.html                       |  135 +-
+ restaurant/meatonocean/index.html                  |  259 +-
+ restaurant/mee-dee-thai-demo/index.html            |    2 +-
+ restaurant/mee-dee-thai/index.html                 |  342 ++-
+ restaurant/meijin/index.html                       |  448 +--
+ restaurant/melisse/index.html                      |  174 +-
+ restaurant/michaels/index.html                     |  174 +-
+ restaurant/michelina/index.html                    |  461 ++--
+ restaurant/miloandolive/index.html                 |  283 +-
+ restaurant/mole-west-village/index.html            |  346 ++-
+ restaurant/mole-williamsburg/index.html            |  361 ++-
+ restaurant/morgansbrooklynbbq/index.html           |  231 +-
+ restaurant/musselsandmore/index.html               |  299 +-
+ restaurant/naluvidavenicebeach/index.html          |  477 ++--
+ restaurant/namookoreanbbq/index.html               |  132 +-
+ restaurant/niccolopizzeria/index.html              |  344 ++-
+ restaurant/nightmarketsahmvenice/index.html        |  219 +-
+ restaurant/noshi-sushi-demo/index.html             |    2 +-
+ restaurant/noshi-sushi/index.html                  |  500 ++--
+ restaurant/notnobar/index.html                     |  821 +++---
+ restaurant/nukacafe/index.html                     |  283 +-
+ restaurant/ohlalacafebakerykitchen/index.html      |  232 +-
+ restaurant/oiasianfusion/index.html                |  251 +-
+ restaurant/olea/index.html                         |  413 +--
+ restaurant/ortosantamonica/index.html              |  215 +-
+ restaurant/ospivenice/index.html                   |  183 +-
+ restaurant/owa/index.html                          |  232 +-
+ restaurant/pacificcatch/index.html                 |  242 +-
+ restaurant/palomavenice/index.html                 |  238 +-
+ restaurant/pecorarolatteria/index.html             |  269 +-
+ restaurant/phoragewesthollywood/index.html         |  227 +-
+ restaurant/piccolosantamonica/index.html           |  143 +-
+ restaurant/pizzeriamozza/index.html                |  217 +-
+ restaurant/pizzeriavivoli/index.html               |  494 ++--
+ restaurant/plantacocinamarinadelrey/index.html     |  314 ++-
+ restaurant/puravita/index.html                     |  330 ++-
+ restaurant/redchillijacksonheights/index.html      |  431 +--
+ restaurant/risbo/index.html                        |  405 +--
+ restaurant/rocknpiespizza/index.html               |  438 +--
+ restaurant/rocky-s-pizzeria/index.html             |  374 +--
+ restaurant/ronan-demo/index.html                   |    2 +-
+ restaurant/ronan/index.html                        |  282 +-
+ .../rostituscankitchensantamonica/index.html       | 1235 +++++----
+ restaurant/rusticcanyon/index.html                 |  163 +-
+ restaurant/salt/index.html                         |  175 +-
+ restaurant/scopaitalianroots/index.html            |  287 +-
+ restaurant/seasideonthepier/index.html             |  188 +-
+ restaurant/shoresiderestaurantandbar/index.html    |  547 ++--
+ restaurant/simpangvenice/index.html                |  238 +-
+ restaurant/sirena/index.html                       |  255 +-
+ restaurant/socciaosteria/index.html                |  176 +-
+ restaurant/sognotoscanawinebarandmarket/index.html |  252 +-
+ restaurant/solidarity/index.html                   |  249 +-
+ restaurant/spreadloveandeat/index.html             |  229 +-
+ restaurant/stage-door-delicatessen/index.html      |  615 +++--
+ restaurant/stella-coffee-los-angeles/index.html    |  190 +-
+ restaurant/stoawinebarandmarket/index.html         |  252 +-
+ restaurant/superbafoodbreadvenice/index.html       |  309 ++-
+ restaurant/surfishbistro/index.html                |  223 +-
+ restaurant/sushienyamarinadelrey/index.html        |  254 +-
+ restaurant/sushikokoro/index.html                  |  539 ++--
+ restaurant/sushirokusantamonica/index.html         |  271 +-
+ restaurant/sushisasabune/index.html                |  196 +-
+ restaurant/table-87/index.html                     |  303 +-
+ restaurant/takumen-lic/index.html                  |  244 +-
+ restaurant/tatsuramen/index.html                   |  235 +-
+ restaurant/terratorry/index.html                   |  211 +-
+ restaurant/thaisuper/index.html                    |  311 ++-
+ restaurant/theamthai/index.html                    |  259 +-
+ restaurant/thebackyard/index.html                  |  148 +-
+ restaurant/thebrixton/index.html                   |  140 +-
+ restaurant/thebutchersdaughtervenice/index.html    |  252 +-
+ .../thebutchersdaughterwilliamsburg/index.html     |  425 +--
+ restaurant/thecourtyardkitchen/index.html          |  165 +-
+ restaurant/thegalley/index.html                    |  112 +-
+ restaurant/thelobster/index.html                   |  157 +-
+ restaurant/thepenthouse/index.html                 |  545 ++--
+ restaurant/thewarehouserestaurant/index.html       |  210 +-
+ restaurant/thewaterfrontvenice/index.html          |  271 +-
+ restaurant/tiatogardencafe/index.html              | 1176 ++++----
+ restaurant/trattoriaamicisantamonica/index.html    |  191 +-
+ restaurant/two-boots-pizza-west-village/index.html |  517 ++--
+ restaurant/venicesteakhouse/index.html             |  225 +-
+ .../vezzo-nycthincrust-pizza-vezzo-demo/index.html |    2 +-
+ .../vezzo-nycthincrust-pizza-vezzo/index.html      |  458 ++--
+ restaurant/vuivenorthhollywood/index.html          |  251 +-
+ restaurant/wallflower/index.html                   |  135 +-
+ restaurant/wallyssantamonica/index.html            |  233 +-
+ restaurant/wallysvinoteca/index.html               |  208 +-
+ restaurant/wallyswineandspirits/index.html         |  206 +-
+ restaurant/watergrill/index.html                   |  175 +-
+ restaurant/wharokoreanbbq/index.html               |  204 +-
+ restaurant/wild/index.html                         |  387 +--
+ restaurant/wirtshaus/index.html                    |  278 +-
+ restaurant/wurstkuche/index.html                   |  225 +-
+ restaurant/xuntos/index.html                       |  188 +-
+ restaurant/yamashiro/index.html                    |  704 ++---
+ restaurant/yeoldekingshead/index.html              |  295 +-
+ restaurant/zinquezinkaevenice/index.html           | 2898 ++++++++++----------
+ restaurant/zutto-tribeca-demo/index.html           |    2 +-
+ restaurant/zutto-tribeca/index.html                |  728 ++---
+ restaurants/contact/app.js                         |    3 +-
+ restaurants/contact/index.html                     |   89 +-
+ restaurants/faq/index.html                         |   46 +
+ restaurants/how-it-works/index.html                |  100 +
+ restaurants/index.html                             |  485 +---
+ sitemap.xml                                        |  472 ++--
+ sms/index.html                                     |    1 +
+ stories/dinner-at-530/index.html                   |   49 +-
+ stories/early-bird-los-angeles/index.html          |   49 +-
+ stories/index.html                                 |   50 +
+ stories/tuesday-530/index.html                     |   50 +-
+ u/index.html                                       |    3 +-
+ unsubscribe.html                                   |    1 +
+ 380 files changed, 51323 insertions(+), 32148 deletions(-)
+(dry run: nothing pushed; add --push on the owner's yes)

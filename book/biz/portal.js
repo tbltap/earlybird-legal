@@ -1,0 +1,381 @@
+// Early Bird for restaurants: the owner portal after going live.
+// Split verbatim out of biz.js (29 Nov 2026, W6), then re-skinned by W7 to the approved portal mock-ups
+// (review/2026-11-29-web-mockups: portal-today, -billing, -guests, -offers, -loading, the -empty pages), which follow
+// Portal frame: left menu with a restaurant switcher and the groups Insights / Deals / Settings, a title row,
+// four number tiles, one gold chart card and a dark list card. Layout: /assets/css/portal.css.
+// Logic, server calls, their inputs and order, the error texts and every money / billing / check-in line are unchanged;
+// only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
+// statement) live in portal-more.js.
+// portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261129n4";
+import { showRaw } from "../app.js?v=20261129n4";
+const EB = window.EB;
+const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
+
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayName = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
+const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to order" : `${b.discount || 50}% off${(b.requirements || []).length ? " · " + b.requirements.map((r) => `${r.per_person || 1} ${String(r.label || "").toLowerCase()} per diner`).join(", ") : ""}`);
+
+/* ───────────────────────────── the frame ───────────────────────────── */
+export const ensureCss = () => {
+  if (document.getElementById("css-portal")) return;
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261129n4"; document.head.appendChild(l);
+};
+ensureCss();
+
+const I = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', up: '<path d="M4 17l5-5 4 4 7-8"/>',
+  pct: '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', pause: '<path d="M9 5v14M15 5v14"/>',
+  tag: '<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1"/>',
+  star: '<path d="M12 3l2.8 6 6.2.8-4.5 4.2 1.3 6.5-5.8-3.2-5.8 3.2 1.3-6.5L3 9.8 9.2 9z"/>',
+  dish: '<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>', bars: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 .7 3 2.3 3 5"/>',
+  reply: '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>',
+  out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  page: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  puck: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', down: '<path d="M6 9l6 6 6-6"/>',
+  store: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>', check: '<path d="M5 12l5 5 9-10"/>',
+};
+export const pic = (n, cls = "") => `<svg class="pt-ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || I.page}</svg>`;
+
+// The left menu. Keys are the ?tab= values (listing.js keeps "setup", its own page at #/biz/v/<id>).
+// opts.links lets another file add its own items: { Deals: [[key, icon, label, href]], Settings: [...] }.
+export function portalMenu(vid, links = {}) {
+  const t = (k) => `#/biz/v/${vid}?tab=${k}`;
+  const groups = [
+    ["Insights", [["bookings", "clock", "Today", t("bookings")], ["results", "up", "Results", t("results")], ["guests", "users", "Your guests", t("guests")], ["likes", "star", "What guests like", t("likes")]]],
+    ["Deals", [["deals", "pct", "Deals", t("deals")], ["schedule", "cal", "Schedule", t("schedule")], ["offers", "tag", "Offers to guests", t("offers")], ["setup", "page", "Your listing", `#/biz/v/${vid}`]]],
+    ["Settings", [["page", "page", "Your page", t("page")], ["menu", "dish", "Menu", t("menu")], ["reviews", "chat", "Reviews", t("reviews")], ["codes", "puck", "QR codes and pucks", t("codes")], ...(window.EB_FEATURES?.billing ? [["billing", "card", "Billing", t("billing")]] : [])]],
+  ];
+  return groups.map(([g, items]) => [g, items.concat(links[g] || [])]);
+}
+
+// Restaurant name, cover photo and the owner's other restaurants (for the switcher). Cached so the loading frame shows the name.
+const VC = new Map();
+let CL = null, CLU = null;
+const claims = () => {
+  const u = Auth.session()?.user?.id;
+  if (!CL || CLU !== u) { CLU = u; CL = myClaims().catch(() => { CL = null; return []; }); }
+  return CL;
+};
+export const cachedVenue = (vid) => VC.get(vid) || { id: vid, name: "", others: [] };
+export async function venueInfo(vid) {
+  const [prof, cl] = await Promise.all([rpc("venue_profile", { p_venue: vid }).catch(() => null), claims()]);
+  const mine = (cl || []).filter((c) => c.venue_id && c.status === "approved");
+  const here = mine.find((c) => c.venue_id === vid);
+  const photo = (prof?.photos || []).find((p) => p.is_cover) || (prof?.photos || [])[0];
+  const v = { id: vid, name: prof?.name || here?.venue_name || "Your restaurant", photo: photo?.url || "",
+    live: prof?.status === "live" || here?.listing_status === "approved",
+    others: mine.filter((c) => c.venue_id !== vid).map((c) => ({ id: c.venue_id, name: c.venue_name || "Your restaurant" })) };
+  VC.set(vid, v);
+  return v;
+}
+
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird`;
+export function portalShell(venue, active, title, body, opts = {}) {
+  const vid = venue.id;
+  const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
+    ${g === "Deals" ? `<a class="btn line sm pt-create" href="#/biz/deal/${vid}">Set your deal</a>` : ""}
+    ${items.map(([k, i, l, h]) => `<a href="${h}"${k === active ? ' class="on" aria-current="page"' : ""}>${pic(i)}<span>${esc(l)}</span></a>`).join("")}</div>`).join("");
+  const others = venue.others || [];
+  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? "<em>Live</em>" : ""}`;
+  const switcher = others.length
+    ? `<details class="pt-venue"><summary>${vcard}${pic("down")}</summary><div class="pt-vlist"><span class="small muted">Switch restaurant</span>${others.map((o) => `<a href="#/biz/v/${esc(o.id)}?tab=${esc(active === "setup" ? "bookings" : active)}">${esc(o.name)}</a>`).join("")}<a href="#/biz">All your restaurants</a></div></details>`
+    : `<div class="pt-venue">${vcard}</div>`;
+  return `<div class="pt-mtop"><button class="pt-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="pt-side"><span></span></button><a class="logo" href="#/biz">${LOGO}</a></div>
+<div class="pt-app">
+  <aside class="pt-side" id="pt-side">
+    <a class="logo pt-logo" href="#/biz">${LOGO}</a>
+    ${switcher}
+    <nav aria-label="Your restaurant">${groups}
+      <div class="pt-grp pt-foot"><a href="#/biz">${pic("store")}<span>Your restaurants</span></a><a href="/">${pic("back")}<span>Guest website</span></a></div>
+    </nav>
+  </aside>
+  <div class="pt-scrim" hidden></div>
+  <main class="pt-main">
+    <div class="pt-title">${opts.back ? `<a class="pt-backbtn" href="${opts.back[0]}" aria-label="${esc(opts.back[1])}">${pic("back")}</a>` : ""}<h1>${esc(title)}</h1>${opts.toggle || ""}<div class="pt-right">${opts.extra || ""}</div></div>
+    ${body}
+  </main>
+</div>`;
+}
+export function showPortal(venue, active, title, body, opts) {
+  ensureCss();
+  showRaw(portalShell(venue, active, title, body, opts));
+  const side = document.getElementById("pt-side"), burger = document.querySelector(".pt-burger"), scrim = document.querySelector(".pt-scrim");
+  const set = (open) => { side.classList.toggle("open", open); scrim.hidden = !open; burger.setAttribute("aria-expanded", String(open)); };
+  burger.onclick = () => set(!side.classList.contains("open"));
+  scrim.onclick = () => set(false);
+  side.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => set(false)));
+}
+
+/* ───────────────────────────── parts: tiles, chart card, dark list, loading ───────────────────────────── */
+// items: [label, icon, value (html), change (html), note (html), direction "up" | "down" | "upbad" | "downgood" | ""] (arrow, then green or red)
+export const tiles = (items) => `<div class="pt-tiles">${items.map(([k, i, v, d, was, dir], n) => `<div class="pt-tile"><div class="pt-k"><span class="pt-ico c${n % 4}">${pic(i)}</span><span>${esc(k)}</span></div><div class="pt-v">${v}</div><div class="pt-d">${d !== undefined && d !== "" ? `<b class="${/^(up|downgood)$/.test(dir) ? "up" : /^(down|upbad)$/.test(dir) ? "down" : ""}">${/^up/.test(dir || "") ? "↑ " : /^down/.test(dir || "") ? "↓ " : ""}${d}</b>` : ""}${was ? `<span>${was}</span>` : ""}</div></div>`).join("")}</div>`;
+export const num = (n) => Number(n || 0).toLocaleString("en-US");
+
+// The gold chart card: a line with dots and value labels, the highest point picked with a tooltip.
+export function lineChart({ title, vals, labels, fmt = num, pick, right = "", foot = "", btn = "", empty = "" }) {
+  const n = vals.length, top = Math.max(0, ...vals);
+  const cf = foot || btn ? `<div class="pt-cf"><span>${foot}</span>${btn}</div>` : "";
+  if (!n || !top) return `<section class="pt-chart"><div class="pt-ch"><h2>${esc(title)}</h2>${right}</div><p class="pt-empty">${esc(empty)}</p>${cf}</section>`;
+  const pts = vals.map((v, i) => [(i + 0.5) / n * 100, 100 - (v / top) * 80]);
+  pick = pick ?? vals.indexOf(top);
+  const line = pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+  const area = `${pts[0][0].toFixed(2)},100 ${line} ${pts[n - 1][0].toFixed(2)},100`;
+  const dots = pts.map(([x, y], i) => `<span class="pt-dot${i === pick ? " hi" : ""}" style="left:${x.toFixed(2)}%;bottom:${(100 - y).toFixed(2)}%"><em>${esc(fmt(vals[i]))}</em></span>`).join("");
+  const tip = `<div class="pt-tip" style="left:${pts[pick][0].toFixed(2)}%;bottom:${(100 - pts[pick][1] + 6).toFixed(2)}%"><small>${esc(labels[pick])}</small><b>${esc(fmt(vals[pick]))}</b></div>`;
+  return `<section class="pt-chart"><div class="pt-ch"><h2>${esc(title)}</h2>${right}</div>
+    <div class="pt-plot" data-n="${n}"><i class="pt-yl" style="bottom:80%">${esc(fmt(top))}</i><i class="pt-yl" style="bottom:40%">${esc(fmt(Math.round(top / 2)))}</i>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="pt-area" points="${area}"/><polyline class="pt-line" points="${line}" vector-effect="non-scaling-stroke"/></svg>${dots}${tip}</div>
+    <div class="pt-xs${n > 6 ? " many" : ""}">${labels.map((l, i) => `<span${i === pick ? ' class="on"' : ""}>${esc(l)}</span>`).join("")}</div>${cf}</section>`;
+}
+export const darkCard = (title, rows, { right = "", foot = "", id = "", cls = "" } = {}) => `<section class="pt-dark ${cls}"${id ? ` id="${id}"` : ""}><div class="pt-dh"><h2>${esc(title)}</h2>${right}</div>${rows}${foot ? `<p class="pt-note">${foot}</p>` : ""}</section>`;
+export const skeleton = () => `<div class="pt-sk" aria-busy="true" aria-label="Loading"><div class="pt-skt">${'<div class="pt-skc"><i class="a"></i><i class="b"></i><i class="c"></i></div>'.repeat(4)}</div>
+  <div class="pt-skc"><i class="a w"></i><i class="plot"></i></div><div class="pt-skc"><i class="a"></i>${'<div class="pt-skr"><i></i><i></i><i></i><i></i></div>'.repeat(5)}</div></div>`;
+// Draw the frame with the loading skeleton while the calls run.
+export const loadingFrame = (vid, active, title, opts) => showPortal(cachedVenue(vid), active, title, skeleton(), opts);
+export const failFrame = (vid, active, title, e) => showPortal(cachedVenue(vid), active, title, `${note(errText(e))}<p><a class="btn line sm" href="#/biz">Your restaurants</a></p>`);
+
+/* ───────────────────────────── Today: bookings and check-in ───────────────────────────── */
+export async function viewBookingsTab(vid, q) {
+  setTitle("Bookings");
+  const T = q.date ? "Bookings" : "Today";
+  loadingFrame(vid, "bookings", T);
+  let r, venue;
+  try { [r, venue] = await Promise.all([rpc("venue_bookings", { p_venue: vid, p_date: /^\d{4}-\d{2}-\d{2}$/.test(q.date || "") ? q.date : null }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "bookings", T, e); }
+  const d = r.date, list = r.bookings || [];
+  const url = (date) => `#/biz/v/${vid}?tab=bookings&date=${date}`;
+  const st = { confirmed: ["", "Booked"], redeemed: ["ok", "Checked in"], no_show: ["bad", "No-show"] };
+  const diners = list.filter((b) => b.status !== "no_show").reduce((a, b) => a + (b.diners || 0), 0);
+  const inn = list.filter((b) => b.status === "redeemed");
+  const seated = inn.reduce((a, b) => a + (b.seated_diners || b.diners || 0), 0);
+  const late = list.filter((b) => b.status === "no_show" || (b.status === "confirmed" && (b.phase === "running_late" || b.phase === "missed"))).length;
+  const toCome = list.filter((b) => b.status === "confirmed" && (b.phase === "upcoming" || b.phase === "check_in_open")).length;
+  const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  // Diners booked at each time (from venue_bookings; no-shows left out).
+  const times = [...new Set(list.map((b) => b.time))].sort();
+  const byTime = times.map((t) => list.filter((b) => b.time === t && b.status !== "no_show").reduce((a, b) => a + (b.diners || 0), 0));
+  const dayNav = `<div class="pt-daynav"><a class="pt-round" href="${url(addDays(d, -1))}" aria-label="Day before">${pic("back")}</a><b>${esc(dayName(d))}</b><a class="pt-round" href="${url(addDays(d, 1))}" aria-label="Next day">${pic("next")}</a></div>`;
+  const toggle = q.date ? `<div class="pt-seg"><a href="#/biz/v/${vid}?tab=bookings">Today</a><span class="on">${esc(dayName(d).split(",")[0])}</span></div>` : "";
+  const rows = list.map((b) => `<div class="pt-row pt-bk" data-id="${esc(b.id)}">
+        <div class="pt-mc"><b>${esc(time12(b.time))}</b><span>${esc(b.guest)}</span></div>
+        <div class="pt-c">${b.diners} ${b.diners === 1 ? "diner" : "diners"}${b.visit_label ? `<small class="pt-pill ${b.first_visit ? "ok" : ""}">${esc(b.visit_label)}</small>` : ""}</div>
+        <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}<small class="pt-code">${esc(b.code)}</small></div>
+        <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${esc(st[b.status]?.[1] || b.status)}</span>
+          ${b.status === "confirmed" ? `<button class="btn sm bk-in" type="button" data-code="${esc(b.code)}" data-diners="${b.diners}">Check in ${b.diners}</button><button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}
+          ${b.status === "redeemed" && Object.prototype.hasOwnProperty.call(b, "seated_diners") ? `<label class="seat-correct"><span>Seated</span><input class="bk-seated" type="number" min="1" max="${b.diners}" value="${b.seated_diners || b.diners}" aria-label="Actual seated diners"><button class="btn sm pt-ghost bk-seat-save" type="button" data-id="${esc(b.id)}">Correct</button></label>` : ""}</div></div>`).join("");
+  showPortal(venue, "bookings", T, `
+    ${tiles([[q.date ? "Booked" : "Booked today", "cal", num(list.length), pl(diners, "diner"), "booked", ""],
+      ["Checked in", "users", num(inn.length), `${seated} seated`, "so far", ""],
+      ["Late or missed", "pause", num(late), late ? pl(late, "booking") : "none", "late or no-show", ""],
+      ["Still to come", "clock", num(toCome), toCome ? pl(toCome, "booking") : "none", "not here yet", ""]])}
+    <form class="pt-card" id="ci" novalidate><h3>Check a guest in</h3><p class="small muted">Type the booking code and the number who actually sat down. The seated count is used for restaurant billing.</p>
+      <div class="pt-ci"><input id="ci-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Booking code" aria-label="Booking code"><input id="ci-seated" type="number" inputmode="numeric" min="1" max="8" value="2" aria-label="Seated diners"><button class="btn navy" type="submit">Check in</button></div><div id="ci-msg"></div></form>
+    ${lineChart({ title: "Guests booked, by time", vals: byTime, labels: times.map((t) => time12(t)), right: `<span class="pt-period">${esc(dayName(d))}</span>`,
+      foot: list.length ? `${pl(diners, "diner")} in ${pl(list.length, "booking")}` : "", empty: "No Early Bird bookings on this day." })}
+    ${darkCard(q.date ? "Bookings" : "Today's bookings", list.length ? rows : `<p class="pt-none">No Early Bird bookings on this day.</p>`,
+      { right: `<span class="pt-note0">${list.length} booking${list.length === 1 ? "" : "s"} · ${diners} diner${diners === 1 ? "" : "s"}</span>` })}
+    <p class="fine">Guests check in with their booking code. Tap Check in for the number who sat down. You can mark a no-show once the booking time has passed.</p>`,
+    { toggle, extra: dayNav });
+  const redeem = async (code, seated, msgEl) => {
+    seated = Math.round(Number(seated));
+    if (!Number.isFinite(seated) || seated < 1 || seated > 8) { msgEl.innerHTML = note("Enter 1 to 8 seated diners."); return; }
+    try {
+      let x;
+      try { x = await rpc("redeem_booking_seated", { p_venue: vid, p_code: code, p_seated: seated }); }
+      catch (e) {
+        if (!/redeem_booking_seated|function.*not found|schema cache/i.test(`${e?.code || ""} ${e?.message || ""}`)) throw e;
+        x = await rpc("redeem_booking", { p_venue: vid, p_code: code }); // safe during the backend rollout; no restaurant pricing is live yet
+      }
+      if (!x.ok) { msgEl.innerHTML = note(x.message || "That code didn't work."); return; }
+      toast(x.created ? `${x.booking?.guest || "Guest"} checked in · ${seated} seated.` : `Seated count confirmed: ${seated}.`);
+      viewBookingsTab(vid, { ...q, date: x.booking?.date || d });
+    } catch (e) { msgEl.innerHTML = note(errText(e)); }
+  };
+  document.getElementById("ci").onsubmit = (e) => { e.preventDefault(); const c = document.getElementById("ci-code").value.trim(); if (!c) { document.getElementById("ci-msg").innerHTML = note("Type the guest's booking code."); return; } redeem(c, document.getElementById("ci-seated").value, document.getElementById("ci-msg")); };
+  document.querySelectorAll(".bk-in").forEach((b) => { b.onclick = () => redeem(b.dataset.code, b.dataset.diners, document.getElementById("ci-msg")); });
+  document.querySelectorAll(".bk-seat-save").forEach((b) => { b.onclick = async () => {
+    const input = b.closest(".seat-correct").querySelector(".bk-seated"), seated = Math.round(Number(input.value));
+    if (!Number.isFinite(seated) || seated < 1 || seated > Number(input.max)) return toast(`Use 1 to ${input.max}.`);
+    try { await rpc("confirm_seated_diners", { p_venue: vid, p_booking: b.dataset.id, p_seated: seated }); toast(`Seated count corrected to ${seated}.`); viewBookingsTab(vid, q); }
+    catch (e) { toast(errText(e)); }
+  }; });
+  document.querySelectorAll(".bk-ns").forEach((b) => { b.onclick = async () => {
+    if (!confirmInline(b.id, "Tap again: mark no-show")) return;
+    try { await rpc("mark_no_show", { p_venue: vid, p_booking: b.dataset.id }); toast("Marked as a no-show."); viewBookingsTab(vid, q); }
+    catch (e) { toast(/too_early/.test(e.code || "") ? "You can mark a no-show once the booking time has passed." : errText(e)); b.textContent = "No-show"; delete b.dataset.armed; }
+  }; });
+}
+
+/* ───────────────────────────── Billing ───────────────────────────── */
+export async function viewBillingTab(vid, q) {
+  setTitle("Restaurant billing");
+  loadingFrame(vid, "billing", "Billing");
+  let r, venue;
+  try { [r, venue] = await Promise.all([rpc("restaurant_pricing", { p_venue: vid }), venueInfo(vid)]); }
+  catch (e) { return failFrame(vid, "billing", "Billing", e); }
+  const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
+  const date = (v) => v ? new Date(v).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+  const current = (r.plans || []).find((p) => p.current);
+  const month = r.month || {};
+  const checkoutNote = q.checkout === "done" ? note("Stripe is confirming your plan. This page will update after the webhook arrives.", "ok")
+    : q.checkout === "cancelled" ? note("Checkout was canceled. Your pricing did not change.", "info") : "";
+  const planCard = (p) => {
+    const payg = p.key === "per_seated_diner";
+    const price = payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.monthly_equivalent_cents)}/month`;
+    const detail = payg
+      ? "Billed monthly in arrears for finalized seated covers. No charge for cancellations, no-shows or reversed visits."
+      : `${money(p.annual_cents)} charged upfront for 12 months. The monthly figure is an equivalent, not a monthly payment.`;
+    const action = p.current ? `<span class="pt-st ok">Current plan</span>`
+      : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>Choose ${payg ? "pay as you go" : "annual"}</button>`;
+    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${payg ? "Flexible" : "Best above 45 seated diners/month"}</span><h3>${esc(p.name)}</h3></div>${action}</div>
+      <div class="pt-price">${price}</div><p class="small">${detail}</p>${!p.available ? `<p class="small muted">Checkout is unavailable until this Stripe price is configured.</p>` : ""}</article>`;
+  };
+  // The summary as tiles: the same items the live page shows, under the same conditions.
+  const items = [["Current price", "card", current ? esc(current.name) : "Choose a price", "", "", ""]];
+  if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} awaiting final verification` : "", ""]);
+  if (r.renews_at) items.push(["Annual renewal", "cal", esc(date(r.renews_at)), "", "", ""]);
+  if (r.ends_at) items.push(["Ends", "cal", esc(date(r.ends_at)), "", "", ""]);
+  if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
+  showPortal(venue, "billing", "Billing", `${checkoutNote}
+    ${tiles(items)}
+    <div class="pt-two">${(r.plans || []).map(planCard).join("")}</div>
+    <div class="pt-two"><div class="pt-card"><h3>How the comparison works</h3><p class="small">The prices are equal at 540 finalized seated diners a year—an average of 45 a month. Below that, pay as you go costs less. Above that, annual costs less. Taxes, credits and the timing of the annual upfront payment are separate.</p></div>
+    <div class="pt-card"><h3>What counts as seated</h3><p class="small">A restaurant-confirmed check-in records the number who actually sat down. Held or confirmed bookings, cancellations, no-shows and reversed visits are not charged. Guest self-check-ins remain pending through the restaurant dispute window.</p></div></div>
+    <div id="billing-msg"></div>
+    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Manage payment, invoices or cancellation</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
+    <p class="small muted">Pricing is selected and managed on this website. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>. Native apps do not sell these plans.</p>`);
+  const msg = document.getElementById("billing-msg");
+  const openBilling = async (action, plan) => {
+    msg.innerHTML = note("Opening secure billing…", "info");
+    try {
+      const x = await billingCall({ action, venue_id: vid, ...(plan ? { plan } : {}) });
+      if (!x.url || !/^https:\/\/[^/]*stripe\.com\//i.test(x.url)) throw new Error("Stripe did not return a secure billing page.");
+      location.assign(x.url);
+    } catch (e) { msg.innerHTML = note(errText(e)); }
+  };
+  document.querySelectorAll(".price-choose").forEach((b) => { b.onclick = () => openBilling("restaurant_checkout", b.dataset.plan); });
+  const manage = document.getElementById("billing-manage");
+  if (manage) manage.onclick = () => openBilling("restaurant_portal");
+}
+
+/* ───────────────────────────── Your guests ───────────────────────────── */
+export async function viewGuestsTab(vid, q) {
+  setTitle("Guests");
+  loadingFrame(vid, "guests", "Your guests");
+  let r, venue, sub, ins;
+  try { [r, venue, sub, ins] = await Promise.all([rpc("customers", { p_venue: vid, p_query: q.q || null, p_limit: 200 }), venueInfo(vid), rpc("venue_subscription", { p_venue: vid }).catch(() => null), rpc("guest_insights", { p_venue: vid }).catch(() => null)]); }
+  catch (e) { return failFrame(vid, "guests", "Your guests", e); }
+  const sm = r.summary || {}, list = r.customers || [];
+  const when = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
+  const lp = ins?.guests?.lapsed || {};
+  const lapsed = [lp.d30_60 || 0, lp.d60_90 || 0, lp.d90_plus || 0], lapsedAll = lapsed.reduce((a, b) => a + b, 0);
+  const rows = list.map((c) => `<div class="pt-row pt-gr">
+        <div class="pt-mc"><b>${esc([c.first_name, c.last_name].filter(Boolean).join(" "))}</b>
+          <span>${c.visits ? `${c.visits} visit${c.visits === 1 ? "" : "s"}` : `${c.bookings} booking${c.bookings === 1 ? "" : "s"}`} · ${c.covers} diner${c.covers === 1 ? "" : "s"} brought${c.last_visit || c.last_booking ? ` · last ${esc(when(c.last_visit || c.last_booking))}` : ""}${c.birthday_month ? ` · birthday in ${new Date(2026, c.birthday_month - 1, 1).toLocaleString("en-US", { month: "long" })}` : ""}</span></div>
+        <div class="pt-c pt-contact">${c.share_contact ? `${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ""}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}` : `<span class="pt-dim">Contact not shared</span>`}</div>
+        <div class="pt-c pt-badges">${c.share_contact ? '<span class="pt-pill ok">Shared contact</span>' : ""}${c.marketing ? '<span class="pt-pill">Hears your offers</span>' : ""}${c.favourite ? '<span class="pt-pill">♥ Favorite</span>' : ""}</div>
+        <div class="pt-act"><a class="btn sm pt-ghost" href="#/biz/v/${vid}?tab=guest&g=${esc(c.id)}">Open</a></div></div>`).join("");
+  showPortal(venue, "guests", "Your guests", `
+    ${tiles([["Early Bird diners", "users", num(sm.diners), ins?.guests ? `${num(ins.guests.new_30d)} new` : "", ins?.guests ? "in 30 days" : "", ins?.guests?.new_30d ? "up" : ""],
+      ["On your guest list", "page", num(sm.listed), "", "shared details or hear offers", ""],
+      ["Shared their contact", "chat", num(sm.share_contact), "", sm.listed ? `of ${num(sm.listed)}` : "", ""],
+      ["Came back", "star", num(sm.repeat_diners), "", "booked 2 or more times", ""]])}
+    ${ins ? lineChart({ title: "Guests not back yet", vals: lapsed, labels: ["30 to 60 days", "60 to 90 days", "Over 90 days"], right: `<span class="pt-period">Right now</span>`,
+      foot: lapsedAll ? `${num(lapsedAll)} guest${lapsedAll === 1 ? " has" : "s have"} not been back in over 30 days` : "", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=likes">What guests like</a>`,
+      empty: "Nobody has been away more than 30 days." }) : ""}
+    ${darkCard("Your guests", `<p class="pt-sum">Your guest list shows diners who agreed to share their details with you, or to hear your offers. Phone and email appear only for guests who shared them.</p>
+      <form class="textsearch pt-search" id="gq" role="search">${ic("search")}<input id="gq-in" type="search" placeholder="Search by name or phone" aria-label="Search guests" value="${esc(q.q || "")}"></form>
+      ${list.length ? rows : `<p class="pt-none">${q.q ? `No guest matches “${esc(q.q)}”.` : "No guests on your list yet. They appear after their first Early Bird booking, when they agree to share their details."}</p>`}`,
+      { id: "list", right: sub?.features?.export ? `<button class="btn sm" type="button" id="gx">Download guests who shared their contact (CSV)</button>` : "",
+        foot: sub?.features?.export ? "The download has the guests who share their contact details. Use them to contact your own guests directly. Don't upload them to ad platforms or pass them on." : "" })}`);
+  document.getElementById("gq").onsubmit = (e) => { e.preventDefault(); go(`/biz/v/${vid}`, { tab: "guests", ...(document.getElementById("gq-in").value.trim() ? { q: document.getElementById("gq-in").value.trim() } : {}) }); };
+  const gx = document.getElementById("gx");
+  if (gx) gx.onclick = async () => {
+    try {
+      const x = await rpc("customers_export", { p_venue: vid });
+      const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = ["first_name,last_name,phone,email,visits,bookings,last_visit"].concat((x.rows || []).map((c) => [c.first_name, c.last_name, c.phone, c.email, c.visits, c.bookings, c.last_visit].map(cell).join(","))).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "early-bird-guests.csv"; a.click();
+    } catch (e) { toast(errText(e)); }
+  };
+}
+
+/* ───────────────────────────── Offers to guests ───────────────────────────── */
+export const KINDS = { come_try: ["New diners", "Come and try us", "Diners who haven't been yet."], comeback: ["Come back", "Come back soon", "Diners who've visited before."],
+  birthday: ["Birthday", "Happy birthday from us", "Diners in their birthday month."], winback: ["We miss you", "We miss you", "Diners who haven't been for a while."] };
+export async function viewOffersTab(vid, q) {
+  setTitle("Offers");
+  loadingFrame(vid, "offers", "Offers to guests");
+  let offers, venue, sub, segs;
+  try { [offers, venue, sub] = await Promise.all([rpc("venue_offers", { p_venue: vid }), venueInfo(vid), rpc("venue_subscription", { p_venue: vid }).catch(() => null)]); }
+  catch (e) { return failFrame(vid, "offers", "Offers to guests", e); }
+  const canSend = !!sub?.features?.messages;
+  if (canSend) segs = (await rpc("segments", { p_venue: vid }).catch(() => ({}))).segments || [];
+  const stl = { active: ["ok", "Running"], draft: ["", "Draft"], paused: ["", "Paused"], ended: ["bad", "Ended"] };
+  const m2 = (c) => "$" + (c / 100).toFixed(c % 100 ? 2 : 0);
+  const rows = (offers || []).map((o) => `<div class="pt-row pt-or orow" data-id="${esc(o.id)}">
+        <div class="pt-mc"><b>${esc(o.title)}</b><span>${esc(KINDS[o.kind]?.[0] || o.kind)} · ${m2(o.reward_cents)} credit per diner after their visit</span></div>
+        <div class="pt-c"><small>Claimed · visited</small>${o.claims || 0} · ${o.redeemed || 0}</div>
+        <div class="pt-c"><small>Paid · left</small>${m2(o.funded_cents || 0)} · ${m2(o.budget_left_cents ?? o.budget_cents)} of ${m2(o.budget_cents)}
+          <i class="pt-bar"><i style="width:${o.budget_cents ? Math.min(100, Math.round(100 * (1 - (o.budget_left_cents ?? o.budget_cents) / o.budget_cents))) : 0}%"></i></i></div>
+        <div class="pt-c"><span class="pt-st ${stl[o.status]?.[0] || ""}">${esc(stl[o.status]?.[1] || o.status)}</span></div>
+        <div class="pt-act">${o.status === "active" ? `<button class="btn sm pt-ghost o-st" data-s="paused" type="button">Pause</button>` : o.status !== "ended" ? `<button class="btn sm o-st" data-s="active" type="button">${o.status === "draft" ? "Start" : "Resume"}</button>` : ""}
+          ${o.status !== "ended" ? `<button class="btn sm pt-ghost o-st" data-s="ended" type="button" id="end-${esc(o.id)}">End offer</button>` : ""}</div></div>`).join("");
+  showPortal(venue, "offers", "Offers to guests", `
+    <div class="pt-notice">Give diners a reason to book: a reward in Early Bird credit, paid after they visit and you check them in. You set a budget, and rewards paid come on your monthly Early Bird statement, never more than the budget.</div>
+    ${darkCard("Your offers", (offers || []).length ? rows : `<p class="pt-none">No offers yet.</p>`, { right: `<button class="btn sm" type="button" id="of-jump">${pic("plus")}New offer</button>` })}
+    <form class="pt-card" id="of" novalidate><h3>New offer</h3>
+      <div class="pt-two"><label class="field"><span>Who it's for</span><select id="of-kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v[0]}: ${v[2]}</option>`).join("")}</select></label>
+      <label class="field" id="of-lap-w" hidden><span>No visit for (days)</span><input id="of-lap" type="number" min="7" max="730" value="60" inputmode="numeric"></label></div>
+      <label class="field"><span>Title diners see</span><input id="of-title" maxlength="80" value="${esc(KINDS.come_try[1])}"></label>
+      <label class="field"><span>More detail (optional)</span><textarea id="of-desc" rows="2" maxlength="400" placeholder="For example: valid for early dinner, Monday to Thursday"></textarea></label>
+      <div class="pt-two"><label class="field"><span>Reward per diner ($ credit)</span><input id="of-rew" type="number" min="1" max="200" step="1" value="5" inputmode="decimal"></label>
+        <label class="field"><span>Total budget ($)</span><input id="of-bud" type="number" min="0" step="10" value="100" inputmode="decimal"></label></div>
+      <p class="small muted" id="of-sum"></p>
+      <div id="of-msg"></div><div class="pt-btns"><button class="btn" type="submit" data-s="active">Start the offer</button><button class="btn line" type="submit" data-s="draft">Save as draft</button></div></form>
+    ${canSend ? `<form class="pt-card" id="os" novalidate><h3>Tell your guests</h3><p class="small muted">Sent through Early Bird to guests on a list who agreed to hear your offers. Up to 4 a week.</p>
+        <div class="pt-two"><label class="field"><span>Offer</span><select id="os-o">${(offers || []).filter((o) => o.status === "active").map((o) => `<option value="${esc(o.id)}">${esc(o.title)}</option>`).join("")}</select></label>
+        <label class="field"><span>To</span><select id="os-s">${(segs || []).map((sg) => `<option value="${esc(sg.id)}">${esc(sg.name)} (${sg.reachable} can hear)</option>`).join("")}</select></label></div>
+        <div id="os-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send</button></div></form>`
+      : `<div class="pt-card"><h3>Tell your guests directly</h3><p class="small muted">Diners already see your running offers in the Early Bird app. Messaging your guest list directly is part of the Growth plan. <a href="../support.html">Ask us about it</a>.</p></div>`}`);
+  document.getElementById("of-jump").onclick = () => { document.getElementById("of").scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("of-title").focus({ preventScroll: true }); };
+  const kind = document.getElementById("of-kind"), title = document.getElementById("of-title"), lapW = document.getElementById("of-lap-w");
+  const sum = () => { const rw = +document.getElementById("of-rew").value || 0, bd = +document.getElementById("of-bud").value || 0; document.getElementById("of-sum").textContent = rw > 0 ? `Up to ${Math.floor(bd / rw)} diners can get ${m2(Math.round(rw * 100))} each. You only pay for rewards after a visit.` : ""; };
+  kind.onchange = () => { if (Object.values(KINDS).some((v) => v[1] === title.value) || !title.value) title.value = KINDS[kind.value][1]; lapW.hidden = kind.value !== "winback"; };
+  document.getElementById("of-rew").oninput = sum; document.getElementById("of-bud").oninput = sum; sum();
+  document.getElementById("of").onsubmit = async (e) => {
+    e.preventDefault();
+    const status = e.submitter?.dataset.s || "active", msg = document.getElementById("of-msg");
+    const rw = Math.round((+document.getElementById("of-rew").value || 0) * 100), bd = Math.round((+document.getElementById("of-bud").value || 0) * 100);
+    if (!title.value.trim()) { msg.innerHTML = note("Give the offer a title."); return; }
+    if (rw < 100) { msg.innerHTML = note("Set a reward of at least $1."); return; }
+    if (bd < rw) { msg.innerHTML = note("Set a budget of at least one reward."); return; }
+    const o = { kind: kind.value, title: title.value.trim(), description: document.getElementById("of-desc").value.trim() || null, reward_kind: "credit", reward_cents: rw, budget_cents: bd, per_user_limit: 1, status,
+      ...(kind.value === "winback" ? { lapsed_days: Math.min(Math.max(+document.getElementById("of-lap").value || 60, 7), 730) } : {}) };
+    try { await rpc("save_offer", { p_venue: vid, p_offer: o }); toast(status === "active" ? "Offer started." : "Offer saved."); viewOffersTab(vid, q); }
+    catch (err) { msg.innerHTML = note(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live before an offer can run. Save it as a draft for now." : /invalid_budget/.test(err.code || "") ? "That budget is above the most allowed. Try a smaller one." : errText(err)); }
+  };
+  document.querySelectorAll(".o-st").forEach((b) => { b.onclick = async () => {
+    if (b.dataset.s === "ended" && !confirmInline(b.id, "Tap again to end it")) return;
+    const o = offers.find((x) => x.id === b.closest(".orow").dataset.id);
+    const keep = ["id", "kind", "title", "description", "reward_kind", "reward_cents", "reward_percent", "budget_cents", "per_user_limit", "audience_segment_id", "lapsed_days", "starts_at", "ends_at"];
+    try { await rpc("save_offer", { p_venue: vid, p_offer: { ...Object.fromEntries(keep.map((k) => [k, o[k]])), status: b.dataset.s } }); viewOffersTab(vid, q); }
+    catch (err) { toast(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live for an offer to run." : errText(err)); }
+  }; });
+  const os = document.getElementById("os");
+  if (os) os.onsubmit = async (e) => {
+    e.preventDefault(); const msg = document.getElementById("os-msg");
+    const o = document.getElementById("os-o").value, sg = document.getElementById("os-s").value;
+    if (!o || !sg) { msg.innerHTML = note(!o ? "Start an offer first." : "Make a guest list (segment) in the Early Bird app first."); return; }
+    try { const x = await rpc("send_offer", { p_venue: vid, p_offer: o, p_segment: sg }); msg.innerHTML = note(`Sent to ${x.sent} guest${x.sent === 1 ? "" : "s"}.`, "ok"); }
+    catch (err) { msg.innerHTML = note(/too_many_messages/.test(err.code || err.message || "") ? "You can send up to 4 messages a week." : errText(err)); }
+  };
+}
+
+/* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
+export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261129n4")).default(vid, q); }

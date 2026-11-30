@@ -4,371 +4,182 @@
 <meta charset="utf-8">
 <meta name="p:domain_verify" content="e555b16f57c0bc667ed70f456f43e9dd"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Early Bird: 50% off your food bill</title>
+<title>Early Bird: Eat early, save up to 50% on food</title>
 <script>
-// Visitors land on the places (owner, 21 Nov: "the first land in the site i want it to be on the thing to see the places").
-// This page stays reachable for its sections (/#how, /#restaurants, /#get) and at /?about.
-if (!location.hash && !/[?&]about\b/.test(location.search)) {
-  try { sessionStorage.setItem("eb.web.ref", document.referrer || ""); } catch (e) {}   // the visit counter (visit.js) keeps where they came from
+// The old behaviour is still here at /?go: it sends the visitor straight to the places (/book/) and keeps where they came from.
+if (/[?&]go\b/.test(location.search) && !location.hash) {
+  try { sessionStorage.setItem("eb.web.ref", document.referrer || ""); } catch (e) {}
   location.replace("/book/");
 }
 </script>
-<meta name="description" content="Dine early and save 50% off your food bill. Book an early table at restaurants online or with the Early Bird iPhone app.">
+<meta name="description" content="Save up to 50% off the food at restaurants in your city, at the quiet times when they have tables to fill. Book and pay right here on the website.">
+<link rel="canonical" href="https://eatearlybird.com/">
 <meta name="theme-color" content="#F3EEE5">
-<link rel="icon" type="image/png" sizes="64x64" href="img/favicon.png?v=20261122e">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=20261122e">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=20261122d">
-<link rel="preload" href="fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<meta property="og:title" content="Early Bird: 50% off your food bill">
-<meta property="og:description" content="Dine early and save 50% off your food bill.">
-<meta property="og:image" content="https://eatearlybird.com/img/shot-home.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
-<style>
-/* Brand: "Paper & candlelight" (~/earlybird/brand/kit/tokens.css, 22 Nov 2026). Fonts are self-hosted, SIL OFL (fonts/OFL-InstrumentSerif-InterTight.txt). */
-@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/InstrumentSerif-Regular.woff2) format("woff2")}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/InstrumentSerif-Italic.woff2) format("woff2")}
-@font-face{font-family:"Inter Tight";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/InterTight-var.woff2) format("woff2")}
-
-:root{
-  --paper:#F3EEE5; --espresso:#1C1A17; --muted:#6B645A; --ember:#A8401C; --line:#DCD3C6; --line-soft:#E6DFD3;
-  --serif:"Instrument Serif",ui-serif,"New York",Georgia,serif;
-  --sans:"Inter Tight",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--espresso);font:17px/1.55 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
-/* paper grain over everything, never blocks clicks */
-body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background-image:var(--grain);mix-blend-mode:multiply;opacity:.5}
-a{color:inherit}
-img{max-width:100%;display:block}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-.caps{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
-
-/* ---------- menu bar ---------- */
-.bar{position:sticky;top:0;z-index:10;background:rgba(243,238,229,.82);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--line-soft)}
-.bar .wrap{display:flex;align-items:center;height:56px;gap:24px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--espresso);text-decoration:none;font-family:var(--serif);font-size:24px;line-height:1;white-space:nowrap}
-.brand img{width:auto;height:24px}
-.bar nav{margin-left:auto;display:flex;align-items:center;gap:28px}
-.bar nav a{text-decoration:none;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--espresso)}
-.bar nav a:hover{color:var(--ember)}
-.bar nav .cta{background:var(--espresso);color:var(--paper);padding:9px 16px;border-radius:999px;white-space:nowrap}
-.bar nav .cta:hover{color:var(--paper);background:#000}
-
-/* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:14px 26px;font-family:var(--sans);font-size:16px;font-weight:500;letter-spacing:0;text-decoration:none;line-height:1.15;border:1px solid var(--espresso);transition:background .25s ease,color .25s ease}
-.btn.fill{background:var(--espresso);color:var(--paper)}
-.btn.fill:hover{background:#000}
-.btn.line{color:var(--espresso);background:transparent}
-.btn.line:hover{background:var(--espresso);color:var(--paper)}
-.ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-
-/* ---------- hero: message on the left, the booking card floating on the right ---------- */
-.hero{padding:72px 0 96px}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
-.hero .caps{margin:0 0 22px}
-h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,6.6vw,84px);line-height:.98;letter-spacing:-.01em;margin:0 0 22px}
-h1 em{font-style:italic}
-.sub{font-size:clamp(18px,1.8vw,20px);line-height:1.45;color:var(--muted);margin:0 0 32px;max-width:27em}
-.ctas{justify-content:flex-start}
-.fineprint{font-size:13px;color:var(--muted);margin:22px 0 0}
-.live[hidden]{display:none}
-.live{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--muted);margin:20px 0 0}
-.live b{color:var(--espresso);font-weight:600}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--ember)}
-
-/* the floating card: real restaurants with tonight's open times */
-.tonight{justify-self:end;width:min(440px,100%);background:#FBF8F2;border:1px solid var(--line-soft);border-radius:18px;padding:22px 22px 20px;
-  box-shadow:0 1px 2px rgba(60,45,30,.05),0 24px 60px rgba(60,45,30,.13)}
-.t-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 14px;border-bottom:1px solid var(--line-soft)}
-.tonight .t-head h2{margin:0}
-.t-tabs{display:flex;gap:14px}
-.t-tabs button{border:0;background:none;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid transparent}
-.t-tabs button[aria-selected="true"]{color:var(--espresso);border-bottom-color:var(--espresso)}
-.t-tabs .sm{display:none}
-.t-row{display:grid;grid-template-columns:84px 1fr;gap:16px;padding:16px 2px;border-bottom:1px solid var(--line-soft)}
-.t-media{display:block;overflow:hidden;border-radius:8px;width:84px;height:84px}
-.t-ph{width:84px;height:84px;object-fit:cover;background:#E6DFD3;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
-.t-row:hover .t-ph{transform:scale(1.05)}
-.t-info{min-width:0}
-.t-nm{display:block;font-family:var(--serif);font-size:22px;line-height:1.1;margin:0 0 4px;color:var(--espresso);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-meta{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-meta b{display:inline-block;background:linear-gradient(180deg,#F1D896,#D9B05A);color:#3B2A08;font-weight:700;font-size:9.5px;letter-spacing:.14em;padding:2px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(184,134,44,.35);vertical-align:1px}
-.t-slots{display:flex;flex-wrap:wrap;gap:6px}
-.t-slots a{font-size:13px;font-weight:500;color:var(--espresso);text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid var(--espresso);transition:background .2s ease,color .2s ease}
-.t-slots a:hover{background:var(--espresso);color:var(--paper)}
-.t-skel .t-media,.t-skel i{display:block;background:linear-gradient(90deg,#E6DFD3,#EEE8DE,#E6DFD3);background-size:200% 100%;animation:sk 1.4s infinite linear}
-.t-skel i{height:11px;border-radius:6px;margin:8px 0}
-@keyframes sk{to{background-position:-200% 0}}
-.t-all{display:flex;justify-content:center;margin:18px 0 0;background:var(--espresso);color:var(--paper);text-decoration:none;font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;padding:15px;border-radius:999px}
-.t-all:hover{background:#000}
-.t-empty{color:var(--muted);text-align:center;padding:26px 0;margin:0;font-size:15px}
-
-/* ---------- one editorial moment ---------- */
-.note{padding:110px 0;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.note h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,64px);line-height:1.02;letter-spacing:-.01em;margin:0 0 18px}
-.note h2 em{font-style:italic}
-.note p{font-size:clamp(17px,1.8vw,19px);color:var(--muted);margin:0 auto;max-width:31em}
-
-/* ---------- how it works ---------- */
-.how{padding:100px 0}
-.how .caps{margin:0 0 40px;text-align:center}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;list-style:none;padding:0;margin:0;counter-reset:s}
-.step{counter-increment:s;border-top:1px solid var(--line);padding-top:24px}
-.step::before{content:counter(s);display:block;font-family:var(--serif);font-size:64px;line-height:.9;margin-bottom:18px}
-.step h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin:0 0 8px}
-.step p{margin:0;color:var(--muted);font-size:16px}
-.how .fine{text-align:center;color:var(--muted);font-size:14px;margin:52px 0 0}
-
-/* ---------- restaurants ---------- */
-.rest{padding:0 0 110px;text-align:center}
-.rest .box{border-top:1px solid var(--line);padding-top:96px}
-.rest h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.6vw,60px);line-height:1.02;letter-spacing:-.01em;margin:0 0 14px}
-.rest p{color:var(--muted);margin:0 auto 32px;max-width:30em;font-size:clamp(17px,1.8vw,19px)}
-
-/* footer */
-footer{padding:26px 0 36px;border-top:1px solid var(--line)}
-footer .row{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
-footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
-footer a,footer span{font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-footer a:hover{color:var(--espresso)}
-
-/* ---------- motion: calm and slow, off when the visitor asks for reduced motion ---------- */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:vt-out .35s cubic-bezier(.4,0,.2,1) both}
-::view-transition-new(root){animation:vt-in .55s cubic-bezier(.2,.7,.2,1) both}
-@keyframes vt-out{to{opacity:0;transform:scale(.985)}}
-@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
-.rise{opacity:0;transform:translateY(18px);animation:rise 1.1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
-@keyframes rise{to{opacity:1;transform:none}}
-.t-row:not(.t-skel){opacity:0;transform:translateY(12px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
-.t-row:nth-child(2){animation-delay:.1s}.t-row:nth-child(3){animation-delay:.2s}
-[data-reveal]{opacity:0;transform:translateY(28px);transition:opacity 1.2s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
-[data-reveal].in{opacity:1;transform:none}
-.no-js [data-reveal]{opacity:1;transform:none}
-
-@media (max-width:834px){
-  .bar nav .hide-sm{display:none}
-  .bar .wrap{height:54px}
-  .bar nav .cta{letter-spacing:.16em;padding:8px 14px}
-  .hero{padding:44px 0 72px}
-  .hero-grid{grid-template-columns:1fr;gap:44px;text-align:center}
-  .ctas{justify-content:center}
-  .sub{margin-left:auto;margin-right:auto}
-  h1{font-size:clamp(40px,11.6vw,52px);line-height:1.02}
-  .tonight{justify-self:stretch;width:auto;text-align:left;padding:18px 16px 16px}
-  .t-tabs .lg{display:none}
-  .t-tabs .sm{display:inline}
-  .t-row{grid-template-columns:72px 1fr;gap:14px}
-  .t-media,.t-ph{width:72px;height:72px}
-  br.d{display:none}
-  .note{padding:80px 0}
-  .how{padding:72px 0}
-  .steps{grid-template-columns:1fr;gap:28px}
-  .rest .box{padding-top:72px}
-  .rest{padding-bottom:80px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  @view-transition{navigation:none}
-  .rise,.t-row:not(.t-skel){animation:none;opacity:1;transform:none}
-  [data-reveal]{opacity:1;transform:none;transition:none}
-  .t-ph,.btn,.t-slots a{transition:none}
-}
-</style>
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<meta property="og:title" content="Early Bird: Eat early, save up to 50% on food"><meta property="og:description" content="Book an early table and save up to 50% off the food. Drinks are full price.">
+<meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261129n4">
 </head>
 <body>
+<header class="top" id="site-top"></header>
+<div class="drawer" id="site-drawer"></div>
 
-<header class="bar">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24">Early Bird</a>
-    <nav aria-label="Main">
-      <a class="hide-sm" href="#how">How it works</a>
-      <a class="hide-sm" href="#restaurants">Restaurants</a>
-      <a class="cta" href="book/">Book a table</a>
-    </nav>
+<main class="home">
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-text">
+    <h1>Eat early,<br>save more</h1>
+    <p class="sub">Save up to 50% off the food at restaurants in your city, at the quiet times when they have tables to fill. Book and pay right here on the website.</p>
+    <div class="btnrow"><a class="btn lg" href="/book/#/">Find a table</a></div>
+    <p class="fine">No membership. A small booking fee per diner holds your table. You see it before you pay. Drinks are full price.</p>
   </div>
-</header>
+  <div class="hero-art">
+    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1279px)" srcset="/assets/img/generated/hero-home-phone.jpg"><img src="/assets/img/generated/hero-home.jpg" alt="Two friends sharing plates at a sunny window table" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
+    <div class="ticket" id="ticket" hidden></div>
+  </div>
+</div></section>
 
-<main>
-  <section class="hero" id="get" aria-labelledby="h1">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="caps rise" style="--d:.05s">New York &middot; Los Angeles</p>
-        <h1 id="h1" class="rise" style="--d:.12s">Eat early.<br>Pay <em>half</em><br class="d"> for the food.</h1>
-        <p class="sub rise" style="--d:.24s">Book an early table. Check in with your location or scan the restaurant's check-in puck to get the deal.</p>
-        <div class="ctas rise" style="--d:.36s">
-          <a class="btn fill" href="book/">Find a table</a>
-          <!-- Goes to the public TestFlight beta via the beta-join redirect (logs the click + notifies the owner, migration 0192).
-               When the app is on the App Store, point this at the App Store URL. -->
-          <a class="btn line" href="https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join" rel="noopener">Download the app</a>
-        </div>
-        <!-- Live count from api.site_stats (real bookings only). Hidden until the number is there and worth showing. -->
-        <p class="live" id="live" hidden><span class="dot" aria-hidden="true"></span><span><b id="live-n"></b> diners booked an early table today</span></p>
-        <p class="fineprint rise" style="--d:.46s">No membership. A small booking fee per diner holds your table. Drinks are full price.</p>
-      </div>
+<section class="explore"><div class="wrap">
+  <div class="ex-head"><h2 class="indent">Explore places with an early table near you</h2>
+    <a class="btn line" href="/book/#/">Explore <span aria-hidden="true">→</span></a></div>
+</div>
+<div class="wrap rail-wrap">
+  <div class="rail home-rail" id="rail"><p class="muted rail-empty">Finding early tables…</p></div>
+  <div class="ex-foot">
+    <div class="regions" id="regions"></div>
+    <div class="arrows"><button type="button" data-dir="-1" aria-label="Back">←</button><button type="button" data-dir="1" aria-label="Next">→</button></div>
+  </div>
+</div></section>
 
-      <div class="tonight rise" style="--d:.4s" aria-labelledby="t-title">
-        <div class="t-head">
-          <h2 id="t-title" class="caps">Tables tonight</h2>
-          <div class="t-tabs" role="tablist" aria-label="City">
-            <button type="button" role="tab" data-city="los-angeles" aria-selected="true"><span class="lg">Los Angeles</span><span class="sm">LA</span></button>
-            <button type="button" role="tab" data-city="new-york" aria-selected="false"><span class="lg">New York</span><span class="sm">NYC</span></button>
-          </div>
-        </div>
-        <div id="t-list">
-          <div class="t-row t-skel" aria-hidden="true"><span class="t-media"></span><div><i style="width:60%"></i><i style="width:40%"></i><i style="width:75%"></i></div></div>
-          <div class="t-row t-skel" aria-hidden="true"><span class="t-media"></span><div><i style="width:55%"></i><i style="width:35%"></i><i style="width:70%"></i></div></div>
-          <div class="t-row t-skel" aria-hidden="true"><span class="t-media"></span><div><i style="width:65%"></i><i style="width:45%"></i><i style="width:72%"></i></div></div>
-        </div>
-        <a class="t-all" id="t-all" href="book/">See all tables</a>
-      </div>
+<section id="how" class="phone-sec"><div class="wrap">
+  <h2 class="indent">Book a table, check in, and the saving comes off your food</h2>
+  <div class="how2">
+    <div class="phone-panel"><div class="phone"><div class="ph" data-label="Screenshot to come: the booking step on the website at phone size"></div></div></div>
+    <ol class="nsteps">
+      <li class="on"><span class="n">01</span><p>Find a place with an early table. Each time shows its deal, like 50% off the food at 5:30.</p></li>
+      <li><span class="n">02</span><p>Pick 1 to 8 people and pay a small booking fee to hold the table. It is held for <span data-hold>7</span> minutes while you pay.</p></li>
+      <li><span class="n">03</span><p>Arrive within 15 minutes of your time. Scan the puck on your table or tap Check in. The deal comes off the food on your bill. Drinks are full price.</p></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="tick-sec"><div class="wrap">
+  <div class="ticks3">
+    <div><h3><i class="tk">✓</i>A real booking</h3><p class="muted">Your table is kept for you. No walking in and hoping there's room.</p></div>
+    <div><h3><i class="tk">✓</i>Nothing to show staff</h3><p class="muted">You check in yourself, by scanning the puck or by being there. No codes.</p></div>
+    <div><h3><i class="tk">✓</i>Clear about money</h3><p class="muted">You see the booking fee and your saving before you pay.</p></div>
+  </div>
+</div></section>
+
+<section class="pair-sec"><div class="wrap pair2">
+  <div class="ph" data-label="Photo to come: shared plates from above"><img src="/assets/img/generated/plates-overhead.jpg" alt="Shared plates from above on a wooden table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+  <div class="ph puck-ph has-img" data-label="The Venuu check-in puck"><img src="/assets/img/checkin-puck.png" alt="The Venuu check-in puck"></div>
+</div></section>
+
+<section class="band-a"><div class="wrap">
+  <h2 class="indent">Good for you, good for the restaurant. You save on food and the room fills up early.</h2>
+  <div class="win">
+    <div class="ph" data-label="Photo to come: a server bringing a shared dish"><img src="/assets/img/generated/winwin-server.jpg" alt="A server bringing a shared dish to a table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+    <div class="win-text">
+      <p>Every restaurant has quiet times, often early in the evening. A table that sits empty earns nothing. So the restaurant takes a percent off the food at those times, and you book one of them. You eat well for less and the restaurant gets a fuller room.</p>
+      <dl class="facts">
+        <dt class="cap">How it adds up</dt>
+        <div><dt>Deal on food</dt><dd>Up to 50%</dd></div>
+        <div><dt>Booking fee per diner</dt><dd>$1–$15</dd></div>
+        <div><dt>Drinks</dt><dd>Full price</dd></div>
+      </dl>
     </div>
-  </section>
+  </div>
+</div></section>
 
-  <section class="note" aria-labelledby="note-h">
-    <div class="wrap">
-      <h2 id="note-h" data-reveal>Our grandparents <em>had it right.</em></h2>
-      <p data-reveal style="--d:.1s">The early-bird special was never a compromise: a quieter room, a kitchen with time for you, and a better price. We just brought it back to the restaurants you'd want to eat at.</p>
-    </div>
-  </section>
+<section class="band-b"><div class="wrap">
+  <div class="why">
+    <div class="ph" data-label="Photo to come: the check-in puck on a table"><img src="/assets/img/generated/puck-on-table.jpg" alt="A round check-in puck on a wooden restaurant table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+    <div class="why-text"><p class="big">An empty table earns nothing. A quiet hour is the best time to book it, and the restaurant is glad to see you.</p>
+      <p class="muted">Why Early Bird works for both sides</p></div>
+  </div>
+  <div class="faq home-faq" id="faq">
+    <details><summary>How does the deal work?</summary><p>Restaurants take a percent off the food at their quieter times, up to 50%. You book one of those times, check in when you arrive, and the deal comes off the food on your bill. Drinks are full price.</p></details>
+    <details><summary>What does it cost to book?</summary><p>A small booking fee per diner holds your table. It is a quarter of what each diner saves, never less than $1 or more than $15 a diner. You see it, and your saving, before you pay.</p></details>
+    <details><summary>How do I check in?</summary><p>When you get there, scan the Venuu puck on your table with your phone camera, or tap Check in on your booking. There are no codes and nothing to show staff.</p></details>
+    <details><summary>Can I cancel?</summary><p>Yes. Cancel within <span data-full>60</span> minutes of booking and you get the whole fee back as Early Bird credit. Before the day, <span data-half>half</span> back as credit. On the day, nothing back.</p></details>
+  </div>
+</div></section>
 
-  <section class="how" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <h2 id="how-h" class="caps" data-reveal>How it works</h2>
-      <ol class="steps">
-        <li class="step" data-reveal style="--d:.05s"><h3>Pick an early table</h3><p>Browse restaurants near you and choose a day, time and party size.</p></li>
-        <li class="step" data-reveal style="--d:.15s"><h3>Book it</h3><p>Pay a small booking fee per diner to hold the table.</p></li>
-        <li class="step" data-reveal style="--d:.25s"><h3>Enjoy the deal</h3><p>Check in with your location or scan the restaurant's check-in puck. Drinks are full price.</p></li>
-      </ol>
-      <p class="fine" data-reveal>Plans change? Cancel online or in the app and get credit back under our cancellation policy.</p>
-    </div>
-  </section>
+<section class="gold-band"><div class="wrap gb">
+  <h2>Find your early table</h2>
+  <div class="gb-actions"><a class="btn navy lg" href="/book/#/">Find a table</a><div id="gb-badges"></div></div>
+</div></section>
 
-  <section class="rest" id="restaurants" aria-labelledby="rest-h">
-    <div class="wrap">
-      <div class="box">
-        <h2 id="rest-h" data-reveal>Own a restaurant?</h2>
-        <p data-reveal style="--d:.08s">List your early tables on Early Bird for free and fill your quiet hours with guests who come to eat.</p>
-        <div class="ctas" data-reveal style="--d:.16s">
-          <a class="btn fill" href="book/#/biz">List your restaurant</a>
-          <a class="btn line" href="restaurants/">See how it pays</a>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="values"><div class="wrap">
+  <div class="v3">
+    <div><i class="vi">%</i><span>Save up to 50% off the food</span></div>
+    <div><i class="vi">◎</i><span>Book and pay on the website</span></div>
+    <div><i class="vi">✓</i><span>Check in yourself, no codes</span></div>
+  </div>
+</div></section>
 </main>
+<footer class="site" id="site-foot"></footer>
 
-<footer>
-  <div class="wrap">
-    <div class="row">
-      <nav aria-label="Footer">
-        <a href="book/">Book online</a>
-        <a href="support.html">Support</a>
-        <a href="legal.html">Legal</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="consumer-health-data.html">Health data</a>
-      </nav>
-      <span>&copy; 2026 Ngassa Holdings LLC, doing business as Early Bird</span>
-    </div>
-  </div>
-</footer>
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
+<script type="module" src="/assets/js/shell.js?v=20261129n4" data-active=""></script>
+<script type="module">
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n4";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (s) => document.querySelector(s);
+const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
+const today = (tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz || "America/New_York" }).format(new Date());
+const word = (d, tz) => { const t = today(tz), n = new Date(t + "T12:00:00Z"); n.setUTCDate(n.getUTCDate() + 1); return d === t ? "Today" : d === n.toISOString().slice(0, 10) ? "Tomorrow" : new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" }); };
+const bookable = (v) => v.is_partner === true && !!v.deal && !(v.preview && v.can_book === false) && v.can_book !== false;
+const nextSlot = (a, v) => { for (const d of a?.days || []) { if (!d.open) continue; const s = (d.slots || []).find((x) => x.left > 0); if (s) return { date: d.date, time: s.time, left: s.left, discount: s.discount }; } return null; };
+$("#gb-badges").innerHTML = badgesHtml();
 
-<script>
-// "N diners booked an early table today": real counts from the backend (api.site_stats, publishable key only).
-// Shown only when the call works and the number is worth showing; otherwise the line stays hidden.
-(function () {
-  var URL = "https://xopcdblqmmrvyocqomqz.supabase.co/rest/v1/rpc/site_stats";
-  var KEY = "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
-  var MIN = 10;
-  if (!window.fetch) return;
-  var ctl = window.AbortController ? new AbortController() : null;
-  if (ctl) setTimeout(function () { ctl.abort(); }, 4000);
-  fetch(URL, { method: "POST", signal: ctl && ctl.signal,
-    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
-    body: "{}" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      var n = d && Number(d.diners_booked_today);
-      if (!n || n < MIN) return;
-      document.getElementById("live-n").textContent = n.toLocaleString("en-US");
-      document.getElementById("live").hidden = false;
-    })
-    .catch(function () {});
-})();
-
-// "Tables tonight": real restaurants with open early tables, from the same public API as /book (publishable key only).
-(function () {
-  var API = "https://xopcdblqmmrvyocqomqz.supabase.co/rest/v1/rpc/";
-  var KEY = "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
-  var SHOW = 3, MEAL = "dinner", DINERS = 2, cities = null;
-  var list = document.getElementById("t-list"), all = document.getElementById("t-all");
-  var EMPTY = '<p class="t-empty">See today\'s early tables and book in a minute.</p>';
-  function rpc(fn, body) {
-    return fetch(API + fn, { method: "POST", body: JSON.stringify(body || {}),
-      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+const cache = {};
+async function cityRows(c) {
+  if (cache[c.slug]) return cache[c.slug];
+  let rows = [];
+  try {
+    rows = (await publicRpc("search_venues", { p_lat: c.lat, p_lng: c.lng, p_radius_km: c.radius_km || 25, p_limit: 24, p_offset: 0, p_sort: "featured" })).filter(bookable);
+    const ids = rows.map((v) => v.id);
+    const av = ids.length ? await publicRpc("availability", { p_venues: ids, p_meal: "dinner", p_days: 3, p_diners: 2 }) : [];
+    const by = Object.fromEntries((av || []).map((a) => [a.venue_id, a]));
+    rows.forEach((v) => (v._next = nextSlot(by[v.id], v)));
+    rows = rows.filter((v) => v._next).sort((x, y) => (x._next.date + x._next.time).localeCompare(y._next.date + y._next.time)).slice(0, 10);
+  } catch (e) { rows = []; }
+  return (cache[c.slug] = rows);
+}
+function draw(c, rows) {
+  const rail = $("#rail");
+  rail.innerHTML = rows.length ? rows.map((v) => `<a class="card ov" href="/book/#/r/${esc(v.slug)}?meal=dinner&diners=2&date=${v._next.date}">
+    <div class="ph" data-label="">${(v.mosaic || []).find((m) => m && m.url)?.url || v.photo ? `<img src="${esc((v.mosaic || []).find((m) => m && m.url)?.url || v.photo)}" alt="" onerror="this.remove()">` : ""}</div>
+    <div class="tp"><span class="nm">${esc(v.name)}</span><span class="wh">${esc(v.area || c.name)}${v.rating != null ? ` · <span class="stars">★ <b>${(v.rating * 2).toFixed(1)}</b> (${v.review_count ?? 0})</span>` : ""}</span><span class="wh nx">${word(v._next.date, v.timezone)} ${tm(v._next.time)}</span></div>
+    <span class="deal">${v._next.discount || v.deal.max_discount || v.deal.discount}% off food</span></a>`).join("")
+    : `<p class="muted rail-empty">No early tables are listed in ${esc(c.name)} right now. <a class="link" href="/book/#/?city=${esc(c.slug)}">See all places</a>.</p>`;
+  rail.scrollLeft = 0;
+  const t = rows[0], tk = $("#ticket");
+  if (t && !tk.dataset.set) {
+    tk.dataset.set = "1";
+    const save = t.deal.saving_per_diner_cents ? `<div class="t1">You save about $${(t.deal.saving_per_diner_cents * 2 / 100).toFixed(2).replace(/\.00$/, "")} on food for two</div>` : "";
+    tk.innerHTML = `<div class="t1">${word(t._next.date, t.timezone)} · ${esc(t.name)}</div><div class="t2">${tm(t._next.time)} · 2 people</div><div class="t3"><span class="deal">${t._next.discount || t.deal.max_discount || t.deal.discount}% off food</span></div>${save}`;
+    tk.hidden = false;
   }
-  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function t12(hm) { var p = hm.split(":"), h = +p[0], m = p[1]; return (h % 12 || 12) + (m === "00" ? "" : ":" + m) + (h < 12 ? "am" : "pm"); }
-  function q(o) { return Object.keys(o).map(function (k) { return k + "=" + encodeURIComponent(o[k]); }).join("&"); }
-  function load(slug, name) {
-    var city = cities.filter(function (c) { return c.slug === slug; })[0]; if (!city) return;
-    all.href = "book/#/?" + q({ city: slug, meal: MEAL, diners: DINERS });
-    rpc("search_venues", { p_lat: city.lat, p_lng: city.lng, p_radius_km: city.radius_km || 25, p_limit: 12, p_sort: "featured" })
-      .then(function (vs) {
-        vs = vs.filter(function (v) { return v.deal && (v.photo || (v.place_photos || []).length); });
-        if (!vs.length) throw new Error("none");
-        return rpc("availability", { p_venues: vs.map(function (v) { return v.id; }), p_meal: MEAL, p_days: 2, p_diners: DINERS })
-          .then(function (av) { return { vs: vs, av: av }; });
-      })
-      .then(function (r) {
-        var by = {}; r.av.forEach(function (a) { by[a.venue_id] = a; });
-        var rows = [];
-        r.vs.forEach(function (v) {
-          var a = by[v.id]; if (!a || rows.length >= SHOW) return;
-          for (var i = 0; i < (a.days || []).length; i++) {
-            var d = a.days[i], slots = (d.slots || []).filter(function (s) { return s.left > 0; });
-            if (d.open && slots.length) { rows.push({ v: v, deal: a.deal_id, day: d.date, first: i === 0, slots: slots.slice(0, 3), off: slots[0].discount || a.discount }); break; }
-          }
-        });
-        if (!rows.length) throw new Error("none");
-        list.innerHTML = rows.map(function (x) {
-          var v = x.v, page = "book/#/r/" + encodeURIComponent(v.slug) + "?" + q({ meal: MEAL, diners: DINERS });
-          // The room or storefront says "table" better than a plate (brand review, 22 Nov); the cover photo otherwise.
-          var photo = (v.place_photos && v.place_photos[0]) || v.photo;
-          var meta = [v.area, (v.cuisines || [])[0]].filter(Boolean).join(" · ");
-          return '<div class="t-row"><a class="t-media" href="' + page + '"><img class="t-ph" src="' + esc(photo) + '" alt="" width="84" height="84"></a><div class="t-info">' +
-            '<a class="t-nm" href="' + page + '">' + esc(v.name) + '</a>' +
-            '<p class="t-meta"><b>' + esc(x.off) + '% off food</b> · ' + esc(meta) + (x.first ? "" : " · Tomorrow") + '</p><div class="t-slots">' +
-            x.slots.map(function (s) { return '<a href="book/#/book?' + q({ v: v.slug, deal: x.deal, date: x.day, time: s.time, meal: MEAL, diners: DINERS }) + '">' + t12(s.time) + "</a>"; }).join("") +
-            "</div></div></div>";
-        }).join("");
-      })
-      .catch(function () { list.innerHTML = EMPTY; });
-  }
-  document.querySelectorAll(".t-tabs button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".t-tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
-      if (cities) load(b.dataset.city, b.dataset.name);
-    });
-  });
-  if (!window.fetch) return;
-  rpc("cities").then(function (c) { cities = c; load("los-angeles", "Los Angeles"); }).catch(function () { list.innerHTML = EMPTY; });
-})();
-
-// Scroll reveal for the sections below the hero.
-(function () {
-  document.documentElement.classList.remove("no-js");
-  var els = document.querySelectorAll("[data-reveal]");
-  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  els.forEach(function (e) { io.observe(e); });
+}
+(async () => {
+  try { const cfg = await publicRpc("config"); if (cfg) { $("[data-hold]").textContent = cfg.hold_minutes ?? 7; $("[data-full]").textContent = cfg.cancel_full_credit_minutes ?? 60; $("[data-half]").textContent = (cfg.cancel_before_day_percent ?? 50) + "%"; } } catch (e) {}
+  let cities = [];
+  try { cities = (await publicRpc("cities")) || []; } catch (e) {}
+  if (!cities.length) { $("#rail").innerHTML = '<p class="muted rail-empty"><a class="link" href="/book/#/">See places to eat early</a></p>'; return; }
+  const reg = $("#regions");
+  reg.innerHTML = cities.map((c, i) => `<button type="button" class="${i ? "" : "on"}" data-i="${i}">${esc(c.name)}</button>`).join("");
+  const show = async (i) => { reg.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i)); $("#rail").innerHTML = '<p class="muted rail-empty">Finding early tables…</p>'; draw(cities[i], await cityRows(cities[i])); };
+  reg.onclick = (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); };
+  document.querySelectorAll(".arrows button").forEach((b) => (b.onclick = () => { const r = $("#rail"); r.scrollBy({ left: +b.dataset.dir * r.clientWidth * 0.8, behavior: "smooth" }); }));
+  show(0);
 })();
 </script>
-<script src="/visit.js?v=20261122b" defer></script>
 </body>
 </html>

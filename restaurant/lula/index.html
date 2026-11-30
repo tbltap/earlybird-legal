@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- eb-prerender -->
 <script>if (!location.hash) history.replaceState(null, "", "/book/#/r/lula");</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +10,14 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<link rel="stylesheet" href="/book/book.css?v=20261122vt">
-<link rel="stylesheet" href="/book/brand.css?v=20261123pf">
+<link rel="stylesheet" href="/book/book.css?v=20261129n4">
+<link rel="stylesheet" href="/book/brand.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261129n4">
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/place.css?v=20261129n4" id="pl-css">
 <title>Lula in Venice | Early Bird</title>
 <meta name="description" content="Lula is a restaurant in Venice, Los Angeles. It has no active Early Bird deals right now. Tap Notify me and we'll tell you when it has one.">
 <link rel="canonical" href="https://eatearlybird.com/restaurant/lula/">
@@ -22,151 +29,207 @@
 </head>
 <body>
 <div id="testbar" class="testbar" hidden></div>
+<header class="top" id="site-top"><div class="wrap">
+  <button class="burger" type="button" aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
+  <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+  <nav class="nav" aria-label="Main"><a href="/book/" class="on" aria-current="page">Find a table</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a></nav>
+  <div class="right">
+    <a class="btn line sm hide-sm" href="/restaurants/">For restaurants</a>
+    <a class="btn sm" href="/book/">Find a table</a>
+  </div>
+</div></header>
+<div class="drawer" id="site-drawer"><a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a><a href="/restaurants/">For restaurants</a>
+  <a class="btn block" href="/book/">Find a table</a></div>
 <header id="dhead" class="dhead" hidden></header>
-<main id="app" aria-live="polite"><div class="col">
-    <div class="hero"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7f-7a2d-a491-aef91d52ee6c/site/lula-1.jpg" alt="" onerror="this.remove()" loading="lazy"><a class="round l" href="/book/" aria-label="Back"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"></path></svg></a></div>
-    <h1 class="vtitle">Lula</h1>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=Lula%202720%20Main%20St%2C%20Santa%20Monica%2C%20CA%2C%2090405-4008" target="_blank" rel="noopener" style="color:inherit">2720 Main St, Santa Monica, CA, 90405-4008</a></div>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.3 1-3.5 3.6-3.5 7 0 1.6 1.2 2.5 3.5 2.5"></path></svg><span>Mexican, Breakfast &amp; brunch</span></div>
-    <div class="photos foodstrip" style="margin:14px -18px 4px;padding:0 18px"><figure class="fdish"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7f-7a2d-a491-aef91d52ee6c/site/lula-2.jpg" alt="" onerror="this.parentNode.remove()" loading="lazy"></figure><figure class="fdish"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7f-7a2d-a491-aef91d52ee6c/site/lula-3.jpg" alt="" onerror="this.parentNode.remove()" loading="lazy"></figure></div>
-    <a class="btn pale" href="#menu" id="menu-btn" style="margin:14px 0"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"></path></svg>&nbsp; Menu</a>
-    <hr class="rule">
-    <p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span><button type="button" class="pvlink" aria-pressed="false" title="Get notified when Lula has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></p>
-    <hr class="rule"><div class="menu" id="menu"><h2 class="title" style="margin-bottom:6px">Menu</h2>
-      <details open=""><summary>Appetizers</summary>
-        <div class="item"><div><span>Queso</span><div class="d">Melted cheddar and jack cheese, topped with jalapeños and pico de gallo. Served with tortilla chips. VG</div></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Escabeche</span><div class="d">Housemade seasonal hibiscus pickled vegetables. Vegan</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Papas Bravas</span><div class="d">Crispy russet potatoes served with cilantro chimi ranch. VG</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Calamari Fritto</span><div class="d">Masa harina coated calamari served with fried shishito peppers and a chipotle mayo dipping sauce</div></div><div class="p">$17.00</div></div>
-        <div class="item"><div><span>Lula Nachos</span><div class="d">Our freshly made tortilla chips are covered in black beans, guacamole, Mexican crema, jack cheese, and pico de gallo. Add-on protein: chicken, beef, carnitas, birria, or grilled fish (+$5), shrimp (+$6). VG</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Guacamole</span><div class="d">Fresh avocado, jalapeño pepper, onion, and cilantro. Served with tortilla chips and salsa. Vegan</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Chips &amp; Salsa</span><div class="d">Our signature salsa served with freshly made tortilla chips. Vegan</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Crepa</span><div class="d">Shrimp sautéed in butter with garlic, onion, cilantro, and chipotle - served over three blue corn pancakes</div></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Chicken Taquitos</span><div class="d">Crispy corn tortillas rolled with shredded chicken. Served with two dipping sauces: a smoky chipotle mayo and an avocado tomatillo sauce</div></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Tlacoyos</span><div class="d">Three masa and black bean boats stuffed with a fava bean purée, and garnished with queso fresco, avocado tomatillo sauce, radishes, onions, cilantro, and chipotle. VG</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Ceviche</span><div class="d">Made fresh to order with bluefin tuna, avocado and mango salsa, cucumber, sweet peppers, marinated onion, and hint of habanero</div></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Esquite</span><div class="d">Mexican street corn sauteed in brown butter, jalapeño, onion and cilantro finished with shaved parmesan and cotija cheese, avocado salsa. VG</div></div><div class="p">$11.00</div></div>
-        <div class="item"><div><span>Shrimp Flatbread</span><div class="d">Toasted lavash flatbread topped with spicy shrimp, pesto, arugula, sun dried and cherry tomatoes, Jack cheese, and poblano chilies</div></div><div class="p">$20.00</div></div></details><details><summary>Soup and Salad</summary>
-        <div class="item"><div><span>House Salad</span><div class="d">Salad dressings made with extra virgin olive oil. VG. Crispy corn tortillas topped with black beans and served with shredded lettuce, guacamole, sour cream, pico de gallo, and tomatillo salsa verde. Add-on protein: chicken, beef, or grilled fish (+$5), shrimp (+$6)</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Tortilla Soup</span><div class="d">Made with chicken broth, ground corn tortillas, tomatoes, guajillo chilies, and epazote. Garnished with tortilla strips, avocado, cilantro, onions, and sour cream</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Santa Monica Salad</span><div class="d">Salad dressings made with extra virgin olive oil. Vegan. Romaine, avocado, cherry tomatoes, pickled red onion, pepitas, and vinaigrette. Add-on protein: chicken, beef, or grilled fish (+$5), shrimp (+$6)</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Caesar Salad</span><div class="d">Salad dressings made with extra virgin olive oil. VG. Romaine lettuce, croutons, and a house-made Caesar dressing. Add-on protein: chicken, beef, or grilled fish (+$5), shrimp (+$6)</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Lula Tostada</span></div><div class="p">$14.00</div></div></details><details><summary>Mocktails &amp; Flights</summary>
-        <div class="item"><div><span>Santa Monica Tequila Flight</span><div class="d">1. Kоmos, 2. casa noble anejo, 3. siempre anejo and 4. casa del sol anejo</div></div><div class="p">$53.00</div></div>
-        <div class="item"><div><span>Venice Mezcal Flight</span><div class="d">1. Casamigos, 2. dos hombres, 3. mal bien verde ramos, and 4. madre ensemble espadin</div></div><div class="p">$27.00</div></div></details><details><summary>Brunch Specials</summary>
-        <div class="item"><div><span>Huevos Rancheros</span><div class="d">Available daily until 3PM. Two sunny side up eggs served on crispy corn tortillas with salsa roja black beans, sliced avocado, sour cream, pico de gallo, and cotija cheese</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Breakfast Burrito</span><div class="d">Available daily until 3PM. Three scrambled eggs and papas bravas served with guacamole, sour cream, pico de gallo. Choice of chorizo, carnitas, asada or bacon</div></div><div class="p">$18.00</div></div></details><details><summary>Lunch Menu</summary>
-        <div class="item"><div><span>Caesar Salad Lunch</span><div class="d">Available Tuesday through Friday until 3PM. VG</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Tostada  Lunch</span><div class="d">Available Tuesday through Friday until 3PM. VG</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Santa Monica Salad Lunch</span><div class="d">Available Tuesday through Friday until 3PM. Vegan</div></div><div class="p">$10.00</div></div></details><details><summary>Platos</summary>
-        <div class="item"><div><span>Enchiladas</span><div class="d">Served with Spanish rice and black beans. Two enchiladas with a filling of your choice: chicken, cheese, or spinach and mushroom. Select one of the following sauces for topping: roasted tomato, tomatillo verde, or mole poblano</div></div><div class="p">$24.00</div></div>
-        <div class="item"><div><span>Fajitas</span><div class="d">Served with Spanish rice and black beans.</div></div><div class="p">$32.00</div></div>
-        <div class="item"><div><span>Duck Enchiladas</span><div class="d">Served with Spanish rice and black beans. Two enchiladas filled with tender, slow-braised duck leg topped with savory mole poblano and cotija cheese</div></div><div class="p">$29.00</div></div>
-        <div class="item"><div><span>Carne Asada</span><div class="d">Served with Spanish rice and black beans. Grilled eight ounce marinated hanger steak. Served with a cheese enchilada and salsa molcajete</div></div><div class="p">$34.00</div></div>
-        <div class="item"><div><span>Carnitas Plate</span><div class="d">Served with Spanish rice and black beans. Braised pork with tomatillo salsa, escabeche, guacamole, and pico de gallo - served with corn or flour tortillas</div></div><div class="p">$27.00</div></div>
-        <div class="item"><div><span>Lula Sampler</span><div class="d">Served with Spanish rice and black beans. Features one cheese enchilada with a verde sauce, a cheese or beef poblano chile relleno, and taco of your choice</div></div><div class="p">$30.00</div></div>
-        <div class="item"><div><span>Chicken Mole</span><div class="d">Served with Spanish rice and black beans. Grilled chicken thigh in mole poblano with chile de arbol, chile negro, cocoa, onion, garlic, ground almonds and spices. Served with corn or flour tortillas</div></div><div class="p">$28.00</div></div>
-        <div class="item"><div><span>Chile Rellenos</span><div class="d">Served with Spanish rice and black beans. Two roasted poblano chilies filled with either Jack cheese or Piccadilly ground beef with onion, cumin, golden raisins, garlic, ground almonds and garnished with slow-roasted tomato sauce</div></div><div class="p">$24.00</div></div>
-        <div class="item"><div><span>Fajitas Combo</span><div class="d">Served with Spanish rice and black beans. Your choice of carne asada, chicken or shrimp, seared in a cast iron pan with onions, bell peppers, zucchini and yellow squash. Served with jack cheese, sour cream, guacamole, pico de gallo and tortillas</div></div><div class="p">$36.00</div></div></details><details><summary>Tacos</summary>
-        <div class="item"><div><span>Birria Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Asada Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Carnitas Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Baja Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Chicken Tacos</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Fish Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Mushroom Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole. Vegan</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Shrimp Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Sweet Potato Taco</span><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole. Vegan</div></div><div class="p">$7.00</div></div></details><details><summary>Burritos</summary>
-        <div class="item"><div><span>Chicken Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Shrimp Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div><div class="p">$19.00</div></div>
-        <div class="item"><div><span>Carnitas Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Mushroom Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese. Vegan</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Asada Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Fish Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div><div class="p">$19.00</div></div>
-        <div class="item"><div><span>Sweet Potato Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese. Vegan</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Birria Burrito</span><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div><div class="p">$18.00</div></div></details><details><summary>Especiales</summary>
-        <div class="item"><div><span>Salmon plate</span><div class="d">Seared salmon filet, ají salsa verde, pico de gallo, and cabbage. Served with rice &amp; beans</div></div><div class="p">$30.00</div></div>
-        <div class="item"><div><span>Lula burger</span><div class="d">Beef and chorizo patties smashed with thinly sliced onions, jalapeños, melted pepper jack cheese on a brioche bun with smoky chipotle mayo. Served with crispy papas bravas</div></div><div class="p">$19.00</div></div>
-        <div class="item"><div><span>Octopus</span><div class="d">Spanish octopus, ají salsa verde, arugula salad, and escabeche</div></div><div class="p">$22.00</div></div></details><details><summary>Sides</summary>
-        <div class="item"><div><span>Spanish Rice</span><div class="d">Vegan. Choose from mole, verde, roja, or hot salsa</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Side beans</span><div class="d">Vegan. Choose from mole, verde, roja, or hot salsa</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Side  Veggies</span><div class="d">Vegan. Choose from mole, verde, roja, or hot salsa</div></div><div class="p">$8.00</div></div></details><details><summary>Desserts</summary>
-        <div class="item"><div><span>Flan</span></div><div class="p">$11.00</div></div>
-        <div class="item"><div><span>Churros</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Brownie</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Vanilla Ice Cream-2 scoop</span></div><div class="p">$8.00</div></div></details><details><summary>Beverages</summary>
-        <div class="item"><div><span>Coffee</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Coke</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Diet Coke</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Chia Limeade</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Ginger Ale</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Ginger Beer</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Hibiscus Agua Fresca</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Iced Tea</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Lemonade</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Mexican Coke</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Mtn Valley Lg still</span></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Red Bull</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Red Bull Regular</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Red Bull Sugar Free</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Red Bull Watermelon</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Soda water</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Sprite</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Tea</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Tonic</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Mineragua</span></div><div class="p">$5.00</div></div></details><details><summary>Beers</summary>
-        <div class="item"><div><span>Lagunitas IPA</span></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Dos XX Amber</span></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Modelo Especial</span></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Bohemia</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Corona</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Corona Light</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Heineken "00"</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Negra Modelo</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Pacifico</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Tecate Light</span></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Victoria</span></div><div class="p">$9.00</div></div></details><details><summary>Margarita Menu</summary>
-        <div class="item"><div><span>Tequila Red Bull</span><div class="d">Mi campo silver tequila with original, sugar free or watermelon flavored red bull</div></div><div class="p">$18.00</div></div></details><details><summary>Wines by the Glass</summary>
-        <div class="item"><div><span>Chardonnay</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Cabernet</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Sauvignon Blanc</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Rosé</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Sangria</span></div><div class="p">$12.00</div></div></details><details><summary>Cocktails</summary>
-        <div class="item"><div><span>Irish Coffee</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Lula 2 Go</span></div><div class="p">$32.00</div></div>
-        <div class="item"><div><span>Lula Gallon</span></div><div class="p">$256.00</div></div>
-        <div class="item"><div><span>Lula Quart</span></div><div class="p">$64.00</div></div>
-        <div class="item"><div><span>Manhattan</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Mexican Coffee</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Mez Mojito</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Mimosa</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Mojito</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Moscow Mule</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Mother's Mary</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Ocean Breeze</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Piña Colada</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Premium Carafe</span></div><div class="p">$70.00</div></div>
-        <div class="item"><div><span>Ranch Water</span></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Seabreeze</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Sex on the Beach</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Teq Mojito</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Tequila Infusion</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Tequila Sunrise</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Tito's Mary</span></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Vodka Infusion</span></div><div class="p">$14.00</div></div></details><details><summary>Quesadillas</summary>
-        <div class="item"><div><span>Cheese Quesadilla</span><div class="d">13" flour tortilla with melted cheese and roasted poblano peppers. Served with pico de gallo, sour cream, and guacamole. Add-on one of the following fillings: sautéed veggies or mushroom and spinach (+$5), grilled chicken, carnitas, carne asada, or birria (+$5), sautéed shrimp or grilled fish (+$6)</div></div><div class="p">$14.00</div></div></details><details><summary>Retail</summary>
-        <div class="item"><div><span>T-Shirt</span></div><div class="p">$30.00</div></div></details></div>
-    <hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours"><tbody><tr class=""><td>Monday</td><td>Closed</td></tr><tr class=""><td>Tuesday</td><td>Closed</td></tr><tr class=""><td>Wednesday</td><td>3:00PM – 9:00PM</td></tr><tr class=""><td>Thursday</td><td>3:00PM – 10:00PM</td></tr><tr class=""><td>Friday</td><td>12:00PM – 11:00PM</td></tr><tr class=""><td>Saturday</td><td>12:00PM – 11:00PM</td></tr><tr class=""><td>Sunday</td><td>12:00PM – 9:00PM</td></tr></tbody></table>
-    <div class="legal"><a href="/legal.html">Legal</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></div></div></main>
+<main id="app" aria-live="polite"><div class="wrap place">
+  <div class="v-top">
+    <div class="v-id">
+      <div class="pl-crumbs"><a href="/los-angeles/">Los Angeles</a> / <a href="/los-angeles/venice/">Venice</a> / <b>Lula</b></div>
+      <h1>Lula</h1>
+      <p class="addr">Mexican, Breakfast &amp; brunch · Venice<br>2720 Main St, Santa Monica, CA, 90405-4008</p>
+    </div>
+    <div class="v-media">
+      <div class="pl-gallery" id="pl-gal">
+        <img id="pl-gimg" src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7f-7a2d-a491-aef91d52ee6c/site/lula-1.jpg" alt="" loading="lazy">
+      </div>
+      <div class="v-offer nj"><span class="notyet">Not on Early Bird yet</span><div class="o-txt"><b>No deal and no booking here yet</b><span>We can tell you if it joins.</span></div><button type="button" class="btn" aria-pressed="false" title="Get notified when Lula has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></div>
+        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="/book/">See places with a deal</a></div>
+    </div>
+  </div>
+  <div class="vrow" id="pl-overview"><h2>Overview</h2><div><p class="lead">Lula is a Mexican spot in Venice, Los Angeles.</p></div></div>
+  <div class="vrow" id="pl-menusec"><h2>Menu</h2><div>
+    <div class="menu-top"><span class="muted small">The restaurant's own prices.</span></div>
+    <div id="pl-menu"><div class="pm-sec"><h3>Appetizers</h3><div class="pl-dish"><div><b>Queso</b><div class="d">Melted cheddar and jack cheese, topped with jalapeños and pico de gallo. Served with tortilla chips. VG</div></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Escabeche</b><div class="d">Housemade seasonal hibiscus pickled vegetables. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Papas Bravas</b><div class="d">Crispy russet potatoes served with cilantro chimi ranch. VG</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Calamari Fritto</b><div class="d">Masa harina coated calamari served with fried shishito peppers and a chipotle mayo dipping sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$17.00</span></div></div></div><div class="pl-dish"><div><b>Lula Nachos</b><div class="d">Our freshly made tortilla chips are covered in black beans, guacamole, Mexican crema, jack cheese, and pico de gallo. Add-on protein: chicken, beef, carnitas, birria, or grilled fish (+$5), shrimp (+$6). VG</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Guacamole</b><div class="d">Fresh avocado, jalapeño pepper, onion, and cilantro. Served with tortilla chips and salsa. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Chips &amp; Salsa</b><div class="d">Our signature salsa served with freshly made tortilla chips. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Crepa</b><div class="d">Shrimp sautéed in butter with garlic, onion, cilantro, and chipotle - served over three blue corn pancakes</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Chicken Taquitos</b><div class="d">Crispy corn tortillas rolled with shredded chicken. Served with two dipping sauces: a smoky chipotle mayo and an avocado tomatillo sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Tlacoyos</b><div class="d">Three masa and black bean boats stuffed with a fava bean purée, and garnished with queso fresco, avocado tomatillo sauce, radishes, onions, cilantro, and chipotle. VG</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Ceviche</b><div class="d">Made fresh to order with bluefin tuna, avocado and mango salsa, cucumber, sweet peppers, marinated onion, and hint of habanero</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Esquite</b><div class="d">Mexican street corn sauteed in brown butter, jalapeño, onion and cilantro finished with shaved parmesan and cotija cheese, avocado salsa. VG</div></div>
+      <div class="pcell"><div class="prices"><span>$11.00</span></div></div></div><div class="pl-dish"><div><b>Shrimp Flatbread</b><div class="d">Toasted lavash flatbread topped with spicy shrimp, pesto, arugula, sun dried and cherry tomatoes, Jack cheese, and poblano chilies</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div></div><div class="pm-sec"><h3>Soup and Salad</h3><div class="pl-dish"><div><b>House Salad</b><div class="d">Salad dressings made with extra virgin olive oil. VG. Crispy corn tortillas topped with black beans and served with shredded lettuce, guacamole, sour cream, pico de gallo, and tomatillo salsa verde. Add-on protein: chicken, beef, or grilled fish (+$5), shrimp (+$6)</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Tortilla Soup</b><div class="d">Made with chicken broth, ground corn tortillas, tomatoes, guajillo chilies, and epazote. Garnished with tortilla strips, avocado, cilantro, onions, and sour cream</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Santa Monica Salad</b><div class="d">Salad dressings made with extra virgin olive oil. Vegan. Romaine, avocado, cherry tomatoes, pickled red onion, pepitas, and vinaigrette. Add-on protein: chicken, beef, or grilled fish (+$5), shrimp (+$6)</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Caesar Salad</b><div class="d">Salad dressings made with extra virgin olive oil. VG. Romaine lettuce, croutons, and a house-made Caesar dressing. Add-on protein: chicken, beef, or grilled fish (+$5), shrimp (+$6)</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Lula Tostada</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div></div><div class="pm-sec"><h3>Mocktails &amp; Flights</h3><div class="pl-dish"><div><b>Santa Monica Tequila Flight</b><div class="d">1. Kоmos, 2. casa noble anejo, 3. siempre anejo and 4. casa del sol anejo</div></div>
+      <div class="pcell"><div class="prices"><span>$53.00</span></div></div></div><div class="pl-dish"><div><b>Venice Mezcal Flight</b><div class="d">1. Casamigos, 2. dos hombres, 3. mal bien verde ramos, and 4. madre ensemble espadin</div></div>
+      <div class="pcell"><div class="prices"><span>$27.00</span></div></div></div></div><div class="pm-sec"><h3>Brunch Specials</h3><div class="pl-dish"><div><b>Huevos Rancheros</b><div class="d">Available daily until 3PM. Two sunny side up eggs served on crispy corn tortillas with salsa roja black beans, sliced avocado, sour cream, pico de gallo, and cotija cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Breakfast Burrito</b><div class="d">Available daily until 3PM. Three scrambled eggs and papas bravas served with guacamole, sour cream, pico de gallo. Choice of chorizo, carnitas, asada or bacon</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div></div><div class="pm-sec"><h3>Lunch Menu</h3><div class="pl-dish"><div><b>Caesar Salad Lunch</b><div class="d">Available Tuesday through Friday until 3PM. VG</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Tostada  Lunch</b><div class="d">Available Tuesday through Friday until 3PM. VG</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Santa Monica Salad Lunch</b><div class="d">Available Tuesday through Friday until 3PM. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div></div><div class="pm-sec"><h3>Platos</h3><div class="pl-dish"><div><b>Enchiladas</b><div class="d">Served with Spanish rice and black beans. Two enchiladas with a filling of your choice: chicken, cheese, or spinach and mushroom. Select one of the following sauces for topping: roasted tomato, tomatillo verde, or mole poblano</div></div>
+      <div class="pcell"><div class="prices"><span>$24.00</span></div></div></div><div class="pl-dish"><div><b>Fajitas</b><div class="d">Served with Spanish rice and black beans.</div></div>
+      <div class="pcell"><div class="prices"><span>$32.00</span></div></div></div><div class="pl-dish"><div><b>Duck Enchiladas</b><div class="d">Served with Spanish rice and black beans. Two enchiladas filled with tender, slow-braised duck leg topped with savory mole poblano and cotija cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$29.00</span></div></div></div><div class="pl-dish"><div><b>Carne Asada</b><div class="d">Served with Spanish rice and black beans. Grilled eight ounce marinated hanger steak. Served with a cheese enchilada and salsa molcajete</div></div>
+      <div class="pcell"><div class="prices"><span>$34.00</span></div></div></div><div class="pl-dish"><div><b>Carnitas Plate</b><div class="d">Served with Spanish rice and black beans. Braised pork with tomatillo salsa, escabeche, guacamole, and pico de gallo - served with corn or flour tortillas</div></div>
+      <div class="pcell"><div class="prices"><span>$27.00</span></div></div></div><div class="pl-dish"><div><b>Lula Sampler</b><div class="d">Served with Spanish rice and black beans. Features one cheese enchilada with a verde sauce, a cheese or beef poblano chile relleno, and taco of your choice</div></div>
+      <div class="pcell"><div class="prices"><span>$30.00</span></div></div></div><div class="pl-dish"><div><b>Chicken Mole</b><div class="d">Served with Spanish rice and black beans. Grilled chicken thigh in mole poblano with chile de arbol, chile negro, cocoa, onion, garlic, ground almonds and spices. Served with corn or flour tortillas</div></div>
+      <div class="pcell"><div class="prices"><span>$28.00</span></div></div></div><div class="pl-dish"><div><b>Chile Rellenos</b><div class="d">Served with Spanish rice and black beans. Two roasted poblano chilies filled with either Jack cheese or Piccadilly ground beef with onion, cumin, golden raisins, garlic, ground almonds and garnished with slow-roasted tomato sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$24.00</span></div></div></div><div class="pl-dish"><div><b>Fajitas Combo</b><div class="d">Served with Spanish rice and black beans. Your choice of carne asada, chicken or shrimp, seared in a cast iron pan with onions, bell peppers, zucchini and yellow squash. Served with jack cheese, sour cream, guacamole, pico de gallo and tortillas</div></div>
+      <div class="pcell"><div class="prices"><span>$36.00</span></div></div></div></div><div class="pm-sec"><h3>Tacos</h3><div class="pl-dish"><div><b>Birria Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Asada Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Carnitas Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Baja Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Chicken Tacos</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Fish Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Mushroom Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Shrimp Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Sweet Potato Taco</b><div class="d">Tacos are served a la carte on a yellow-corn tortilla seared with jack cheese and topped with guacamole. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div></div><div class="pm-sec"><h3>Burritos</h3><div class="pl-dish"><div><b>Chicken Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Shrimp Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$19.00</span></div></div></div><div class="pl-dish"><div><b>Carnitas Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Mushroom Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Asada Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Fish Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$19.00</span></div></div></div><div class="pl-dish"><div><b>Sweet Potato Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Birria Burrito</b><div class="d">Lula's burritos are filled with Spanish rice, black beans, and jack cheese. Make it wet (+$2/sauce): tomatillo salsa verde, roasted tomato sauce, or mole poblano sauce and cheese</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div></div><div class="pm-sec"><h3>Especiales</h3><div class="pl-dish"><div><b>Salmon plate</b><div class="d">Seared salmon filet, ají salsa verde, pico de gallo, and cabbage. Served with rice &amp; beans</div></div>
+      <div class="pcell"><div class="prices"><span>$30.00</span></div></div></div><div class="pl-dish"><div><b>Lula burger</b><div class="d">Beef and chorizo patties smashed with thinly sliced onions, jalapeños, melted pepper jack cheese on a brioche bun with smoky chipotle mayo. Served with crispy papas bravas</div></div>
+      <div class="pcell"><div class="prices"><span>$19.00</span></div></div></div><div class="pl-dish"><div><b>Octopus</b><div class="d">Spanish octopus, ají salsa verde, arugula salad, and escabeche</div></div>
+      <div class="pcell"><div class="prices"><span>$22.00</span></div></div></div></div><div class="pm-sec"><h3>Sides</h3><div class="pl-dish"><div><b>Spanish Rice</b><div class="d">Vegan. Choose from mole, verde, roja, or hot salsa</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Side beans</b><div class="d">Vegan. Choose from mole, verde, roja, or hot salsa</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Side  Veggies</b><div class="d">Vegan. Choose from mole, verde, roja, or hot salsa</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div></div><div class="pm-sec"><h3>Desserts</h3><div class="pl-dish"><div><b>Flan</b></div>
+      <div class="pcell"><div class="prices"><span>$11.00</span></div></div></div><div class="pl-dish"><div><b>Churros</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Brownie</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Vanilla Ice Cream-2 scoop</b></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div></div><div class="pm-sec"><h3>Beverages</h3><div class="pl-dish"><div><b>Coffee</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Coke</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Diet Coke</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Chia Limeade</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Ginger Ale</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Ginger Beer</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Hibiscus Agua Fresca</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Iced Tea</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Lemonade</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Mexican Coke</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Mtn Valley Lg still</b></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Red Bull</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Red Bull Regular</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Red Bull Sugar Free</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Red Bull Watermelon</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Soda water</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Sprite</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Tea</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Tonic</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Mineragua</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div></div><div class="pm-sec"><h3>Beers</h3><div class="pl-dish"><div><b>Lagunitas IPA</b></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Dos XX Amber</b></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Modelo Especial</b></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Bohemia</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Corona</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Corona Light</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Heineken "00"</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Negra Modelo</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Pacifico</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Tecate Light</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Victoria</b></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div></div><div class="pm-sec"><h3>Margarita Menu</h3><div class="pl-dish"><div><b>Tequila Red Bull</b><div class="d">Mi campo silver tequila with original, sugar free or watermelon flavored red bull</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div></div><div class="pm-sec"><h3>Wines by the Glass</h3><div class="pl-dish"><div><b>Chardonnay</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Cabernet</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Sauvignon Blanc</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Rosé</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Sangria</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div></div><div class="pm-sec"><h3>Cocktails</h3><div class="pl-dish"><div><b>Irish Coffee</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Lula 2 Go</b></div>
+      <div class="pcell"><div class="prices"><span>$32.00</span></div></div></div><div class="pl-dish"><div><b>Lula Gallon</b></div>
+      <div class="pcell"><div class="prices"><span>$256.00</span></div></div></div><div class="pl-dish"><div><b>Lula Quart</b></div>
+      <div class="pcell"><div class="prices"><span>$64.00</span></div></div></div><div class="pl-dish"><div><b>Manhattan</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Mexican Coffee</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Mez Mojito</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Mimosa</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Mojito</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Moscow Mule</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Mother's Mary</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Ocean Breeze</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Piña Colada</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Premium Carafe</b></div>
+      <div class="pcell"><div class="prices"><span>$70.00</span></div></div></div><div class="pl-dish"><div><b>Ranch Water</b></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Seabreeze</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Sex on the Beach</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Teq Mojito</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Tequila Infusion</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Tequila Sunrise</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Tito's Mary</b></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Vodka Infusion</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div></div><div class="pm-sec"><h3>Quesadillas</h3><div class="pl-dish"><div><b>Cheese Quesadilla</b><div class="d">13" flour tortilla with melted cheese and roasted poblano peppers. Served with pico de gallo, sour cream, and guacamole. Add-on one of the following fillings: sautéed veggies or mushroom and spinach (+$5), grilled chicken, carnitas, carne asada, or birria (+$5), sautéed shrimp or grilled fish (+$6)</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div></div><div class="pm-sec"><h3>Retail</h3><div class="pl-dish"><div><b>T-Shirt</b></div>
+      <div class="pcell"><div class="prices"><span>$30.00</span></div></div></div></div></div>
+    <p class="fine" style="margin-top:10px">"Online" is the price when you order online, shown only where it is different from eating in.</p>
+    </div></div>
+  <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
+    <p class="muted">No reviews yet. Diners can review after their visit.</p>
+  </div></div>
+  <div class="vrow" id="pl-about"><h2>About</h2><div>
+    <div class="addr-row"><span><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg> 2720 Main St, Santa Monica, CA, 90405-4008</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Lula%202720%20Main%20St%2C%20Santa%20Monica%2C%20CA%2C%2090405-4008">Get directions</a></div>
+    <div class="hours-card"><div><h4>Weekday hours</h4><div class="pl-hours"><span class="">Monday</span><span class="">Closed</span><span class="">Tuesday</span><span class="">Closed</span><span class="">Wednesday</span><span class="">3:00PM – 9:00PM</span><span class="">Thursday</span><span class="">3:00PM – 10:00PM</span><span class="">Friday</span><span class="">12:00PM – 11:00PM</span></div></div><div><h4>Weekend hours</h4><div class="pl-hours"><span class="">Saturday</span><span class="">12:00PM – 11:00PM</span><span class="">Sunday</span><span class="">12:00PM – 9:00PM</span></div></div></div>
+    <dl class="pl-kv"><dt>Phone</dt><dd><a href="tel:+13103925711">+13103925711</a></dd></dl>
+  </div></div>
+  <section class="more-venues" id="pl-nearby"><div class="sec-head"><h2>More great places to try</h2></div><div class="rail cards-rail"><a class="pl-vcard" href="/restaurant/crudoenudo/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Crudo E Nudo</div><div class="where">Santa Monica · Seafood</div></div></div></a><a class="pl-vcard" href="/restaurant/chinois/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b78-7bdd-991c-e2f5a099ee79/site/chinois-2.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Chinois</div><div class="where">Venice · Chinese</div></div></div></a><a class="pl-vcard" href="/restaurant/libraryalehouse/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7e-7ecb-94e6-f45086921cdb/site/libraryalehouse-3.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Library Alehouse</div><div class="where">Venice · Burgers</div></div></div></a><a class="pl-vcard" href="/restaurant/notnobar/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Not No Bar</div><div class="where">Santa Monica · Wine &amp; cocktails</div></div></div></a><a class="pl-vcard" href="/restaurant/thegalley/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b89-7bcd-94a8-575a0291a4eb/site/thegalley-3.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">The Galley</div><div class="where">Santa Monica</div></div></div></a><a class="pl-vcard" href="/restaurant/thewaterfrontvenice/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b89-7d40-8f24-d0278992b9f5/site/thewaterfrontvenice-2.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">The Waterfront Venice</div><div class="where">Venice · Mexican</div></div></div></a><a class="pl-vcard" href="/restaurant/figtree/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7a-7f6d-a803-f1ba5988f601/site/figtree-3.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Fig Tree</div><div class="where">Venice · breakfast</div></div></div></a><a class="pl-vcard" href="/restaurant/cafegratitude/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Cafe Gratitude</div><div class="where">Venice · Breakfast &amp; brunch</div></div></div></a></div></section>
+</div>
+</main>
 
 <footer id="dfoot" class="dfoot" hidden></footer>
+<footer class="site" id="site-foot"><div class="wrap">
+  <div><div class="sec-head" style="margin-bottom:0"><h3>Early tables near you</h3></div>
+  <div class="tabs" role="tablist" style="margin-top:14px"><button class="chip on" type="button" role="tab" aria-selected="true">New York</button><button class="chip" type="button" role="tab" aria-selected="false">Los Angeles</button></div>
+  <div class="foot-grid foot-city">
+    <div><a href="/new-york/williamsburg/"><b>Williamsburg</b></a></div><div><a href="/new-york/fort-greene/"><b>Fort Greene</b></a></div><div><a href="/new-york/brooklyn-heights/"><b>Brooklyn Heights</b></a></div><div><a href="/new-york/greenwich-village/"><b>Greenwich Village</b></a></div><div><a href="/new-york/murray-hill/"><b>Murray Hill</b></a></div><div><a href="/new-york/tribeca/"><b>Tribeca</b></a></div><div><a href="/new-york/upper-east-side/"><b>Upper East Side</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Gramercy"><b>Gramercy</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Greenpoint"><b>Greenpoint</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Hell%27s+Kitchen"><b>Hell's Kitchen</b></a></div>
+    <div><a href="/new-york/"><b>All in New York</b></a></div></div><div class="foot-grid foot-city" hidden="">
+    <div><a href="/los-angeles/santa-monica/"><b>Santa Monica</b></a></div><div><a href="/los-angeles/venice/"><b>Venice</b></a></div><div><a href="/los-angeles/fairfax/"><b>Fairfax</b></a></div><div><a href="/los-angeles/west-hollywood/"><b>West Hollywood</b></a></div><div><a href="/los-angeles/sawtelle/"><b>Sawtelle</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Beverly+Hills"><b>Beverly Hills</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Los+Feliz"><b>Los Feliz</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Silver+Lake"><b>Silver Lake</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Alhambra"><b>Alhambra</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Arts+District"><b>Arts District</b></a></div>
+    <div><a href="/los-angeles/"><b>All in Los Angeles</b></a></div></div></div>
+  <div class="foot-low">
+    <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+    <a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/restaurants/">For restaurants</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
+    <span class="muted">Deals are a percent off food. Drinks are full price.</span>
+  </div>
+  <div class="foot-apps"><div class="badges"><a class="badge" href="https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join" aria-label="Download on the App Store (beta)" rel="noopener"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" height="40" style="height:40px;width:auto;" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="badge-slot" style="width:120px;height:40px" hidden="">App Store badge</span></a><span class="badge-note"><b class="beta">Beta</b> In beta: join the test version.</span></div></div>
+  <p class="muted small foot-legal">© 2026 Ngassa Holdings LLC, doing business as Early Bird</p>
+</div></footer>
 <nav id="tabs" class="tabs" aria-label="Main" hidden></nav>
 <dialog id="dlg"></dialog>
-<script src="/book/config.js?v=20261121ab"></script>
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
 <script src="https://js.stripe.com/v3/"></script>
-<script type="module" src="/book/app.js?v=20261123pf"></script>
-<script src="/book/picker.js?v=20261122b" defer></script>
-<script src="/visit.js?v=20261122b" defer></script>
+<!-- one cache stamp everywhere (tools/stamp.py): every importer names app.js with the same ?v=, so it runs once. -->
+<script type="module" src="/book/app.js?v=20261129n4"></script>
+<script src="/book/picker.js?v=20261129n4" defer></script>
+<script src="/visit.js?v=20261129n4" defer></script>
 
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- eb-prerender -->
 <script>if (!location.hash) history.replaceState(null, "", "/book/#/r/pacificcatch");</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +10,14 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<link rel="stylesheet" href="/book/book.css?v=20261122vt">
-<link rel="stylesheet" href="/book/brand.css?v=20261123pf">
+<link rel="stylesheet" href="/book/book.css?v=20261129n4">
+<link rel="stylesheet" href="/book/brand.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261129n4">
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/place.css?v=20261129n4" id="pl-css">
 <title>Pacific Catch in Santa Monica | Early Bird</title>
 <meta name="description" content="Pacific Catch is a restaurant in Santa Monica, Los Angeles. It has no active Early Bird deals right now. Tap Notify me and we'll tell you when it has one.">
 <link rel="canonical" href="https://eatearlybird.com/restaurant/pacificcatch/">
@@ -22,100 +29,155 @@
 </head>
 <body>
 <div id="testbar" class="testbar" hidden></div>
+<header class="top" id="site-top"><div class="wrap">
+  <button class="burger" type="button" aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
+  <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+  <nav class="nav" aria-label="Main"><a href="/book/" class="on" aria-current="page">Find a table</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a></nav>
+  <div class="right">
+    <a class="btn line sm hide-sm" href="/restaurants/">For restaurants</a>
+    <a class="btn sm" href="/book/">Find a table</a>
+  </div>
+</div></header>
+<div class="drawer" id="site-drawer"><a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a><a href="/restaurants/">For restaurants</a>
+  <a class="btn block" href="/book/">Find a table</a></div>
 <header id="dhead" class="dhead" hidden></header>
-<main id="app" aria-live="polite"><div class="col">
-    <div class="hero"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b82-7950-ad3e-0dd2d75df3d5/site/pacificcatch-2.jpg" alt="" onerror="this.remove()" loading="lazy"><a class="round l" href="/book/" aria-label="Back"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"></path></svg></a></div>
-    <h1 class="vtitle">Pacific Catch</h1>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=Pacific%20Catch%20120%20Wilshire%20Blvd%2C%20Santa%20Monica%2C%20CA%2C%2090401-1107" target="_blank" rel="noopener" style="color:inherit">120 Wilshire Blvd, Santa Monica, CA, 90401-1107</a></div>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.3 1-3.5 3.6-3.5 7 0 1.6 1.2 2.5 3.5 2.5"></path></svg><span>bowls</span></div>
-    <div class="photos foodstrip" style="margin:14px -18px 4px;padding:0 18px"><figure class="fdish"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b82-7950-ad3e-0dd2d75df3d5/site/pacificcatch-1.jpg" alt="" onerror="this.parentNode.remove()" loading="lazy"></figure><figure class="fdish"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b82-7950-ad3e-0dd2d75df3d5/site/pacificcatch-3.jpg" alt="" onerror="this.parentNode.remove()" loading="lazy"></figure></div>
-    <a class="btn pale" href="#menu" id="menu-btn" style="margin:14px 0"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"></path></svg>&nbsp; Menu</a>
-    <hr class="rule">
-    <p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span><button type="button" class="pvlink" aria-pressed="false" title="Get notified when Pacific Catch has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></p>
-    <hr class="rule"><div class="menu" id="menu"><h2 class="title" style="margin-bottom:6px">Menu</h2>
-      <details open=""><summary>Starters</summary>
-        <div class="item"><div><span>Pupu Platter Summer</span><div class="d">coconut shrimp (3), glazed ribs (2), Chilean sea bass skewers (2), guaca-poke, tortilla chips</div></div><div class="p">$33.50</div></div>
-        <div class="item"><div><span>Chowder | Grilled Salmon</span><div class="d">house-made creamy chowder, grilled salmon, applewood bacon, yukon gold potato, lemon oil, crispy shallots, grilled bread</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>Cabo Calamari</span><div class="d">crispy calamari, fried lemon slices, Fresno chilies, chipotle aioli</div></div><div class="p">$16.95</div></div>
-        <div class="item"><div><span>Coconut Shrimp</span><div class="d">five-spice crispy shrimp, Thai sweet chili sauce</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>Chilean Sea Bass Skewers</span><div class="d">mango-avocado arugula salad</div></div><div class="p">$17.95</div></div>
-        <div class="item"><div><span>Glazed Ribs</span><div class="d">pan-glazed Korean-style pork ribs, sesame seeds, scallions, spicy cucumber banchan</div></div><div class="p">$17.50</div></div>
-        <div class="item"><div><span>Guacamole &amp; Chips</span><div class="d">avocado, onion, serrano chile, cilantro, lime, housemade tortilla chips</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>Guaca-Poke</span><div class="d">original ahi poke, guacamole, micro cilantro, house-made tortilla chips</div></div><div class="p">$17.95</div></div></details><details><summary>Pokes &amp; Ceviche</summary>
-        <div class="item"><div><span>Original Ahi Poke</span><div class="d">yellowfin tuna, sesame-soy marinade, red onion, red pepper flakes, wonton crisps</div></div><div class="p">$15.95</div></div>
-        <div class="item"><div><span>Serrano Ahi Poke</span><div class="d">yellowfin tuna, sweet onion, sriracha aioli, serrano chile, wonton chips</div></div><div class="p">$15.95</div></div>
-        <div class="item"><div><span>Baja Shrimp Ceviche</span><div class="d">fresh lime, avocado, Fresno chilies, cilantro, housemade tortilla chips</div></div><div class="p">$15.95</div></div></details><details><summary>Sushi</summary>
-        <div class="item"><div><span>Sashimi Hand Roll Ahi</span><div class="d">sesame-crusted yellowfin tuna, avocado, wasabi aioli, soy-wasabi vinaigrette, daikon sprouts</div></div><div class="p">$6.50</div></div>
-        <div class="item"><div><span>Sashimi Hand Roll Yellowtail</span><div class="d">kanpachi, avocado, citrus aioli, scallions, jalapeño relish</div></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>Sashimi Hand Roll Salmon</span><div class="d">salmon, avocado, sriracha aioli, scallions, crispy shallots</div></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>Sashimi Hand Roll | One of Each</span><div class="d">one of each sushi taco | seared ahi, sea bass, spicy salmon</div></div><div class="p">$17.95</div></div>
-        <div class="item"><div><span>Spicy Tuna Roll</span><div class="d">serrano ahi poke, cucumber, daikon sprouts, sesame seeds, sriracha aioli</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>Shrimp Tempura Roll</span><div class="d">tempura shrimp, avocado, cucumber, ginger, soy glaze, sesame seeds</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>California Roll</span><div class="d">hand-picked crab salad, avocado, cucumber, sesame seeds</div></div><div class="p">$16.95</div></div>
-        <div class="item"><div><span>Firecracker Salmon Roll</span><div class="d">tempura salmon, avocado, cucumber, daikon sprouts, shallots, sriracha aioli</div></div><div class="p">$15.95</div></div></details><details><summary>Mains</summary>
-        <div class="item"><div><span>Miso Black Cod</span><div class="d">broiled miso Alaskan sablefish (6oz), furikake rice, sesame green beans</div></div><div class="p">$35.95</div></div>
-        <div class="item"><div><span>Summer Sea Bass</span><div class="d">barramundi, macadamia crumble, turmeric-coconut sauce, Okinawan purple potato, mango-avo salad</div></div><div class="p">$33.95</div></div></details><details><summary>Kids</summary>
-        <div class="item"><div><span>California Roll</span><div class="d">hand-picked crab salad, avocado, sesame seeds, orange slice, broccoli</div></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Avocado Roll</span><div class="d">avocado, sesame seeds, orange slice, broccoli</div></div><div class="p">$8.00</div></div></details><details><summary>Gluten Sensitive</summary>
-        <div class="item"><div><span>Guacamole &amp; Chips GSV</span><div class="d">guacamole, micro cilantro, gluten free tortilla chips</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>Serrano Ahi Poke GSV</span><div class="d">ahi tuna, sweet onion, sriracha aioli, serrano chilies, gluten free tortilla chips</div></div><div class="p">$15.95</div></div>
-        <div class="item"><div><span>Baja Shrimp Ceviche GSV</span><div class="d">fresh lime, avocado, Fresno chilies, cilantro, gluten free tortilla chips</div></div><div class="p">$15.95</div></div>
-        <div class="item"><div><span>Sashimi Hand Roll Yellowtail</span><div class="d">kanpachi, avocado, citrus aioli, scallions, jalapeño relish</div></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>Sashimi Hand Roll Salmon</span><div class="d">salmon, avocado, sriracha aioli, scallions, crispy shallots</div></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>Spicy Tuna Roll</span><div class="d">serrano ahi poke, cucumber, daikon sprouts, sesame seeds, sriracha aioli</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>California Roll</span><div class="d">hand-picked crab salad, avocado, cucumber, sesame seeds</div></div><div class="p">$16.95</div></div>
-        <div class="item"><div><span>Grilled Asparagus</span><div class="d">herb-butter, sea salt, lemon</div></div><div class="p">$9.95</div></div>
-        <div class="item"><div><span>Thai Brussels</span><div class="d">honey glaze, crispy shallots (contains fish sauce)</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Mexican Corn</span><div class="d">fresh yellow corn, queso fresco, chipotle aioli, chile-lime salt, cilantro</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Mashed Potatoes</span><div class="d">melted butter, alaea salt, chive</div></div><div class="p">$8.95</div></div></details><details><summary>Vegan</summary>
-        <div class="item"><div><span>Guacamole &amp; Chips</span><div class="d">avocado, onion, serrano chile, cilantro, lime, housemade tortilla chips</div></div><div class="p">$14.95</div></div>
-        <div class="item"><div><span>Sushi Rice Side</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Brown Rice Side</span></div><div class="p">$5.00</div></div></details><details><summary>Veggies &amp; Sides</summary>
-        <div class="item"><div><span>Thai Brussels</span><div class="d">honey glaze, crispy shallots (contains fish sauce)</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Grilled Asparagus</span><div class="d">herb-butter, sea salt, lemon</div></div><div class="p">$9.95</div></div>
-        <div class="item"><div><span>Mexican Corn</span><div class="d">fresh yellow corn, queso fresco, chipotle aioli, chile-lime salt, cilantro</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Sesame Green Beans</span><div class="d">blistered green beans, sesame sauce, lemon</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Mashed Potatoes</span><div class="d">melted butter, alaea salt, chive</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Kimchi Fried Rice</span><div class="d">sriracha aioli, scallion</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Kimchi Fried Rice + Sunnyside Egg</span><div class="d">kimchi fried rice, sunnyside egg, furikake</div></div><div class="p">$11.95</div></div>
-        <div class="item"><div><span>Fries Regular</span></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Fries Sweet Potato</span><div class="d">sweet Thai chili and wasabi aioli</div></div><div class="p">$8.95</div></div>
-        <div class="item"><div><span>Fries Chile-Lime</span><div class="d">chipotle aioli, cotija</div></div><div class="p">$8.95</div></div></details><details><summary>Dessert</summary>
-        <div class="item"><div><span>Chocolate Brownie</span><div class="d">Sweet Street Brand | Sustainable Peruvian Chocolate Brownie, dense and fudgy with a chewy crust, this sustainably  sourced Peruvian chocolate is deep and rich in flavor</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Pineapple "Right Side Up" Cake</span><div class="d">brown butter cake, caramelized grilled pineapple, whipped cream, caramel sauce, maraschino cherry</div></div><div class="p">$10.95</div></div>
-        <div class="item"><div><span>Chocolate Lava Cake</span><div class="d">molten chocolate cake, powdered sugar, seasonal berry garnish</div></div><div class="p">$10.95</div></div></details><details><summary>Lemonade, Iced Tea &amp; Soda</summary>
-        <div class="item"><div><span>Tropical Iced Tea Housemade</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Arnold Palmer</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Lemonade Sparkling Agave</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Lemonade Sparkling Blood Orange</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Thai Iced Tea Housemade</span></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Mint &amp; Lime "Nojito"</span></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Coke Can</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>Sprite Can</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>Diet Coke Can</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>Coke Zero Can</span></div><div class="p">$3.00</div></div>
-        <div class="item"><div><span>"Open Water" Sparkling Reusable Bottle</span></div><div class="p">$7.50</div></div>
-        <div class="item"><div><span>"Open Water" Still Reusable Bottle</span></div><div class="p">$7.50</div></div></details><details><summary>Beer, Cider &amp; Cocktails</summary>
-        <div class="item"><div><span>NA Athletic Upside Dawn Golden</span><div class="d">Non-Alcoholic | Refreshing, clean, balanced, and light-bodied. Subtle earthy and spicy notes are balanced with citrusy aromas</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>MBC | Pineapple Mana Wheat</span><div class="d">ABV 5.5%, sweet aroma, smooth-bodied, tropical brew</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>MBC | Big Swell IPA</span><div class="d">6.80% ABV | Maui Brewing Company (HI) (12oz Can) Tropical citrus hops burst from this dry-hopped India Pale Ale.</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>MBC | Coconut Porter</span><div class="d">6.0% ABV | Maui Brewing Company (HI) (12oz Can) A robust dark ale with hand-toasted coconut &amp; hints of mocha.</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Sincere Apple Cider</span><div class="d">ABV 5.9%, Gluten Free, Vegan, 5 grams sugar</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Lime Margarita | Cutwater Can</span><div class="d">12.5% Alcohol | GF | A San Diego Take on a Classic. The Tequila Margarita puts a south of the border favorite in the palm of your hand. The tequila imparts a floral aroma with a smooth finish that complements our mix of tart lime, pure cane sugar, and a subtle hint of orange. The combination is a perfectly balanced margarita with a Cutwater twist.</div></div><div class="p">$9.95</div></div>
-        <div class="item"><div><span>Mango Margarita | Cutwater Can</span><div class="d">12.5% Alcohol | GF | Release the mango! A tropical twist on the Cutwater classic. Made with real tequila and natural flavors, this fresh take on our margarita delivers a juicy burst of mango.</div></div><div class="p">$9.95</div></div>
-        <div class="item"><div><span>Tiki Rum Mai Tai | Cutwater Can</span><div class="d">12.5% Alcohol | GF | Cutwater Barrel Aged Rum, Bali Hai Tiki Gold Rum, pineapple, coconut, and citrus combine to balance this bright cocktail with an aged depth.</div></div><div class="p">$9.95</div></div>
-        <div class="item"><div><span>High Noon Grapefruit</span><div class="d">ABV 4.5%, Real Vodka. Real Juice. Gluten Free. No Added Sugar.</div></div><div class="p">$9.00</div></div></details></div>
-    <hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours"><tbody><tr class=""><td>Monday</td><td>Closed</td></tr><tr class=""><td>Tuesday</td><td>Closed</td></tr><tr class=""><td>Wednesday</td><td>Closed</td></tr><tr class=""><td>Thursday</td><td>Closed</td></tr><tr class=""><td>Friday</td><td>Closed</td></tr><tr class=""><td>Saturday</td><td>Closed</td></tr><tr class=""><td>Sunday</td><td>Closed</td></tr></tbody></table>
-    <div class="legal"><a href="/legal.html">Legal</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></div></div></main>
+<main id="app" aria-live="polite"><div class="wrap place">
+  <div class="v-top">
+    <div class="v-id">
+      <div class="pl-crumbs"><a href="/los-angeles/">Los Angeles</a> / <a href="/los-angeles/santa-monica/">Santa Monica</a> / <b>Pacific Catch</b></div>
+      <h1>Pacific Catch</h1>
+      <p class="addr">bowls · Santa Monica<br>120 Wilshire Blvd, Santa Monica, CA, 90401-1107</p>
+    </div>
+    <div class="v-media">
+      <div class="pl-gallery" id="pl-gal">
+        <img id="pl-gimg" src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b82-7950-ad3e-0dd2d75df3d5/site/pacificcatch-2.jpg" alt="" loading="lazy">
+      </div>
+      <div class="v-offer nj"><span class="notyet">Not on Early Bird yet</span><div class="o-txt"><b>No deal and no booking here yet</b><span>We can tell you if it joins.</span></div><button type="button" class="btn" aria-pressed="false" title="Get notified when Pacific Catch has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></div>
+        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="/book/">See places with a deal</a></div>
+    </div>
+  </div>
+  <div class="vrow" id="pl-overview"><h2>Overview</h2><div><p class="lead">Pacific Catch is a local favourite in Santa Monica, Los Angeles.</p></div></div>
+  <div class="vrow" id="pl-menusec"><h2>Menu</h2><div>
+    <div class="menu-top"><span class="muted small">The restaurant's own prices.</span></div>
+    <div id="pl-menu"><div class="pm-sec"><h3>Starters</h3><div class="pl-dish"><div><b>Pupu Platter Summer</b><div class="d">coconut shrimp (3), glazed ribs (2), Chilean sea bass skewers (2), guaca-poke, tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$33.50</span></div></div></div><div class="pl-dish"><div><b>Chowder | Grilled Salmon</b><div class="d">house-made creamy chowder, grilled salmon, applewood bacon, yukon gold potato, lemon oil, crispy shallots, grilled bread</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>Cabo Calamari</b><div class="d">crispy calamari, fried lemon slices, Fresno chilies, chipotle aioli</div></div>
+      <div class="pcell"><div class="prices"><span>$16.95</span></div></div></div><div class="pl-dish"><div><b>Coconut Shrimp</b><div class="d">five-spice crispy shrimp, Thai sweet chili sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>Chilean Sea Bass Skewers</b><div class="d">mango-avocado arugula salad</div></div>
+      <div class="pcell"><div class="prices"><span>$17.95</span></div></div></div><div class="pl-dish"><div><b>Glazed Ribs</b><div class="d">pan-glazed Korean-style pork ribs, sesame seeds, scallions, spicy cucumber banchan</div></div>
+      <div class="pcell"><div class="prices"><span>$17.50</span></div></div></div><div class="pl-dish"><div><b>Guacamole &amp; Chips</b><div class="d">avocado, onion, serrano chile, cilantro, lime, housemade tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>Guaca-Poke</b><div class="d">original ahi poke, guacamole, micro cilantro, house-made tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$17.95</span></div></div></div></div><div class="pm-sec"><h3>Pokes &amp; Ceviche</h3><div class="pl-dish"><div><b>Original Ahi Poke</b><div class="d">yellowfin tuna, sesame-soy marinade, red onion, red pepper flakes, wonton crisps</div></div>
+      <div class="pcell"><div class="prices"><span>$15.95</span></div></div></div><div class="pl-dish"><div><b>Serrano Ahi Poke</b><div class="d">yellowfin tuna, sweet onion, sriracha aioli, serrano chile, wonton chips</div></div>
+      <div class="pcell"><div class="prices"><span>$15.95</span></div></div></div><div class="pl-dish"><div><b>Baja Shrimp Ceviche</b><div class="d">fresh lime, avocado, Fresno chilies, cilantro, housemade tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$15.95</span></div></div></div></div><div class="pm-sec"><h3>Sushi</h3><div class="pl-dish"><div><b>Sashimi Hand Roll Ahi</b><div class="d">sesame-crusted yellowfin tuna, avocado, wasabi aioli, soy-wasabi vinaigrette, daikon sprouts</div></div>
+      <div class="pcell"><div class="prices"><span>$6.50</span></div></div></div><div class="pl-dish"><div><b>Sashimi Hand Roll Yellowtail</b><div class="d">kanpachi, avocado, citrus aioli, scallions, jalapeño relish</div></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>Sashimi Hand Roll Salmon</b><div class="d">salmon, avocado, sriracha aioli, scallions, crispy shallots</div></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>Sashimi Hand Roll | One of Each</b><div class="d">one of each sushi taco | seared ahi, sea bass, spicy salmon</div></div>
+      <div class="pcell"><div class="prices"><span>$17.95</span></div></div></div><div class="pl-dish"><div><b>Spicy Tuna Roll</b><div class="d">serrano ahi poke, cucumber, daikon sprouts, sesame seeds, sriracha aioli</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>Shrimp Tempura Roll</b><div class="d">tempura shrimp, avocado, cucumber, ginger, soy glaze, sesame seeds</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>California Roll</b><div class="d">hand-picked crab salad, avocado, cucumber, sesame seeds</div></div>
+      <div class="pcell"><div class="prices"><span>$16.95</span></div></div></div><div class="pl-dish"><div><b>Firecracker Salmon Roll</b><div class="d">tempura salmon, avocado, cucumber, daikon sprouts, shallots, sriracha aioli</div></div>
+      <div class="pcell"><div class="prices"><span>$15.95</span></div></div></div></div><div class="pm-sec"><h3>Mains</h3><div class="pl-dish"><div><b>Miso Black Cod</b><div class="d">broiled miso Alaskan sablefish (6oz), furikake rice, sesame green beans</div></div>
+      <div class="pcell"><div class="prices"><span>$35.95</span></div></div></div><div class="pl-dish"><div><b>Summer Sea Bass</b><div class="d">barramundi, macadamia crumble, turmeric-coconut sauce, Okinawan purple potato, mango-avo salad</div></div>
+      <div class="pcell"><div class="prices"><span>$33.95</span></div></div></div></div><div class="pm-sec"><h3>Kids</h3><div class="pl-dish"><div><b>California Roll</b><div class="d">hand-picked crab salad, avocado, sesame seeds, orange slice, broccoli</div></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Avocado Roll</b><div class="d">avocado, sesame seeds, orange slice, broccoli</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div></div><div class="pm-sec"><h3>Gluten Sensitive</h3><div class="pl-dish"><div><b>Guacamole &amp; Chips GSV</b><div class="d">guacamole, micro cilantro, gluten free tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>Serrano Ahi Poke GSV</b><div class="d">ahi tuna, sweet onion, sriracha aioli, serrano chilies, gluten free tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$15.95</span></div></div></div><div class="pl-dish"><div><b>Baja Shrimp Ceviche GSV</b><div class="d">fresh lime, avocado, Fresno chilies, cilantro, gluten free tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$15.95</span></div></div></div><div class="pl-dish"><div><b>Sashimi Hand Roll Yellowtail</b><div class="d">kanpachi, avocado, citrus aioli, scallions, jalapeño relish</div></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>Sashimi Hand Roll Salmon</b><div class="d">salmon, avocado, sriracha aioli, scallions, crispy shallots</div></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>Spicy Tuna Roll</b><div class="d">serrano ahi poke, cucumber, daikon sprouts, sesame seeds, sriracha aioli</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>California Roll</b><div class="d">hand-picked crab salad, avocado, cucumber, sesame seeds</div></div>
+      <div class="pcell"><div class="prices"><span>$16.95</span></div></div></div><div class="pl-dish"><div><b>Grilled Asparagus</b><div class="d">herb-butter, sea salt, lemon</div></div>
+      <div class="pcell"><div class="prices"><span>$9.95</span></div></div></div><div class="pl-dish"><div><b>Thai Brussels</b><div class="d">honey glaze, crispy shallots (contains fish sauce)</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Mexican Corn</b><div class="d">fresh yellow corn, queso fresco, chipotle aioli, chile-lime salt, cilantro</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Mashed Potatoes</b><div class="d">melted butter, alaea salt, chive</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div></div><div class="pm-sec"><h3>Vegan</h3><div class="pl-dish"><div><b>Guacamole &amp; Chips</b><div class="d">avocado, onion, serrano chile, cilantro, lime, housemade tortilla chips</div></div>
+      <div class="pcell"><div class="prices"><span>$14.95</span></div></div></div><div class="pl-dish"><div><b>Sushi Rice Side</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Brown Rice Side</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div></div><div class="pm-sec"><h3>Veggies &amp; Sides</h3><div class="pl-dish"><div><b>Thai Brussels</b><div class="d">honey glaze, crispy shallots (contains fish sauce)</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Grilled Asparagus</b><div class="d">herb-butter, sea salt, lemon</div></div>
+      <div class="pcell"><div class="prices"><span>$9.95</span></div></div></div><div class="pl-dish"><div><b>Mexican Corn</b><div class="d">fresh yellow corn, queso fresco, chipotle aioli, chile-lime salt, cilantro</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Sesame Green Beans</b><div class="d">blistered green beans, sesame sauce, lemon</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Mashed Potatoes</b><div class="d">melted butter, alaea salt, chive</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Kimchi Fried Rice</b><div class="d">sriracha aioli, scallion</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Kimchi Fried Rice + Sunnyside Egg</b><div class="d">kimchi fried rice, sunnyside egg, furikake</div></div>
+      <div class="pcell"><div class="prices"><span>$11.95</span></div></div></div><div class="pl-dish"><div><b>Fries Regular</b></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Fries Sweet Potato</b><div class="d">sweet Thai chili and wasabi aioli</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div><div class="pl-dish"><div><b>Fries Chile-Lime</b><div class="d">chipotle aioli, cotija</div></div>
+      <div class="pcell"><div class="prices"><span>$8.95</span></div></div></div></div><div class="pm-sec"><h3>Dessert</h3><div class="pl-dish"><div><b>Chocolate Brownie</b><div class="d">Sweet Street Brand | Sustainable Peruvian Chocolate Brownie, dense and fudgy with a chewy crust, this sustainably  sourced Peruvian chocolate is deep and rich in flavor</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Pineapple "Right Side Up" Cake</b><div class="d">brown butter cake, caramelized grilled pineapple, whipped cream, caramel sauce, maraschino cherry</div></div>
+      <div class="pcell"><div class="prices"><span>$10.95</span></div></div></div><div class="pl-dish"><div><b>Chocolate Lava Cake</b><div class="d">molten chocolate cake, powdered sugar, seasonal berry garnish</div></div>
+      <div class="pcell"><div class="prices"><span>$10.95</span></div></div></div></div><div class="pm-sec"><h3>Lemonade, Iced Tea &amp; Soda</h3><div class="pl-dish"><div><b>Tropical Iced Tea Housemade</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Arnold Palmer</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Lemonade Sparkling Agave</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Lemonade Sparkling Blood Orange</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Thai Iced Tea Housemade</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Mint &amp; Lime "Nojito"</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Coke Can</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>Sprite Can</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>Diet Coke Can</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>Coke Zero Can</b></div>
+      <div class="pcell"><div class="prices"><span>$3.00</span></div></div></div><div class="pl-dish"><div><b>"Open Water" Sparkling Reusable Bottle</b></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div><div class="pl-dish"><div><b>"Open Water" Still Reusable Bottle</b></div>
+      <div class="pcell"><div class="prices"><span>$7.50</span></div></div></div></div><div class="pm-sec"><h3>Beer, Cider &amp; Cocktails</h3><div class="pl-dish"><div><b>NA Athletic Upside Dawn Golden</b><div class="d">Non-Alcoholic | Refreshing, clean, balanced, and light-bodied. Subtle earthy and spicy notes are balanced with citrusy aromas</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>MBC | Pineapple Mana Wheat</b><div class="d">ABV 5.5%, sweet aroma, smooth-bodied, tropical brew</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>MBC | Big Swell IPA</b><div class="d">6.80% ABV | Maui Brewing Company (HI) (12oz Can) Tropical citrus hops burst from this dry-hopped India Pale Ale.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>MBC | Coconut Porter</b><div class="d">6.0% ABV | Maui Brewing Company (HI) (12oz Can) A robust dark ale with hand-toasted coconut &amp; hints of mocha.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Sincere Apple Cider</b><div class="d">ABV 5.9%, Gluten Free, Vegan, 5 grams sugar</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Lime Margarita | Cutwater Can</b><div class="d">12.5% Alcohol | GF | A San Diego Take on a Classic. The Tequila Margarita puts a south of the border favorite in the palm of your hand. The tequila imparts a floral aroma with a smooth finish that complements our mix of tart lime, pure cane sugar, and a subtle hint of orange. The combination is a perfectly balanced margarita with a Cutwater twist.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.95</span></div></div></div><div class="pl-dish"><div><b>Mango Margarita | Cutwater Can</b><div class="d">12.5% Alcohol | GF | Release the mango! A tropical twist on the Cutwater classic. Made with real tequila and natural flavors, this fresh take on our margarita delivers a juicy burst of mango.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.95</span></div></div></div><div class="pl-dish"><div><b>Tiki Rum Mai Tai | Cutwater Can</b><div class="d">12.5% Alcohol | GF | Cutwater Barrel Aged Rum, Bali Hai Tiki Gold Rum, pineapple, coconut, and citrus combine to balance this bright cocktail with an aged depth.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.95</span></div></div></div><div class="pl-dish"><div><b>High Noon Grapefruit</b><div class="d">ABV 4.5%, Real Vodka. Real Juice. Gluten Free. No Added Sugar.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div></div></div>
+    <p class="fine" style="margin-top:10px">"Online" is the price when you order online, shown only where it is different from eating in.</p>
+    </div></div>
+  <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
+    <p class="muted">No reviews yet. Diners can review after their visit.</p>
+  </div></div>
+  <div class="vrow" id="pl-about"><h2>About</h2><div>
+    <div class="addr-row"><span><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg> 120 Wilshire Blvd, Santa Monica, CA, 90401-1107</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Pacific%20Catch%20120%20Wilshire%20Blvd%2C%20Santa%20Monica%2C%20CA%2C%2090401-1107">Get directions</a></div>
+    <dl class="pl-kv"><dt>Phone</dt><dd><a href="tel:+14242383000">+14242383000</a></dd></dl>
+  </div></div>
+  <section class="more-venues" id="pl-nearby"><div class="sec-head"><h2>More great places to try</h2></div><div class="rail cards-rail"><a class="pl-vcard" href="/restaurant/wallyssantamonica/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Wally's Santa Monica</div><div class="where">Santa Monica · wine bar</div></div></div></a><a class="pl-vcard" href="/restaurant/1212santamonica/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b72-7584-89bf-4c90785fc752/site/1212santamonica-2.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">1212 Santa Monica</div><div class="where">Santa Monica · Breakfast &amp; brunch</div></div></div></a><a class="pl-vcard" href="/restaurant/fig/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7a-76b9-9382-ed0d305bf84c/site/fig-3.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">FIG</div><div class="where">Santa Monica · American</div></div></div></a><a class="pl-vcard" href="/restaurant/thepenthouse/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b89-786b-b111-68ea3da0f985/site/thepenthouse-3.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">The Penthouse</div><div class="where">Santa Monica · Sandwiches</div></div></div></a><a class="pl-vcard" href="/restaurant/michaels/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b80-7209-90ab-67e73c3c015f/site/michaels-3.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Michael's</div><div class="where">Santa Monica</div></div></div></a><a class="pl-vcard" href="/restaurant/boasteakhouse/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b76-7e29-af47-2845ea454fa6/site/boasteakhouse-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">BOA Steakhouse</div><div class="where">Santa Monica · American</div></div></div></a><a class="pl-vcard" href="/restaurant/barneysbeanery/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b74-74e1-81b8-763914d2f8fa/site/barneysbeanery-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Barney's Beanery</div><div class="where">Santa Monica · Burgers</div></div></div></a><a class="pl-vcard" href="/restaurant/sushirokusantamonica/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b87-7885-ae80-2c051f5d7b30/site/sushirokusantamonica-2.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Sushi Roku</div><div class="where">Santa Monica · Japanese</div></div></div></a></div></section>
+</div>
+</main>
 
 <footer id="dfoot" class="dfoot" hidden></footer>
+<footer class="site" id="site-foot"><div class="wrap">
+  <div><div class="sec-head" style="margin-bottom:0"><h3>Early tables near you</h3></div>
+  <div class="tabs" role="tablist" style="margin-top:14px"><button class="chip on" type="button" role="tab" aria-selected="true">New York</button><button class="chip" type="button" role="tab" aria-selected="false">Los Angeles</button></div>
+  <div class="foot-grid foot-city">
+    <div><a href="/new-york/williamsburg/"><b>Williamsburg</b></a></div><div><a href="/new-york/fort-greene/"><b>Fort Greene</b></a></div><div><a href="/new-york/brooklyn-heights/"><b>Brooklyn Heights</b></a></div><div><a href="/new-york/greenwich-village/"><b>Greenwich Village</b></a></div><div><a href="/new-york/murray-hill/"><b>Murray Hill</b></a></div><div><a href="/new-york/tribeca/"><b>Tribeca</b></a></div><div><a href="/new-york/upper-east-side/"><b>Upper East Side</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Gramercy"><b>Gramercy</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Greenpoint"><b>Greenpoint</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Hell%27s+Kitchen"><b>Hell's Kitchen</b></a></div>
+    <div><a href="/new-york/"><b>All in New York</b></a></div></div><div class="foot-grid foot-city" hidden="">
+    <div><a href="/los-angeles/santa-monica/"><b>Santa Monica</b></a></div><div><a href="/los-angeles/venice/"><b>Venice</b></a></div><div><a href="/los-angeles/fairfax/"><b>Fairfax</b></a></div><div><a href="/los-angeles/west-hollywood/"><b>West Hollywood</b></a></div><div><a href="/los-angeles/sawtelle/"><b>Sawtelle</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Beverly+Hills"><b>Beverly Hills</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Los+Feliz"><b>Los Feliz</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Silver+Lake"><b>Silver Lake</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Alhambra"><b>Alhambra</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Arts+District"><b>Arts District</b></a></div>
+    <div><a href="/los-angeles/"><b>All in Los Angeles</b></a></div></div></div>
+  <div class="foot-low">
+    <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+    <a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/restaurants/">For restaurants</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
+    <span class="muted">Deals are a percent off food. Drinks are full price.</span>
+  </div>
+  <div class="foot-apps"><div class="badges"><a class="badge" href="https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join" aria-label="Download on the App Store (beta)" rel="noopener"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" height="40" style="height:40px;width:auto;" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="badge-slot" style="width:120px;height:40px" hidden="">App Store badge</span></a><span class="badge-note"><b class="beta">Beta</b> In beta: join the test version.</span></div></div>
+  <p class="muted small foot-legal">© 2026 Ngassa Holdings LLC, doing business as Early Bird</p>
+</div></footer>
 <nav id="tabs" class="tabs" aria-label="Main" hidden></nav>
 <dialog id="dlg"></dialog>
-<script src="/book/config.js?v=20261121ab"></script>
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
 <script src="https://js.stripe.com/v3/"></script>
-<script type="module" src="/book/app.js?v=20261123pf"></script>
-<script src="/book/picker.js?v=20261122b" defer></script>
-<script src="/visit.js?v=20261122b" defer></script>
+<!-- one cache stamp everywhere (tools/stamp.py): every importer names app.js with the same ?v=, so it runs once. -->
+<script type="module" src="/book/app.js?v=20261129n4"></script>
+<script src="/book/picker.js?v=20261129n4" defer></script>
+<script src="/visit.js?v=20261129n4" defer></script>
 
 </body>
 </html>

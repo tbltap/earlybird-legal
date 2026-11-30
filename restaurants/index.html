@@ -1,411 +1,88 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Early Bird for restaurants — fill quiet tables</title>
-  <meta name="description" content="Fill quiet restaurant tables with a 50% off food offer on the times and inventory you choose. $2 per seated diner, or $1,080 a year. No setup fee.">
-  <link rel="canonical" href="https://eatearlybird.com/restaurants/">
-  <meta property="og:title" content="Early Bird for restaurants — fill quiet tables">
-  <meta property="og:description" content="Offer 50% off food in the quiet windows you choose. Keep control of times, tables and order rules.">
-  <meta property="og:url" content="https://eatearlybird.com/restaurants/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Early Bird">
-  <meta property="og:image" content="https://eatearlybird.com/img/restaurants/pizzeria-mozza-1.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f3eee5">
-  <link rel="icon" type="image/png" sizes="64x64" href="../img/favicon.png?v=20261124">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png?v=20261124">
-  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=20261124">
-  <style>
-    @font-face{font-family:"Instrument Serif";font-weight:400;font-display:swap;src:url("../fonts/InstrumentSerif-Regular.woff2") format("woff2")}
-    @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/InstrumentSerif-Italic.woff2") format("woff2")}
-    @font-face{font-family:"Inter Tight";font-weight:100 900;font-display:swap;src:url("../fonts/InterTight-var.woff2") format("woff2")}
-
-    :root{
-      --paper:#f3eee5;
-      --paper-2:#fbf8f2;
-      --ink:#1c1a17;
-      --muted:#6b645a;
-      --line:#d9cfc1;
-      --ember:#a8401c;
-      --peach:#ef9b73;
-      --peach-soft:#f6d3bf;
-      --sage-soft:#d8dccb;
-      --lilac-soft:#ddd8e7;
-      --olive:#58604a;
-      --blue:#315bc6;
-      --lime:#d9f089;
-      --serif:"Instrument Serif",Georgia,serif;
-      --sans:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      --shadow:0 24px 70px rgba(47,35,22,.13);
-      --radius:26px;
-    }
-
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background-color:var(--paper);background-image:linear-gradient(rgba(248,243,234,.9),rgba(248,243,234,.9)),url("../img/restaurants/olive-plaster.jpg");background-size:auto,760px auto;background-attachment:fixed;color:var(--ink);font:17px/1.52 var(--sans);-webkit-font-smoothing:antialiased}
-    a{color:inherit}
-    button,input{font:inherit}
-    .wrap{width:min(1180px,calc(100% - 48px));margin-inline:auto}
-    .skip{position:fixed;left:16px;top:12px;z-index:100;transform:translateY(-160%);background:var(--ink);color:white;padding:10px 16px;border-radius:999px}
-    .skip:focus{transform:none}
-    :focus-visible{outline:3px solid var(--blue);outline-offset:4px}
-    .eyebrow{margin:0 0 14px;font-size:12px;font-weight:720;letter-spacing:.2em;text-transform:uppercase}
-    h1,h2,h3,p{margin-top:0}
-    h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.025em}
-    h1{max-width:760px;margin-bottom:24px;font-size:clamp(58px,7.2vw,104px);line-height:.92}
-    h2{font-size:clamp(44px,5.5vw,72px);line-height:.97}
-    h3{font-size:30px;line-height:1.05}
-    em{font-weight:400}
-    .muted{color:var(--muted)}
-    .button{min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;font-weight:700;transition:transform .2s ease,background .2s ease,color .2s ease}
-    .button:hover{transform:translateY(-2px)}
-    .button.dark{background:var(--ink);color:var(--paper)}
-    .button.light{background:transparent}
-    .button.white{background:white;border-color:white;color:var(--ink)}
-    .text-link{font-weight:700;text-underline-offset:4px;text-decoration-thickness:1px}
-
-    .site-header{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(28,26,23,.12);background:rgba(243,238,229,.9);backdrop-filter:blur(16px)}
-    .header-inner{min-height:68px;display:flex;align-items:center;gap:28px}
-    .wordmark{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:25px}
-    .bird{width:29px;height:24px;display:block;object-fit:contain}
-    .audience{padding-left:12px;border-left:1px solid var(--line);font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#554f47}
-    .top-nav{margin-left:auto;display:flex;align-items:center;gap:24px}
-    .top-nav a:not(.button){font-size:14px;font-weight:650;text-decoration:none}
-
-    .hero{padding:80px 0 96px;overflow:hidden}
-    .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);align-items:center;gap:72px}
-    .hero-copy .lede{max-width:660px;margin-bottom:30px;font-size:clamp(20px,2vw,25px);line-height:1.38;color:var(--muted)}
-    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-    .trust-line{display:flex;flex-wrap:wrap;gap:10px 22px;margin:26px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
-    .trust-line li{display:flex;align-items:center;gap:8px}
-    .tick{width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:white;font-size:11px}
-
-    .control-demo{position:relative;min-height:580px;padding:28px;background:var(--ink);color:white;border-radius:36px;box-shadow:var(--shadow);overflow:hidden}
-    .control-demo::before{content:"";position:absolute;z-index:0;width:420px;height:420px;border-radius:50%;right:-130px;top:-210px;background:var(--peach);filter:blur(1px)}
-    .demo-top,.demo-card,.demo-foot{position:relative}
-    .demo-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .demo-label{font-size:12px;font-weight:720;letter-spacing:.19em;text-transform:uppercase;color:#d7d1c8}
-    .live{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px}
-    .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(217,240,137,.14)}
-    .control-demo h2{position:relative;z-index:1;max-width:390px;margin:44px 0 26px;color:white;font-size:clamp(44px,5vw,66px)}
-    .demo-card{padding:24px;border-radius:24px;background:var(--paper-2);color:var(--ink);box-shadow:0 12px 34px rgba(0,0,0,.22);transform:rotate(-1.2deg)}
-    .demo-card header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-    .demo-card h3{margin:0 0 3px;font-size:27px}
-    .status{padding:7px 10px;background:#e3edda;color:#38462d;border-radius:999px;font-size:12px;font-weight:750}
-    .settings{display:grid;gap:10px;margin-top:16px}
-    .setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;background:white;border:1px solid #e8e0d4;border-radius:14px;font-size:14px}
-    .setting b{font-weight:720;text-align:right}
-    .demo-foot{display:flex;justify-content:space-between;gap:14px;margin-top:24px;color:#d7d1c8;font-size:13px}
-
-    .proof-strip{border-block:1px solid var(--line);background:var(--paper-2)}
-    .proof-grid{display:grid;grid-template-columns:repeat(3,1fr)}
-    .proof{padding:28px 30px;border-left:1px solid var(--line)}
-    .proof:first-child{border-left:0}
-    .proof strong{display:block;margin-bottom:4px;font-family:var(--serif);font-size:29px;font-weight:400}
-    .proof span{color:var(--muted);font-size:14px}
-
-    .section{padding:112px 0}
-    .section-head{max-width:780px;margin-bottom:56px}
-    .section-head p:last-child{max-width:650px;margin:20px 0 0;font-size:20px;color:var(--muted)}
-    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-    .step{min-height:335px;display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper-2)}
-    .step:nth-child(2){background:var(--peach-soft)}
-    .step:nth-child(3){background:var(--ink);color:white}
-    .step-no{width:40px;height:40px;display:grid;place-items:center;margin-bottom:auto;border:1px solid currentColor;border-radius:50%;font-weight:700}
-    .step h3{margin:42px 0 12px}
-    .step p{margin:0;color:var(--muted)}
-    .step:nth-child(2) p{color:#544b43}
-    .step:nth-child(3) p{color:#d2cbc1}
-
-    .control-section{background-color:var(--sage-soft);background-image:linear-gradient(rgba(216,220,203,.88),rgba(216,220,203,.88)),url("../img/restaurants/olive-plaster.jpg");background-size:auto,720px auto;background-blend-mode:normal,soft-light;color:var(--ink)}
-    .control-section .section-head p:last-child{color:#514f46}
-    .control-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-    .schedule{padding:24px;border-radius:28px;background:#f7f3eb;color:var(--ink);box-shadow:var(--shadow)}
-    .schedule-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
-    .schedule h3{margin:0;font-size:28px}
-    .pause{min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:transparent;border-radius:999px;font-weight:700}
-    .days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
-    .day{min-height:72px;padding:8px 4px;border:1px solid var(--line);border-radius:13px;background:white;text-align:center;font-size:12px;color:var(--muted)}
-    .day b{display:block;margin-top:7px;color:var(--ink);font-size:16px}
-    .day b.time{font:700 10px/1.15 var(--sans);letter-spacing:-.01em}
-    .day b.closed{font:700 10px/1.1 var(--sans);letter-spacing:.03em}
-    .day.on{background:var(--peach);border-color:var(--peach);color:var(--ink)}
-    .days.paused .day.on{background:#e8dfd2;border-color:#cfc2b1}
-    .schedule-note{margin:18px 0 0;font-size:13px;color:var(--muted)}
-    .control-list{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-    .control-item{padding:0 0 22px;border-bottom:1px solid rgba(28,26,23,.22)}
-    .control-item h3{margin:0 0 9px;color:var(--ink);font-size:29px}
-    .control-item p{margin:0;color:#514f46}
-
-    .math-layout{display:grid;grid-template-columns:.92fr 1.08fr;gap:56px;align-items:start}
-    .math-copy{position:sticky;top:100px}
-    .math-copy p{max-width:560px;font-size:20px;color:var(--muted)}
-    .bill{padding:30px;border-radius:28px;background:white;box-shadow:var(--shadow)}
-    .bill h3{margin:0 0 6px}
-    .bill .note{font-size:13px;color:var(--muted)}
-    .inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 24px}
-    .field{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper-2)}
-    .field label{display:block;margin-bottom:8px;color:var(--muted);font-size:13px;font-weight:650}
-    .money-input{display:flex;align-items:center;gap:6px;font-family:var(--serif);font-size:30px}
-    .money-input input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:inherit}
-    .money-input input:focus{outline:none}
-    .bill-lines{border-top:1px dashed var(--line)}
-    .bill-line{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px dashed var(--line)}
-    .bill-line span:last-child{font-variant-numeric:tabular-nums}
-    .bill-line.discount{color:var(--ember)}
-    .bill-line.total{border-bottom:0;font-family:var(--serif);font-size:28px}
-    .bill-fine{margin:18px 0 0;font-size:12px;color:var(--muted)}
-    .estimate-result{display:flex;flex-direction:column;align-items:center;gap:5px;padding:24px;border-radius:20px;background:var(--ink);color:white;text-align:center}
-    .estimate-label{color:#d7d1c8;font-size:14px}
-    .estimate-result>strong{font:400 clamp(52px,10vw,76px)/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--lime)}
-    .estimate-result>span:nth-child(3){font-size:17px}
-    .estimate-totals{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);color:#d7d1c8;font-size:13px}
-    .estimate-totals b{color:white;font-variant-numeric:tabular-nums}
-    .estimate-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:22px 0 12px}
-    .estimate-field{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:8px 0;font-size:14px}
-    .estimate-field output{font-weight:700;font-variant-numeric:tabular-nums}
-    .estimate-field input{grid-column:1/-1;width:100%;accent-color:var(--ember)}
-    .estimate-more{margin-top:10px}
-    .estimate-more summary{min-height:44px;justify-content:center;cursor:pointer;color:var(--ember);font-weight:700}
-    .estimate-more .estimate-fields{margin-top:4px}
-
-    .product-section{background-color:var(--lilac-soft);background-image:linear-gradient(rgba(221,216,231,.9),rgba(221,216,231,.9)),url("../img/restaurants/olive-plaster.jpg");background-size:auto,720px auto;background-blend-mode:normal,soft-light;color:var(--ink);overflow:hidden}
-    .product-section .section-head p:last-child{color:#554f5d}
-    .product-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);gap:54px;align-items:center}
-    .listing-column{min-width:0}
-    .listing-card{width:100%;border:1px solid rgba(28,26,23,.14);border-radius:30px;background:#f7f4ee;color:var(--ink);box-shadow:0 30px 80px rgba(58,46,66,.18);overflow:hidden}
-    .listing-gallery{position:relative;display:grid;grid-template-columns:1.65fr 1fr;grid-template-rows:1fr 1fr;gap:5px;height:355px;background:#2a211b}
-    .listing-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
-    .listing-photo:first-of-type{grid-row:1 / 3}
-    .photo-credit{margin:9px 20px 0;font-size:11px;color:#4f483f}
-    .photo-credit a{font-weight:720;text-underline-offset:3px}
-    .listing-copy{padding:18px 18px 22px}
-    .listing-title-row{display:flex;align-items:start;justify-content:space-between;gap:14px}
-    .listing-copy h3{margin:0 0 4px;font-size:34px}
-    .listing-meta{margin:0;color:var(--muted);font-size:14px}
-    .listing-tags{margin:9px 0 0;font-size:12px;font-weight:690;letter-spacing:.04em;color:#4f483f}
-    .deal-preview{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:white}
-    .deal-preview h4{margin:0;font:400 25px/1.05 var(--serif);letter-spacing:-.02em}
-    .booking-controls{display:grid;grid-template-columns:1fr 1fr;margin:16px 0;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#f7f8fa}
-    .booking-control{padding:9px 14px}
-    .booking-control+.booking-control{border-left:1px solid var(--line)}
-    .booking-control small{display:block;color:var(--muted);font-size:8px;font-weight:760;letter-spacing:.16em;text-transform:uppercase}
-    .booking-control strong{display:block;margin-top:1px;font-size:12px}
-    .availability{display:grid;grid-template-columns:82px 1fr;gap:12px;align-items:center}
-    .availability-day{padding-right:11px;border-right:1px solid var(--line)}
-    .availability-day strong{display:block;font-size:12px}
-    .availability-day span{display:block;color:var(--muted);font-size:10px}
-    .discount-badge{display:inline-flex!important;width:max-content;margin-top:7px!important;padding:3px 7px;border:1px solid rgba(184,134,44,.35);border-radius:999px;background:linear-gradient(180deg,#f1d896,#d9b05a);color:#3b2a08!important;font-size:8px!important;font-weight:780;letter-spacing:.08em;text-transform:uppercase}
-    .time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-    .slot{min-height:38px;display:flex;align-items:center;justify-content:center;padding:7px 5px;border:1px solid var(--ink);border-radius:999px;background:white;text-align:center;color:var(--ink);font-size:12px;font-weight:700;text-transform:lowercase}
-    .listing-disclaimer{margin:12px 6px 0;color:#554f5d;font-size:11px;line-height:1.4}
-    .deliverables{display:grid;gap:22px}
-    .deliverable{padding:0 0 22px;border-bottom:1px solid rgba(28,26,23,.2)}
-    .deliverable h3{margin:0 0 8px;color:var(--ink)}
-    .deliverable p{margin:0;color:#554f5d}
-
-    .included{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-    .price-card{padding:30px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper-2)}
-    .price-card.optional{background:#eae3d8}
-    .price-card h3{margin-bottom:18px}
-    .price-card ul{display:grid;gap:13px;margin:0;padding:0;list-style:none}
-    .price-card li{display:flex;gap:11px}
-    .price-card li::before{content:"✓";flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:white;font-size:12px}
-    .price-card.optional li::before{content:"+";background:var(--ember)}
-
-    .faq-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:72px}
-    .faq-list{border-top:1px solid var(--line)}
-    details{border-bottom:1px solid var(--line)}
-    summary{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;font-weight:720;list-style:none}
-    summary::-webkit-details-marker{display:none}
-    summary::after{content:"+";font-size:24px;font-weight:400}
-    details[open] summary::after{content:"−"}
-    details p{max-width:700px;margin:-3px 44px 22px 0;color:var(--muted)}
-
-    .final{padding:92px 0;background:var(--peach);color:var(--ink)}
-    .final-grid{display:flex;align-items:end;justify-content:space-between;gap:48px}
-    .final h2{max-width:800px;margin:0}
-    .final p{max-width:590px;margin:20px 0 0;font-size:20px}
-    .final .button{flex:0 0 auto}
-
-    footer{padding:34px 0;background:var(--ink);color:#d8d1c7}
-    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:14px}
-    .footer-links{display:flex;flex-wrap:wrap;gap:18px}
-
-
-    @media (max-width:980px){
-      .hero-grid,.control-layout,.math-layout,.product-grid,.faq-layout{grid-template-columns:1fr}
-      .hero-grid{gap:48px}.control-demo{min-height:0}.math-copy{position:static}.faq-layout{gap:28px}
-      .steps{grid-template-columns:1fr}.step{min-height:270px}.step-no{margin-bottom:36px}
-      .proof-grid{grid-template-columns:1fr}.proof{border-left:0;border-top:1px solid var(--line)}.proof:first-child{border-top:0}
-    }
-
-    @media (max-width:700px){
-      .wrap{width:min(100% - 32px,1180px)}
-      .site-header .header-inner{min-height:60px}.audience{display:none}.top-nav a:not(.button){display:none}.top-nav{margin-left:auto}.top-nav .button{min-height:42px;padding:9px 14px;font-size:14px}
-      .hero{padding:50px 0 70px}.hero-grid{grid-template-columns:1fr;gap:40px}.hero-copy .lede{font-size:19px}.hero-actions{display:grid}.hero-actions .button{width:100%}
-      .control-demo{padding:20px;border-radius:26px}.control-demo h2{margin:34px 0 22px}.demo-card{padding:19px}.demo-card header{align-items:center}.demo-foot{display:block}.demo-foot span{display:block;margin-top:6px}
-      .section{padding:78px 0}.section-head{margin-bottom:38px}.section-head p:last-child{font-size:18px}
-      .control-list,.inputs,.included,.estimate-fields{grid-template-columns:1fr}
-      .days{grid-template-columns:repeat(4,1fr)}.day{min-height:64px}.days .day:nth-child(n+5){grid-column:auto}
-      .math-layout,.product-grid{gap:38px}.bill{padding:22px}.bill-line{font-size:15px}
-      .listing-gallery{height:280px}.availability{grid-template-columns:74px 1fr;gap:9px}.time-slots{gap:6px}.slot{font-size:11px}
-      .final{padding:72px 0}.final-grid{display:block}.final .button{width:100%;margin-top:28px}
-      .footer-inner{display:block}.footer-links{margin-top:18px}
-    }
-
-    @media (prefers-reduced-motion:reduce){
-      html{scroll-behavior:auto}.button{transition:none}.button:hover{transform:none}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For restaurants | Early Bird</title>
+<meta name="description" content="Fill your quiet tables. Free to list. You set the deal, the times and how many tables; guests book and check themselves in.">
+<meta name="theme-color" content="#F3EEE5">
+<link rel="canonical" href="https://eatearlybird.com/restaurants/">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261129n4">
 </head>
-<body>
-  <a class="skip" href="#main">Skip to main content</a>
-
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="wordmark" href="#top" aria-label="Early Bird for restaurants, top">
-        <img class="bird" src="../img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24">
-        <span>Early Bird</span><span class="audience">for restaurants</span>
-      </a>
-      <nav class="top-nav" aria-label="Primary navigation">
-        <a href="#how">How it works</a>
-        <a href="#bill">The deal</a>
-      </nav>
+<body class="rh">
+<header class="top rbar" id="rbar"><div class="wrap">
+  <button class="burger" type="button" aria-label="Menu" aria-controls="rdrawer" aria-expanded="false" data-rburger><span></span></button>
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
+  <nav class="nav" aria-label="For restaurants"><a href="/restaurants/" class=on aria-current=page>Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
+  <div class="right"><a class="hide-sm link" href="/book/#/biz">Log in</a><a class="btn line sm hide-sm" href="/">For guests</a><a class="btn navy sm" href="/book/#/biz/start">List your restaurant</a></div>
+</div></header>
+<div class="drawer" id="rdrawer"><a href="/restaurants/">Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="/book/#/biz">Log in</a><a href="/">For guests</a><a class="btn navy block" href="/book/#/biz/start">List your restaurant</a></div>
+<main class="rh">
+<section class="rh-hero"><div class="wrap hero-grid">
+  <div class="hero-text">
+    <span class="free">✓ Free to list</span>
+    <h1>Fill your quiet tables.</h1>
+    <p class="sub">Guests book a real table at the times you choose, for a percent off the food. You set the deal, the times and how many tables.</p>
+    <div class="hero-acts"><a class="btn lg" href="/book/#/biz/start">List your restaurant</a><a class="link" href="/restaurants/contact/">Rather talk to us?</a></div>
+  </div>
+  <div class="hero-art">
+    <picture class="ph has-img" data-label="Neighbourhood restaurant at 5 pm"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-restaurants-phone.jpg"><img src="/assets/img/generated/hero-restaurants.jpg" alt="A neighbourhood restaurant in the late afternoon, a few tables taken and staff setting others"></picture>
+  </div>
+</div></section>
+<section class="proof"><div class="wrap">
+  <div class="proof-panel">
+    <h2>Three steps to your first booking</h2>
+    <div class="steps3">
+      <div class="step"><div class="ic"><img src="/assets/img/generated/ic-shop-plus.svg" alt=""></div><h3>1 · List your place, free</h3><p class="muted">Find your restaurant, show it's yours, and we check it.</p></div>
+      <div class="step"><div class="ic"><img src="/assets/img/generated/ic-clock-pct.svg" alt=""></div><h3>2 · Set deals for quiet times</h3><p class="muted">For example 50% off food from 4:30 to 6 on weekdays. We show what a deal could earn before you save it.</p></div>
+      <div class="step"><div class="ic"><img src="/assets/img/generated/ic-cal-tick.svg" alt=""></div><h3>3 · Guests book and check in</h3><p class="muted">You see every booking for today. Guests check in themselves when they arrive.</p></div>
     </div>
-  </header>
-
-  <main id="main">
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">Quiet hours, on your terms</p>
-          <h1>Fill your quiet <em>tables.</em></h1>
-          <p class="lede">Offer 50% off food only in the windows you choose. Set the times, tables and order rules. Diners pay Early Bird’s booking fee.</p>
-          <div class="hero-actions">
-            <a class="button dark" href="/restaurants/contact/">Talk to our restaurant team <span aria-hidden="true">→</span></a>
-            <a class="button light" href="#how">See how it works</a>
-          </div>
-          <ul class="trust-line" aria-label="Key terms">
-            <li><span class="tick" aria-hidden="true">✓</span> No setup fee</li>
-            <li><span class="tick" aria-hidden="true">✓</span> Pay per seated diner or annually</li>
-            <li><span class="tick" aria-hidden="true">✓</span> Future availability stays in your control</li>
-          </ul>
-        </div>
-
-      </div>
-    </section>
-
-    <section class="section" id="how">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">How it works</p>
-          <h2>One offer. Three clear steps.</h2>
-          <p>See how it works before you look at the numbers.</p>
-        </div>
-        <div class="steps">
-          <article class="step">
-            <span class="step-no">1</span>
-            <h3>Choose a quiet window.</h3>
-            <p>Pick the meal, first and last booking times, party size and number of tables you want to release.</p>
-          </article>
-          <article class="step">
-            <span class="step-no">2</span>
-            <h3>Set the food offer.</h3>
-            <p>Half off food is the core deal. Add an order rule only if you want one.</p>
-          </article>
-          <article class="step">
-            <span class="step-no">3</span>
-            <h3>Review, then publish.</h3>
-            <p>We verify that you’re authorized to act for the restaurant before the listing goes live. Bookings arrive in the owner workspace.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="bill">
-      <div class="wrap math-layout">
-        <div class="math-copy">
-          <p class="eyebrow">An estimate, with your numbers</p>
-          <h2>What could quiet tables bring in?</h2>
-          <p>Change the table count, evenings and booking rate. The estimate uses food at half price, one full-price drink, ingredient costs, card fees and the $2 Early Bird fee per seated diner.</p>
-        </div>
-        <div class="bill estimate" id="ecalc">
-          <div class="estimate-result">
-            <span class="estimate-label">Example: estimated monthly earnings</span>
-            <strong id="estimateNet">$717</strong>
-            <span><b id="estimateYear">$8,602</b> a year</span>
-            <div class="estimate-totals"><span><b id="estimateGuests">78</b> guests</span><span><b id="estimateSales">$1,638</b> in sales</span><span><b id="estimateCosts">−$921</b> ingredients, card fees and the $2 per seated diner</span></div>
-          </div>
-          <div class="estimate-fields">
-            <label class="estimate-field"><span>Early tables each evening</span><output id="outTables">2</output><input id="tables" type="range" min="1" max="10" step="1" value="2"></label>
-            <label class="estimate-field"><span>Diners per table</span><output id="outPerTable">2</output><input id="perTable" type="range" min="1" max="6" step="1" value="2"></label>
-            <label class="estimate-field"><span>Evenings a month</span><output id="outNights">26</output><input id="nights" type="range" min="4" max="31" step="1" value="26"></label>
-            <label class="estimate-field"><span>How often they're booked</span><output id="outFull">75%</output><input id="full" type="range" min="20" max="100" step="5" value="75"></label>
-          </div>
-          <details class="estimate-more"><summary>Your prices and costs</summary><div class="estimate-fields">
-            <label class="estimate-field"><span>Average food per guest</span><output id="outMainCourse">$24</output><input id="mainCourse" type="range" min="10" max="60" step="1" value="24"></label>
-            <label class="estimate-field"><span>Average drink</span><output id="outDrink">$9</output><input id="drink" type="range" min="3" max="25" step="1" value="9"></label>
-            <label class="estimate-field"><span>Food cost</span><output id="outFoodPct">30%</output><input id="foodPct" type="range" min="20" max="45" step="1" value="30"></label>
-            <label class="estimate-field"><span>Drink cost</span><output id="outDrinkPct">22%</output><input id="drinkPct" type="range" min="10" max="40" step="1" value="22"></label>
-          </div></details>
-          <p class="bill-fine">Illustration only, not a booking or earnings promise. Actual results and costs vary. $2 per seated diner, or $1,080 a year. No setup fee.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="pricing">
-      <div class="wrap">
-        <div class="section-head"><p class="eyebrow">Clear commercial model</p><h2>Choose how you pay.</h2><p>$2 per seated diner, or $1,080 a year. No setup fee.</p></div>
-      </div>
-    </section>
-
-    <section class="section" id="faq">
-      <div class="wrap faq-layout">
-        <div><p class="eyebrow">FAQ</p><h2>Before you put a table live.</h2></div>
-        <div class="faq-list">
-          <details><summary>Who pays Early Bird?</summary><p>Diners pay their own Early Bird booking fee. Separately, each restaurant location chooses either $2 per finalized seated diner, billed monthly, or $1,080 charged upfront for a 12-month annual plan.</p></details>
-          <details><summary>What gets discounted?</summary><p>The standard offer is 50% off food. Drinks, tax, tips and service charges are separate unless the restaurant expressly chooses otherwise.</p></details>
-          <details><summary>Can we pause the offer?</summary><p>You can change or pause future availability. A pause does not cancel confirmed bookings; those still need to be honored.</p></details>
-          <details><summary>Does Early Bird guarantee bookings?</summary><p>No. The product helps diners discover and book available tables, but the number of views, taps, bookings and diners can vary.</p></details>
-          <details><summary>What happens before we go live?</summary><p>You find or add the restaurant, verify that you’re authorized to act for it, set the offer, add the listing details and submit for review.</p></details>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    <div class="wrap footer-inner">
-      <span>© 2026 Ngassa Holdings LLC, doing business as Early Bird</span>
-      <div class="footer-links"><a href="/restaurants/contact/">Restaurant contact</a><a href="/book/#/biz">Existing owner workspace</a></div>
-    </div>
-  </footer>
-
-  <script>
-    (function(){
-      var keys=['tables','perTable','nights','full','mainCourse','drink','foodPct','drinkPct'];   // not 'main': <main id="main"> already has that id (wm-18: $NaN)
-      var money=function(value){return (value<0?'−':'')+'$'+Math.round(Math.abs(value)).toLocaleString('en-US')};
-      function updateEstimate(){
-        var v={};keys.forEach(function(k){var input=document.getElementById(k);v[k]=Number(input.value);document.getElementById('out'+k.charAt(0).toUpperCase()+k.slice(1)).textContent=(k==='mainCourse'||k==='drink'?'$':'')+v[k]+(k==='full'||k==='foodPct'||k==='drinkPct'?'%':'');});
-        var guests=Math.round(v.tables*v.perTable*v.nights*v.full/100);
-        var pays=v.mainCourse/2+v.drink;
-        var ingredients=v.mainCourse*v.foodPct/100+v.drink*v.drinkPct/100;
-        var fees=pays*3/100;
-        var keep=pays-ingredients-fees-2;
-        var sales=guests*pays, costs=guests*(ingredients+fees+2), net=guests*keep;
-        document.getElementById('estimateNet').textContent=money(net);
-        document.getElementById('estimateYear').textContent=money(net*12);
-        document.getElementById('estimateGuests').textContent=guests.toLocaleString('en-US');
-        document.getElementById('estimateSales').textContent=money(sales);
-        document.getElementById('estimateCosts').textContent='−'+money(costs);
-      }
-      keys.forEach(function(k){document.getElementById(k).addEventListener('input',updateEstimate)});
-      updateEstimate();
-
-    })();
-  </script>
+  </div>
+  <div class="facts">
+    <div><b>Free</b><span>to list</span></div>
+    <div><b>Up to 50%</b><span>off food, you choose</span></div>
+    <div><b>You choose</b><span>the biggest table</span></div>
+    <div><b>15 min</b><span>late and the deal ends</span></div>
+  </div>
+</div></section>
+<section class="three-sec"><div class="wrap">
+  <div class="sec-head"><h2>Fill more tables, on your terms</h2><a class="btn navy" href="/restaurants/how-it-works/">How it works</a></div>
+  <div class="cols3">
+    <div><h3>Guests who book</h3><p class="muted">They pick a time and pay a small fee to hold the table, so they turn up. You choose the days, times, percent off food and biggest table.</p></div>
+    <div><h3>Check-in looks after itself</h3><p class="muted">Guests scan the Venuu puck on the table. Staff can tap Arrived. No codes, no vouchers, no staff training.</p></div>
+    <div><h3>See it as it happens</h3><p class="muted">Today's bookings and who has checked in, then guests who came, what they spent and who comes back.</p></div>
+  </div>
+</div></section>
+<section class="portal-sec"><div class="wrap">
+  <div class="portal-panel">
+    <div class="ph r169 shot" data-label="REAL SCREENSHOT TO TAKE: our web portal Today screen" data-src="/assets/img/generated/portal-today.jpg"></div>
+    <div class="callout left">Pick the days and times you have spare tables to fill</div>
+    <div class="callout right">See who has booked and who has checked in, today</div>
+  </div>
+</div></section>
+<section class="quote-band" id="faq"><div class="wrap">
+  <div class="qgrid"><div class="ph has-img r43" data-label="Hands plating a dish"><img src="/assets/img/generated/chef-hands.jpg" alt=""></div><p class="statement">Quiet tables are a missed chance. You pick the times and the percent off food, we bring guests who book. Drinks stay full price.</p></div>
+  <div class="acc one thin faq"><details><summary>Is it free to list?</summary><p>Yes. There's no setup fee and nothing to pay to list your place. You'll see exactly how you pay on the Terms step, before you agree to anything.</p></details><details><summary>Who chooses the deal?</summary><p>You do. Pick the days, the times, the percent off food (up to 50%) and the biggest table you will take. Pause the deal, or just one day, whenever you like.</p></details><details><summary>Do drinks count?</summary><p>No. Deals are a percent off food only. Drinks are full price.</p></details><details><summary>How do guests pay?</summary><p>They pay you for their meal as normal, and you take the deal off the food on their bill. Early Bird charges the guest a small booking fee to hold the table.</p></details><details><summary>What if a guest is late or doesn't come?</summary><p>Guests must arrive within 15 minutes of their time. After that the deal no longer applies and the booking counts as missed.</p></details><details><summary>How do guests check in?</summary><p>They scan the Venuu puck on the table, or check in by being there. Your staff can also tap Arrived. No codes.</p></details><details><summary>Can I see what a deal could earn before I save it?</summary><p>Yes. While you set up a deal we show an estimate of what it could earn, and a chart of when you are usually quiet.</p></details><details><summary>Can I change or stop a deal?</summary><p>Yes. Change the days, times or percent, add a deal for one day only, or pause the deal, or just one day, at any time.</p></details><details><summary>Who sees my guests' details?</summary><p>You see today's and upcoming bookings. A guest's contact details show only if the guest chose to share them.</p></details><details><summary>How long does it take to go live?</summary><p>You list your place, show it's yours, and we check it. You can see where you are: waiting, being checked, live, or sent back with a note.</p></details><details><summary>When do I see the price?</summary><p>Clearly, before you agree. It is on the Terms step and again at sign-off and billing. Listing itself is free.</p></details></div>
+  <p style="margin-top:24px"><a class="link" href="/restaurants/faq/">All restaurant questions</a></p>
+</div></section>
+<section class="talk"><div class="wrap talk-in">
+  <div><h2>Ready when you are</h2><p>Free to list. You see every term before you agree.</p></div>
+  <div class="talk-acts"><a class="btn navy lg" href="/book/#/biz/start">List your restaurant</a><a class="link" href="/restaurants/contact/">Rather talk to us?</a></div>
+</div></section>
+<section class="vstrip"><div class="wrap vs-in">
+  <div class="vs"><i>%</i><span>You choose the deal<br>and the times</span></div><div class="vs"><i>✓</i><span>Guests check<br>themselves in</span></div><div class="vs"><i>$0</i><span>Free to list,<br>no setup fee</span></div>
+</div></section>
+</main>
+<footer class="site" id="site-foot"></footer>
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
+<script type="module" src="/assets/js/shell.js?v=20261129n4" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261129n4"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- eb-prerender -->
 <script>if (!location.hash) history.replaceState(null, "", "/book/#/r/risbo");</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,8 +10,14 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<link rel="stylesheet" href="/book/book.css?v=20261122vt">
-<link rel="stylesheet" href="/book/brand.css?v=20261123pf">
+<link rel="stylesheet" href="/book/book.css?v=20261129n4">
+<link rel="stylesheet" href="/book/brand.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n4">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261129n4">
+<link rel="preload" href="/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/place.css?v=20261129n4" id="pl-css">
 <title>Risbo in Flatbush | Early Bird</title>
 <meta name="description" content="Risbo is a restaurant in Flatbush, New York. It has no active Early Bird deals right now. Tap Notify me and we'll tell you when it has one.">
 <link rel="canonical" href="https://eatearlybird.com/restaurant/risbo/">
@@ -22,181 +29,237 @@
 </head>
 <body>
 <div id="testbar" class="testbar" hidden></div>
+<header class="top" id="site-top"><div class="wrap">
+  <button class="burger" type="button" aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
+  <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+  <nav class="nav" aria-label="Main"><a href="/book/" class="on" aria-current="page">Find a table</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a></nav>
+  <div class="right">
+    <a class="btn line sm hide-sm" href="/restaurants/">For restaurants</a>
+    <a class="btn sm" href="/book/">Find a table</a>
+  </div>
+</div></header>
+<div class="drawer" id="site-drawer"><a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/stories/">Stories</a><a href="/restaurants/">For restaurants</a>
+  <a class="btn block" href="/book/">Find a table</a></div>
 <header id="dhead" class="dhead" hidden></header>
-<main id="app" aria-live="polite"><div class="col">
-    <div class="hero"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a20724-a701-7dab-9f43-9fee6a994393/site/risbo-1.jpg" alt="" onerror="this.remove()" loading="lazy"><a class="round l" href="/book/" aria-label="Back"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 5l-7 7 7 7"></path></svg></a></div>
-    <h1 class="vtitle">Risbo</h1>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=Risbo%20701%20Flatbush%20Ave%2C%20Brooklyn%2C%20NY%2011225" target="_blank" rel="noopener" style="color:inherit">701 Flatbush Ave, Brooklyn, NY 11225</a></div>
-    <div class="info"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.3 1-3.5 3.6-3.5 7 0 1.6 1.2 2.5 3.5 2.5"></path></svg><span>Breakfast &amp; brunch, Sandwiches</span></div>
-    <div class="photos foodstrip" style="margin:14px -18px 4px;padding:0 18px"><figure class="fdish"><img src="https://cdn.tbltap.com/obj/post-media/posts/restaurant/9daed53e-4ea5-5322-939d-66b1ef15d71c/b1/72/b172ae88f232b936f1e24fdc22f0985fe94f2f6e57316315dc997536ca9c2d33.jpg.card.webp" alt="Apple Cobbler" onerror="this.parentNode.remove()" loading="lazy"><span class="fcap"><span>Apple Cobbler</span><b>$6</b></span></figure><figure class="fdish"><img src="https://cdn.tbltap.com/obj/post-media/posts/restaurant/9daed53e-4ea5-5322-939d-66b1ef15d71c/48/b8/48b8cb5bdd90bafd7b2f41a7c3e047be30609cab1ad71561e6d90a41933a1145.jpg.card.webp" alt="Shepherd's Pie" onerror="this.parentNode.remove()" loading="lazy"><span class="fcap"><span>Shepherd's Pie</span><b>$12</b></span></figure><figure class="fdish"><img src="https://cdn.tbltap.com/obj/post-media/posts/restaurant/9daed53e-4ea5-5322-939d-66b1ef15d71c/1a/a9/1aa98106cf88aa5a8e90e6c3ba6551dff0ab9f5e9e0f05d5a599c8f39998fa53.jpg.card.webp" alt="½ Avocado" onerror="this.parentNode.remove()" loading="lazy"><span class="fcap"><span>½ Avocado</span><b>$4</b></span></figure><figure class="fdish"><img src="https://cdn.tbltap.com/obj/post-media/posts/restaurant/9daed53e-4ea5-5322-939d-66b1ef15d71c/6b/a1/6ba15792c479dd42fe17d30b84e8c42a4f393f0d2bc5172dc73b60b5e2b7e841.jpg.card.webp" alt="Roasted Daily Market Fish" loading="lazy" onerror="this.parentNode.remove()"><span class="fcap"><span>Roasted Daily Market Fish</span><b>$39.99</b></span></figure><figure class="fdish"><img src="https://cdn.tbltap.com/obj/post-media/posts/restaurant/9daed53e-4ea5-5322-939d-66b1ef15d71c/9e/81/9e811db70899dd7e17c4c2e444ee94f57c61f660a171b68ca8213d46732fba8b.jpg.card.webp" alt="Roasted Chicken (Organic/Free Range)" loading="lazy" onerror="this.parentNode.remove()"><span class="fcap"><span>Roasted Chicken (Organic/Free Range)</span><b>$10</b></span></figure><figure class="fdish"><img src="https://cdn.tbltap.com/obj/post-media/posts/restaurant/9daed53e-4ea5-5322-939d-66b1ef15d71c/15/05/1505f717dc65e3b4fff05bc2196f6b8109fb9ae4ee816ac224aa4c72fb1443fe.jpg.card.webp" alt="Side Salad" loading="lazy" onerror="this.parentNode.remove()"><span class="fcap"><span>Side Salad</span><b>$5</b></span></figure></div>
-    <a class="btn pale" href="#menu" id="menu-btn" style="margin:14px 0"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"></path></svg>&nbsp; Menu</a>
-    <hr class="rule">
-    <p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span><button type="button" class="pvlink" aria-pressed="false" title="Get notified when Risbo has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></p>
-    <hr class="rule"><div class="menu" id="menu"><h2 class="title" style="margin-bottom:6px">Menu</h2>
-      <details open=""><summary>Beverages</summary>
-        <div class="item"><div><span>Kombucha</span><div class="d">Seasonal Flavors</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Copra Coconut Water</span><div class="d">Coconut Water</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Ginger Beer</span><div class="d">Goslings</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Aranciata</span><div class="d">San Pellegrino</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Seltzer Water</span><div class="d">Club Soda Water</div></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Limonata</span><div class="d">San Pellegrino</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Bissap Juice</span><div class="d">homemade sorrel. Made from the petals of hibiscus flower, ginger, and spices.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Evian Spring Water</span><div class="d">Spring Water</div></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>San Pellegrino Sparkling Water</span><div class="d">Sparkling Water</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Ginger Juice</span><div class="d">fresh ginger, light brown sugar, and lime.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Iced Tea</span></div><div class="p">$4.50</div></div>
-        <div class="item"><div><span>Thai Basil &amp; Black Pepper Lemonade</span></div><div class="p">$7.00</div></div></details><details><summary>Sides - Whatever</summary>
-        <div class="item"><div><span>Shepherd's Pie</span><div class="d">a blend of all of our juicy rotisserie meat (chicken, pork, lamb), onion, tomato stew, creamy mashed potatoes, parmesan cheese. *side portion* • this is an upcycled special and only available when repurposed ingredients are present • contains pork</div></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Whatever Beans</span><div class="d">*vegan* smoky black beans</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Hummus Platter</span><div class="d">*vegan* housemade, accompanied by kalamata olives, pickled whatever veggies, pita bread, smoked honey, extra virgin olive oil.</div></div><div class="p">$13.00</div></div>
-        <div class="item"><div><span>Mac Five Cheese</span><div class="d">made with 5 cheeses and cooked to perfection.</div></div><div class="p">$8.00</div></div></details><details><summary>Menu</summary>
-        <div class="item"><div><span>Mezcal Negroni</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Tea</span><div class="d">assorted flavors: peppermint, chamomile, strawberry, earl grey, jasmine green</div></div><div class="p">$3.50</div></div>
-        <div class="item"><div><span>Latte Special</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Granja Nómada, Joven Mezcal</span><div class="d">100 % Maguey Espadin</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Lucy Pistolas, Mezcal</span><div class="d">Mezcal Atesanal</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Villasuso</span><div class="d">100% Agave Mezcal Artesanal</div></div><div class="p">$12.50</div></div>
-        <div class="item"><div><span>Café au lait</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Tangerine Gimlet</span><div class="d">London Dry Gin, Mezcal, Campari, fresh lime, tangerine syrup</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Ginger Mimosa</span><div class="d">Fresh ginger juice, St. Germain, Cava</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>The Remedy</span><div class="d">MOCKTAIL - Housemade Mix of Sorrel &amp; fresh ginger juice</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Sweet Temptation</span><div class="d">MOCKTAIL - Tamarind, passionfruit, coconut water, sparkling water</div></div><div class="p">$11.00</div></div>
-        <div class="item"><div><span>Espresso</span><div class="d">2oz espresso shot</div></div><div class="p">$3.75</div></div>
-        <div class="item"><div><span>Macchiato</span><div class="d">2oz espresso topped with foam</div></div><div class="p">$4.25</div></div>
-        <div class="item"><div><span>Cortado</span><div class="d">2oz espresso shot with steamed milk.</div></div><div class="p">$4.25</div></div>
-        <div class="item"><div><span>Americano</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Cappuccino</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Latte</span></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Phony Negroni</span><div class="d">MOCKTAIL</div></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Masala Chai Latte</span><div class="d">Organic black tea with cardamon, ginger root &amp; spices.</div></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>London Fog Latte</span><div class="d">Organic Earl Grey tea and bergamot.</div></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>Turmeric Ginger Chai Latte</span><div class="d">Organic Caffeine-Free tea with turmeric roots, ginger roots &amp; lemongrass.</div></div><div class="p">$5.50</div></div>
-        <div class="item"><div><span>GL RED - Drink This Wine, Oregon</span><div class="d">Drink This Wine, an everyday anyway cuvee. Must be 21 to purchase.</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Free 8oz Drip Coffee (w/ Coupon)</span></div><div class="p">$0.00</div></div>
-        <div class="item"><div><span>Drip Refill (TO STAY ONLY)</span></div><div class="p">$1.75</div></div>
-        <div class="item"><div><span>GL ORANGE - Vin Orange, France</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>GL WHITE - Gaspard, France 2022</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Cold Brew</span></div><div class="p">$4.75</div></div>
-        <div class="item"><div><span>Punch of the Month - FALL HARVEST</span></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>Zumbador</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Morning Groni</span></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Oliverita</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>GL RED - Frug, Zweigelt 2024</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Pica pica</span></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Mure Sauvage</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Barbancourt</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Isla Verde</span></div><div class="p">$17.00</div></div>
-        <div class="item"><div><span>Vegetonic</span></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Coco Chai</span></div><div class="p">$12.00</div></div>
-        <div class="item"><div><span>Julia</span></div><div class="p">$12.00</div></div></details><details><summary>Bowls / Platter</summary>
-        <div class="item"><div><span>Shepherd's Pie Bowl</span><div class="d">a blend of all of our juicy rotisserie meat (chicken, pork, lamb), onion, tomato stew, creamy mashed potatoes, parmesan cheese. served with a kale salad, pickled whatever, and house made hot sauce. • this is an upcycled special and only available when repurposed ingredients are present</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Whatever Platter</span><div class="d">1/4 chicken, mashed potatoes, sautéed greens of the day.</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Roasted Chicken Platter</span><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade aioli sauce.</div></div><div class="p">$23.00</div></div>
-        <div class="item"><div><span>Roasted Pork Platter</span><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade sauce.</div></div><div class="p">$23.00</div></div>
-        <div class="item"><div><span>Roasted Leg of Lamb Platter</span><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade harissa sauce and yogurt sauce.</div></div><div class="p">$27.00</div></div>
-        <div class="item"><div><span>Roasted Duck Platter</span><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade sauce. Topped with BBQ sauce and rotisserie juice, cilantro and scallions.</div></div><div class="p">$36.00</div></div>
-        <div class="item"><div><span>Roasted Branzino Platter</span><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade sauce. Topped with charmoula sauce and fresh herbs.</div></div><div class="p">$47.00</div></div>
-        <div class="item"><div><span>The Healthy One (Vegan)</span><div class="d">spicy* choice of grain: rice pilaf or quinoa. accompanied by whatever beans, sautéed greens, pickled red onion, spicy cabbage salad, hummus, plantain, chipotle sauce, toasted pumpkin seeds. Add avocado +3 egg sunny side up + 1.50</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Kale Salad</span><div class="d">Roasted sweet potato, goat cheese, pickled cranberries and red onions, dressed in housemade harissa dressing, finished with toasted pumpkin seeds.</div></div><div class="p">$17.00</div></div></details><details><summary>Wine Bottles</summary>
-        <div class="item"><div><span>BOTTLE  ROSÉ - Teres Antique, Provence, 2022</span><div class="d">Grenache, Cinsault, Tibourenc. Must be 21 to purchase.</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE WHITE - Azimut, Spain 2024</span><div class="d">Macabeu - lush citrus &amp; salty. Must be 21 to purchase</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE RED - Zillamina, Spain</span><div class="d">Monastrell, sweet, ruby red, organic. Must be 21 to purchase</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE WHITE - Les Chardons, Touraine 2025</span><div class="d">Sauvignon Blanc, Chenin Blanc. Must be 21 to purchase.</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE CAVA - Oriol Rossell, Spain</span><div class="d">Sparkling White Wine - Xarel, Macabeu, Parellada</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE ORANGE - Vin Orange France</span><div class="d">White grapes fermented with skins. Jenny &amp; François. Must be 21 to purchase.</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE RED - Frug, Zweigelt 2025</span><div class="d">Organic wine Früg, Austria, Zweigelt 2024. Vibrant &amp; fruity. Must be 21 to purchase.</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE WHITE - Field Recordings, California 2024</span><div class="d">Chenin Blanc. Must be 21 to order.</div></div><div class="p">$50.00</div></div>
-        <div class="item"><div><span>BOTTLE - Drink This Wine, 2022</span><div class="d">Drink This Wine, an everyday anywau cuvee. Must be 21 to purchase.</div></div><div class="p">$50.00</div></div></details><details><summary>Wine Glasses</summary>
-        <div class="item"><div><span>GL SPARKLING - Cava, Spain 2023</span><div class="d">Vita Vivet, Nature Brut Must be 21 to purchase.</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>GL RED - Zillamina, Spain 2021</span></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>GL ROSÉ - Teres Antiques, France 2022</span><div class="d">Grenache/Cinsault/Tibourenc. Must be 21 to purchase.</div></div><div class="p">$12.00</div></div></details><details><summary>Beer</summary>
-        <div class="item"><div><span>Five Boroughs - Gridlock</span><div class="d">Hazy IPA offering a tropical traffic jam of flavor...bumper-to-bumper deliciousness. Must be 21 to purchase.</div></div><div class="p">$11.00</div></div>
-        <div class="item"><div><span>Red Stripe</span><div class="d">Jamaican Pale Lager, 12 fl oz. Must be 21 to purchase.</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Galipette Cider</span><div class="d">Hard apple cider, made in France with 100% pure juice. Must be 21 to purchase.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Veltins Pilsener</span><div class="d">German Pilsner, 16.9oz. Must be 21 to purchase.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Ghost - The Headless Lady</span><div class="d">Pumpkin Spice Sour Ale</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Catskills - Barkaboom Oktoberfest</span><div class="d">Märzen Lager, 16oz</div></div><div class="p">$7.00</div></div></details><details><summary>Brunch Bowls / Platters</summary>
-        <div class="item"><div><span>7-hour Lamb Hash</span><div class="d">Slow roasted lamb w/Tunisian spices, roasted potatoes, sunny-side-up egg, garlic confit, harissa, yogurt sauce and pita bread.</div></div><div class="p">$26.00</div></div>
-        <div class="item"><div><span>Ojja Merguez</span><div class="d">Baked eggs in cast iron, spicy confit tomatoes, peppers sauce and merguez (lamb sausage). Served w/pita bread</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Chicken &amp; Waffles</span><div class="d">Roasted chicken, cheddar &amp; scallion waffle, sunny-side-up egg, smoked honey, spicy cabbage salad, house fermented chili oil.</div></div><div class="p">$22.00</div></div>
-        <div class="item"><div><span>Oeuf Brouillé</span><div class="d">Creamy French-style scrambled eggs, crème fraîche, chives, salad, roasted potatoes, toasted country bread.</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Croissant Eggs Benedict</span><div class="d">with bacon, smoked salmon, housemade hollandaise sauce, with side salad and roasted potatoes.</div></div><div class="p">$24.00</div></div>
-        <div class="item"><div><span>Shrimp &amp; Grits</span><div class="d">four cheese grits, cajun shrimp and spicy pepper tomato sauce</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Vegan Pulled Pork Sandwich</span><div class="d">Vegan pulled pork, pickles, avocado, cilantro, miso mayo on a brioche bun. Served with a side of spicy cabbage salad. *contains cashews*</div></div><div class="p">$18.00</div></div>
-        <div class="item"><div><span>Risbo Harvest Salad</span><div class="d">Roasted quinoa, apple, sweet potato, goat cheese, candied cashews, lemon vinaigrette. * omit cheese for vegan*</div></div><div class="p">$16.00</div></div></details><details><summary>Lunch Bowls/Platter</summary>
-        <div class="item"><div><span>Vegan Butternut Squash Soup</span><div class="d">butternut squash, onions, celery, coconut milk garnished with pepitas, olive oil and chives</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Lunch Chicken Platter</span><div class="d">Risbo marinated 1/4 chicken with roasted potatoes, with choice of spicy cabbage salad or side salad, served with our housemade aioli sauce.</div></div><div class="p">$20.00</div></div>
-        <div class="item"><div><span>Risbo Harvest Salad - Lunch</span><div class="d">Roasted quinoa, nectarine, berbere carrots, goat cheese, candied cashews, lemon vinaigrette. * omit cheese for vegan*</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Avocado Toast</span><div class="d">Roasted sweet potato, pickled onion, fermented chili oil, scallion, cilantro, Parmesan, capers on all grains toast.</div></div><div class="p">$14.00</div></div></details><details><summary>Brunch Sides</summary>
-        <div class="item"><div><span>Sunny Side-up Egg</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Smoked Salmon</span><div class="d">Side of smoked salmon.</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Poached Egg</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Four cheese Grits</span><div class="d">With goat, parmesan, gorgonzola and Swiss cheeses.</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>1/4 Roasted Chicken</span><div class="d">Free range, organic. Roasted in our rotisserie oven.</div></div><div class="p">$10.00</div></div></details><details><summary>Brunch Sweets</summary>
-        <div class="item"><div><span>Croissant</span><div class="d">Traditional French plain croissant</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Plain Waffle</span><div class="d">Plain waffle served with maple syrup and whipped cream.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Flambé Banana Waffle</span><div class="d">Caramelized and flambée banana with rum, salted caramel sauce, whipped cream.</div></div><div class="p">$12.00</div></div></details><details><summary>Lunch Sides</summary>
-        <div class="item"><div><span>Merguez</span><div class="d">Lamb sausage with spices.</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Bacon</span><div class="d">Crispy bacon (Berkwood Farm).</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Roasted Potatoes</span></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Egg</span></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Side Salad</span></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Pickled Whatever</span><div class="d">*vegan* assorted seasonal vegetables pickled to perfection.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Roasted Chicken (Organic/Free Range)</span><div class="d">marinated for 72 hours with sea salt, black peppercorn, fresh parsley, rosemary, thyme, &amp; oregano. Slowly roasted in our rotisserie oven until brown and crispy.</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>Roasted Sweet Potato</span><div class="d">sea salt, black peppercorn, chives, drizzled with olive oil. *vegan*</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Pita Bread</span><div class="d">one toasted pita drizzled with olive oil.</div></div><div class="p">$2.00</div></div>
-        <div class="item"><div><span>Hummus</span><div class="d">*vegan* finished with chili blend, chives, and olive oil.</div></div><div class="p">$7.00</div></div>
-        <div class="item"><div><span>Deviled Eggs</span><div class="d">Served with aioli, harissa, scallion. *Organic*</div></div><div class="p">$8.00</div></div>
-        <div class="item"><div><span>Carrot Salad</span><div class="d">Cherry vinaigrette, currants, shallots, and parsley</div></div><div class="p">$6.00</div></div></details><details><summary>Sweets</summary>
-        <div class="item"><div><span>Bread Pudding</span><div class="d">Bread Pudding topped with caramel sauce and whipped cream.</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Madagascar Vanilla Ice Cream</span><div class="d">Made with fresh Madagascar beans, this ice cream is not too sweet and has a marshmallow-like creaminess.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Chocolate Chip Cookie</span><div class="d">One of the most beloved chocolate chip cookies in Brooklyn! *contains walnuts and pecans*</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Pear Brûlée Cheesecake</span><div class="d">one of a kind, this cheesecake stands on its own. Hinted with vanilla, a caramelized pear and a hazelnut crust. *contains hazelnuts*</div></div><div class="p">$8.50</div></div>
-        <div class="item"><div><span>(VG) Cinnamon Coconut Latte Ice Cream</span><div class="d">Coconut milk, coffee, sugar, agave, glucose, cinnamon, and salt. Vegan</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>(VG) Mango Lychee Lemonade Sorbet</span><div class="d">Lychee Puree, Simple Syrup, Mango Puree, Lemon Juice, Salt. Vegan</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Apple Cobbler</span><div class="d">apple and blueberry topped with house made crumble and homemade whip cream. *contains almond flour &amp; gluten free*</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Salted Caramel Swirl Ice Cream</span><div class="d">Rich, butter caramel swirled into salted caramel ice cream.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Pistachio Praline Ice Cream</span><div class="d">Pistachio paste based ice cream</div></div><div class="p">$5.00</div></div></details><details><summary>Lunch Sandwiches</summary>
-        <div class="item"><div><span>Risbo Egg &amp; Cheese Sandwich</span><div class="d">Fried eggs &amp; cheddar cheese with chipotle aioli, red pickled onions on a toasted brioche bun.</div></div><div class="p">$10.00</div></div>
-        <div class="item"><div><span>The Veggie Sandwich</span><div class="d">Hummus, berbere carrots, hard-boiled egg, goat cheese, Kalamata Olives, spicy cabbage, cilantro with harissa &amp; aioli sauce on a pita</div></div><div class="p">$14.00</div></div>
-        <div class="item"><div><span>Rôtisserie Chicken Sandwich</span><div class="d">roasted chicken, avocado, Swiss cheese, pickles, celery, scallion, chipotle aioli on brioche.</div></div><div class="p">$15.00</div></div>
-        <div class="item"><div><span>7-Hour Leg of Lamb Sandwich</span><div class="d">Slow-roasted lamb with Tunisian spices, onion, red pepper, garlic &amp; plum, with harissa, yogurt &amp; cilantro on pita</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>Rôtisserie Pork Sandwich</span><div class="d">2 fried eggs, miso mayo, kimchi, scallion, cilantro, fermented chili crunch oil on pita</div></div><div class="p">$16.00</div></div>
-        <div class="item"><div><span>The Merguez Sandwich</span><div class="d">Merguez sausage, spicy cabbage, cilantro with harissa, aioli sauce served on pita</div></div><div class="p">$16.00</div></div></details><details><summary>Lunch Sauces</summary>
-        <div class="item"><div><span>Aioli Harissa</span><div class="d">All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>The HOT One</span><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>Yogurt</span><div class="d">All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>Fermented Chili Oil</span><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>Harissa</span><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>Aioli Sauce</span><div class="d">All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>Chipotle Sauce</span><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div></details><details><summary>Coffee &amp; Tea</summary>
-        <div class="item"><div><span>Matcha</span></div><div class="p">$4.50</div></div></details><details><summary>Sides - Potatoes</summary>
-        <div class="item"><div><span>Creamy Mashed Potatoes</span><div class="d">traditional style mash seasoned with sea salt and pepper.</div></div><div class="p">$6.00</div></div>
-        <div class="item"><div><span>Gratin Dauphinois</span><div class="d">sliced potatoes poached in heavy cream with garlic, bay leaves, nutmeg and cayenne pepper. Perfectly baked and gratinéed with swiss cheese.</div></div><div class="p">$8.00</div></div></details><details><summary>Rôtisserie</summary>
-        <div class="item"><div><span>Roasted Duck - 1/4</span><div class="d">marinated with garlic, salt and pepper for 72 hours. Served with our housemade BBQ sauce and roasted slow until brown skin and juicy.</div></div><div class="p">$23.00</div></div>
-        <div class="item"><div><span>Roasted Leg of Lamb</span><div class="d">boneless, marinated for 72 hours in spices.</div></div><div class="p">$11.00</div></div>
-        <div class="item"><div><span>Slow Roasted Pork</span><div class="d">marinated for 72 hours with soy sauce (gf), garlic, onion, Szechuan peppercorn and our secret spices.</div></div><div class="p">$9.00</div></div>
-        <div class="item"><div><span>Roasted Daily Market Fish</span><div class="d">branzino, served with charmoula sauce, cilantro, scallion, &amp; olive oil.</div></div><div class="p">$39.99</div></div></details><details><summary>Sides - Vegetable</summary>
-        <div class="item"><div><span>Spicy Cabbage Salad</span><div class="d">red cabbage, cranberries, and red onions seasoned with a blend of spices. *vegan*</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>½ Avocado</span><div class="d">Pickled red onions, cilantro, and olive oil.</div></div><div class="p">$4.00</div></div>
-        <div class="item"><div><span>Plantain</span><div class="d">roasted then topped with pickled red onions, cilantro, chili blend, honey, lemon juice and olive oil.</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Roasted Farmers Market Seasonal Vegetables</span><div class="d">*changes daily* always seasonal, roasted and vegan. Carrot Onion Cerlery</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Sautéed Greens</span><div class="d">*changes daily* Always seasonal, sautéed and vegtables Brussel Sprouts</div></div><div class="p">$6.00</div></div></details><details><summary>Sauces</summary>
-        <div class="item"><div><span>Barbecue Sauce</span><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div>
-        <div class="item"><div><span>Charmoula</span><div class="d">All our sauces are chef inspired, made in house with love!</div></div><div class="p">$1.50</div></div></details><details><summary>Sides - Grains</summary>
-        <div class="item"><div><span>Whatever Rice Pilaf</span><div class="d">*vegan* baked with sautéed onion and achiote</div></div><div class="p">$5.00</div></div>
-        <div class="item"><div><span>Roasted Quinoa</span><div class="d">*vegan* roasted with garlic.</div></div><div class="p">$5.00</div></div></details></div>
-    <hr class="rule"><h2 class="title" style="margin-bottom:8px">Opening hours</h2><table class="hours"><tbody><tr class=""><td>Monday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr><tr class=""><td>Tuesday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr><tr class=""><td>Wednesday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr><tr class=""><td>Thursday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr><tr class=""><td>Friday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr><tr class=""><td>Saturday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr><tr class=""><td>Sunday</td><td>11:00AM – 3:00PM, 5:00PM – 10:00PM</td></tr></tbody></table>
-    <div class="legal"><a href="/legal.html">Legal</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></div></div></main>
+<main id="app" aria-live="polite"><div class="wrap place">
+  <div class="v-top">
+    <div class="v-id">
+      <div class="pl-crumbs"><a href="/new-york/">New York</a> / <a href="/book/#/?city=new-york&amp;a=Flatbush">Flatbush</a> / <b>Risbo</b></div>
+      <h1>Risbo</h1>
+      <p class="addr">Breakfast &amp; brunch, Sandwiches · Flatbush<br>701 Flatbush Ave, Brooklyn, NY 11225</p>
+    </div>
+    <div class="v-media">
+      <div class="pl-gallery" id="pl-gal">
+        <img id="pl-gimg" src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a20724-a701-7dab-9f43-9fee6a994393/site/risbo-1.jpg" alt="" loading="lazy">
+      </div>
+      <div class="v-offer nj"><span class="notyet">Not on Early Bird yet</span><div class="o-txt"><b>No deal and no booking here yet</b><span>We can tell you if it joins.</span></div><button type="button" class="btn" aria-pressed="false" title="Get notified when Risbo has a deal" tabindex="-1"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span>Notify me</span></button></div>
+        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="/book/">See places with a deal</a></div>
+    </div>
+  </div>
+  <div class="vrow" id="pl-overview"><h2>Overview</h2><div><p class="lead">Risbo is a Breakfast &amp; brunch spot in Flatbush, New York.</p></div></div>
+  <div class="vrow" id="pl-menusec"><h2>Menu</h2><div>
+    <div class="menu-top"><span class="muted small">The restaurant's own prices.</span></div>
+    <div id="pl-menu"><div class="pm-sec"><h3>Beverages</h3><div class="pl-dish"><div><b>Kombucha</b><div class="d">Seasonal Flavors</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Copra Coconut Water</b><div class="d">Coconut Water</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Ginger Beer</b><div class="d">Goslings</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Aranciata</b><div class="d">San Pellegrino</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Seltzer Water</b><div class="d">Club Soda Water</div></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Limonata</b><div class="d">San Pellegrino</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Bissap Juice</b><div class="d">homemade sorrel. Made from the petals of hibiscus flower, ginger, and spices.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Evian Spring Water</b><div class="d">Spring Water</div></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>San Pellegrino Sparkling Water</b><div class="d">Sparkling Water</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Ginger Juice</b><div class="d">fresh ginger, light brown sugar, and lime.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Iced Tea</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div><div class="pl-dish"><div><b>Thai Basil &amp; Black Pepper Lemonade</b></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div></div><div class="pm-sec"><h3>Sides - Whatever</h3><div class="pl-dish"><div><b>Shepherd's Pie</b><div class="d">a blend of all of our juicy rotisserie meat (chicken, pork, lamb), onion, tomato stew, creamy mashed potatoes, parmesan cheese. *side portion* • this is an upcycled special and only available when repurposed ingredients are present • contains pork</div></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Whatever Beans</b><div class="d">*vegan* smoky black beans</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Hummus Platter</b><div class="d">*vegan* housemade, accompanied by kalamata olives, pickled whatever veggies, pita bread, smoked honey, extra virgin olive oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$13.00</span></div></div></div><div class="pl-dish"><div><b>Mac Five Cheese</b><div class="d">made with 5 cheeses and cooked to perfection.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div></div><div class="pm-sec"><h3>Menu</h3><div class="pl-dish"><div><b>Mezcal Negroni</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Tea</b><div class="d">assorted flavors: peppermint, chamomile, strawberry, earl grey, jasmine green</div></div>
+      <div class="pcell"><div class="prices"><span>$3.50</span></div></div></div><div class="pl-dish"><div><b>Latte Special</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Granja Nómada, Joven Mezcal</b><div class="d">100 % Maguey Espadin</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Lucy Pistolas, Mezcal</b><div class="d">Mezcal Atesanal</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Villasuso</b><div class="d">100% Agave Mezcal Artesanal</div></div>
+      <div class="pcell"><div class="prices"><span>$12.50</span></div></div></div><div class="pl-dish"><div><b>Café au lait</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Tangerine Gimlet</b><div class="d">London Dry Gin, Mezcal, Campari, fresh lime, tangerine syrup</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Ginger Mimosa</b><div class="d">Fresh ginger juice, St. Germain, Cava</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>The Remedy</b><div class="d">MOCKTAIL - Housemade Mix of Sorrel &amp; fresh ginger juice</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Sweet Temptation</b><div class="d">MOCKTAIL - Tamarind, passionfruit, coconut water, sparkling water</div></div>
+      <div class="pcell"><div class="prices"><span>$11.00</span></div></div></div><div class="pl-dish"><div><b>Espresso</b><div class="d">2oz espresso shot</div></div>
+      <div class="pcell"><div class="prices"><span>$3.75</span></div></div></div><div class="pl-dish"><div><b>Macchiato</b><div class="d">2oz espresso topped with foam</div></div>
+      <div class="pcell"><div class="prices"><span>$4.25</span></div></div></div><div class="pl-dish"><div><b>Cortado</b><div class="d">2oz espresso shot with steamed milk.</div></div>
+      <div class="pcell"><div class="prices"><span>$4.25</span></div></div></div><div class="pl-dish"><div><b>Americano</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Cappuccino</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Latte</b></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Phony Negroni</b><div class="d">MOCKTAIL</div></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Masala Chai Latte</b><div class="d">Organic black tea with cardamon, ginger root &amp; spices.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>London Fog Latte</b><div class="d">Organic Earl Grey tea and bergamot.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>Turmeric Ginger Chai Latte</b><div class="d">Organic Caffeine-Free tea with turmeric roots, ginger roots &amp; lemongrass.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.50</span></div></div></div><div class="pl-dish"><div><b>GL RED - Drink This Wine, Oregon</b><div class="d">Drink This Wine, an everyday anyway cuvee. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Free 8oz Drip Coffee (w/ Coupon)</b></div>
+      <div class="pcell"><div class="prices"><span>$0.00</span></div></div></div><div class="pl-dish"><div><b>Drip Refill (TO STAY ONLY)</b></div>
+      <div class="pcell"><div class="prices"><span>$1.75</span></div></div></div><div class="pl-dish"><div><b>GL ORANGE - Vin Orange, France</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>GL WHITE - Gaspard, France 2022</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Cold Brew</b></div>
+      <div class="pcell"><div class="prices"><span>$4.75</span></div></div></div><div class="pl-dish"><div><b>Punch of the Month - FALL HARVEST</b></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>Zumbador</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Morning Groni</b></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Oliverita</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>GL RED - Frug, Zweigelt 2024</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Pica pica</b></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Mure Sauvage</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Barbancourt</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Isla Verde</b></div>
+      <div class="pcell"><div class="prices"><span>$17.00</span></div></div></div><div class="pl-dish"><div><b>Vegetonic</b></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Coco Chai</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div><div class="pl-dish"><div><b>Julia</b></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div></div><div class="pm-sec"><h3>Bowls / Platter</h3><div class="pl-dish"><div><b>Shepherd's Pie Bowl</b><div class="d">a blend of all of our juicy rotisserie meat (chicken, pork, lamb), onion, tomato stew, creamy mashed potatoes, parmesan cheese. served with a kale salad, pickled whatever, and house made hot sauce. • this is an upcycled special and only available when repurposed ingredients are present</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Whatever Platter</b><div class="d">1/4 chicken, mashed potatoes, sautéed greens of the day.</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Chicken Platter</b><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade aioli sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$23.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Pork Platter</b><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$23.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Leg of Lamb Platter</b><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade harissa sauce and yogurt sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$27.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Duck Platter</b><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade sauce. Topped with BBQ sauce and rotisserie juice, cilantro and scallions.</div></div>
+      <div class="pcell"><div class="prices"><span>$36.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Branzino Platter</b><div class="d">Served with hummus, spicy cabbage salad, roasted plantain, roasted veggies, whatever rice pilaf, housemade sauce. Topped with charmoula sauce and fresh herbs.</div></div>
+      <div class="pcell"><div class="prices"><span>$47.00</span></div></div></div><div class="pl-dish"><div><b>The Healthy One (Vegan)</b><div class="d">spicy* choice of grain: rice pilaf or quinoa. accompanied by whatever beans, sautéed greens, pickled red onion, spicy cabbage salad, hummus, plantain, chipotle sauce, toasted pumpkin seeds. Add avocado +3 egg sunny side up + 1.50</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Kale Salad</b><div class="d">Roasted sweet potato, goat cheese, pickled cranberries and red onions, dressed in housemade harissa dressing, finished with toasted pumpkin seeds.</div></div>
+      <div class="pcell"><div class="prices"><span>$17.00</span></div></div></div></div><div class="pm-sec"><h3>Wine Bottles</h3><div class="pl-dish"><div><b>BOTTLE  ROSÉ - Teres Antique, Provence, 2022</b><div class="d">Grenache, Cinsault, Tibourenc. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE WHITE - Azimut, Spain 2024</b><div class="d">Macabeu - lush citrus &amp; salty. Must be 21 to purchase</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE RED - Zillamina, Spain</b><div class="d">Monastrell, sweet, ruby red, organic. Must be 21 to purchase</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE WHITE - Les Chardons, Touraine 2025</b><div class="d">Sauvignon Blanc, Chenin Blanc. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE CAVA - Oriol Rossell, Spain</b><div class="d">Sparkling White Wine - Xarel, Macabeu, Parellada</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE ORANGE - Vin Orange France</b><div class="d">White grapes fermented with skins. Jenny &amp; François. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE RED - Frug, Zweigelt 2025</b><div class="d">Organic wine Früg, Austria, Zweigelt 2024. Vibrant &amp; fruity. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE WHITE - Field Recordings, California 2024</b><div class="d">Chenin Blanc. Must be 21 to order.</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div><div class="pl-dish"><div><b>BOTTLE - Drink This Wine, 2022</b><div class="d">Drink This Wine, an everyday anywau cuvee. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$50.00</span></div></div></div></div><div class="pm-sec"><h3>Wine Glasses</h3><div class="pl-dish"><div><b>GL SPARKLING - Cava, Spain 2023</b><div class="d">Vita Vivet, Nature Brut Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>GL RED - Zillamina, Spain 2021</b></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>GL ROSÉ - Teres Antiques, France 2022</b><div class="d">Grenache/Cinsault/Tibourenc. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div></div><div class="pm-sec"><h3>Beer</h3><div class="pl-dish"><div><b>Five Boroughs - Gridlock</b><div class="d">Hazy IPA offering a tropical traffic jam of flavor...bumper-to-bumper deliciousness. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.00</span></div></div></div><div class="pl-dish"><div><b>Red Stripe</b><div class="d">Jamaican Pale Lager, 12 fl oz. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Galipette Cider</b><div class="d">Hard apple cider, made in France with 100% pure juice. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Veltins Pilsener</b><div class="d">German Pilsner, 16.9oz. Must be 21 to purchase.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Ghost - The Headless Lady</b><div class="d">Pumpkin Spice Sour Ale</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Catskills - Barkaboom Oktoberfest</b><div class="d">Märzen Lager, 16oz</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div></div><div class="pm-sec"><h3>Brunch Bowls / Platters</h3><div class="pl-dish"><div><b>7-hour Lamb Hash</b><div class="d">Slow roasted lamb w/Tunisian spices, roasted potatoes, sunny-side-up egg, garlic confit, harissa, yogurt sauce and pita bread.</div></div>
+      <div class="pcell"><div class="prices"><span>$26.00</span></div></div></div><div class="pl-dish"><div><b>Ojja Merguez</b><div class="d">Baked eggs in cast iron, spicy confit tomatoes, peppers sauce and merguez (lamb sausage). Served w/pita bread</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Chicken &amp; Waffles</b><div class="d">Roasted chicken, cheddar &amp; scallion waffle, sunny-side-up egg, smoked honey, spicy cabbage salad, house fermented chili oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$22.00</span></div></div></div><div class="pl-dish"><div><b>Oeuf Brouillé</b><div class="d">Creamy French-style scrambled eggs, crème fraîche, chives, salad, roasted potatoes, toasted country bread.</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Croissant Eggs Benedict</b><div class="d">with bacon, smoked salmon, housemade hollandaise sauce, with side salad and roasted potatoes.</div></div>
+      <div class="pcell"><div class="prices"><span>$24.00</span></div></div></div><div class="pl-dish"><div><b>Shrimp &amp; Grits</b><div class="d">four cheese grits, cajun shrimp and spicy pepper tomato sauce</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Vegan Pulled Pork Sandwich</b><div class="d">Vegan pulled pork, pickles, avocado, cilantro, miso mayo on a brioche bun. Served with a side of spicy cabbage salad. *contains cashews*</div></div>
+      <div class="pcell"><div class="prices"><span>$18.00</span></div></div></div><div class="pl-dish"><div><b>Risbo Harvest Salad</b><div class="d">Roasted quinoa, apple, sweet potato, goat cheese, candied cashews, lemon vinaigrette. * omit cheese for vegan*</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div></div><div class="pm-sec"><h3>Lunch Bowls/Platter</h3><div class="pl-dish"><div><b>Vegan Butternut Squash Soup</b><div class="d">butternut squash, onions, celery, coconut milk garnished with pepitas, olive oil and chives</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Lunch Chicken Platter</b><div class="d">Risbo marinated 1/4 chicken with roasted potatoes, with choice of spicy cabbage salad or side salad, served with our housemade aioli sauce.</div></div>
+      <div class="pcell"><div class="prices"><span>$20.00</span></div></div></div><div class="pl-dish"><div><b>Risbo Harvest Salad - Lunch</b><div class="d">Roasted quinoa, nectarine, berbere carrots, goat cheese, candied cashews, lemon vinaigrette. * omit cheese for vegan*</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Avocado Toast</b><div class="d">Roasted sweet potato, pickled onion, fermented chili oil, scallion, cilantro, Parmesan, capers on all grains toast.</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div></div><div class="pm-sec"><h3>Brunch Sides</h3><div class="pl-dish"><div><b>Sunny Side-up Egg</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Smoked Salmon</b><div class="d">Side of smoked salmon.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Poached Egg</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Four cheese Grits</b><div class="d">With goat, parmesan, gorgonzola and Swiss cheeses.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>1/4 Roasted Chicken</b><div class="d">Free range, organic. Roasted in our rotisserie oven.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div></div><div class="pm-sec"><h3>Brunch Sweets</h3><div class="pl-dish"><div><b>Croissant</b><div class="d">Traditional French plain croissant</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Plain Waffle</b><div class="d">Plain waffle served with maple syrup and whipped cream.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Flambé Banana Waffle</b><div class="d">Caramelized and flambée banana with rum, salted caramel sauce, whipped cream.</div></div>
+      <div class="pcell"><div class="prices"><span>$12.00</span></div></div></div></div><div class="pm-sec"><h3>Lunch Sides</h3><div class="pl-dish"><div><b>Merguez</b><div class="d">Lamb sausage with spices.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Bacon</b><div class="d">Crispy bacon (Berkwood Farm).</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Potatoes</b></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Egg</b></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Side Salad</b></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Pickled Whatever</b><div class="d">*vegan* assorted seasonal vegetables pickled to perfection.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Chicken (Organic/Free Range)</b><div class="d">marinated for 72 hours with sea salt, black peppercorn, fresh parsley, rosemary, thyme, &amp; oregano. Slowly roasted in our rotisserie oven until brown and crispy.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Sweet Potato</b><div class="d">sea salt, black peppercorn, chives, drizzled with olive oil. *vegan*</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Pita Bread</b><div class="d">one toasted pita drizzled with olive oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$2.00</span></div></div></div><div class="pl-dish"><div><b>Hummus</b><div class="d">*vegan* finished with chili blend, chives, and olive oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$7.00</span></div></div></div><div class="pl-dish"><div><b>Deviled Eggs</b><div class="d">Served with aioli, harissa, scallion. *Organic*</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div><div class="pl-dish"><div><b>Carrot Salad</b><div class="d">Cherry vinaigrette, currants, shallots, and parsley</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div></div><div class="pm-sec"><h3>Sweets</h3><div class="pl-dish"><div><b>Bread Pudding</b><div class="d">Bread Pudding topped with caramel sauce and whipped cream.</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Madagascar Vanilla Ice Cream</b><div class="d">Made with fresh Madagascar beans, this ice cream is not too sweet and has a marshmallow-like creaminess.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Chocolate Chip Cookie</b><div class="d">One of the most beloved chocolate chip cookies in Brooklyn! *contains walnuts and pecans*</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Pear Brûlée Cheesecake</b><div class="d">one of a kind, this cheesecake stands on its own. Hinted with vanilla, a caramelized pear and a hazelnut crust. *contains hazelnuts*</div></div>
+      <div class="pcell"><div class="prices"><span>$8.50</span></div></div></div><div class="pl-dish"><div><b>(VG) Cinnamon Coconut Latte Ice Cream</b><div class="d">Coconut milk, coffee, sugar, agave, glucose, cinnamon, and salt. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>(VG) Mango Lychee Lemonade Sorbet</b><div class="d">Lychee Puree, Simple Syrup, Mango Puree, Lemon Juice, Salt. Vegan</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Apple Cobbler</b><div class="d">apple and blueberry topped with house made crumble and homemade whip cream. *contains almond flour &amp; gluten free*</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Salted Caramel Swirl Ice Cream</b><div class="d">Rich, butter caramel swirled into salted caramel ice cream.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Pistachio Praline Ice Cream</b><div class="d">Pistachio paste based ice cream</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div></div><div class="pm-sec"><h3>Lunch Sandwiches</h3><div class="pl-dish"><div><b>Risbo Egg &amp; Cheese Sandwich</b><div class="d">Fried eggs &amp; cheddar cheese with chipotle aioli, red pickled onions on a toasted brioche bun.</div></div>
+      <div class="pcell"><div class="prices"><span>$10.00</span></div></div></div><div class="pl-dish"><div><b>The Veggie Sandwich</b><div class="d">Hummus, berbere carrots, hard-boiled egg, goat cheese, Kalamata Olives, spicy cabbage, cilantro with harissa &amp; aioli sauce on a pita</div></div>
+      <div class="pcell"><div class="prices"><span>$14.00</span></div></div></div><div class="pl-dish"><div><b>Rôtisserie Chicken Sandwich</b><div class="d">roasted chicken, avocado, Swiss cheese, pickles, celery, scallion, chipotle aioli on brioche.</div></div>
+      <div class="pcell"><div class="prices"><span>$15.00</span></div></div></div><div class="pl-dish"><div><b>7-Hour Leg of Lamb Sandwich</b><div class="d">Slow-roasted lamb with Tunisian spices, onion, red pepper, garlic &amp; plum, with harissa, yogurt &amp; cilantro on pita</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>Rôtisserie Pork Sandwich</b><div class="d">2 fried eggs, miso mayo, kimchi, scallion, cilantro, fermented chili crunch oil on pita</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div><div class="pl-dish"><div><b>The Merguez Sandwich</b><div class="d">Merguez sausage, spicy cabbage, cilantro with harissa, aioli sauce served on pita</div></div>
+      <div class="pcell"><div class="prices"><span>$16.00</span></div></div></div></div><div class="pm-sec"><h3>Lunch Sauces</h3><div class="pl-dish"><div><b>Aioli Harissa</b><div class="d">All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>The HOT One</b><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>Yogurt</b><div class="d">All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>Fermented Chili Oil</b><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>Harissa</b><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>Aioli Sauce</b><div class="d">All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>Chipotle Sauce</b><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div></div><div class="pm-sec"><h3>Coffee &amp; Tea</h3><div class="pl-dish"><div><b>Matcha</b></div>
+      <div class="pcell"><div class="prices"><span>$4.50</span></div></div></div></div><div class="pm-sec"><h3>Sides - Potatoes</h3><div class="pl-dish"><div><b>Creamy Mashed Potatoes</b><div class="d">traditional style mash seasoned with sea salt and pepper.</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div><div class="pl-dish"><div><b>Gratin Dauphinois</b><div class="d">sliced potatoes poached in heavy cream with garlic, bay leaves, nutmeg and cayenne pepper. Perfectly baked and gratinéed with swiss cheese.</div></div>
+      <div class="pcell"><div class="prices"><span>$8.00</span></div></div></div></div><div class="pm-sec"><h3>Rôtisserie</h3><div class="pl-dish"><div><b>Roasted Duck - 1/4</b><div class="d">marinated with garlic, salt and pepper for 72 hours. Served with our housemade BBQ sauce and roasted slow until brown skin and juicy.</div></div>
+      <div class="pcell"><div class="prices"><span>$23.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Leg of Lamb</b><div class="d">boneless, marinated for 72 hours in spices.</div></div>
+      <div class="pcell"><div class="prices"><span>$11.00</span></div></div></div><div class="pl-dish"><div><b>Slow Roasted Pork</b><div class="d">marinated for 72 hours with soy sauce (gf), garlic, onion, Szechuan peppercorn and our secret spices.</div></div>
+      <div class="pcell"><div class="prices"><span>$9.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Daily Market Fish</b><div class="d">branzino, served with charmoula sauce, cilantro, scallion, &amp; olive oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$39.99</span></div></div></div></div><div class="pm-sec"><h3>Sides - Vegetable</h3><div class="pl-dish"><div><b>Spicy Cabbage Salad</b><div class="d">red cabbage, cranberries, and red onions seasoned with a blend of spices. *vegan*</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>½ Avocado</b><div class="d">Pickled red onions, cilantro, and olive oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$4.00</span></div></div></div><div class="pl-dish"><div><b>Plantain</b><div class="d">roasted then topped with pickled red onions, cilantro, chili blend, honey, lemon juice and olive oil.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Farmers Market Seasonal Vegetables</b><div class="d">*changes daily* always seasonal, roasted and vegan. Carrot Onion Cerlery</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Sautéed Greens</b><div class="d">*changes daily* Always seasonal, sautéed and vegtables Brussel Sprouts</div></div>
+      <div class="pcell"><div class="prices"><span>$6.00</span></div></div></div></div><div class="pm-sec"><h3>Sauces</h3><div class="pl-dish"><div><b>Barbecue Sauce</b><div class="d">Vegan. All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div><div class="pl-dish"><div><b>Charmoula</b><div class="d">All our sauces are chef inspired, made in house with love!</div></div>
+      <div class="pcell"><div class="prices"><span>$1.50</span></div></div></div></div><div class="pm-sec"><h3>Sides - Grains</h3><div class="pl-dish"><div><b>Whatever Rice Pilaf</b><div class="d">*vegan* baked with sautéed onion and achiote</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div><div class="pl-dish"><div><b>Roasted Quinoa</b><div class="d">*vegan* roasted with garlic.</div></div>
+      <div class="pcell"><div class="prices"><span>$5.00</span></div></div></div></div></div>
+    <p class="fine" style="margin-top:10px">"Online" is the price when you order online, shown only where it is different from eating in.</p>
+    </div></div>
+  <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
+    <p class="muted">No reviews yet. Diners can review after their visit.</p>
+  </div></div>
+  <div class="vrow" id="pl-about"><h2>About</h2><div>
+    <div class="addr-row"><span><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg> 701 Flatbush Ave, Brooklyn, NY 11225</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Risbo%20701%20Flatbush%20Ave%2C%20Brooklyn%2C%20NY%2011225">Get directions</a></div>
+    <div class="hours-card"><div><h4>Weekday hours</h4><div class="pl-hours"><span class="">Monday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span><span class="">Tuesday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span><span class="">Wednesday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span><span class="">Thursday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span><span class="">Friday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span></div></div><div><h4>Weekend hours</h4><div class="pl-hours"><span class="">Saturday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span><span class="">Sunday</span><span class="">11:00AM – 3:00PM, 5:00PM – 10:00PM</span></div></div></div>
+    <dl class="pl-kv"><dt>Phone</dt><dd><a href="tel:+13474259116">+13474259116</a></dd></dl>
+  </div></div>
+  <section class="more-venues" id="pl-nearby"><div class="sec-head"><h2>More great places to try</h2></div><div class="rail cards-rail"><a class="pl-vcard" href="/restaurant/morgansbrooklynbbq/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a20724-a6f8-7e4d-8abc-06480e1e1963/site/morgan-s-brooklyn-bbq-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Morgan's Brooklyn BBQ</div><div class="where">Fort Greene · BBQ</div></div></div></a><a class="pl-vcard" href="/restaurant/surfishbistro/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a20724-a702-7ac4-a273-bb3c1caab7ce/site/surfish-bistro-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Surfish Bistro</div><div class="where">Park Slope · Peruvian</div></div></div></a><a class="pl-vcard" href="/restaurant/olea/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b81-7576-b617-534a12560a0f/site/olea-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Olea</div><div class="where">Fort Greene · Mediterranean</div></div></div></a><a class="pl-vcard" href="/restaurant/graziellas-of-brooklyn-wood-burning-pizza/"><div class="pl-vph"><img src="https://xopcdblqmmrvyocqomqz.supabase.co/storage/v1/object/public/media/venues/01a1f8c9-4b7c-73a3-afe1-58e5d009b01e/site/graziellas-of-brooklyn-wood-burning-pizza-1.jpg" alt="" loading="lazy"></div>
+        <div class="meta"><div><div class="name">Graziella's of Brooklyn Wood Burning Pizza</div><div class="where">Fort Greene · Pizza</div></div></div></a><a class="pl-vcard" href="/restaurant/yamashiro/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Yamashiro</div><div class="where">Fort Greene · Japanese</div></div></div></a><a class="pl-vcard" href="/restaurant/grill-on-lee/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Grill On Lee</div><div class="where">Williamsburg · Chinese</div></div></div></a><a class="pl-vcard" href="/restaurant/brooklyn-bagel-williamsburg/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">Brooklyn Bagel</div><div class="where">Williamsburg · American</div></div></div></a><a class="pl-vcard" href="/restaurant/brado-nycthincrust-pizza-brado/"><div class="pl-vph"></div>
+        <div class="meta"><div><div class="name">BRADO NYCThinCrust Pizza - Brado</div><div class="where">Brooklyn Heights · Pizza</div></div></div></a></div></section>
+</div>
+</main>
 
 <footer id="dfoot" class="dfoot" hidden></footer>
+<footer class="site" id="site-foot"><div class="wrap">
+  <div><div class="sec-head" style="margin-bottom:0"><h3>Early tables near you</h3></div>
+  <div class="tabs" role="tablist" style="margin-top:14px"><button class="chip on" type="button" role="tab" aria-selected="true">New York</button><button class="chip" type="button" role="tab" aria-selected="false">Los Angeles</button></div>
+  <div class="foot-grid foot-city">
+    <div><a href="/new-york/williamsburg/"><b>Williamsburg</b></a></div><div><a href="/new-york/fort-greene/"><b>Fort Greene</b></a></div><div><a href="/new-york/brooklyn-heights/"><b>Brooklyn Heights</b></a></div><div><a href="/new-york/greenwich-village/"><b>Greenwich Village</b></a></div><div><a href="/new-york/murray-hill/"><b>Murray Hill</b></a></div><div><a href="/new-york/tribeca/"><b>Tribeca</b></a></div><div><a href="/new-york/upper-east-side/"><b>Upper East Side</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Gramercy"><b>Gramercy</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Greenpoint"><b>Greenpoint</b></a></div><div><a href="/book/#/?city=new-york&amp;a=Hell%27s+Kitchen"><b>Hell's Kitchen</b></a></div>
+    <div><a href="/new-york/"><b>All in New York</b></a></div></div><div class="foot-grid foot-city" hidden="">
+    <div><a href="/los-angeles/santa-monica/"><b>Santa Monica</b></a></div><div><a href="/los-angeles/venice/"><b>Venice</b></a></div><div><a href="/los-angeles/fairfax/"><b>Fairfax</b></a></div><div><a href="/los-angeles/west-hollywood/"><b>West Hollywood</b></a></div><div><a href="/los-angeles/sawtelle/"><b>Sawtelle</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Beverly+Hills"><b>Beverly Hills</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Los+Feliz"><b>Los Feliz</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Silver+Lake"><b>Silver Lake</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Alhambra"><b>Alhambra</b></a></div><div><a href="/book/#/?city=los-angeles&amp;a=Arts+District"><b>Arts District</b></a></div>
+    <div><a href="/los-angeles/"><b>All in Los Angeles</b></a></div></div></div>
+  <div class="foot-low">
+    <a class="logo" href="/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird</a>
+    <a href="/book/">Find a table</a><a href="/book/#/bookings">My bookings</a><a href="/book/#/account">Your account</a><a href="/faq/">FAQ</a><a href="/restaurants/">For restaurants</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
+    <span class="muted">Deals are a percent off food. Drinks are full price.</span>
+  </div>
+  <div class="foot-apps"><div class="badges"><a class="badge" href="https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join" aria-label="Download on the App Store (beta)" rel="noopener"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" height="40" style="height:40px;width:auto;" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="badge-slot" style="width:120px;height:40px" hidden="">App Store badge</span></a><span class="badge-note"><b class="beta">Beta</b> In beta: join the test version.</span></div></div>
+  <p class="muted small foot-legal">© 2026 Ngassa Holdings LLC, doing business as Early Bird</p>
+</div></footer>
 <nav id="tabs" class="tabs" aria-label="Main" hidden></nav>
 <dialog id="dlg"></dialog>
-<script src="/book/config.js?v=20261121ab"></script>
+<script src="/book/config.js?v=20261129n4"></script>
+<script src="/book/links.js?v=20261129n4"></script>
 <script src="https://js.stripe.com/v3/"></script>
-<script type="module" src="/book/app.js?v=20261123pf"></script>
-<script src="/book/picker.js?v=20261122b" defer></script>
-<script src="/visit.js?v=20261122b" defer></script>
+<!-- one cache stamp everywhere (tools/stamp.py): every importer names app.js with the same ?v=, so it runs once. -->
+<script type="module" src="/book/app.js?v=20261129n4"></script>
+<script src="/book/picker.js?v=20261129n4" defer></script>
+<script src="/visit.js?v=20261129n4" defer></script>
 
 </body>
 </html>

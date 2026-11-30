@@ -1,0 +1,121 @@
+/* Bookings, ticket and account screens (W4). Layout only: grid, flex, spacing, sizes, order, breakpoints.
+   Colours come from site.css tokens; no font-family here. Ported from the approved mock-ups (g4, g14). */
+.bk-page{max-width:1720px;margin:0 auto;padding:28px var(--gut) 72px}
+.bk-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,48px);border-top:1px solid var(--ink);padding:36px 0}
+.bk-row>*{min-width:0}
+.bk-row.bk-first{border-top:0;padding-top:12px}
+.bk-row h2{font-size:clamp(26px,2.4vw,34px)}
+.bk-addr{margin-top:12px}
+.bk-first h1{margin-top:14px;font-size:clamp(32px,3.6vw,48px);line-height:1.08}
+.bk-ticket{display:grid;gap:10px;align-content:start}
+.bk-ticket .ph{aspect-ratio:3/1;margin-bottom:6px;overflow:hidden;position:relative}
+.bk-ticket .ph img{width:100%;height:100%;object-fit:cover}
+.bk-ticket .deal{justify-self:start}
+.bk-big{font-size:20px}
+.bk-ticket .kv{margin-top:8px}
+.bk-ticket .btnrow,.bk-row .btnrow{margin-top:8px}
+.bk-puck{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;align-items:center}
+.bk-puck p{margin-bottom:10px}
+.bk-list{display:grid;gap:12px;margin-top:18px}
+.bk-list[hidden]{display:none}
+.bk-bal{font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+.bk-calc{margin-top:18px}
+.bk-rules{display:grid;gap:8px;margin-top:6px}
+.bk-rules>div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bk-rules>div>*{min-width:0}
+.bk-rules>div.on{border-color:var(--ink)}
+.bk-done{border:1px solid var(--line);border-radius:20px;padding:20px}
+.bk-state{font-size:18px;margin-top:4px}
+.bk-h{margin:14px 0 6px}
+.bk-bk{grid-template-columns:96px minmax(0,1fr) auto}
+.bk-bk .ph{aspect-ratio:1;min-height:0;overflow:hidden;position:relative}
+.bk-bk .ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.bk-bk>div{min-width:0}
+.bk-bk .btnrow{justify-content:flex-end}
+.bk-code{letter-spacing:.1em}
+.bk-pay{margin-top:14px}
+.bk-guestcard{display:grid;gap:10px;margin-top:16px}
+.bk-guestcard h3{margin-bottom:4px}
+.bk-code-in{display:flex;flex-direction:column;gap:10px}
+
+/* the old book.css makes .btn a full-width block: here buttons size to their text */
+.bk-page .btn:not(.block),.ac-page .btn:not(.block){width:auto}
+
+/* account */
+.ac-page{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1720px;margin:0 auto;padding:32px var(--gut) 80px;align-items:start}
+.ac-page.ac-one{grid-template-columns:minmax(0,640px);justify-content:center}
+.ac-page>*{min-width:0}
+.ac-nav{display:grid;gap:2px;position:sticky;top:24px}
+.ac-nav .eyebrow{margin-bottom:8px}
+.ac-nav a{padding:10px 14px;border-radius:12px;text-decoration:none}
+.ac-nav a.on{background:var(--well);font-weight:600}
+.ac-nav .ac-out{margin-top:10px;border-top:1px solid var(--line);border-radius:0;padding-top:14px}
+.ac-main h1{font-size:clamp(32px,3.6vw,48px);line-height:1.08}
+.ac-lead{margin-top:10px;font-size:18px;max-width:34em}
+.ac-main>h1+*{margin-top:22px}
+.ac-main>.ac-lead+*{margin-top:22px}
+.ac-sec{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.ac-sec h2{font-size:clamp(22px,2vw,28px);margin-bottom:14px}
+.ac-form{padding:clamp(16px,2.4vw,28px);max-width:640px}
+.ac-form .field:first-child{margin-top:0}
+.ac-form .field input,.ac-form .field select,.ac-form .field textarea{border-radius:999px;padding:15px 20px}
+.ac-form .btn{margin-top:20px}
+.ac-form .btnrow .btn,.ac-form .btn.lg{margin-top:0}
+.ac-form form>.btn{margin-top:22px}
+.ac-form .notice{margin-bottom:6px}
+.ac-or{border-top:1px solid var(--line);margin-top:26px;padding-top:6px}
+.ac-or h4{margin:18px 0 0}
+.ac-note{margin-top:16px}
+.ac-gap{margin-top:16px}
+.ac-kv{max-width:520px}
+.ac-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ac-links a{display:grid;gap:2px;padding:16px;border:1px solid var(--line);border-radius:16px;text-decoration:none}
+.ac-list{display:grid;max-width:720px}
+.ac-list>div,.ac-list>label,.ac-list>a{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.ac-rowtop{display:flex;justify-content:space-between;gap:16px}
+.ac-switch{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px!important}
+.ac-switch>div{display:grid;gap:2px}
+.ac-two{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+.ac-how{display:grid;gap:12px;padding-left:20px;margin:0;max-width:720px}
+.ac-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ac-card{display:grid;gap:8px;text-decoration:none}
+.ac-card .ph{aspect-ratio:16/9;overflow:hidden;position:relative}
+.ac-card .ph img{width:100%;height:100%;object-fit:cover}
+.ac-tab{margin-top:20px}
+.ac-tab[hidden]{display:none}
+.ac-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ac-heart{font-size:18px;border:0;background:none}
+.ac-empty{margin-top:28px;max-width:520px;padding:24px}
+.ac-empty .btn{margin-top:14px}
+.ac-faq{max-width:720px}
+.ac-main textarea{min-height:120px}
+.ac-prefs{display:grid;gap:10px;margin:14px 0 6px;border:0;padding:0}
+.ac-prefs legend{font-weight:600;margin-bottom:6px}
+.ac-prefs label{display:flex;gap:10px;align-items:center}
+.ac-msg{margin-bottom:14px}
+.ac-vcard{display:flex;flex-direction:column;justify-content:space-between;border-radius:20px;aspect-ratio:1.6;padding:20px;position:relative;overflow:hidden;background:var(--ink);color:var(--card)}
+.ac-vcard .word{font-weight:700;font-size:28px;letter-spacing:-.02em}
+.ac-vcard .mem{font-size:11px;letter-spacing:.2em;opacity:.7}
+.ac-vcard .nm{font-size:15px;letter-spacing:.14em}
+.ac-codes{display:flex;gap:10px;flex-wrap:wrap}
+.ac-ai{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-decoration:none;margin-top:12px}
+@media (max-width:1279px){.ac-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1023px){.bk-row{grid-template-columns:1fr;gap:16px}}
+@media (max-width:1023px){
+  .ac-page{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px}
+  .ac-nav{position:static;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:16px}
+  .ac-nav .eyebrow{flex:0 0 100%;margin:0}
+  .ac-nav a{border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+  .ac-nav .ac-out{margin:0;padding-top:8px;border-top:1px solid var(--line);border-radius:999px}
+  .ac-two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:639px){
+  .bk-puck{grid-template-columns:72px minmax(0,1fr)}
+  .bk-row{padding:28px 0}
+  .bk-rules>div{grid-template-columns:1fr auto}
+  .bk-rules>div>:nth-child(2){grid-column:1}
+  .bk-bk{grid-template-columns:72px minmax(0,1fr)}
+  .bk-bk .btnrow{grid-column:1 / -1;justify-content:flex-start}
+  .ac-links,.ac-cards{grid-template-columns:minmax(0,1fr)}
+  .ac-form .btn.lg,.ac-form form>.btn{display:flex;width:100%}
+}

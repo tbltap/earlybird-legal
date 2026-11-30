@@ -21,7 +21,7 @@
 <p>Effective 30 November 2026.</p>
 <p>This policy explains what personal information Early Bird collects,
 why, who we share it with and the choices you have. Early Bird is run by
-Ngassa Holdings LLC, a Delaware limited liability company, doing
+NGASSA Holdings, LLC, a Delaware limited liability company, doing
 business as Early Bird ("Early Bird", "we", "us"), 11644 S Brisbane Dr,
 Sandy, Utah 84094, United States. Questions:
 privacy@eatearlybird.com.</p>
@@ -146,6 +146,16 @@ digits</td>
 <td>Stripe</td>
 </tr>
 <tr>
+<td><strong>Venuu Club membership</strong></td>
+<td>if you join: your plan (yearly or monthly), its status (active,
+renewing, cancelled, ended or refunded), the date it runs to, and the
+payment service's references (Stripe's subscription and customer
+references; for a membership bought earlier in the iPhone app, Apple's
+transaction reference)</td>
+<td>from you when you join, and from Stripe or Apple when it renews, a
+payment fails, or it is cancelled or refunded</td>
+</tr>
+<tr>
 <td><strong>Early Bird credit</strong> (your credit balance)</td>
 <td>what you earned and used, when, why, and when it expires; voucher
 codes you redeemed and free booking fee passes; your invite code, who
@@ -155,8 +165,8 @@ invited you and whom you invited</td>
 <tr>
 <td><strong>Reviews and photos</strong></td>
 <td>your rating, text, the dish you had, photos (with location data
-removed), whether a review earned a reward, the result of the automated
-check before it is public, moderation decisions</td>
+removed), whether a review earned a reward, and moderation decisions
+before and after it is public</td>
 <td>you, us</td>
 </tr>
 <tr>
@@ -369,14 +379,18 @@ time; it stays until you clear it. You choose whether to add them, in
 your account info or on a booking; our <a
 href="consumer-health-data.html">Consumer Health Data Privacy Policy</a>
 explains how we use them. The camera is used only when you choose to
-take a photo (for a review or to scan a receipt). Sign-in codes are sent
-and checked by our text message provider; we don't keep them.</p>
+scan a restaurant QR or check-in puck, or take a photo for a feature you
+started, such as a profile or review photo, receipt, restaurant claim,
+or business document. Sign-in codes are made and checked by Early Bird's
+sign-in service and sent by our text message provider; we keep them only
+until they are used or expire.</p>
 <h2 id="3-how-we-use-it">3. How we use it</h2>
 <ul>
 <li><strong>To run Early Bird:</strong> create and secure your account,
 sign you in, show restaurants and deals, hold and confirm bookings, take
-payments, cancel and refund, run your credit balance, publish your
-reviews, and give you support.</li>
+payments, cancel and refund, run your credit balance, run your Venuu
+Club membership if you join (for example, no booking fee while you're a
+member), publish your reviews, and give you support.</li>
 <li><strong>For rewards and offers:</strong> work out booking, review,
 birthday and restaurant rewards, and whether a review qualifies (for
 example, that you had a checked-in booking there); find and choose
@@ -418,8 +432,8 @@ or other forms that don't identify you.</li>
 <li><strong>To build our own models:</strong> use your information
 (never your diet, allergies or anything about your health) to build,
 train and improve our own recommendation, matching, offer and other
-machine-learning models. Outside AI providers don't train their models
-on it (§7).</li>
+machine-learning models. Outside AI providers are used only as described
+in §7.</li>
 <li><strong>For location-based offers:</strong> use your exact location
 at the time to filter what you see and to match you to offers that
 restaurants or we set for an area or time window, and keep the general
@@ -451,6 +465,16 @@ the payment result and the information in §2. On a guest booking your
 payment is first only authorised, and charged once the booking passes
 our checks; if it doesn't, the authorisation is cancelled and nothing is
 charged.</p>
+<p><strong>Venuu Club.</strong> The Venuu Club membership is paid
+through Stripe (card or Apple Pay) and renews until you cancel; you can
+cancel or change your card any time with <strong>Manage or cancel
+online</strong> in Venuu Club, which opens Stripe's billing page. A
+membership bought earlier in the iPhone app is billed by Apple under
+your App Store account; Apple tells us when it renews, is cancelled or
+is refunded, and you manage it with <strong>Manage in the App
+Store</strong> in Venuu Club, or in your Apple account settings. We
+receive the membership's status and the references in §2, never your
+card number.</p>
 <h3 id="booking-from-an-ai-assistant-claude-chatgpt">Booking from an AI
 assistant (Claude, ChatGPT)</h3>
 <p>You can add Early Bird to an AI assistant such as Claude or ChatGPT.
@@ -652,7 +676,9 @@ Early Bird news and offers if you agreed</td>
 </tr>
 <tr>
 <td>Apple Inc.</td>
-<td>App Store distribution, Apple Pay</td>
+<td>App Store distribution, Apple Pay, and Venuu Club memberships bought
+earlier in the iPhone app (Apple tells us when they renew, are cancelled
+or are refunded)</td>
 </tr>
 <tr>
 <td>GitHub, Inc.</td>
@@ -664,20 +690,43 @@ Early Bird news and offers if you agreed</td>
 </tr>
 <tr>
 <td>Anthropic, PBC</td>
-<td>automated checks, using its Claude AI model: receipts you scan (to
-read the restaurant, date and dishes); the text of your review, the dish
-you name, your review photos and photos you add of a place, before they
-are public (without your name or contact details); restaurants' listing
-text; and the documents restaurant staff send to show they own or manage
-a restaurant</td>
+<td>when you expressly allow it, reading a receipt photo you chose to
+send so we can identify the restaurant, date and amounts and check the
+receipt; checking the text and photos of restaurant listings (a
+restaurant's description, menu text and venue photos); and, with a
+restaurant's permission, reading menus, menu pages and cost sheets the
+restaurant uploads in deal setup. These are about the restaurant, not
+about you</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Our AI provider.</strong> Receipts you scan and the reviews
-and photos you post are read by our AI provider, Anthropic, to check
-them. It's part of how Early Bird works and is covered by the Terms
-(section 9) you agree to when you sign up. Anthropic uses what we send
-only to provide its service to us, not to train its models.</p>
+<p><strong>Optional receipt reading by Anthropic.</strong> In the app,
+after you confirm the on-device receipt read and before any photo is
+uploaded, Early Bird shows a separate permission screen that names
+Anthropic and explains what it will read and why. Choose <strong>Allow
+and send</strong> to record that permission and continue, or <strong>Not
+now</strong> to send nothing (you can then close the screen or allow it
+later). On the website (a restaurant's menu page), there is no on-device
+read: the page shows the same notice naming Anthropic next to the
+button, and tapping <strong>Agree and snap a receipt</strong> and
+choosing a photo records your permission and uploads the photo; if you
+cancel the camera or the photo picker, nothing is recorded or sent.
+Until you allow it, no receipt photo is uploaded or sent to Anthropic.
+Agreeing to the Terms does not grant this permission.</p>
+<p>You can withdraw at any time in <strong>Profile → Privacy → Let
+Anthropic read my receipts</strong>. Withdrawal stops future receipt
+uploads. A receipt that Anthropic has not read is refused and its photo
+is queued for deletion. Reviews and review photos, photos you add of a
+place and ownership documents are reviewed by Early Bird staff or
+processed on your device for this release; they are not sent to
+Anthropic. Menus, menu pages and cost sheets a restaurant uploads in
+deal setup are sent to Anthropic only when the restaurant allows it on
+that screen. Restaurant listing text and venue photos are checked with
+Anthropic's help, as described above.</p>
+<p>Early Bird's deletion periods in §9 govern the copies we control.
+They do not state how long Anthropic may retain data; Anthropic's
+handling is governed by our service agreement and its applicable
+terms.</p>
 <p><strong>Others, only when needed:</strong> to comply with the law or
 a valid legal request, to protect the rights, safety or property of our
 users, restaurants or the public, or as part of a merger, acquisition,
@@ -755,6 +804,11 @@ and contact details and kept 7 years as financial records</td>
 its policy</td>
 </tr>
 <tr>
+<td>Venuu Club membership (plan, status, dates, payment references)</td>
+<td>while it runs and your account is open; then kept 7 years with
+payment records</td>
+</tr>
+<tr>
 <td>Reviews and photos</td>
 <td>while published; removed when you delete them or your account;
 moderation records for removed content 12 months</td>
@@ -773,9 +827,10 @@ clear it or delete your account</td>
 </tr>
 <tr>
 <td>Receipt photos</td>
-<td>deleted 30 days after the receipt is accepted or refused; what was
-read from them is kept up to 400 days to catch the same receipt sent
-twice</td>
+<td>if you withdraw permission before a receipt is read, its photo is
+queued for deletion; otherwise, deleted no later than 30 days after you
+send it; what was read from it is kept up to 400 days from when you sent
+it to catch the same receipt sent twice</td>
 </tr>
 <tr>
 <td>Table puck and QR sticker scans</td>
@@ -880,6 +935,9 @@ Settings;</li>
 restaurant's chat, stop its messages, report a chat, turn all restaurant
 messages or their notifications off (Settings → Notifications), and stop
 sharing your number for a restaurant's texts;</li>
+<li><strong>control Anthropic receipt reading:</strong> allow or decline
+it before a receipt photo is uploaded, and withdraw later in Profile →
+Privacy → Let Anthropic read my receipts;</li>
 <li><strong>ask us questions or complain</strong> at
 privacy@eatearlybird.com.</li>
 </ul>
@@ -1052,15 +1110,15 @@ change matters, for example a new use or a new kind of sharing, we'll
 tell you in the app or by email before it applies and, where the law
 requires, ask for your consent.</p>
 <h2 id="18-contact">18. Contact</h2>
-<p>Ngassa Holdings LLC, a Delaware limited liability company, 11644 S
+<p>NGASSA Holdings, LLC, a Delaware limited liability company, 11644 S
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-11-30.earlybird-privacy-v2.16</p>
+<p class="version">Version 2026-11-30.earlybird-privacy-v2.17</p>
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>
-  <p>© 2026 Ngassa Holdings LLC, doing business as Early Bird</p>
+  <p>© 2026 NGASSA Holdings, LLC, doing business as Early Bird</p>
 </footer>
 </body>
 </html>

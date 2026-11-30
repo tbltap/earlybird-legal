@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n51";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n51";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n51";
-import { viewVenue } from "./views/place.js?v=20261130n51";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n51";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n51";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n51";
+import { renderShell } from "./shell.js?v=20261130n52";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n52";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n52";
+import { viewVenue } from "./views/place.js?v=20261130n52";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n52";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n52";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n52";
 
 export const APP = document.getElementById("app");
 
@@ -231,13 +231,25 @@ export function claimInvite(quiet = false) {
 // this browser; the server decides (state "new" = just added, with its own message). Runs after an invite claim so a
 // friend's link is recorded first. Quiet if the server doesn't have it yet or anything fails.
 const WKEY = "eb.web.welcome.";
+// The $10 is given by the `welcome` function (owner's anti-repeat checks: refuses app/VoIP numbers and repeat devices); the
+// rpc then only answers status. Same answer shape. If the function is missing or unreachable (404, network), ask the rpc.
+async function welcomeCall() {
+  const tok = Auth.session()?.access_token;
+  try {
+    const res = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/welcome`, { method: "POST",
+      headers: { apikey: CFG.key, Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_device: deviceId, platform: "web" }) });
+    if (res.status !== 404) return await res.json();
+  } catch { /* network: fall back below */ }
+  return rpc("welcome_credit", { p_device: deviceId });
+}
 let welcoming = null;
 export function claimWelcome() {
   const uid = Auth.session()?.user?.id;
   if (!uid || welcoming || store.get(WKEY + uid) || sstore.get(WKEY + uid)) return welcoming;
   // An invite claimed just before has its own toast ("You joined with …'s invite…"); there's one toast at a time, so the
   // welcome message is shown together with it rather than replacing it (web-welcome-01).
-  welcoming = Promise.resolve(claiming).then((inv) => rpc("welcome_credit", { p_device: deviceId }).then((r) => ({ inv, r })))
+  welcoming = Promise.resolve(claiming).then((inv) => welcomeCall().then((r) => ({ inv, r })))
     .then(({ inv, r }) => { store.set(WKEY + uid, "1"); if (r?.state === "new" && r.message) toast(inv?.message ? `${inv.message} ${r.message}` : r.message); return r; })
     .catch(() => { sstore.set(WKEY + uid, "1"); return null; })   // try again next visit, not on every page
     .finally(() => { welcoming = null; });

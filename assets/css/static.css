@@ -140,6 +140,10 @@
 .darkpanel{background:var(--ink);border-radius:32px;padding:clamp(24px,4vw,64px);display:flex;justify-content:center}
 .puckcard{background:var(--card);border-radius:28px;padding:clamp(16px,3vw,40px);width:min(100%,360px)}
 .puckcard img{margin:0 auto;width:80%}
+/* puck photos: black and white, in the puck spot (owner, 29 Nov: "for restaurants show that there are both") */
+.darkpanel.puckpair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.5vw,20px);align-items:center;padding:clamp(14px,2vw,28px)}
+.puckpair img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}
+@media (max-width:639px){.darkpanel.puckpair{grid-template-columns:1fr}}
 @media (max-width:1023px){.split-r{grid-template-columns:1fr}.split-r.flip .st{order:0}.st{padding:0}}
 .monitor{padding-top:0!important}
 .monitor .lab{margin-bottom:clamp(16px,2vw,28px)}

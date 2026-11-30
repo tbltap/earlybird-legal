@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save up to 50% on food"><meta property="og:description" content="Book an early table and save up to 50% off the food. Drinks are full price.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261129n12">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261129n12">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261129n13">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261129n13">
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -97,7 +97,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 
 <section class="band-b"><div class="wrap">
   <div class="why">
-    <div class="ph" data-label="Photo to come: the check-in puck on a table"><img src="/assets/img/generated/puck-on-table.jpg" alt="A round check-in puck on a wooden restaurant table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+    <div class="ph" data-label="Photo to come: the check-in puck on a table"><img src="/assets/img/generated/puck-table-black.jpg" alt="A phone tapping a black Venuu puck on a wooden restaurant table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
     <div class="why-text"><p class="big">An empty table earns nothing. A quiet hour is the best time to book it, and the restaurant is glad to see you.</p>
       <p class="muted">Why Early Bird works for both sides</p></div>
   </div>
@@ -124,11 +124,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261129n12"></script>
-<script src="/book/links.js?v=20261129n12"></script>
-<script type="module" src="/assets/js/shell.js?v=20261129n12" data-active=""></script>
+<script src="/book/config.js?v=20261129n13"></script>
+<script src="/book/links.js?v=20261129n13"></script>
+<script type="module" src="/assets/js/shell.js?v=20261129n13" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n12";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261129n13";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

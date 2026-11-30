@@ -35,12 +35,12 @@ const AREAS_PER_CITY = 10;
 export function topBarHtml({ active = "" } = {}) {
   const on = (k) => (k === active ? ' class="on" aria-current="page"' : "");
   return `<div class="wrap">
-  <button class="burger" type="button" data-shell-open aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
   <a class="logo" href="/"><img src="${LOGO}" alt="" width="34" height="28">Early Bird</a>
   <nav class="nav" aria-label="Main">${NAV.map((n) => `<a href="${n.href}"${on(n.key)}>${escHtml(n.label)}</a>`).join("")}</nav>
   <div class="right">
     <a class="btn line sm hide-sm" href="/restaurants/">For restaurants</a>
     <a class="btn sm" href="/book/#/">Find a table</a>
+    <button class="burger" type="button" data-shell-open aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
   </div>
 </div>`;
 }

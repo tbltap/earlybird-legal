@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n24";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n24";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n24";
-import { viewVenue } from "./views/place.js?v=20261130n24";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n24";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n24";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n24";
+import { renderShell } from "./shell.js?v=20261130n26";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n26";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n26";
+import { viewVenue } from "./views/place.js?v=20261130n26";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n26";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n26";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n26";
 
 export const APP = document.getElementById("app");
 
@@ -112,7 +112,9 @@ export async function refreshTestBar() {
 export function drawTabs(path) {
   const el = document.getElementById("tabs");
   const signedIn = !!Auth.session();
-  el.hidden = path === "/book" || path === "/signin" || path.startsWith("/r/") || path.startsWith("/biz"); // booking and restaurant-owner setup are focused flows: no diner tab bar
+  // Owner, 30 Nov 2026 (web-bottom-pill-01): "remove the bottom white pill please". The floating Home / Bookings / Sign in
+  // bar is never shown; the menu (top left) has Find a table, My bookings and Your account (sign in).
+  el.hidden = true; return;
   const on = path === "/" || path.startsWith("/r/") || path === "/book" ? "home" : path.startsWith("/booking") ? "bookings" : path === "/account" ? "account" : "";
   const tab = (k, href, icon, label) => `<a href="${href}" class="${on === k ? "on" : ""}" ${on === k ? 'aria-current="page"' : ""}>${ic(icon)}${label}</a>`;
   el.innerHTML = tab("home", "#/", "home", "Home") + tab("bookings", "#/bookings", "cal", "Bookings") + (signedIn ? tab("account", "#/account", "person", "Profile") : tab("account", "#/signin", "person", "Sign in"));

@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline } from "./biz.js?v=20261130n35";
-import { rate10 } from "../core.js?v=20261130n35";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n35";
+import { errText, note, confirmInline, billingCall } from "./biz.js?v=20261130n36";
+import { rate10 } from "../core.js?v=20261130n36";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n36";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -213,12 +213,14 @@ async function viewReviews(vid, q) {
 
 /* ───────────────────────────── QR codes and pucks ───────────────────────────── */
 const CODE_KIND = { puck: "Table puck · checks guests in", menu: "Menu sticker from Early Bird · checks guests in", sticker: "Your own code · menu and rewards only" };
-const ORDER_ST = { requested: "Requested", sent: "Sent", cancelled: "Cancelled" };
+const ORDER_ST = { requested: "Requested", awaiting_payment: "Waiting for payment", paid: "Paid", sent: "Sent", cancelled: "Cancelled" };
+const usd = (c) => (c == null ? "–" : `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`);
 async function viewCodes(vid, q) {
   setTitle("QR codes and pucks");
   loadingFrame(vid, "codes", "QR codes and pucks");
   let codes, orders, venue;
-  try { [codes, orders, venue] = await Promise.all([rpc("venue_codes", { p_venue: vid }), rpc("venue_supply_orders", { p_venue: vid }), venueInfo(vid)]); }
+  let prices = null;   // 0415: pucks and stickers are paid once prices are set (live); none set = the old free request
+  try { [codes, orders, venue, prices] = await Promise.all([rpc("venue_codes", { p_venue: vid }), rpc("venue_supply_orders", { p_venue: vid }), venueInfo(vid), rpc("supply_prices").catch(() => null)]); }
   catch (e) { return failFrame(vid, "codes", "QR codes and pucks", e); }
   codes = codes || []; orders = orders || [];
   const n = (k) => codes.filter((c) => c.kind === k).length;
@@ -241,13 +243,22 @@ async function viewCodes(vid, q) {
       <form class="pt-make" id="qm" novalidate><label class="field"><span>Make a QR code</span><input id="qm-label" maxlength="40" placeholder="Name it, like “Front window”"></label><button class="btn" type="submit">${pic("plus")}Make a QR code</button></form><div id="qm-msg"></div>`,
       { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}
     <section class="pt-card"><h3>Order pucks and stickers</h3>
-      <form id="so" novalidate><div class="pt-two"><label class="field"><span>Table pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
+      ${prices ? `<form id="so" novalidate>
+        <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
+        <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
+        <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each. Guests scan or tap them to see your menu, join your rewards and check in.</p>
+        <label class="field"><span>Sticker rolls</span><input id="so-r" type="number" min="0" max="30" value="0" inputmode="numeric"><small class="hint">${num(prices.stickers_per_sheet)} clear QR stickers a roll, for your menus. ${usd(prices.sticker_sheet_cents)} a roll.</small></label>
+        <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea><small class="hint">${prices.ship_la_cents === 0 ? "Shipping is free in Los Angeles County" : `Shipping is ${usd(prices.ship_la_cents)} in Los Angeles County`}, ${usd(prices.ship_other_cents)} anywhere else.</small></label>
+        <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
+        <div id="so-q">${kv("Items", "–")}${kv("Shipping", "Add your ZIP")}${kv("<b>Total</b>", "–")}</div>
+        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit" id="so-go" disabled>Pay</button></div></form>` : `<form id="so" novalidate><div class="pt-two"><label class="field"><span>Table pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
         <label class="field"><span>Menu stickers</span><input id="so-s" type="number" min="0" max="200" value="0" inputmode="numeric"><small class="hint">For your menus: menu, rewards and check-in</small></label></div>
         <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea></label>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
-        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>
-      ${orders.map((o) => kv(`${[o.pucks ? pl(o.pucks, "puck") : "", o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}`, esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
-      <p class="small muted">Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app.</p></section>`;
+        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>`}
+      ${orders.map((o) => kv(`${[o.black_pucks ? pl(o.black_pucks, "black puck") : "", o.white_pucks ? pl(o.white_pucks, "white puck") : "", !o.black_pucks && !o.white_pucks && o.pucks ? pl(o.pucks, "puck") : "", o.sheets ? pl(o.sheets, "sticker roll") : o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}${o.total_cents != null ? ` · ${usd(o.total_cents)}` : ""}`,
+        o.status === "awaiting_payment" ? `<button class="btn sm navy so-pay" type="button" data-id="${esc(o.id)}">Pay</button>` : esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
+      <p class="small muted">${prices ? "You pay by card on Stripe's page. Early Bird posts your order and marks it sent. You link a puck when it arrives, in the Early Bird app." : "Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app."}</p></section>`;
   showPortal(venue, "codes", "QR codes and pucks", body);
   const reload = () => viewCodes(vid, q);
   document.querySelectorAll(".qr-copy").forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.url); toast("Link copied."); } catch { toast(b.dataset.url); } }; });
@@ -270,6 +281,7 @@ async function viewCodes(vid, q) {
     try { await rpc("make_sticker_code", { p_venue: vid, p_label: l }); toast("QR code made."); reload(); }
     catch (err) { msg.innerHTML = note(/too_many_codes/.test(err.code || err.message || "") ? "You have 50 codes. Remove one first." : errText(err)); }
   };
+  if (prices) return bindPaidOrder(vid, q, prices);
   document.getElementById("so").onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById("so-msg");
     const P = Math.round(+document.getElementById("so-p").value || 0), St = Math.round(+document.getElementById("so-s").value || 0);
@@ -277,6 +289,47 @@ async function viewCodes(vid, q) {
     try { await rpc("order_supplies", { p_venue: vid, p_pucks: P, p_stickers: St, p_address: document.getElementById("so-a").value.trim(), p_note: document.getElementById("so-n").value.trim() || null }); toast("Request sent."); reload(); }
     catch (err) { const k = Object.keys(why).find((x) => (err.code || err.message || "").includes(x)); msg.innerHTML = note(k ? why[k] : errText(err)); }
   };
+}
+
+// Paid pucks and stickers (0415, the app's VenueQRCodes.swift): a live total from api.supply_quote, then
+// api.order_paid_supplies, then the billing function's Stripe page ({action: "supply_checkout", order_id}). Stripe sends
+// the owner back to ?tab=codes&order=paid|cancelled. No card details ever touch this page.
+function bindPaidOrder(vid, q, prices) {
+  const $ = (id) => document.getElementById(id), msg = $("so-msg"), go = $("so-go");
+  const n = (id) => Math.max(0, Math.round(+$(id).value || 0));
+  const WHY = { nothing_ordered: "Add at least one puck or sticker roll.", too_many: "Up to 50 pucks and 30 sticker rolls at a time.", address_required: "Add the address to send them to.",
+    zip_required: "Add the ZIP code to the address.", orders_waiting: "You have 3 orders on the way. Order more once one arrives.", not_for_sale: "Ordering isn't open right now. Try again later.",
+    price_changed: "Our prices changed since this order. Start a new order to see the new total.", not_awaiting_payment: "This order is already paid or was replaced by a newer one." };
+  const why = (err, fb) => { const k = Object.keys(WHY).find((x) => (err.code || err.message || "").includes(x)); return k ? WHY[k] : fb || errText(err); };
+  if (q.order === "paid") toast("Paid. We'll post your order and mark it sent.");
+  if (q.order === "cancelled") msg.innerHTML = note("Payment cancelled. Your order is saved below: tap Pay when you're ready.");
+  let seq = 0, timer = null, quote = null;
+  const empty = () => kv("Items", "–") + kv("Shipping", "Add your ZIP") + kv("<b>Total</b>", "–");
+  const refresh = () => { clearTimeout(timer); timer = setTimeout(async () => {
+    const my = ++seq, b = n("so-b"), w = n("so-w"), r = n("so-r"), a = $("so-a").value.trim();
+    if (!b && !w && !r) { quote = null; $("so-q").innerHTML = empty(); go.disabled = true; go.textContent = "Pay"; return; }
+    try {
+      const x = await rpc("supply_quote", { p_black: b, p_white: w, p_sheets: r, p_address: a || null }); if (my !== seq) return;
+      quote = x; msg.innerHTML = "";
+      $("so-q").innerHTML = kv("Items", usd(x.subtotal_cents)) + kv("Shipping", x.shipping_cents == null ? "Add your ZIP" : x.shipping_cents === 0 ? "Free" : usd(x.shipping_cents)) + kv("<b>Total</b>", `<b>${x.total_cents == null ? "–" : usd(x.total_cents)}</b>`);
+      go.disabled = x.total_cents == null; go.textContent = x.total_cents == null ? "Pay" : `Pay ${usd(x.total_cents)}`;
+    } catch (err) { if (my !== seq) return; quote = null; go.disabled = true; go.textContent = "Pay"; msg.innerHTML = note(why(err)); }
+  }, 300); };
+  ["so-b", "so-w", "so-r", "so-a"].forEach((id) => $(id).addEventListener("input", refresh));
+  const checkout = async (orderId, btn) => {
+    btn.disabled = true; const was = btn.textContent; btn.textContent = "Opening the payment page…";
+    try { const r = await billingCall({ action: "supply_checkout", order_id: orderId }); if (r && r.url) { location.assign(r.url); return; } throw new EB.ApiError("no_url", "The payment page didn't open. Try again."); }
+    catch (err) { btn.disabled = false; btn.textContent = was; msg.innerHTML = note(why(err, "The payment page didn't open. Check your internet and try again.")); }
+  };
+  $("so").onsubmit = async (e) => {
+    e.preventDefault(); if (!quote || quote.total_cents == null) return;
+    go.disabled = true;
+    try {
+      const o = await rpc("order_paid_supplies", { p_venue: vid, p_black: n("so-b"), p_white: n("so-w"), p_sheets: n("so-r"), p_address: $("so-a").value.trim(), p_note: $("so-n").value.trim() || null });
+      await checkout(o.id, go);
+    } catch (err) { go.disabled = false; msg.innerHTML = note(why(err)); }
+  };
+  document.querySelectorAll(".so-pay").forEach((b) => { b.onclick = () => checkout(b.dataset.id, b); });
 }
 
 /* ───────────────────────────── Monthly statement ───────────────────────────── */

@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n35";
-import { showRaw } from "../app.js?v=20261130n35";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n35";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n36";
+import { showRaw } from "../app.js?v=20261130n36";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n36";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n35"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n36"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -241,6 +241,10 @@ export async function viewBillingTab(vid, q) {
   catch (e) { return failFrame(vid, "billing", "Billing", e); }
   const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
   const date = (v) => v ? new Date(v).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+  // A plan is current only while it runs (G9, rest-billing 30 Nov 2026): after it ends (status "cancelled") the restaurant can
+  // start again, so the card shows its Start button, not "Current plan". The server allows a new checkout then.
+  const live = !r.status || r.status === "active" || r.status === "past_due";
+  (r.plans || []).forEach((p) => { if (!live) p.current = false; });
   const current = (r.plans || []).find((p) => p.current);
   const month = r.month || {};
   const checkoutNote = q.checkout === "done" ? note("We're confirming your plan with Stripe. This page will update in a minute or two.", "ok")
@@ -517,4 +521,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n35")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n36")).default(vid, q); }

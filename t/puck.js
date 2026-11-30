@@ -27,7 +27,10 @@
 
   // The puck: /t/#<VENUE>/<token> (from 404.html) or /t/<VENUE>/<token> (a host that serves this page there).
   var path = (location.hash.replace(/^#\/?/, "") || location.pathname.replace(/^\/t\/?/, "")).split("?")[0].replace(/\/+$/, "");
-  var PUCK = /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/.test(path) ? "https://venuu.menu/t/" + path : null;
+  // A restaurant's name link (0426, lockdown step 3): venuu.menu/<name> -> eatearlybird.com/m/<name> -> /t/#m/<name>. The same
+  // page by name: no puck, so never a check-in; a visit counts in the scan log; joining uses the name.
+  var SLUG = /^m\/[A-Za-z0-9_-]{1,80}$/.test(path) ? path.slice(2) : null;
+  var PUCK = !SLUG && /^[A-Za-z0-9._~-]+(\/[A-Za-z0-9._~-]+)*$/.test(path) ? "https://venuu.menu/t/" + path : null;
 
   /* ── sign-in: Supabase Auth, the same calls as the booking site ── */
   var Auth = {
@@ -109,7 +112,7 @@
   var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
   function load() {
-    if (!PUCK) { APP.innerHTML = '<div class="empty"><h1 style="font:700 26px var(--serif)">Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
+    if (!PUCK && !SLUG) { APP.innerHTML = '<div class="empty"><h1 style="font:700 26px var(--serif)">Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
     countScan();
     reload().catch(function (e) {
       APP.innerHTML = '<div class="empty"><p class="muted">' + esc(e.message === "error" ? "We couldn't load the menu. Try again in a moment." : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';
@@ -117,16 +120,23 @@
   }
   // One scan counted per browser session per code (api.puck_seen, 0404: a number per code per day, nothing about who).
   function countScan() {
-    try { var k = "eb.t.seen." + PUCK; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
+    try { var k = "eb.t.seen." + (PUCK || "m/" + SLUG); if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
+    if (SLUG) { rpc("menu_scan", { p_slug: SLUG, p_device: deviceId() }).catch(function () {}); return; }
     rpc("puck_scan", { p_puck: PUCK, p_device: deviceId() }).catch(function () { return rpc("puck_seen", { p_puck: PUCK }); }).catch(function () {});   // 0421: count + this device's scan (older server: count only)
   }
   // CHECKS: whether this code can check a booking in (0404: table pucks and menu stickers Early Bird sent; never a
   // sticker the restaurant printed itself). Unknown on an older server: treated as yes, as before.
   var CHECKS = true;
   function reload() {
-    return Promise.all([rpc("puck_page", { p_puck: PUCK, p_device: deviceId() }), rpc("my_venuu_cash", {}).catch(function () { return null; }),
-                        rpc("code_checks_in", { p_puck: PUCK }).catch(function () { return true; })])
-      .then(function (r) { P = r[0]; C = r[1]; CHECKS = r[2] !== false; render(); });
+    return Promise.all([SLUG ? rpc("menu_page", { p_slug: SLUG, p_device: deviceId() }) : rpc("puck_page", { p_puck: PUCK, p_device: deviceId() }),
+                        rpc("my_venuu_cash", {}).catch(function () { return null; }),
+                        SLUG ? Promise.resolve(false) : rpc("code_checks_in", { p_puck: PUCK }).catch(function () { return true; })])
+      .then(function (r) {
+        P = r[0]; C = r[1]; CHECKS = r[2] !== false;
+        // an old or Venuu spelling: show the restaurant's own name in the address
+        if (SLUG && P && P.canonical_slug && P.canonical_slug !== SLUG) { SLUG = P.canonical_slug; try { history.replaceState(null, "", "/t/#m/" + SLUG); } catch (e) {} }
+        render();
+      });
   }
   var cashOn = function () { return !!(C && C.mode === "cash" && C.receipts_enabled && C.rate_bps > 0); };
   var pct = function () { var p = C.rate_bps / 100; return (p % 1 === 0 ? p : p.toFixed(1)) + "%"; };
@@ -134,9 +144,9 @@
   function render() {
     if (!P.ok) {
       document.title = "Early Bird";
-      APP.innerHTML = brand() + '<div class="empty"><h1 style="font:700 26px var(--serif);margin:0 0 8px">' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
+      APP.innerHTML = brand() + '<div class="empty"><h1 style="font:700 26px var(--serif);margin:0 0 8px">' + (P.reason === "not_linked" ? "This puck isn’t set up yet" : P.reason === "not_found" ? "We can’t find this place" : "Scan the puck again") + '</h1><p class="muted">' + esc(P.message) + '</p>' +
         // a guest at an unlinked puck can still find the restaurant (0407: until each puck is paired)
-        (P.reason === "not_linked" ? '<a class="btn light" href="/book/">Find this restaurant on Early Bird</a>' : "") + '</div>';
+        (P.reason === "not_linked" || P.reason === "not_found" ? '<a class="btn light" href="/book/">Find this restaurant on Early Bird</a>' : "") + '</div>';
       BAR.hidden = true; return;
     }
     var v = P.venue;
@@ -484,7 +494,8 @@
   function splitName(n) { var t = String(n || "").trim().replace(/\s+/g, " "), i = t.indexOf(" "); return i < 0 ? [t, ""] : [t.slice(0, i), t.slice(i + 1)]; }
   function joinHere() {
     var nm = splitName(name);
-    return rpc("join_puck", { p_puck: PUCK, p_first: P.has_name ? null : nm[0], p_last: P.has_name ? null : nm[1], p_share: share })
+    return rpc(SLUG ? "join_venue" : "join_puck", Object.assign(SLUG ? { p_slug: SLUG } : { p_puck: PUCK },
+               { p_first: P.has_name ? null : nm[0], p_last: P.has_name ? null : nm[1], p_share: share }))
       .then(function () { step = "start"; msg = ""; return reload(); }, function (e) { if (e.code === "name_required") throw new Error("Add your name."); throw e; })
       .then(function () { var r = document.getElementById("rewards"); if (r) r.scrollIntoView({ block: "start" }); });
   }

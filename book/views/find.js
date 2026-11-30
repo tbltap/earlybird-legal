@@ -1,16 +1,20 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261130n23";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261130n23";
-import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261130n23";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261130n24";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261130n24";
+import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261130n24";
+// Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
+// follows once its photo is picked).
+const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile.jpg", "new-york": "/assets/img/generated/city-new-york-tile.jpg" };
+const AREA_PHOTO = { "venice": { src: "/assets/img/generated/area-venice.jpg", alt: "Venice, Los Angeles" } };
 
 // This screen's layout file, added once (book/index.html is the PM's).
 export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261130n23");
+ensureCss("/assets/css/find.css?v=20261130n24");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -104,7 +108,7 @@ const skeleton = (n = 8) => `<div class="cards fcards" aria-busy="true" aria-lab
 
 /* ───────────────────────────── cities pop-up and first visit ───────────────────────────── */
 export function citiesHtml(cur) {
-  return `<div class="cities">${(S.cities || []).filter((c) => (c.venues ?? 1) > 0 || cityPlaces(c) > 0 || true).map((c) => `<a class="city${cur && c.slug === cur.slug ? " on" : ""}" href="#/?city=${esc(c.slug)}">${photoBox(`/img/areas/${c.slug}.jpg`, c.name)}<div class="t"><b>${esc(c.name)}</b>${cityPlaces(c) ? `<span class="pill">${cityPlaces(c)} place${cityPlaces(c) === 1 ? "" : "s"}</span>` : ""}</div></a>`).join("")}</div>`;
+  return `<div class="cities">${(S.cities || []).filter((c) => (c.venues ?? 1) > 0 || cityPlaces(c) > 0 || true).map((c) => `<a class="city${cur && c.slug === cur.slug ? " on" : ""}" href="#/?city=${esc(c.slug)}">${photoBox(CITY_TILE[c.slug] || `/img/areas/${c.slug}.jpg`, c.name)}<div class="t"><b>${esc(c.name)}</b>${cityPlaces(c) ? `<span class="pill">${cityPlaces(c)} place${cityPlaces(c) === 1 ? "" : "s"}</span>` : ""}</div></a>`).join("")}</div>`;
 }
 export function viewPickArea() {
   setTitle("Choose a city");
@@ -155,6 +159,7 @@ export async function viewHome(q) {
   showRaw(`<main><div class="wrap fpage">
     <div class="crumbs"><a href="/">Home</a><span>/</span>${one || H.now ? `<a href="${findHref({ c: "", now: "", a: "" })}">Find a table</a><span>/</span><b>${H.now ? "Deals starting soon" : esc(one)}</b>` : `<b>Find a table</b>`}<span class="dash">-</span><button type="button" id="change-city">Change city</button></div>
     ${one ? bannerHtml(one, city.timezone) : ""}
+    ${(() => { const ap = !H.now && !H.near && !one && area1 && AREA_PHOTO[String(area1).toLowerCase().replace(/[^a-z0-9]+/g, "-")]; return ap ? `<div class="ph has-img area-ph"><img src="${ap.src}" alt="${esc(ap.alt)}" onerror="this.parentNode.remove()"></div>` : ""; })()}
     <h1 class="fh1">${h1}</h1><p class="fsub">${sub}<br>Save up to 50% off the food. Drinks are full price.</p>
     <div class="frow">
       <div class="sugwrap"><label class="search">${I_SEARCH}<input id="q" type="search" value="${esc(H.q)}" placeholder="Search a place, dish or food" aria-label="Search" autocomplete="off"><button class="clear" id="qclear" type="button" ${H.q ? "" : "hidden"} aria-label="Clear search">✕</button></label><div class="sug" id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
@@ -511,6 +516,7 @@ export async function viewArea(path, q) {
   const find = `#/?${new URLSearchParams({ city: a.city.slug, ...(isCity ? {} : { a: a.name }) })}`;
   showRaw(`<main><div class="wrap fpage areaview">
     <div class="crumbs"><a href="/">Home</a><span>/</span><a href="#/">Find a table</a><span>/</span>${isCity ? `<b>${esc(a.name)}</b>` : `<a href="#/a/${esc(a.city.slug)}">${esc(a.city.name)}</a><span>/</span><b>${esc(a.name)}</b>`}</div>
+    ${!isCity && AREA_PHOTO[a.slug] ? `<div class="ph has-img area-ph"><img src="${AREA_PHOTO[a.slug].src}" alt="${esc(AREA_PHOTO[a.slug].alt)}" onerror="this.parentNode.remove()"></div>` : ""}
     <h1 class="fh1">${isCity ? `${esc(a.name)} restaurants` : `Early tables in ${esc(a.name)}`}</h1>
     <p class="fsub">Find early-dinner deals ${isCity ? "in" : "in"} ${esc(where)}.<br>Save up to 50% off the food. Drinks are full price.</p>
     <p class="count muted" id="areacount">${isCity ? `${esc(a.name)} · Finding tables…` : esc(areaCount(a.name, rows))}</p>

@@ -125,6 +125,7 @@
 .c3.a{background:var(--pale)}.c3.b{background:color-mix(in srgb,var(--deal) 38%,var(--card))}.c3.c{background:var(--well)}
 .c3 .cph{aspect-ratio:1.5/1;border-radius:16px;background-color:var(--card);display:flex;align-items:center;justify-content:center}
 .c3 .cph img{position:static;width:40%;height:auto}
+.c3 .cph img.stepph{width:100%;height:100%;object-fit:contain}   /* step pictures (owner picks, 29 Nov) fill the box */
 .c3 h3,.c3 p{padding:0 8px}
 .c3 h3{font-size:clamp(17px,1.4vw,20px);margin-top:10px}
 .c3 p{font-size:15px;line-height:1.5}

@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n39";
-import { showRaw } from "../app.js?v=20261130n39";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n39";
+import { errText, note, billingCall, confirmInline, myClaims } from "./biz.js?v=20261130n41";
+import { showRaw } from "../app.js?v=20261130n41";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n41";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n39"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n41"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -185,7 +185,7 @@ export async function viewBookingsTab(vid, q) {
   const rows = list.map((b) => `<div class="pt-row pt-bk" data-id="${esc(b.id)}">
         <div class="pt-mc"><b>${esc(time12(b.time))}</b><span>${esc(b.guest)}</span></div>
         <div class="pt-c">${b.diners} ${b.diners === 1 ? "diner" : "diners"}${b.visit_label ? `<small class="pt-pill ${b.first_visit ? "ok" : ""}">${esc(b.visit_label)}</small>` : ""}</div>
-        <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}<small class="pt-code">${esc(b.code)}</small></div>
+        <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}</div>
         <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${esc(st[b.status]?.[1] || b.status)}</span>
           ${b.status === "confirmed" ? `<button class="btn sm bk-in" type="button" data-code="${esc(b.code)}" data-diners="${b.diners}">Check in ${b.diners}</button><button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}
           ${b.status === "redeemed" && Object.prototype.hasOwnProperty.call(b, "seated_diners") ? `<label class="seat-correct"><span>Seated</span><input class="bk-seated" type="number" min="1" max="${b.diners}" value="${b.seated_diners || b.diners}" aria-label="Actual seated diners"><button class="btn sm pt-ghost bk-seat-save" type="button" data-id="${esc(b.id)}">Correct</button></label>` : ""}</div></div>`).join("");
@@ -194,13 +194,12 @@ export async function viewBookingsTab(vid, q) {
       ["Checked in", "users", num(inn.length), `${seated} seated`, "so far", ""],
       ["Late or missed", "pause", num(late), late ? pl(late, "booking") : "none", "late or no-show", ""],
       ["Still to come", "clock", num(toCome), toCome ? pl(toCome, "booking") : "none", "not here yet", ""]])}
-    <form class="pt-card" id="ci" novalidate><h3>Check a guest in</h3><p class="small muted">Type the booking code and the number who actually sat down. The seated count is used for restaurant billing.</p>
-      <div class="pt-ci"><input id="ci-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Booking code" aria-label="Booking code"><input id="ci-seated" type="number" inputmode="numeric" min="1" max="8" value="2" aria-label="Seated diners"><button class="btn navy" type="submit">Check in</button></div><div id="ci-msg"></div></form>
+    <div id="ci-msg"></div>
     ${lineChart({ title: "Guests booked, by time", vals: byTime, labels: times.map((t) => time12(t)), right: `<span class="pt-period">${esc(dayName(d))}</span>`,
       foot: list.length ? `${pl(diners, "diner")} in ${pl(list.length, "booking")}` : "", empty: "No Early Bird bookings on this day." })}
     ${darkCard(q.date ? "Bookings" : "Today's bookings", list.length ? rows : `<p class="pt-none">No Early Bird bookings on this day.</p>`,
       { right: `<span class="pt-note0">${list.length} booking${list.length === 1 ? "" : "s"} · ${diners} diner${diners === 1 ? "" : "s"}</span>` })}
-    <p class="fine">Guests check in with their booking code. Tap Check in for the number who sat down. You can mark a no-show once the booking time has passed.</p>`,
+    <p class="fine">Guests check in by scanning the Venuu puck on their table. If a guest can't, tap Check in for the number who sat down. You can mark a no-show once the booking time has passed.</p>`,
     { toggle, extra: dayNav });
   const redeem = async (code, seated, msgEl) => {
     seated = Math.round(Number(seated));
@@ -217,7 +216,6 @@ export async function viewBookingsTab(vid, q) {
       viewBookingsTab(vid, { ...q, date: x.booking?.date || d });
     } catch (e) { msgEl.innerHTML = note(errText(e)); }
   };
-  document.getElementById("ci").onsubmit = (e) => { e.preventDefault(); const c = document.getElementById("ci-code").value.trim(); if (!c) { document.getElementById("ci-msg").innerHTML = note("Type the guest's booking code."); return; } redeem(c, document.getElementById("ci-seated").value, document.getElementById("ci-msg")); };
   document.querySelectorAll(".bk-in").forEach((b) => { b.onclick = () => redeem(b.dataset.code, b.dataset.diners, document.getElementById("ci-msg")); });
   document.querySelectorAll(".bk-seat-save").forEach((b) => { b.onclick = async () => {
     const input = b.closest(".seat-correct").querySelector(".bk-seated"), seated = Math.round(Number(input.value));
@@ -521,4 +519,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n39")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n41")).default(vid, q); }

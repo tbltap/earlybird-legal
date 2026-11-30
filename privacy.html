@@ -121,6 +121,17 @@ receipts sent in the app</td>
 <td>you</td>
 </tr>
 <tr>
+<td><strong>Table puck and QR sticker scans</strong></td>
+<td>when you scan a restaurant's table puck or QR sticker: the random
+device ID the page keeps in your browser (see <strong>Device and
+app</strong>), which restaurant and which code, and when (at most one
+scan per restaurant every 30 minutes). If you sign in on that phone or
+browser, your earlier scans there are added to your account. Restaurants
+never see your device ID or your scans; they see only how many times
+each of their codes was scanned</td>
+<td>your device or browser</td>
+</tr>
+<tr>
 <td><strong>Payments</strong></td>
 <td>amount, currency, whether it succeeded, refunds, and Stripe's
 payment reference; Stripe may tell us the card brand and last four
@@ -333,7 +344,11 @@ reviews, and give you support.</li>
 birthday and restaurant rewards, and whether a review qualifies (for
 example, that you had a checked-in booking there); find and choose
 offers from restaurants that suit you, show them to you in Early Bird,
-and count what they brought.</li>
+and count what they brought; remember which restaurants you scanned a
+table puck or QR sticker at, so we can show your visits, show your Venuu
+cash balance on the page once you're signed in, and ask about a visit
+later (for example to snap the receipt) in Early Bird, not by text or
+email unless you agreed to those.</li>
 <li><strong>For friends:</strong> show your friends and requests, let
 people who you allow find you, let you add people to a booking and tell
 them, tell you when someone asks to be friends, accepts, joins or leaves
@@ -668,6 +683,12 @@ read from them is kept up to 400 days to catch the same receipt sent
 twice</td>
 </tr>
 <tr>
+<td>Table puck and QR sticker scans</td>
+<td>not linked to an account: deleted after 90 days; linked to your
+account: deleted after 2 years, or with your account if you delete it
+first</td>
+</tr>
+<tr>
 <td>Your taste profile (your answers, what we learned, and dietary needs
 and allergies you saved)</td>
 <td>until you delete them or your account; deleting your account deletes
@@ -928,7 +949,7 @@ requires, ask for your consent.</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-11-29.earlybird-privacy-v2.13</p>
+<p class="version">Version 2026-11-30.earlybird-privacy-v2.14</p>
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

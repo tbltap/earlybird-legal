@@ -243,16 +243,17 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import(ebu("/book/shell.js?v=20261130n48")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import(ebu("/book/shell.js?v=20261130n52")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
+    fillVcp();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
     BAR.hidden = false;
     // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
     // "Partner" only for restaurants on Early Bird (venue.page); a place not on Early Bird says Venuu Rewards: receipts
     // there still earn (0313: any real restaurant, 3% of the food) (coordinator, 30 Nov 2026).
     var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "");   // no rate: no second line (the mark already says Venuu Rewards)
-    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") + '" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Rewards' + (P.venue.page ? " Partner" : "") + '"><span class="v1">VENUU</span> <span class="v2">REWARDS' + (P.venue.page ? " PARTNER" : "") + '</span></b>' +
+    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") + '" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Receipt Rewards"><span class="v1">VENUU</span> <span class="v2">RECEIPT REWARDS</span></b>' +
       (line ? "<span>" + esc(line) + "</span>" : "") + '</span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
   }
   function footer(v, addr) {
@@ -394,13 +395,51 @@
   // clear to guests … the benifits and the simplicity"): the card and the places row, one benefit line, three short
   // points; the limits, the can't-spend-yet notice, terms and how it works sit under "How it works". Same words as the app
   // (VenuuRewards.benefitLine / points).
-  var POINTS = [["📸", "Snap your receipt"], ["💵", "Cash back in your account"], ["🎁", "Offers from your places"]];
+  // Owner, 30 Nov 2026: "the venuu rewards just says one stampcard for all your favorite local places … see more": the lead
+  // and "See more" (opens the details below); then the places that take Venuu cash, closed until tapped (filled after render).
   function offerLine() {
     var h = "<h2>Venuu rewards</h2>" + venuuCard() + localSpots();
     if (!cashOn()) return h;
-    return h + '<div class="lead">' + pct() + " back on your bill as Venuu cash</div>" +
-      '<ul class="pts">' + POINTS.map(function (p) { return '<li><span aria-hidden="true">' + p[0] + "</span>" + esc(p[1]) + "</li>"; }).join("") + "</ul>" +
-      (P.cash_spending ? "" : '<div class="tiny">You can’t spend Venuu cash yet. <a href="#" class="howlink">How it works</a></div>');
+    return h + '<div class="lead">One stamp card for all your favorite local places. Upload your receipts and get ' + pct() + " back as Venuu cash to spend at places that take it.</div>" +
+      '<div class="tiny"><a href="#" class="howlink">See more</a></div><div id="vcp-slot"></div>';
+  }
+  // This restaurant's rewards first (owner: "the ui is more about how that restrautns rewards"): the Venuu cash rate here,
+  // and once signed in what this guest has here (earned, receipts being checked, its offers: the "Your places" row for it).
+  function here(v) {
+    var mine = (P.places || []).filter(function (p) { return p.slug === v.slug || (v.id && p.venue_id === v.id); })[0], h = "";
+    if (cashOn()) h += '<div class="lead">Snap your receipt here: ' + esc(rulesLine()) + ".</div>";
+    if (mine) {
+      var bits = [];
+      if (mine.earned_cents > 0) bits.push("You’ve earned $" + (mine.earned_cents / 100).toFixed(2) + " here");
+      if (mine.checking > 0) bits.push(mine.checking === 1 ? "1 receipt being checked" : mine.checking + " receipts being checked");
+      h += (bits.length ? '<div class="muted small" style="margin-top:8px">' + esc(bits.join(" · ")) + "</div>" : "") +
+        (mine.offers || []).map(function (o) { return '<div class="ypo" style="margin-top:8px">🎁 ' + esc(o.title) + "</div>"; }).join("");
+    }
+    return h ? '<div class="pk-box"><h2>' + esc(v.name) + " rewards</h2>" + h + "</div>" : "";
+  }
+  // "Places that take Venuu cash" (api.venuu_cash_places, the public list): near this restaurant (its lat/lng, else its city,
+  // else the whole list), without this restaurant; loaded once per page view; none or an error: no section.
+  var VCP, VCP_OPEN = false;
+  function fillVcp() {
+    var slot = document.getElementById("vcp-slot"); if (!slot) return;
+    if (VCP === undefined) {
+      VCP = null;
+      var v = P.venue || {}, a = { p_limit: 12 };
+      if (v.lat != null && v.lng != null) { a.p_lat = v.lat; a.p_lng = v.lng; } else if (v.city) a.p_city = v.city;
+      // Only with a place to measure from: without one the server would list every city's places (misleading here).
+      else { VCP = []; return; }
+      rpc("venuu_cash_places", a).then(function (r) {
+        VCP = (Array.isArray(r) ? r : []).filter(function (x) { return x && x.slug && !(v.id && x.id === v.id) && x.slug !== v.slug; });
+      }, function () { VCP = []; }).then(fillVcp);
+      return;
+    }
+    if (!VCP || !VCP.length) return;
+    slot.innerHTML = '<details class="pk-vcp"' + (VCP_OPEN ? " open" : "") + "><summary>Places that take Venuu cash</summary>" + VCP.map(function (x) {
+      return '<a class="ypr vcpr" href="' + (ON_VM ? esc(vmHref(x)) : "/book/#/r/" + encodeURIComponent(x.slug)) + '">' +
+        (x.photo ? '<img src="' + esc(x.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+        "<span><b>" + esc(x.name) + "</b>" + (x.city || x.area ? '<span class="muted small">' + esc(x.city || x.area) + "</span>" : "") + "</span></a>";
+    }).join("") + "</details>";
+    slot.firstChild.addEventListener("toggle", function () { VCP_OPEN = this.open; });
   }
   // "Your places" (owner, 29 Nov: "see all the places you have rewards at specifically"), the app's words
   // (VenuuPlaces.swift): Venuu cash earned at each place (one balance; this is what was earned there) and rewards waiting.
@@ -427,7 +466,7 @@
       (C.valid_days > 0 ? "Venuu cash lasts " + C.valid_days + " days and has no cash value." : "Venuu cash has no cash value.") +
         " It can only be used at restaurants that choose to accept it, and there may be none near you. It can’t pay Early Bird booking fees.",
       "To read a receipt we send the photo to Anthropic, our AI provider, only after you agree. Photos are private to you and Early Bird’s team, and deleted 30 days after the receipt is checked."];
-    return '<details class="pk-how" id="how"><summary>How it works</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+    return '<details class="pk-how" id="how"><summary>See more</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       (P.cash_spending ? "" : '<p class="tiny">' + CASH_NOTICE + ' <a href="' + ebu("/venuu-cash.html") + '" target="_blank" rel="noopener">Venuu Cash Terms</a></p>') + "</details>";
   }
 
@@ -478,7 +517,7 @@
     bind();
   }
   function rewards(v) {
-    var h = '<div class="pk-box">' + offerLine();
+    var h = here(v) + '<div class="pk-box">' + offerLine();
     var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
     // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet). "Share my phone and email" starts OFF
     // (coordinator, 30 Nov 2026: off everywhere, as Privacy v2.16 promises), like the texts box.
@@ -674,7 +713,13 @@
     };
     if (q("stayweb")) q("stayweb").onclick = function () { stayWeb = true; render(); };
     Array.prototype.forEach.call(document.querySelectorAll(".howlink"), function (a) {
-      a.onclick = function (e) { e.preventDefault(); var d = document.getElementById("how"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+      // One "See more" (pucks, 30 Nov): when the link is on the page, the details hide their own label and the link opens and
+      // closes them; without the link (e.g. no Venuu cash here) the details keep their own "See more" toggle.
+      var d0 = document.getElementById("how"); if (d0) d0.classList.add("linked");
+      a.onclick = function (e) { e.preventDefault(); var d = document.getElementById("how"); if (!d) return;
+        d.open = !d.open; a.textContent = d.open ? "See less" : "See more"; a.setAttribute("aria-expanded", d.open ? "true" : "false");
+        if (d.open) d.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      a.setAttribute("aria-controls", "how"); a.setAttribute("aria-expanded", "false");
     });
     if (q("back")) q("back").onclick = function () { step = "start"; msg = ""; render(); };
     if (q("code")) q("code").oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); if (this.value.length === 6) q("verify").click(); };

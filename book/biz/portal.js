@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261130n55";
-import { showRaw } from "../app.js?v=20261130n55";
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n55";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261130n58";
+import { showRaw } from "../app.js?v=20261130n58";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n58";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n55"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261130n58"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -64,11 +64,11 @@ const claims = () => {
 export const cachedVenue = (vid) => VC.get(vid) || { id: vid, name: "", others: [] };
 export async function venueInfo(vid) {
   const [prof, cl] = await Promise.all([rpc("venue_profile", { p_venue: vid }).catch(() => null), claims()]);
-  const mine = (cl || []).filter((c) => c.venue_id && c.status === "approved");
+  const mine = (cl || []).filter((c) => c.venue_id && c.status === "approved" && c.venue_status !== "closed"); // canonical-places
   const here = mine.find((c) => c.venue_id === vid);
   const photo = (prof?.photos || []).find((p) => p.is_cover) || (prof?.photos || [])[0];
   const v = { id: vid, name: prof?.name || here?.venue_name || "Your restaurant", photo: photo?.url || "",
-    live: prof?.status === "live" || here?.listing_status === "approved",
+    live: prof ? prof.status === "live" : here?.venue_status === "live" && here?.listing_status === "approved", // canonical-places: never "Live" when closed
     others: mine.filter((c) => c.venue_id !== vid).map((c) => ({ id: c.venue_id, name: c.venue_name || "Your restaurant" })) };
   VC.set(vid, v);
   return v;
@@ -605,4 +605,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n55")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261130n58")).default(vid, q); }

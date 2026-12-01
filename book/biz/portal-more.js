@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261130n60";
-import { rate10 } from "../core.js?v=20261130n60";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n60";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261202n61";
+import { rate10 } from "../core.js?v=20261202n61";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261202n61";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -473,9 +473,13 @@ function bindPaidOrder(vid, q, prices) {
     const my = ++seq, b = n("so-b"), w = n("so-w"), r = n("so-r"), a = $("so-a").value.trim();
     if (!b && !w && !r) { quote = null; $("so-q").innerHTML = empty(); go.disabled = true; go.textContent = "Pay"; nx.disabled = true; nx.textContent = "Next"; return; }
     try {
-      const x = await rpc("supply_quote", { p_black: b, p_white: w, p_sheets: r, p_address: a || null }); if (my !== seq) return;
+      // Tax (coordinator, 2 Dec 2026): billing's "supply_quote" adds Stripe's tax to the database's quote (billing v13);
+      // an older billing answers an error: then the database's quote, without a tax row (Stripe's page still adds tax).
+      let x = await billingCall({ action: "supply_quote", venue_id: vid, black: b, white: w, sheets: r, address: a || null }).catch(() => null);
+      if (!x || x.tax_cents == null) x = await rpc("supply_quote", { p_black: b, p_white: w, p_sheets: r, p_address: a || null });
+      if (my !== seq) return;
       quote = x; msg.innerHTML = "";
-      $("so-q").innerHTML = kv("Items", usd(x.subtotal_cents)) + kv("Shipping", x.shipping_cents == null ? "Add your ZIP" : x.shipping_cents === 0 ? "Free" : usd(x.shipping_cents)) + kv("<b>Total</b>", `<b>${x.total_cents == null ? "–" : usd(x.total_cents)}</b>`);
+      $("so-q").innerHTML = kv("Items", usd(x.subtotal_cents)) + kv("Shipping", x.shipping_cents == null ? "Add your ZIP" : x.shipping_cents === 0 ? "Free" : usd(x.shipping_cents)) + (x.tax_cents == null ? "" : kv("Tax", "$" + (x.tax_cents / 100).toFixed(2))) + kv("<b>Total</b>", `<b>${x.total_cents == null ? "–" : usd(x.total_cents)}</b>`);
       go.disabled = x.total_cents == null; go.textContent = x.total_cents == null ? "Pay" : `Pay ${usd(x.total_cents)}`;
       nx.disabled = !(x.subtotal_cents > 0); nx.textContent = x.subtotal_cents > 0 ? `Next · ${usd(x.subtotal_cents)}` : "Next";
     } catch (err) { if (my !== seq) return; quote = null; go.disabled = true; go.textContent = "Pay"; nx.disabled = true; nx.textContent = "Next"; (step2() ? msg : $("so-msg1")).innerHTML = note(why(err)); }

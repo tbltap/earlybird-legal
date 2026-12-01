@@ -150,7 +150,6 @@
   // restaurant messages: on once the server is live (0438; it also gives join_venue, the name-link join, the same two choices)
   var MSGS = !!(window.EB_FEATURES && window.EB_FEATURES.messages);
   var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = false, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
-  var CASH_NOTICE = "You can’t spend Venuu cash yet: no restaurant accepts it, and we can’t promise when or where you can. We’ll update you as places join.";
 
   function load() {
     if (!RM && !PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
@@ -246,7 +245,6 @@
     import(ebu("/book/shell.js?v=20261130n52")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
-    fillVcp();
     // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
     BAR.hidden = false;
     // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
@@ -400,8 +398,8 @@
   function offerLine() {
     var h = "<h2>Venuu rewards</h2>" + venuuCard() + localSpots();
     if (!cashOn()) return h;
-    return h + '<div class="lead">One stamp card for all your favorite local places. Upload your receipts and get ' + pct() + " back as Venuu cash to spend at places that take it.</div>" +
-      '<div class="tiny"><a href="#" class="howlink">See more</a></div><div id="vcp-slot"></div>';
+    return h + '<div class="lead">One stamp card for all your favorite local places. Upload your receipts and get ' + pct() + " back as Venuu cash.</div>" +
+      '<div class="tiny"><a href="#" class="howlink">See more</a></div>';
   }
   // This restaurant's rewards first (owner: "the ui is more about how that restrautns rewards"): the Venuu cash rate here,
   // and once signed in what this guest has here (earned, receipts being checked, its offers: the "Your places" row for it).
@@ -416,30 +414,6 @@
         (mine.offers || []).map(function (o) { return '<div class="ypo" style="margin-top:8px">🎁 ' + esc(o.title) + "</div>"; }).join("");
     }
     return h ? '<div class="pk-box"><h2>' + esc(v.name) + " rewards</h2>" + h + "</div>" : "";
-  }
-  // "Places that take Venuu cash" (api.venuu_cash_places, the public list): near this restaurant (its lat/lng, else its city,
-  // else the whole list), without this restaurant; loaded once per page view; none or an error: no section.
-  var VCP, VCP_OPEN = false;
-  function fillVcp() {
-    var slot = document.getElementById("vcp-slot"); if (!slot) return;
-    if (VCP === undefined) {
-      VCP = null;
-      var v = P.venue || {}, a = { p_limit: 12 };
-      if (v.lat != null && v.lng != null) { a.p_lat = v.lat; a.p_lng = v.lng; } else if (v.city) a.p_city = v.city;
-      // Only with a place to measure from: without one the server would list every city's places (misleading here).
-      else { VCP = []; return; }
-      rpc("venuu_cash_places", a).then(function (r) {
-        VCP = (Array.isArray(r) ? r : []).filter(function (x) { return x && x.slug && !(v.id && x.id === v.id) && x.slug !== v.slug; });
-      }, function () { VCP = []; }).then(fillVcp);
-      return;
-    }
-    if (!VCP || !VCP.length) return;
-    slot.innerHTML = '<details class="pk-vcp"' + (VCP_OPEN ? " open" : "") + "><summary>Places that take Venuu cash</summary>" + VCP.map(function (x) {
-      return '<a class="ypr vcpr" href="' + (ON_VM ? esc(vmHref(x)) : "/book/#/r/" + encodeURIComponent(x.slug)) + '">' +
-        (x.photo ? '<img src="' + esc(x.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
-        "<span><b>" + esc(x.name) + "</b>" + (x.city || x.area ? '<span class="muted small">' + esc(x.city || x.area) + "</span>" : "") + "</span></a>";
-    }).join("") + "</details>";
-    slot.firstChild.addEventListener("toggle", function () { VCP_OPEN = this.open; });
   }
   // "Your places" (owner, 29 Nov: "see all the places you have rewards at specifically"), the app's words
   // (VenuuPlaces.swift): Venuu cash earned at each place (one balance; this is what was earned there) and rewards waiting.
@@ -463,11 +437,11 @@
       "Snap the printed receipt from a restaurant on Early Bird, within " + C.max_age_days + " days of your visit.",
       rulesLine() + "." + (!C.max_per_receipt_cents && !C.max_per_month_cents ? " No limit on how much you earn." : ""),
       "Clear receipts are added in seconds. If something needs a closer look, a person checks it and we let you know.",
-      (C.valid_days > 0 ? "Venuu cash lasts " + C.valid_days + " days and has no cash value." : "Venuu cash has no cash value.") +
-        " It can only be used at restaurants that choose to accept it, and there may be none near you. It can’t pay Early Bird booking fees.",
+      (C.valid_days > 0 ? "Venuu cash lasts " + C.valid_days + " days. " : "") +
+        "You can’t spend Venuu cash at restaurants or on Early Bird booking fees. It has no cash value.",
       "To read a receipt we send the photo to Anthropic, our AI provider, only after you agree. Photos are private to you and Early Bird’s team, and deleted 30 days after the receipt is checked."];
     return '<details class="pk-how" id="how"><summary>See more</summary><ul>' + b.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
-      (P.cash_spending ? "" : '<p class="tiny">' + CASH_NOTICE + ' <a href="' + ebu("/venuu-cash.html") + '" target="_blank" rel="noopener">Venuu Cash Terms</a></p>') + "</details>";
+      '<p class="tiny"><a href="' + ebu("/venuu-cash.html") + '" target="_blank" rel="noopener">Venuu Cash Terms</a></p></details>';
   }
 
   // The signed-out steps (number, code, password; email when SHOW_EMAIL), shared by the puck page and My rewards.

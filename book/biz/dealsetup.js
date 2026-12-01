@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261130n58";
+import { termsGate, withTerms } from "./onboarding.js?v=20261130n60";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -25,7 +25,7 @@ const PITCH = (() => {
   const ingredients = food * fc + req * rc + dS * dP * dC + sS * sP * sC;                   // 12.74
   return { pays, keep: pays - ingredients };                                                // keep 9.91
 })();
-const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals. You can still use Venuu cash."];
+const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
   { id: "breakfast", title: "Breakfast", meal: "breakfast", start: "08:00", end: "10:00" },
@@ -66,7 +66,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261130n58";
+const CSS_HREF = "/assets/css/listing.css?v=20261130n60";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;

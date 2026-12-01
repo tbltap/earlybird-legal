@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261130n58";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261130n60";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261130n58";
-import * as Portal from "./portal.js?v=20261130n58";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261130n60";
+import * as Portal from "./portal.js?v=20261130n60";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261130n58"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261130n60"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -93,7 +93,7 @@ export async function viewSetup(venueId, q) {
     [rowAt("document"), (n) => secHtml("document", n, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
     ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}$2 per seated diner, billed once a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
     [rowAt("deal"), (n) => secHtml("deal", n, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
-    [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", pageHtml(prof), firstOpen === "page")],
+    [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", `<div id="pt-photos-slot"></div>${pageHtml(prof)}`, firstOpen === "page")],
     [rowAt("page") + 0.5, (n) => menuSection(n)],
     [Math.min(rowAt("pledge"), rowAt("review")), (n) => secHtml("pledge", n, "Agree and send", sendHtml(ls, venueId), firstOpen === "pledge" || firstOpen === "review")],
   ].sort((a, b) => a[0] - b[0]);
@@ -109,6 +109,7 @@ export async function viewSetup(venueId, q) {
   wireDeal(venueId, S, ls);
   wirePage(venueId, prof, () => viewVenue(venueId, q));
   wireMenu(venueId);
+  photosCard(venueId, null, "#s-menu");
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
   // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.
   const pinB = document.getElementById("p-pin");
@@ -163,7 +164,7 @@ function mealRow(m, i) {
 }
 // The offer (0265 + 0275, owner 23 Nov 2026): up to two full-price items per diner, a drink and/or one of side, starter or
 // dessert, one of each; the standard three conditions; up to 5 tables a window. As the iOS deal setup.
-const STD_CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals. You can still use Venuu cash."];
+const STD_CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals."];
 const ITEM_REQ = { drink: { label: "Drink", counts_as: ["Soft drinks", "Beer", "Wine", "Cocktails", "Coffee & tea"], excludes: ["Tap water"] },
   side: { label: "Side", counts_as: ["Sides"], excludes: [] }, starter: { label: "Starter", counts_as: [], excludes: [] }, dessert: { label: "Dessert", counts_as: [], excludes: [] } };
 const itemKind = (label) => { const l = String(label || "").toLowerCase(); return /drink/.test(l) ? "drink" : /side/.test(l) ? "side" : /starter|app/.test(l) ? "starter" : /dessert/.test(l) ? "dessert" : null; };
@@ -256,6 +257,25 @@ function wireDeal(venueId, S, ls) {
     e.target.disabled = false;
   };
 }
+/* ── the "Add photos" card (Portal.photoState / photosCardHtml): filled in after the screen draws, never blocks it ── */
+// Jump to an element, clear of the phone's sticky top bar (no animation).
+const jumpTo = (el) => { el.scrollIntoView({ block: "start" }); const top = document.querySelector(".pt-mtop"); if (top && getComputedStyle(top).position !== "static") window.scrollBy(0, -(top.offsetHeight + 12)); };
+// The page's photos on this screen: open the setup section if closed, then jump to them.
+function toPhotos() {
+  const ph = document.querySelector(".bizphotos"); if (!ph) return;
+  const sec = ph.closest("details"); if (sec) sec.open = true;
+  jumpTo(ph.closest(".lp-card") || ph);
+}
+// dishesHref: the Menu screen (a link); dishesSel: the setup page's menu section, opened in place.
+async function photosCard(venueId, dishesHref, dishesSel) {
+  const ps = await Portal.photoState(venueId);
+  const el = document.getElementById("pt-photos-slot"); if (!el) return;
+  el.outerHTML = Portal.photosCardHtml(ps, { dishes: dishesHref });
+  document.querySelectorAll('.pt-photos button[data-photos="place"]').forEach((b) => { b.onclick = toPhotos; });
+  document.querySelectorAll('.pt-photos button[data-photos="dishes"]').forEach((b) => { b.onclick = () => {
+    const m = document.querySelector(dishesSel); if (!m) return; m.open = true; jumpTo(m); }; });
+}
+
 /* ── the page: description, contact, links, photos ── */
 function pageFormHtml(p) {
   return `<label class="field"><span>Description</span><textarea id="pg-desc" rows="4" maxlength="4000" placeholder="What you cook, the feel of the place, what to try first">${esc(p.description)}</textarea></label>
@@ -315,6 +335,7 @@ async function viewPageTab(venueId, q) {
   const live = ls.live || ls.status === "approved";
   page(frame(venueOf(venueId, ls, prof), "page", "Your page and menu", `
     ${bar(`<div class="lp-seg"><a class="on" href="${hv(venueId, "page")}">Page</a><a href="${hv(venueId, "menu")}">Menu</a></div>`, `<a class="btn line sm" href="#/r/id:${esc(venueId)}">View as a guest</a>`)}
+    <div id="pt-photos-slot"></div>
     <div class="lp-tiles">${tile("Photos", `${photos.length}`, `up to ${prof.max_photos || 12}`)}${tile("Dishes", dishes == null ? "–" : String(dishes), "on your menu")}${tile("Page", live ? "Live" : "Not live yet", live ? "diners can see it" : "finish setup to go live")}${tile("Cover photo", cover ? "Set" : "None yet", cover ? "shown first to diners" : "add a photo")}</div>
     <div class="lp-card"><div class="lp-fh"><h2>How guests see your page</h2></div>
       <div class="lp-pv">${cover ? `<img src="${esc(cover.url)}" alt="" loading="lazy">` : `<div class="ph r43" data-label="Add a photo"></div>`}
@@ -323,6 +344,8 @@ async function viewPageTab(venueId, q) {
     <div class="lp-two"><div class="lp-card"><div class="lp-fh"><h3>Photos</h3></div>${photosHtml(prof)}</div>
       <div class="lp-card"><div class="lp-fh"><h3>About and contact</h3></div>${pageFormHtml(prof)}</div></div>`));
   wirePage(venueId, prof, () => viewVenue(venueId, q));
+  photosCard(venueId, hv(venueId, "menu"), null);
+  if (q.photos) toPhotos();
 }
 
 /* ── the menu: a CSV file or typed in, a link to their online ordering page, and a photo per dish (0153) ── */

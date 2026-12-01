@@ -243,12 +243,41 @@
 .so-print .pt-seg{justify-self:start}
 .so-print p{margin:0}
 /* product photos: framed on the product, tap for full size (owner 30 Nov) */
-.so-photo{display:block;width:100%;padding:0;border:0;background:var(--well);border-radius:16px;overflow:hidden;cursor:zoom-in;margin:0 0 14px}
+.so-photo{position:relative;display:block;width:100%;padding:0;border:0;background:var(--well);border-radius:16px;overflow:hidden;cursor:zoom-in;margin:0 0 14px}
 .so-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .so-print .so-photo{margin:0}
 .so-viewer{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);display:flex;flex-direction:column}
 .so-viewer-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#000;font-size:20px;cursor:pointer}
-.so-viewer-in{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
-.so-viewer-in img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
-.so-viewer.big .so-viewer-in{display:block}
-.so-viewer.big .so-viewer-in img{max-width:none;max-height:none;width:auto;cursor:zoom-out}
+.so-viewer-in{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.so-viewer-in img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+/* Send to (owner 30 Nov) */
+.so-ship>span:first-child{display:block;font-weight:600;margin-bottom:6px}
+.so-card{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.so-card #so-card-t{flex:1}
+.so-tick{font-weight:700}
+.so-sugs{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.so-sug{display:grid;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;cursor:pointer}
+.so-sugs li:last-child .so-sug{border-bottom:0}
+.so-sug span{font-size:13px;color:var(--muted)}
+.so-google{margin:4px 0 0;text-align:right}
+.so-edit-links{display:flex;gap:16px;margin-top:8px}
+#so-manual{display:grid;gap:8px}#so-manual[hidden]{display:none}
+.so-zoomic{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.so-zoomic svg{width:18px;height:18px}
+.so-shipline{margin:0 0 14px}
+#so-p1[hidden],#so-p2[hidden]{display:none}
+.so-sum{margin:0 0 8px}.so-sum p{margin:2px 0}
+#so-h{scroll-margin-top:96px}
+.pt-rc-h{margin:14px 0 4px}
+.so-lead{margin:-4px 0 14px}
+/* "Add photos" card (portal.js photosCardHtml; Today and the page/photos screen): A = red outline, B = lighter */
+.pt-photos{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;min-width:0;margin-bottom:12px}
+.pt-photos.strong{border:1.5px solid color-mix(in srgb,var(--red) 35%,transparent)}
+.pt-photos-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pale);color:var(--ink)}
+.pt-photos.strong .pt-photos-ic{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.pt-photos h3{font-size:17px;font-weight:600;margin:0 0 4px}
+.pt-photos p{font-size:15px;color:var(--muted);margin:0}
+.pt-photos-act{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:6px}
+.pt-photos-act .btn{display:inline-flex;align-items:center;gap:6px;width:auto}
+.pt-photos-act .pt-ic{width:16px;height:16px}
+.so-past-h{margin:28px 0 4px;padding-top:20px;border-top:1px solid rgba(28,26,23,.12)}

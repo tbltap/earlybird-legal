@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261130n58";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261130n58";
-import { previewHtml } from "./place.js?v=20261130n58";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261130n58";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261130n60";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261130n60";
+import { previewHtml } from "./place.js?v=20261130n60";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261130n60";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261130n58"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261130n60"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -163,7 +163,7 @@ export async function viewCheckout(q) {
     return `<div class="ck-lines">
       <div><span>Deal</span><b>${h.discount ? esc(dealLine(v.deal, h.discount)) : `None for ${dinersWord(h.diners)}`}</b></div>
       ${h.fee_per_diner_cents != null ? `<div><span>Booking fee, each</span><span>${money(h.fee_per_diner_cents)}</span></div>` : ""}
-      <div><span>Booking fee${h.fee_per_diner_cents != null ? `, ${dinersWord(h.diners)}` : ""}</span><span>${money(h.fee_cents)}</span></div>
+      <div><span>Booking fee${h.fee_per_diner_cents != null ? ` for ${h.diners} ${h.diners === 1 ? "guest" : "guests"}` : ""}</span><span>${money(h.fee_cents)}</span></div>
       ${h.promo_cents > 0 ? `<div class="save"><span>${/^Welcome credit/.test(h.promo_title || "") ? `${esc(CREDIT)} (welcome)` : "Free booking fee"}</span><span>−${money(h.promo_cents)}</span></div>` : ""}
       ${h.credit_cents - (h.promo_cents || 0) > 0 ? `<div class="save"><span>Paid from your ${esc(CREDIT)}</span><span>−${money(h.credit_cents - (h.promo_cents || 0))}</span></div>` : ""}
       ${h.credit_kept_cents > 0 && h.amount_due_cents > 0 ? `<div class="kept"><span>${money(h.credit_kept_cents)} credit saved for a fee it covers in full</span></div>` : ""}

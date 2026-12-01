@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261130n58";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n58";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n58";
-import { viewVenue } from "./views/place.js?v=20261130n58";
-import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n58";
-import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n58";
-import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n58";
+import { renderShell } from "./shell.js?v=20261130n60";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261130n60";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261130n60";
+import { viewVenue } from "./views/place.js?v=20261130n60";
+import { viewCheckout, viewReturn } from "./views/checkout.js?v=20261130n60";
+import { viewBooking, viewBookings, viewGuestBooking } from "./views/bookings.js?v=20261130n60";
+import { viewAccount, viewAccountSub, viewAiBookings, viewInvite, viewMembership, viewSignIn } from "./views/account.js?v=20261130n60";
 
 export const APP = document.getElementById("app");
 
@@ -95,7 +95,7 @@ export const AREA_PHOTOS = { "new-york": { by: "Kidfly182", lic: "CC0" }, "los-a
 export const areaPhoto = (c) => (c && AREA_PHOTOS[c.slug] ? { url: `../img/areas/${c.slug}.jpg`, ...AREA_PHOTOS[c.slug] } : null);
 export const heroAttrs = (c) => { const p = areaPhoto(c); return p ? ` hasphoto" style="--areaimg:url('${p.url}')` : ""; };
 export const photoCredit = (c) => { const p = areaPhoto(c); return p ? `<a class="photocredit" href="../img/areas/CREDITS.md" target="_blank" rel="noopener">Photo: ${esc(p.by)}, ${esc(p.lic)}</a>` : ""; };
-export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>Small booking fee per diner. Any deal rule, like drinks at full price, shows before you book.</span></li></ul>`;
+export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>Small booking fee per guest. Any deal rule, like drinks at full price, shows before you book.</span></li></ul>`;
 export async function refreshTestBar() {
   const bar = document.getElementById("testbar");
   try {
@@ -143,7 +143,7 @@ export async function drawChrome(path) {
     foot.innerHTML = `<div class="df-in df-min">${legal}</div>`;
     return;
   }
-  const on = (k) => ((k === "home" && (path === "/" || path.startsWith("/r/"))) || (k === "bookings" && path.startsWith("/booking")) || (k === "account" && path === "/account") ? ' class="on"' : "");
+  const on = (k) => ((k === "home" && (path === "/" || path.startsWith("/r/"))) || (k === "bookings" && path.startsWith("/booking")) || (k === "account" && path.startsWith("/account")) ? ' class="on"' : "");
   const pill = (k, href, icon, label, cls = "") => `<a href="${href}" class="hpill ${cls}"${on(k)}>${ic(icon)}<span>${label}</span></a>`;
   head.innerHTML = `<div class="dh-in">
     <a class="dlogo" href="../?about" aria-label="Early Bird home"><img src="../img/bird-mark-gradient.png?v=20261122" alt="" width="29" height="24"><span>Early Bird</span></a>

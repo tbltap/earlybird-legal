@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save 50% on your bill"><meta property="og:description" content="Book an early table and save 50% on your bill.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130n58">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261130n58">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261130n60">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261130n60">
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -34,7 +34,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
     <h1>Eat early,<br>save more</h1>
     <p class="sub">Save 50% on your bill at restaurants in your city, at the quiet times when they have tables to fill. Book and pay right here on the website.</p>
     <div class="btnrow"><a class="btn lg" href="/book/#/">Find a table</a></div>
-    <p class="fine">No membership. A small booking fee per diner holds your table. You see it before you pay. Some deals have a rule, like drinks at full price; the deal shows it before you book.</p>
+    <p class="fine">No membership. A small booking fee per guest holds your table. You see it before you pay. Some deals have a rule, like drinks at full price; the deal shows it before you book.</p>
   </div>
   <div class="hero-art">
     <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1023px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends sharing plates at a sunny window table" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
@@ -90,7 +90,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
       <dl class="facts">
         <dt class="cap">How it adds up</dt>
         <div><dt>Deal on your bill</dt><dd>50%</dd></div>
-        <div><dt>Booking fee per diner</dt><dd>$1–$15</dd></div>
+        <div><dt>Booking fee per guest</dt><dd>$1–$15</dd></div>
         <div><dt>Drinks</dt><dd>Included unless a rule says not</dd></div>
       </dl>
     </div>
@@ -105,7 +105,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   </div>
   <div class="faq home-faq" id="faq">
     <details><summary>How does the deal work?</summary><p>Restaurants take 50% off the bill at their quieter times. You book one of those times, check in when you arrive, and the deal comes off your bill. Some deals have a rule, like drinks at full price; the deal shows it before you book.</p></details>
-    <details><summary>What does it cost to book?</summary><p>A small booking fee per diner holds your table. It is a quarter of what each diner saves, never less than $1 or more than $15 a diner. You see it, and your saving, before you pay.</p></details>
+    <details><summary>What does it cost to book?</summary><p>A small booking fee per guest holds your table. It is a quarter of what each diner saves, never less than $1 or more than $15 a diner. You see it, and your saving, before you pay.</p></details>
     <details><summary>How do I check in?</summary><p>When you get there, scan the Venuu puck on your table with your phone camera, or tap Check in on your booking. There are no codes and nothing to show staff.</p></details>
     <details><summary>Can I cancel?</summary><p>Yes. Cancel within <span data-full>60</span> minutes of booking and you get the whole fee back as Early Bird credit. Before the day, <span data-half>half</span> back as credit. On the day, nothing back.</p></details>
   </div>
@@ -126,11 +126,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261130n58"></script>
-<script src="/book/links.js?v=20261130n58"></script>
-<script type="module" src="/assets/js/shell.js?v=20261130n58" data-active=""></script>
+<script src="/book/config.js?v=20261130n60"></script>
+<script src="/book/links.js?v=20261130n60"></script>
+<script type="module" src="/assets/js/shell.js?v=20261130n60" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261130n58";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261130n60";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

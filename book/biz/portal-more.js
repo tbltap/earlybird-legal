@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261130n58";
-import { rate10 } from "../core.js?v=20261130n58";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n58";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261130n60";
+import { rate10 } from "../core.js?v=20261130n60";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261130n60";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -40,8 +40,11 @@ async function viewResults(vid, q) {
   const period = q.period === "month" ? "month" : "week";
   const toggle = `<div class="pt-seg">${[["week", "Week"], ["month", "Month"]].map(([k, l]) => k === period ? `<span class="on">${l}</span>` : `<a href="#/biz/v/${vid}?tab=results&period=${k}">${l}</a>`).join("")}</div>`;
   loadingFrame(vid, "results", "Results", { toggle });
-  let r, venue;
-  try { [r, venue] = await Promise.all([rpc("venue_results", { p_venue: vid, p_period: period, p_count: period === "week" ? 8 : 6 }), venueInfo(vid)]); }
+  // Receipts from guests (0516, the app's Insights): counts only, this month and all time. Any error: the card is left out.
+  const from = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), to = new Date(Date.now() + 864e5).toISOString().slice(0, 10);   // owner-insights: today − 29 to tomorrow
+  let r, venue, ins;
+  try { [r, venue, ins] = await Promise.all([rpc("venue_results", { p_venue: vid, p_period: period, p_count: period === "week" ? 8 : 6 }), venueInfo(vid),
+    rpc("owner_insights", { p_venue: vid, p_from: from, p_to: to }).catch(() => null)]); }
   catch (e) { return failFrame(vid, "results", "Results", e); }
   const rows = r.rows || [], cur = rows[rows.length - 1] || {}, prev = rows[rows.length - 2];
   const label = (x) => period === "week" ? short(x.start) : new Date(x.start + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
@@ -67,8 +70,18 @@ async function viewResults(vid, q) {
       kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
     <section class="pt-card"><h3>Last ${rows.length} ${period}s</h3>
       ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Deal discount given", dollars(T.discount))}</section>
+    ${receiptsCard(ins?.receipts)}
     <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the deal; the estimate of extras uses your menu price.</p>`;
   showPortal(venue, "results", "Results", body, { toggle });
+}
+
+// Words as the app's "Receipts from guests" page (OwnerInsights.swift).
+function receiptsCard(rc) {
+  if (!rc || (!rc.month && !rc.all_time)) return "";
+  const block = (title, c) => (c ? `<p class="eyebrow pt-rc-h">${title}</p>${kv("Guests who sent one", num(c.guests || 0))}${kv("Receipts", num(c.receipts || 0))}${kv("Approved", num(c.approved || 0))}${kv("Waiting", num(c.waiting || 0))}` : "");
+  const g = rc.month?.guests || 0;
+  return `<section class="pt-card"><h3>Receipts from guests</h3><p class="small">${g === 1 ? "1 guest" : `${num(g)} guests`} sent a receipt from your place this month.</p>${block("This month", rc.month)}${block("All time", rc.all_time)}
+    <p class="small muted">Guests snap their receipt after eating here to earn Venuu cash. Approved: we checked it. Waiting: we're still checking. You never see their photo or name.</p></section>`;
 }
 
 /* ───────────────────────────── What guests like ───────────────────────────── */
@@ -242,22 +255,34 @@ async function viewCodes(vid, q) {
       ${rows || `<p class="pt-none">No codes yet.</p>`}
       <form class="pt-make" id="qm" novalidate><label class="field"><span>Make a QR code</span><input id="qm-label" maxlength="40" placeholder="Name it, like “Front window”"></label><button class="btn" type="submit">${pic("plus")}Make a QR code</button></form><div id="qm-msg"></div>`,
       { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}
-    <section class="pt-card"><h3>Order pucks and stickers</h3>
-      ${prices ? `<form id="so" novalidate>
-        ${prodPhoto("/img/puck-pair.jpg", "/img/product-family.jpg", "A black and a white table puck: photo menu, tap or scan")}
+    <section class="pt-card"><h3 id="so-h">${prices ? "Order pucks and menu stickers · Step 1 of 2" : "Order pucks and menu stickers"}</h3>
+      ${prices ? `<form id="so" novalidate><div id="so-p1">
+        <p class="small muted so-lead">One puck per table, or one at the host stand. Clear stickers go on the menus you already have.</p>
+        ${prodPhoto("/img/puck-pair.jpg", "/img/puck-pair.jpg", "A black and a white table puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each. Guests scan or tap them to see your menu, join your rewards and check in.</p>
         <label class="field"><span>Sticker rolls</span><input id="so-r" type="number" min="0" max="30" value="0" inputmode="numeric"><small class="hint">${num(prices.stickers_per_sheet)} clear QR stickers a roll, for your menus. ${usd(prices.sticker_sheet_cents)} a roll.</small></label>
         ${stickerPicker(prices)}
-        <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea><small class="hint">${prices.ship_la_cents === 0 ? "Shipping is free in Los Angeles County" : `Shipping is ${usd(prices.ship_la_cents)} in Los Angeles County`}, ${usd(prices.ship_other_cents)} anywhere else.</small></label>
+        <p class="small muted so-shipline">${prices.ship_la_cents === 0 ? "Shipping is free in Los Angeles County" : `Shipping is ${usd(prices.ship_la_cents)} in Los Angeles County`}, ${usd(prices.ship_other_cents)} anywhere else.</p>
+        <div id="so-msg1"></div><div class="pt-btns"><button class="btn navy" type="button" id="so-next" disabled>Next</button></div></div>
+        <div id="so-p2" hidden><p><button type="button" class="linkbtn link" id="so-back">← Back</button></p>
+        <div class="field so-ship"><span>Send to</span>
+          <div class="so-card" id="so-card" hidden><span class="so-tick" aria-hidden="true">✓</span><span id="so-card-t"></span><button type="button" class="btn sm line" id="so-change">Change</button></div>
+          <div id="so-edit"><input id="so-find" type="text" autocomplete="off" placeholder="Start typing the address" aria-label="Search for the address" aria-controls="so-sugs">
+            <ul class="so-sugs" id="so-sugs" role="listbox" hidden></ul><p class="small muted so-google" id="so-google" hidden>Powered by Google</p>
+            <div class="so-edit-links"><button type="button" class="linkbtn link" id="so-keep" hidden>Keep the address on file</button><button type="button" class="linkbtn link" id="so-type">Type it myself</button></div></div>
+          <div id="so-manual" hidden><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, state ZIP"></textarea><p class="small muted" id="so-a-hint" hidden>Add the street number, then Use this address.</p>
+            <button type="button" class="btn sm line" id="so-use">Use this address</button></div></div>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
+        <div id="so-sum" class="so-sum"></div>
         <div id="so-q">${kv("Items", "–")}${kv("Shipping", "Add your ZIP")}${kv("<b>Total</b>", "–")}</div>
-        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit" id="so-go" disabled>Pay</button></div></form>` : `<form id="so" novalidate><div class="pt-two"><label class="field"><span>Table pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
+        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit" id="so-go" disabled>Pay</button></div></div></form>` : `<form id="so" novalidate><div class="pt-two"><label class="field"><span>Table pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
         <label class="field"><span>Menu stickers</span><input id="so-s" type="number" min="0" max="200" value="0" inputmode="numeric"><small class="hint">For your menus: menu, rewards and check-in</small></label></div>
         <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea></label>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
         <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>`}
+      ${orders.length ? `<h3 class="so-past-h">Earlier orders</h3>` : ""}
       ${orders.map((o) => kv(`${[o.black_pucks ? pl(o.black_pucks, "black puck") : "", o.white_pucks ? pl(o.white_pucks, "white puck") : "", !o.black_pucks && !o.white_pucks && o.pucks ? pl(o.pucks, "puck") : "", o.sheets ? pl(o.sheets, "sticker roll") + (o.sticker_color === "white" ? ", white print" : "") : o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}${o.total_cents != null ? ` · ${usd(o.total_cents)}` : ""}`,
         o.status === "awaiting_payment" ? `<button class="btn sm navy so-pay" type="button" data-id="${esc(o.id)}">Pay</button>` : esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
       <p class="small muted">${prices ? "You pay by card on Stripe's page. Early Bird posts your order and marks it sent. You link a puck when it arrives, in the Early Bird app." : "Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app."}</p></section>`;
@@ -300,20 +325,53 @@ async function viewCodes(vid, q) {
 // Sticker print (0502, the app's SupplyStickerPreview): shown only when api.supply_prices lists sticker_colors. Black print
 // is for light menus, white print for dark menus; the photo swaps at once (no animation). The choice goes to
 // order_paid_supplies as p_sticker_color when the order has sticker rolls.
-const STICKER_PRINT = { black: ["Black print", "/img/sticker-print-black.jpg", "Black print stands out on light menus.", "/img/sticker-print-black-full.jpg"],
-  white: ["White print", "/img/sticker-print-white.jpg", "White print stands out on dark menus.", "/img/sticker-print-white-full.jpg"] };
+// [label, on-menu photo, line, its full photo, roll photo, its full photo]; the roll photos: owner-approved 30 Nov (clear stickers on white liner)
+const ROLL_PHOTOS = true;   // the realistic round-3 roll photos (coordinator, 30 Nov)
+const STICKER_PRINT = { black: ["Black print", "/img/sticker-print-black.jpg", "Black print stands out on light menus.", "/img/sticker-print-black-full.jpg", "/img/sticker-roll-black.jpg", "/img/sticker-roll-black-full.jpg"],
+  white: ["White print", "/img/sticker-print-white.jpg", "White print stands out on dark menus.", "/img/sticker-print-white-full.jpg", "/img/sticker-roll-white.jpg", "/img/sticker-roll-white-full.jpg"] };
 // owner 30 Nov ("product images … framed correctly and shown so u can see them"): each photo is cropped to the product;
 // a tap opens the full photo (tap it again to see it at full size and scroll), like the app.
-const prodPhoto = (src, full, alt, id = "") => `<button type="button" class="so-photo" data-full="${full}" aria-label="See the photo full size: ${esc(alt)}"><img ${id ? `id="${id}" ` : ""}src="${src}" alt="${esc(alt)}" width="928" height="696" loading="lazy"></button>`;
+const prodPhoto = (src, full, alt, id = "") => `<button type="button" class="so-photo" data-full="${full}" aria-label="See the photo full size: ${esc(alt)}"><img ${id ? `id="${id}" ` : ""}src="${src}" alt="${esc(alt)}" width="928" height="696" loading="lazy"><span class="so-zoomic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span></button>`;
 function openPhoto(src, alt) {
+  // owner 30 Nov: "zoom in to wherever u want and it stay wile u look": pinch or wheel/trackpad zooms at the pointer (up to 8x),
+  // it stays zoomed, a drag pans, and only a double-click / double-tap (or Close) goes back to fit. No animation.
   const v = document.createElement("div"); v.className = "so-viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", alt);
-  v.innerHTML = `<button type="button" class="so-viewer-x" aria-label="Close">✕</button><div class="so-viewer-in"><img src="${src}" alt="${esc(alt)}"></div>`;
+  v.innerHTML = `<button type="button" class="so-viewer-x" aria-label="Close">✕</button><div class="so-viewer-in"><img src="${src}" alt="${esc(alt)}" draggable="false"></div>
+`;
+  const box = v.querySelector(".so-viewer-in"), img = box.querySelector("img"), MAX = 8;
+  let s = 1, x = 0, y = 0;
+  const apply = () => { img.style.transform = `translate(${x}px, ${y}px) scale(${s})`; v.dataset.scale = s.toFixed(3); v.dataset.x = Math.round(x); v.dataset.y = Math.round(y); };
+  const clamp = () => {   // never lose the photo: kept inside the screen when smaller, no gaps at the edges when bigger
+    const b = box.getBoundingClientRect(), bl = img.offsetLeft, bt = img.offsetTop, w = img.offsetWidth * s, h = img.offsetHeight * s;   // layout box, not the transformed one
+    const fit = (base, size, room, t) => { const a = -base, b = room - size - base; return Math.min(Math.max(a, b), Math.max(Math.min(a, b), t)); };
+    x = fit(bl, w, b.width, x); y = fit(bt, h, b.height, y);
+  };
+  const zoomAt = (cx, cy, ns) => {
+    ns = Math.min(MAX, Math.max(1, ns)); const r = img.getBoundingClientRect();
+    const px = (cx - r.left) / s, py = (cy - r.top) / s, bl = r.left - x, bt = r.top - y;
+    s = ns; x = cx - px * s - bl; y = cy - py * s - bt; if (s === 1) { x = 0; y = 0; } clamp(); apply();
+  };
+  const fit = () => { s = 1; x = 0; y = 0; apply(); };
+  box.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002))); }, { passive: false });
+  v.addEventListener("gesturestart", (e) => e.preventDefault());   // Safari: no page zoom underneath
+  const pts = new Map(); let pinch = null, lastTap = 0, moved = false;
+  box.addEventListener("pointerdown", (e) => { box.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s }; } });
+  box.addEventListener("pointermove", (e) => { const p = pts.get(e.pointerId); if (!p) return;
+    if (pts.size === 2 && pinch) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...pts.values()];
+      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, pinch.d)); moved = true; return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+    if (s > 1) { x += dx; y += dy; clamp(); apply(); } });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (e.type === "pointerup" && !moved && pts.size === 0) { const now = Date.now();
+      if (now - lastTap < 320) { lastTap = 0; if (s > 1) fit(); else zoomAt(e.clientX, e.clientY, 3); } else lastTap = now; } };
+  box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
   const close = () => { v.remove(); document.removeEventListener("keydown", key); last?.focus(); };
   const key = (e) => { if (e.key === "Escape") close(); };
   const last = document.activeElement;
   v.querySelector(".so-viewer-x").onclick = close;
-  v.querySelector("img").onclick = () => v.classList.toggle("big");   // tap: full size, scroll to look around; tap again: fit
-  document.addEventListener("keydown", key); document.body.appendChild(v); v.querySelector(".so-viewer-x").focus();
+  document.addEventListener("keydown", key); document.body.appendChild(v); apply(); v.querySelector(".so-viewer-x").focus();
 }
 function bindPhotos() { document.querySelectorAll(".so-photo").forEach((b) => { b.onclick = () => openPhoto(b.dataset.full, b.querySelector("img")?.alt || ""); }); }
 function stickerPicker(prices) {
@@ -322,28 +380,85 @@ function stickerPicker(prices) {
   if (!cs.includes("black")) cs.unshift("black");
   return `<div class="so-print" id="so-print" data-c="black"><span class="so-print-h">Sticker color</span>
     <div class="pt-seg" role="radiogroup" aria-label="Sticker color">${cs.map((c) => `<button type="button" role="radio" data-c="${c}" class="${c === "black" ? "on" : ""}" aria-checked="${c === "black"}">${STICKER_PRINT[c][0]}</button>`).join("")}</div>
+    ${ROLL_PHOTOS ? prodPhoto(STICKER_PRINT.black[4], STICKER_PRINT.black[5], "A roll of clear menu stickers with black print on white backing paper", "so-roll-img") : ""}
     ${prodPhoto(STICKER_PRINT.black[1], STICKER_PRINT.black[3], "A clear QR sticker with black print on a light menu", "so-print-img")}
     <p class="small muted" id="so-print-t">${STICKER_PRINT.black[2]}</p></div>`;
 }
 function bindStickerPicker() {
   const box = document.getElementById("so-print"); if (!box) return;
-  const pre = {}; Object.keys(STICKER_PRINT).forEach((c) => { const i = new Image(); i.src = STICKER_PRINT[c][1]; pre[c] = i.decode ? i.decode().catch(() => {}) : Promise.resolve(); });
+  const pre = {}; Object.keys(STICKER_PRINT).forEach((c) => { pre[c] = Promise.all((ROLL_PHOTOS ? [1, 4] : [1]).map((k) => { const i = new Image(); i.src = STICKER_PRINT[c][k]; return i.decode ? i.decode().catch(() => {}) : null; })); });
   box.querySelectorAll("button[data-c]").forEach((b) => { b.onclick = () => {
     const c = b.dataset.c; box.dataset.c = c;
     // the photo, pill and line change together, after the photo has decoded (no new words over the old photo)
     Promise.resolve(pre[c]).then(() => { if (box.dataset.c !== c) return;
       box.querySelectorAll("button[data-c]").forEach((x) => { const on = x.dataset.c === c; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
       const img = document.getElementById("so-print-img"); img.src = STICKER_PRINT[c][1]; img.closest(".so-photo").dataset.full = STICKER_PRINT[c][3];
+      const roll = document.getElementById("so-roll-img");
+      if (roll) { roll.src = STICKER_PRINT[c][4]; roll.closest(".so-photo").dataset.full = STICKER_PRINT[c][5]; roll.alt = `A roll of clear menu stickers with ${c} print on white backing paper`; }
       img.alt = c === "white" ? "A clear QR sticker with white print on a dark menu" : "A clear QR sticker with black print on a light menu";
       document.getElementById("so-print-t").textContent = STICKER_PRINT[c][2]; });
   }; });
+}
+
+// "Send to" (owner 30 Nov, eb-venuu-menu): the address on file (api.venue_ship_address: the last order's, else the
+// listing's) as a ticked card; "Change" searches Google through find-restaurant (address_suggest / address_details, one
+// session per new address, 3+ characters, 300 ms); not a full street address, or Google off: a plain box. The hidden
+// #so-a keeps the address the quote and the order use.
+const SHIP_OK = /\d+\s+\S+.*,.+,\s*[A-Z]{2}\s+\d{5}(-\d{4})?(,\s*(USA|US|United States))?\s*$/;
+async function placesCall(body) {
+  const token = await EB.Auth.token();
+  const res = await fetch(`${EB.CFG.functionsUrl || EB.CFG.url + "/functions/v1"}/find-restaurant`, { method: "POST",
+    headers: { apikey: EB.CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.ok) throw new Error(j.reason || "error");
+  return j;
+}
+function bindShipTo(vid, changed) {
+  const $ = (id) => document.getElementById(id); if (!$("so-edit")) return;
+  const a = $("so-a"), card = $("so-card"), edit = $("so-edit"), manual = $("so-manual"), find = $("so-find"), sugs = $("so-sugs");
+  let onFile = "", session = null, t = null, seq = 0;
+  const set = (v) => { a.value = v; changed(); };
+  const show = (mode) => { card.hidden = mode !== "card"; edit.hidden = mode !== "edit"; manual.hidden = mode !== "manual"; $("so-keep").hidden = !onFile; };
+  const toCard = (v) => { set(v); $("so-card-t").textContent = v; show("card"); };
+  const toManual = (v, partial) => { show("manual"); a.value = v || a.value; $("so-a-hint").hidden = !partial; changed(); a.focus(); };
+  const startEdit = () => { session = crypto.randomUUID?.() || String(Date.now()); find.value = ""; sugs.innerHTML = ""; sugs.hidden = true; $("so-google").hidden = true; show("edit"); find.focus(); };
+  $("so-change").onclick = startEdit;
+  $("so-keep").onclick = () => toCard(onFile);
+  $("so-type").onclick = () => toManual("", false);
+  $("so-use").onclick = () => { const v = a.value.trim(); if (!SHIP_OK.test(v)) { $("so-msg").innerHTML = note("Write it as street, city, state ZIP, like 123 Main St, Santa Monica, CA 90401."); return; } $("so-msg").innerHTML = ""; toCard(v); };
+  find.oninput = () => { clearTimeout(t); const q = find.value.trim(); if (q.length < 3) { sugs.hidden = true; $("so-google").hidden = true; return; }
+    t = setTimeout(async () => { const my = ++seq;
+      try { const j = await placesCall({ action: "address_suggest", q, session }); if (my !== seq) return;
+        const list = j.suggestions || [];
+        sugs.innerHTML = list.map((x) => `<li><button type="button" role="option" class="so-sug" data-id="${esc(x.place_id)}"><b>${esc(x.main)}</b><span>${esc(x.secondary || "")}</span></button></li>`).join("");
+        sugs.hidden = !list.length; $("so-google").hidden = !list.length;
+        sugs.querySelectorAll(".so-sug").forEach((b) => { b.onclick = async () => {
+          try { const d = await placesCall({ action: "address_details", place_id: b.dataset.id, session }); session = null;
+            const ad = d.address || {}; if (ad.complete && ad.formatted) toCard(ad.formatted); else toManual(ad.formatted || "", true);
+          } catch { toManual("", false); } }; });
+      } catch { if (my === seq) toManual(find.value.trim(), false); }   // google_off or any error: type it
+    }, 300); };
+  rpc("venue_ship_address", { p_venue: vid }).then((r) => { const v = typeof r === "string" ? r : r?.address || r?.formatted || "";
+    if (v) { onFile = v; toCard(v); } else show("edit"); }).catch(() => show("edit"));
 }
 
 // Paid pucks and stickers (0415, the app's VenueQRCodes.swift): a live total from api.supply_quote, then
 // api.order_paid_supplies, then the billing function's Stripe page ({action: "supply_checkout", order_id}). Stripe sends
 // the owner back to ?tab=codes&order=paid|cancelled. No card details ever touch this page.
 function bindPaidOrder(vid, q, prices) {
-  const $ = (id) => document.getElementById(id), msg = $("so-msg"), go = $("so-go");
+  const $ = (id) => document.getElementById(id), msg = $("so-msg"), go = $("so-go"), nx = $("so-next");
+  // Two pages, like the app (owner 30 Nov: "2 step pages please so its easy"): what you order, then where it goes and Pay.
+  // One form, so Back keeps every choice; step 2 adds a history entry, so the browser's Back returns to step 1 too.
+  const step2 = () => !$("so-p2").hidden;
+  const showStep = (n) => { $("so-p1").hidden = n !== 1; $("so-p2").hidden = n !== 2; $("so-h").textContent = n === 1 ? "Order pucks and menu stickers · Step 1 of 2" : "Shipping and payment · Step 2 of 2";
+    if (n === 2) { const b = n2("so-b"), w = n2("so-w"), r = n2("so-r"), c = $("so-print")?.dataset.c;
+      $("so-sum").innerHTML = [b ? pl(b, "black puck") : "", w ? pl(w, "white puck") : "", r ? pl(r, "sticker roll") + (c === "white" ? ", white print" : "") : ""].filter(Boolean).map((t) => `<p class="small">${esc(t)}</p>`).join(""); }
+    $("so-h").scrollIntoView({ block: "start" }); };
+  const n2 = (id) => Math.max(0, Math.round(+$(id).value || 0));
+  nx.onclick = () => { if (nx.disabled) return; showStep(2); history.pushState({ soStep: 2 }, "", location.href); };
+  $("so-back").onclick = () => { if (history.state?.soStep === 2) history.back(); else showStep(1); };
+  const onPop = () => { if ($("so-p2") && step2()) showStep(1); };
+  addEventListener("popstate", onPop); EB.setCleanup?.(() => removeEventListener("popstate", onPop));
   const n = (id) => Math.max(0, Math.round(+$(id).value || 0));
   const WHY = { nothing_ordered: "Add at least one puck or sticker roll.", too_many: "Up to 50 pucks and 30 sticker rolls at a time.", address_required: "Add the address to send them to.",
     zip_required: "Add the ZIP code to the address.", orders_waiting: "You have 3 orders on the way. Order more once one arrives.", not_for_sale: "Ordering isn't open right now. Try again later.",
@@ -356,15 +471,17 @@ function bindPaidOrder(vid, q, prices) {
   const empty = () => kv("Items", "–") + kv("Shipping", "Add your ZIP") + kv("<b>Total</b>", "–");
   const refresh = () => { clearTimeout(timer); timer = setTimeout(async () => {
     const my = ++seq, b = n("so-b"), w = n("so-w"), r = n("so-r"), a = $("so-a").value.trim();
-    if (!b && !w && !r) { quote = null; $("so-q").innerHTML = empty(); go.disabled = true; go.textContent = "Pay"; return; }
+    if (!b && !w && !r) { quote = null; $("so-q").innerHTML = empty(); go.disabled = true; go.textContent = "Pay"; nx.disabled = true; nx.textContent = "Next"; return; }
     try {
       const x = await rpc("supply_quote", { p_black: b, p_white: w, p_sheets: r, p_address: a || null }); if (my !== seq) return;
       quote = x; msg.innerHTML = "";
       $("so-q").innerHTML = kv("Items", usd(x.subtotal_cents)) + kv("Shipping", x.shipping_cents == null ? "Add your ZIP" : x.shipping_cents === 0 ? "Free" : usd(x.shipping_cents)) + kv("<b>Total</b>", `<b>${x.total_cents == null ? "–" : usd(x.total_cents)}</b>`);
       go.disabled = x.total_cents == null; go.textContent = x.total_cents == null ? "Pay" : `Pay ${usd(x.total_cents)}`;
-    } catch (err) { if (my !== seq) return; quote = null; go.disabled = true; go.textContent = "Pay"; msg.innerHTML = note(why(err)); }
+      nx.disabled = !(x.subtotal_cents > 0); nx.textContent = x.subtotal_cents > 0 ? `Next · ${usd(x.subtotal_cents)}` : "Next";
+    } catch (err) { if (my !== seq) return; quote = null; go.disabled = true; go.textContent = "Pay"; nx.disabled = true; nx.textContent = "Next"; (step2() ? msg : $("so-msg1")).innerHTML = note(why(err)); }
   }, 300); };
   ["so-b", "so-w", "so-r", "so-a"].forEach((id) => $(id).addEventListener("input", refresh));
+  bindShipTo(vid, refresh);
   const checkout = async (orderId, btn) => {
     btn.disabled = true; const was = btn.textContent; btn.textContent = "Opening the payment page…";
     try { const r = await billingCall({ action: "supply_checkout", order_id: orderId });
@@ -372,7 +489,9 @@ function bindPaidOrder(vid, q, prices) {
     catch (err) { btn.disabled = false; btn.textContent = was; msg.innerHTML = note(why(err, "The payment page didn't open. Check your internet and try again.")); }
   };
   $("so").onsubmit = async (e) => {
-    e.preventDefault(); if (!quote || quote.total_cents == null) return;
+    e.preventDefault(); if (!step2()) { nx.click(); return; }   // Enter on step 1 = Next
+    if (!quote || quote.total_cents == null) return;
+    if (!SHIP_OK.test($("so-a").value.trim())) { msg.innerHTML = note("Write it as street, city, state ZIP, like 123 Main St, Santa Monica, CA 90401."); return; }
     go.disabled = true;
     try {
       const args = { p_venue: vid, p_black: n("so-b"), p_white: n("so-w"), p_sheets: n("so-r"), p_address: $("so-a").value.trim(), p_note: $("so-n").value.trim() || null };
@@ -399,16 +518,14 @@ async function viewStatement(vid, q) {
   const mName = mo ? new Date(mo + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "This month";
   const stTxt = { open: "This month so far", closed: "Final", upcoming: "Not started" }[s.status] || "";
   const lines = s.lines || [];
-  const cash = s.venuu_cash_accepted_cents ?? s.cash_accepted_cents ?? s.credit_accepted_cents ?? 0;
   const nav = mo ? `<div class="pt-daynav"><a class="pt-round" href="#/biz/v/${vid}?tab=statement&month=${step(-1)}" aria-label="Month before">${pic("back")}</a><b>${esc(mName)}</b>${s.status !== "open" ? `<a class="pt-round" href="#/biz/v/${vid}?tab=statement&month=${step(1)}" aria-label="Next month">${pic("next")}</a>` : ""}</div>` : "";
   const body = `
     ${tiles([["Bill", "card", money(s.bill_cents), "", stTxt, ""],
       ["Ads", "bars", money(s.spend_cents), "", s.budget_cents ? `of ${money(s.budget_cents)} budget` : "no ad budget", ""],
-      ["Offer rewards", "tag", money(s.offers_funded_cents), "", "paid to guests as credit", ""],
-      ["Venuu cash accepted", "users", money(cash), "", "", ""]])}
+      ["Offer rewards", "tag", money(s.offers_funded_cents), "", "paid to guests as credit", ""]])}
     ${darkCard(mName, lines.length ? lines.map((l) => `<div class="pt-row pt-line"><div class="pt-mc"><b>${esc(l.label || LINE_KIND[l.kind] || cap(l.kind))}</b><span>${esc(LINE_KIND[l.kind] || cap(l.kind))} · ${esc(short(l.date))}</span></div><div class="pt-c pt-r">${l.cents < 0 ? "−" : ""}${money(Math.abs(l.cents || 0))}</div></div>`).join("")
         + `<div class="pt-row pt-line pt-total"><div class="pt-mc"><b>Bill</b></div><div class="pt-c pt-r"><b>${money(s.bill_cents)}</b></div></div>`
         : `<p class="pt-none">Nothing on this statement${s.status === "open" ? " yet" : ""}.</p>`,
-      { right: `<span class="pt-note0">${esc(stTxt)}${s.payment_status ? ` · ${esc(cap(s.payment_status))}` : ""}</span>`, foot: "This statement covers ads, offer rewards and Venuu cash. Seated-diner pricing is on the Billing page." })}`;
+      { right: `<span class="pt-note0">${esc(stTxt)}${s.payment_status ? ` · ${esc(cap(s.payment_status))}` : ""}</span>`, foot: "This statement covers ads and offer rewards. Seated-diner pricing is on the Billing page." })}`;
   showPortal(venue, "billing", "Statement", body, { back, extra: nav });
 }

@@ -248,19 +248,18 @@
       '</span></span><span class="go">View</span>';
   }
   function footer(v, addr) {
-    var h = "";
-    h += '<footer class="pk-foot"><div class="fmark"><img src="' + ebu("/img/bird-white.png?v=20261122") + '" alt="" width="26" height="22"><span>Early Bird</span></div>' +
-      // Under the mark (owner, 29 Nov 2026: "the policy stuff and links to the main thing"): the main site in this tab,
-      // the policies in a new one like the page's own policy links.
-      // venuu.menu: Help only (no links that leave to the main site), in a new tab at its full address.
-      (ON_VM ? '<nav class="flinks" aria-label="Early Bird"><a href="' + EBO + '/support.html" target="_blank" rel="noopener">Help</a></nav>'
-        : '<nav class="flinks" aria-label="Early Bird"><a href="/">Early Bird home</a><a href="/book/">Find a table</a>' +
-          '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>') +
-      '<nav class="flinks fpol" aria-label="Policies"><a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a>' +
-      '<p class="fscan">This page remembers this phone&rsquo;s scans so we can show your visits. <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy</a></p>' +
+    var mainLinks = ON_VM ? "" : '<a href="/">Early Bird home</a><a href="/book/">Find a table</a><a href="/restaurants/">For restaurants</a>';
+    var helpTarget = ON_VM ? ' target="_blank" rel="noopener"' : "";
+    var location = v && addr ? '<div class="fvenue"><span>' + esc(v.name) + '</span><address>' + esc(addr) + '</address></div>' : "";
+    return '<footer class="pk-foot"><div class="finner"><div class="ftop"><div class="fidentity">' +
+      '<div class="fmark"><img src="' + ebu("/img/bird-white.png?v=20261122") + '" alt="" width="26" height="22"><span>Early Bird</span></div>' +
+      location + '</div><nav class="flinks" aria-label="Footer">' + mainLinks +
+      '<a href="' + ebu("/support.html") + '"' + helpTarget + '>Help</a>' +
+      '<a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a>' +
       '<a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a></nav>' +
-      '<div class="pk-apps"></div>' + (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
-    return h;
+      '<div class="pk-apps"></div></div>' +
+      (v ? '<p class="fscan">This page remembers this phone’s scans so we can show your visits.</p>' : "") +
+      '</div></footer>';
   }
   var CAROUSEL = null;
   function startCarousel() {
@@ -341,7 +340,7 @@
         (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
         '<span class="sn"><b>' + esc(s.name) + '</b><span>' + s.items.length + (s.items.length === 1 ? " dish" : " dishes") + '</span></span><span class="chev" aria-hidden="true">›</span></button>' +
         '<div class="secb" id="secb' + k + '" role="region" aria-label="' + esc(s.name) + '"><div class="seci">' + s.items.map(function (i) {
-        return '<div class="dish' + (i.photo ? " ph" : "") + '">' + (i.photo ? '<img src="' + esc(i.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+        return '<div class="dish">' + (i.photo ? '<img src="' + esc(i.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
           '<div class="t"><b>' + esc(i.name) + "</b>" + (i.description ? '<div class="d">' + esc(i.description) + "</div>" : "") + "</div>" +
           (i.price_cents ? '<div class="p">' + money(i.price_cents) + "</div>" : "") + "</div>";
       }).join("") + "</div></div></div>";

@@ -144,20 +144,24 @@
 .puck-bar .bt span:not(.v1):not(.v2){color:rgba(255,255,255,.72)}
 .puck-bar .go{background:#fff;color:#0b0b0c}
 
-/* footer */
-.pk-foot{margin-top:28px;padding:22px 16px calc(env(safe-area-inset-bottom) + 112px);background:var(--ink);color:var(--card);text-align:center}   /* room under the pinned bar: nothing hides behind it */
-.pk-foot .fmark{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
-.pk-foot .fmark img{width:26px;height:22px}
-.pk-foot .flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;margin:12px auto 0;max-width:360px}
-.pk-foot .flinks a{color:var(--card);opacity:.85;font-size:14px;text-decoration:none;padding:10px 8px;min-height:44px;display:inline-flex;align-items:center}
-.pk-foot .fpol{margin-top:0}
-.pk-foot .fpol a{opacity:.55;font-size:13px}
-.pk-foot .faddr{margin-top:10px;font-size:12px;opacity:.7}
-
-.pk-foot .pk-apps{margin-top:16px}
+/* Reserve space under the pinned perks bar so the last line can scroll clear of it. */
+.pk-foot{margin-top:28px;padding:26px clamp(20px,4vw,44px) calc(env(safe-area-inset-bottom) + 100px);background:var(--ink);color:var(--card)}
+.pk-foot .finner{max-width:1050px;margin:0 auto}
+.pk-foot .ftop{display:grid;gap:12px}
+.pk-foot .fmark{display:flex;align-items:center;gap:8px;font-weight:650;font-size:17px}
+.pk-foot .fmark img{width:26px;height:22px;flex:none}
+.pk-foot .fvenue{margin-top:12px;font-size:14px;overflow-wrap:anywhere}
+.pk-foot .fvenue span{font-weight:600}
+.pk-foot .fvenue address{color:#c6c2bb;font-style:normal}
+.pk-foot .flinks{display:flex;flex-wrap:wrap;gap:0 20px}
+.pk-foot .flinks a{color:var(--card);font-size:14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.pk-foot .flinks a:hover{text-decoration:underline;text-underline-offset:3px}
+.pk-foot a:focus-visible{outline:2px solid var(--deal);outline-offset:3px;border-radius:3px}
 .pk-foot .pk-apps:empty{display:none}
-.pk-foot .badges{justify-content:center}
-.pk-foot .badge-note{color:var(--line);justify-content:center;flex-basis:100%}
+.pk-foot .badges{justify-content:flex-start;gap:8px}
+.pk-foot .badge-note{color:#c6c2bb;font-size:12px;flex-basis:100%}
+.pk-foot .badge-note .beta{display:none}
+.puck .pk-foot .fscan{margin:20px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);color:#c6c2bb;font-size:13px}
 /* not set up, scan again, could not load */
 .pk-unset{padding:40px 24px;text-align:center}
 .pk-unset .pk-brand{justify-content:center;padding:0}
@@ -178,6 +182,10 @@
   .puck .reel{margin:0;padding:0 0 4px}
   .puck .rewards{margin-top:40px}
   .puck .pk-main>.pk-box,.puck .rewards{max-width:520px}
-  .pk-foot{margin-top:40px}
+  .pk-foot{margin-top:40px;padding-top:32px}
+  .pk-foot .ftop{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) max-content;align-items:start;gap:24px}
+  .pk-foot .flinks{justify-content:center}
+  .pk-foot .badges{justify-content:flex-end}
+  .pk-foot .badge-note{justify-content:flex-end}
 }
 @media (min-width:1536px){.puck{max-width:1280px}}

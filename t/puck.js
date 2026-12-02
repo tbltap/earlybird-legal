@@ -1,9 +1,4 @@
-// The table puck page (backend 0401). One puck, three jobs (owner, 29 Nov 2026): the menu for anyone who scans it,
-// check-in for a guest with a booking here today, and at the bottom Venuu rewards, the same as in the app: snap your
-// receipt and get a percent back as Venuu cash (the live rate), phone and name, then email "to get your rewards and log
-// in fast next time", then claim offers in the app or online. Sign-in is the same phone code as the booking site (book/app.js Auth), with
-// the same browser keys, so a guest signed in here is signed in on /book/ too. The receipt goes through the same upload,
-// api.submit_receipt and receipt-check as the app.
+// A table puck opens the restaurant menu, serves as proof for check-in, and links to restaurant perks.
 (function () {
   "use strict";
   var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
@@ -141,7 +136,8 @@
 
   /* ── the page ── */
   // P: api.puck_page (venue, menu, today's booking, name/email/Join state).
-  // C: api.my_venuu_cash (the live cash-back rate and cap, the AI-consent wording, the balance): the one source for both.
+  // C: receipt availability and the server’s current consent wording.
+  var PERKS_TITLE = "Restaurant perks", PERKS_LINE = "Rewards from your bill and feedback";
   var stayWeb = false;
   // Release switches (frozen 29 Nov 2026). Off until proven on live: SHOW_EMAIL = sign in with an emailed code and "Add your
   // email" (need the live auth email templates, card stack-keeper-01); SHOW_APP = "Open in the Early Bird app" (needs the app
@@ -185,6 +181,7 @@
       });
   }
   var cashOn = function () { return !!(C && C.mode === "cash" && C.receipts_enabled && C.rate_bps > 0); };
+  var receiptsOn = function () { return !!(C && C.mode === "cash" && C.receipts_enabled && C.rate_bps > 0); };
   var pct = function () { var p = C.rate_bps / 100; return (p % 1 === 0 ? p : p.toFixed(1)) + "%"; };
 
   function render() {
@@ -245,14 +242,10 @@
     import(ebu("/book/shell.js?v=20261130n52")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
-    // The offer stays pinned at the bottom from the first second (owner, 29 Nov 2026) until the rewards block is on screen.
     BAR.hidden = false;
-    // A quieter pill (owner, 29 Nov 2026: "needs to be more taste ful"): the small card mark, one short line, a small button.
-    // "Partner" only for restaurants on Early Bird (venue.page); a place not on Early Bird says Venuu Rewards: receipts
-    // there still earn (0313: any real restaurant, 3% of the food) (coordinator, 30 Nov 2026).
-    var line = P.signed_in && C && C.balance_cents > 0 ? money(C.balance_cents) + " Venuu cash" : (cashOn() ? pct() + " back on your bill" : "");   // no rate: no second line (the mark already says Venuu Rewards)
-    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") + '" alt="" aria-hidden="true"><span class="bt"><b class="vmark" aria-label="Venuu Receipt Rewards"><span class="v1">VENUU</span> <span class="v2">RECEIPT REWARDS</span></b>' +
-      (line ? "<span>" + esc(line) + "</span>" : "") + '</span><span class="go">' + (!P.venue.page || (P.signed_in && P.has_name && P.member) ? "Snap" : "Join") + "</span>";
+    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") +
+      '" alt="" aria-hidden="true"><span class="bt"><b>' + PERKS_TITLE + '</b><span style="white-space:normal">' + PERKS_LINE +
+      '</span></span><span class="go">View</span>';
   }
   function footer(v, addr) {
     var h = "";
@@ -265,8 +258,7 @@
           '<a href="/restaurants/">For restaurants</a><a href="/support.html">Help</a></nav>') +
       '<nav class="flinks fpol" aria-label="Policies"><a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a>' +
       '<p class="fscan">This page remembers this phone&rsquo;s scans so we can show your visits. <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy</a></p>' +
-      '<a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>' +
-      '<a href="' + ebu("/venuu-cash.html") + '" target="_blank" rel="noopener">Venuu Cash Terms</a></nav>' +
+      '<a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a></nav>' +
       '<div class="pk-apps"></div>' + (addr ? '<div class="faddr">' + esc([v.name, addr].join(" · ")) + "</div>" : "") + "</footer>";
     return h;
   }
@@ -396,11 +388,9 @@
   // Owner, 30 Nov 2026: "the venuu rewards just says one stampcard for all your favorite local places … see more": the lead
   // and "See more" (opens the details below); then the places that take Venuu cash, closed until tapped (filled after render).
   function offerLine() {
-    var h = "<h2>Venuu rewards</h2>" + venuuCard() + localSpots();
-    if (!cashOn()) return h;
-    return h + '<div class="lead">One stamp card for all your favorite local places. Upload your receipts and get ' + pct() + " back as Venuu cash.</div>" +
-      '<div class="tiny"><a href="#" class="howlink">See more</a></div>';
+    return "<h2>" + PERKS_TITLE + '</h2><p class="muted">' + PERKS_LINE + "</p>";
   }
+
   // This restaurant's rewards first (owner: "the ui is more about how that restrautns rewards"): the Venuu cash rate here,
   // and once signed in what this guest has here (earned, receipts being checked, its offers: the "Your places" row for it).
   function here(v) {
@@ -491,7 +481,7 @@
     bind();
   }
   function rewards(v) {
-    var h = here(v) + '<div class="pk-box">' + offerLine();
+    var h = '<div class="pk-box">' + offerLine();
     var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
     // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet). "Share my phone and email" starts OFF
     // (coordinator, 30 Nov 2026: off everywhere, as Privacy v2.16 promises), like the texts box.
@@ -509,39 +499,35 @@
       // account. After the code (or the account's own password) the page asks only what this guest hasn't done yet.
       // the sign-in is already in the check-in box above (one set of fields on the page)
       h += ciAsk() ? '<p class="muted small" style="margin-top:12px">Sign in above with your mobile number to get Venuu rewards.</p>' : signIn(err);
-      return h + howItWorks() + "</div>";
+      return h + "</div>";
     }
     // A restaurant that isn't on Early Bird (venue.page false): no restaurant to join and nothing shared with it; Venuu
     // rewards is Early Bird's own, so a new guest only adds a name, then snaps receipts (live 9db4c79, coordinator, 29 Nov 2026).
     if (!v.page && !P.has_name) {
       h += '<input class="field" id="name" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(name) + '">' +
         '<button class="btn" id="savename">Continue</button>' + err;
-      return h + howItWorks() + "</div>";
+      return h + "</div>";
     }
     if (v.page && (!P.has_name || !P.member)) {
       // Joining this restaurant: the consent is shown here, at the moment of joining (a known guest skips the name).
       h += (P.has_name ? "" : '<input class="field" id="name" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(name) + '">') +
         tick + '<button class="btn" id="join">' + (P.has_name ? "Join " + esc(v.name) : "Continue") + "</button>" + err;
-      return h + howItWorks() + "</div>";
+      return h + "</div>";
     }
     // The app is on their phone: open it there first, or carry on here (the receipt works on the page too).
     if (SHOW_APP && P.has_app && !stayWeb) {
       h += '<a class="btn" id="openapp" href="earlybird://v/' + encodeURIComponent(v.slug) + '">Open in the Early Bird app</a>' +
         '<button class="btn light" id="stayweb">Continue here</button>';
-      return h + howItWorks() + "</div>";
+      return h + "</div>";
     }
-    // Signed in: the balance as the app shows it, then Snap (the same receipt check as the app).
-    if (cashOn()) {
-      h += balance();
-      // Owner, 30 Nov 2026: reading receipts with AI is how earning works; no yes, no Venuu cash.
-      var consent = C.ai_consent ? "" : '<p class="small"><b>To earn Venuu cash, we read your receipt with AI. If you say no, you can\u2019t earn until you turn this on.</b></p>' +
-        '<div class="tiny">' + esc(C.ai_consent_text || "") + "</div>";
+    if (receiptsOn() && (C.ai_consent || C.ai_consent_text)) {
+      var consent = C.ai_consent ? "" : '<p class="tiny">' + esc(C.ai_consent_text) + "</p>";
       h += consent + '<label class="btn" id="snap-label" for="snap"' + (sending ? ' aria-disabled="true" style="opacity:.55"' : "") + ">" +
         (sending ? "Sending…" : C.ai_consent ? "Snap a receipt" : "Agree and snap a receipt") + "</label>" +
         '<input type="file" id="snap" accept="image/*" capture="environment" hidden' + (sending ? " disabled" : "") + ">" +
         (receiptMsg ? '<div class="small" style="margin-top:10px" role="status">' + esc(receiptMsg) + "</div>" : "");
     }
-    h += places() + howItWorks() + "</div>";
+    h += "</div>";
     // Step two: email.
     if (SHOW_EMAIL && !P.has_email) {
       var eerr = emailMsg ? '<div class="err" role="alert">' + esc(emailMsg) + "</div>" : "";
@@ -606,10 +592,11 @@
         });
       })
       .then(function (r) {
-        receiptMsg = r && r.status === "checking" ? "Got it. We’re checking your receipt and we’ll add your Venuu cash when it’s accepted."
-                   : (r && (r.message || r.label)) || "Got it.";
+        if (!id || (r && r.status === "refused")) receiptMsg = "We couldn’t accept that receipt.";
+        else if (r && r.status === "checking") receiptMsg = "We’re checking your receipt.";
+        else receiptMsg = "Receipt submitted.";
       })
-      .catch(function (e) { receiptMsg = RECEIPT_ERR[e.code] || (e.message && e.message !== "error" ? e.message : "That didn’t send. Try again."); })
+      .catch(function (e) { receiptMsg = RECEIPT_ERR[e.code] || "That didn’t send. Try again."; })
       .then(function () { sending = false; return reload(); });
   }
 

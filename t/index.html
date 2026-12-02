@@ -9,10 +9,7 @@
 <meta name="theme-color" content="#F3EEE5">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
-<!-- The table puck page (backend 0401): a scan of https://venuu.menu/t/<VENUE>/<token> lands here as /t/#<VENUE>/<token>
-     (404.html forwards /t/… paths; venuu.menu forwards to eatearlybird.com/t/…). The restaurant's menu, check-in for a
-     booking today, and at the bottom: snap your receipt for cash back, name and phone, email, then claim offers in the app
-     or online. Never a deal, percent off, fee or Book: the server's answer (api.puck_page) has none of them. -->
+<!-- Menu, check-in, and restaurant perks for scan links and restaurant-name links. -->
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=20261202n61">
 <link rel="stylesheet" href="/assets/css/puck.css?v=20261202n61">
@@ -21,7 +18,7 @@
 </head>
 <body>
 <main id="app" class="puck"><p class="empty muted">Loading the menu…</p></main>
-<div class="puck-bar" id="bar" hidden><a class="bar-btn" href="#rewards" id="bar-btn">Venuu rewards</a></div>
-<script src="/t/puck.js?v=20261202n61"></script>
+<div class="puck-bar" id="bar" hidden><a class="bar-btn" href="#rewards" id="bar-btn">Restaurant perks</a></div>
+<script src="/t/puck.js?v=20261201perks1"></script>
 </body>
 </html>

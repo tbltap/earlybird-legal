@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incentivized tables calculator | Early Bird</title>
-<meta name="description" content="See what 25–50% off food for a few tables in a slow window can earn, after food cost, drink cost and our fee, and how it compares with delivery apps, ads, reservation apps and voucher sites. Estimates from your numbers.">
+<meta name="description" content="See what 25–50% off food for a few tables in a slow window can earn, after food cost, drink cost and our fee, and how it compares with what you spend on other marketing. Estimates from your numbers.">
 <meta name="theme-color" content="#F3EEE5">
 <link rel="canonical" href="https://eatearlybird.com/restaurants/calculator/">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
@@ -198,7 +198,7 @@
 <!-- 4. compare -->
 <section class="cx-blk" aria-labelledby="t4"><div class="wrap"><div class="cx-card">
   <h2 id="t4">Compared with other marketing</h2>
-  <p class="cx-intro">Diners in your seats instead of delivery orders. For each way to bring in a guest: what it costs you per guest, what you keep after food and drink costs, and whether the guest is in your room. It uses your numbers from above. Where a price varies, the range shown is typical, and you can change it.</p>
+  <p class="cx-intro" data-set="restaurant-calc-02">Diners in your seats instead of delivery orders. Delivery apps, ads, reservation apps and voucher sites cost every restaurant something different, so we don't guess their prices. Put in what you spend on other marketing now, and see it next to Early Bird with your numbers from above.</p>
   <div class="seat" aria-labelledby="t5">
     <h3 id="t5">Why diners in seats matter</h3>
     <p class="cx-intro" style="margin-top:4px">Some things a guest only finds when they come in.</p>
@@ -216,8 +216,7 @@
     <p class="small muted" style="margin-top:6px">This is your own estimate, not ours. It starts at $0. If you add a number, it goes into "you keep" for every option that puts the guest in your room (not delivery).</p>
   </div>
   <div class="cmp" id="cmp"></div>
-  <ol class="cx-src" id="src"></ol>
-  <p class="cx-foot">Estimates only. Your results depend on your menu, your prices, your costs and how many guests book. Outside prices are from published pricing and benchmarks, checked in December 2026, and can change. Card fees are left out of the "costs you" bar for every option and taken out of "you keep" where you take the payment.</p>
+  <p class="cx-foot">Estimates only. Your results depend on your menu, your prices, your costs and how many guests book. Card fees are left out of the "costs you" bar and taken out of "you keep".</p>
   <div class="cx-cta"><a class="btn lg" href="/book/#/biz/start">List your restaurant</a><a class="link" href="/restaurants/contact/">Rather talk to us?</a></div>
 </div></div></section>
 </main>
@@ -226,7 +225,7 @@
 <script src="/book/links.js?v=20261203ft2"></script>
 <script type="module" src="/assets/js/shell.js?v=20261203ft2" data-active="restaurants"></script>
 <script type="module" src="/assets/js/static.js?v=20261203ft2"></script>
-<script data-set="restaurant-calc-01">
+<script data-set="restaurant-calc-01 restaurant-calc-02">
 (() => {
   "use strict";
   // Our prices (Restaurant Terms, founding-price-02): $2 per seated guest; $20 a month; Founding 100: 3 months free from the
@@ -252,12 +251,9 @@
     month: [
       ["wins", "Windows a month", "", 1, 31, 1, 20, "For example 5 days a week"]
     ],
-    // compare controls (typical ranges; sources below)
-    deliv: [["dk", "Commission", "%", 5, 35, 1, 25, "Typical plans take 15–30% of each delivery order"]],
-    ads: [["cpl", "Cost per lead", "$", 1, 150, 0.01, 30.57, "Search ads average about $31 a lead for restaurants. A lead is not a seated guest"]],
-    resv: [["cover", "Fee per guest", "$", 0, 5, 0.25, 1.5, "Typical $0–$1.50 per guest, plus a monthly plan"]],
-    extra: [["extra", "Extra value per new guest", "$", 0, 100, 1, 0, "Your own estimate: repeat visits, catering, events. Leave at $0 if unsure"]],
-    vouch: [["vd", "Voucher discount", "%", 30, 70, 5, 50, "Typical 40–60% off (2012 report)"], ["vs", "Site's share", "%", 0, 60, 5, 30, "Of what the guest paid. Examples on one site: 20–40%"]]
+    // compare (restaurant-calc-02): the owner's own spend and guests; no other channel's prices
+    other: [["ospend", "What you spend on other marketing a month", "$", 0, 5000, 10, 0, "Delivery apps, ads, reservation apps, voucher sites, all together. Leave at $0 if none"], ["oguests", "Guests it brings in a month", "", 0, 1000, 1, 0, "Your best guess. Leave at 0 if you don't know"]],
+    extra: [["extra", "Extra value per new guest", "$", 0, 100, 1, 0, "Your own estimate: repeat visits, catering, events. Leave at $0 if unsure"]]
   };
   const S = {}; let plan = "fnd";
   const $ = (s, r = document) => r.querySelector(s);
@@ -394,37 +390,31 @@
     compare(g);
   }
 
-  // ---------- compare ----------
-  const CH = [
-    { id: "eb", name: "Early Bird incentivized tables", badge: ["in", "Diners in your seats"], how: () => `${pct(S.disc)} off food for the tables and times you pick. Drinks stay full price. $${FEE_GUEST} a guest you seat, plus $${FEE_MONTH} a month.`,
-      calc: (g) => ({ cost: g.disc + FEE_GUEST, keep: g.keep }) },
-    { id: "deliv", name: "Delivery apps", fn: "<a class='fn' href='#src-1' aria-label='Source 1'>1</a>", badge: ["out", "No diners in your room"], how: () => `The app takes a commission on each order. Here a delivery order is your food spend (${usd(S.food)}), with no drinks.`,
-      calc: (g) => { const F = S.food, c = F * S.dk / 100; return { cost: c, keep: F - g.foodCost - c }; } },
-    { id: "ads", name: "Paid social or search ads", fn: "<a class='fn' href='#src-2' aria-label='Source 2'>2</a>", badge: ["maybe", "Maybe in your room"], how: () => `You pay per click. A lead is someone who takes a step, like calling or asking for directions. Not every lead sits down, so the real cost per guest is higher.`,
-      calc: (g) => { const c = S.cpl; return { cost: c, keep: g.full - g.foodCost - g.drinkCost - g.full * S.card / 100 - c }; } },
-    { id: "resv", name: "Reservation apps", fn: "<a class='fn' href='#src-3' aria-label='Source 3'>3</a>", badge: ["in", "Diners in your seats"], how: () => `A fee for each guest who books through the app's own network, plus a monthly plan (not counted here). Guests pay your normal prices.`,
-      calc: (g) => { const c = S.cover; return { cost: c, keep: g.full - g.foodCost - g.drinkCost - g.full * S.card / 100 - c }; } },
-    { id: "vouch", name: "Voucher sites", fn: "<a class='fn' href='#src-4' aria-label='Source 4'>4</a>", badge: ["in", "Diners in your seats"], how: () => `The guest buys a voucher at ${pct(S.vd)} off and the site keeps ${pct(S.vs)} of what they paid. The voucher covers the whole bill, drinks too.`,
-      calc: (g) => { const got = g.full * (1 - S.vd / 100) * (1 - S.vs / 100); return { cost: g.full - got, keep: got - g.foodCost - g.drinkCost }; } }
-  ];
+  // ---------- compare (restaurant-calc-02: your own numbers only; no other channel's prices) ----------
+  function bars(rows, max) {
+    return rows.map(([l, v, cls]) => { const neg = v < 0;
+      return `<div class="wf-r"><div class="t"><span>${l}</span><b${neg ? ' style="color:var(--cost)"' : ""}>${usd(v)}</b></div><div class="tr"><span class="${neg ? "c-neg" : cls}" style="left:0;width:${(Math.max(0, Math.abs(v)) / max * 100).toFixed(2)}%;${neg ? "opacity:.55" : ""}"></span></div></div>`;
+    }).join("");
+  }
   function compare(g) {
-    // the owner's own estimate of extra value from a guest who comes in (repeat visits, catering, events); never delivery
-    const res = CH.map((c) => { const r = c.calc(g); return { c, cost: r.cost, keep: r.keep + (c.id === "deliv" ? 0 : S.extra) }; });
-    const max = Math.max(...res.map((r) => Math.max(r.cost, Math.abs(r.keep))), 0.01);
-    res.forEach(({ c, cost, keep }) => {
-      const el = document.getElementById("ch-" + c.id);
-      el.querySelector(".rc-how").innerHTML = c.how();
-      el.querySelector(".rc-bars").innerHTML = [["Costs you per guest", cost, "c-neg"], ["You keep per guest", keep, "c-keep"]].map(([l, v, cls]) => {
-        const neg = v < 0;
-        return `<div class="wf-r"><div class="t"><span>${l}</span><b${neg ? ' style="color:var(--cost)"' : ""}>${usd(v)}</b></div><div class="tr"><span class="${neg ? "c-neg" : cls}" style="left:0;width:${(Math.max(0, Math.abs(v)) / max * 100).toFixed(2)}%;${neg ? "opacity:.55" : ""}"></span></div></div>`;
-      }).join("");
-    });
+    const guestsMo = S.wins * S.tables * S.guests;
+    const ebCost = g.disc + FEE_GUEST, ebKeep = g.keep + S.extra;   // extra: the owner's own estimate for a guest who comes in
+    const spend = S.ospend, og = S.oguests, oCost = og > 0 ? spend / og : null;
+    const max = Math.max(ebCost, Math.abs(ebKeep), oCost || 0, 0.01);
+    const eb = document.getElementById("ch-eb"), ot = document.getElementById("ch-other");
+    eb.querySelector(".rc-how").innerHTML = `${pct(S.disc)} off food for the tables and times you pick. Drinks stay full price. $${FEE_GUEST} a guest you seat, plus $${FEE_MONTH} a month. About ${Math.round(guestsMo).toLocaleString("en-US")} guests a month at your numbers above.`;
+    eb.querySelector(".rc-bars").innerHTML = bars([["Costs you per guest (discount + our fee)", ebCost, "c-neg"], ["You keep per guest", ebKeep, "c-keep"]], max);
+    ot.querySelector(".rc-how").innerHTML = spend <= 0
+      ? "Add what you spend a month on other marketing to see it here. It starts at $0."
+      : og > 0 ? `${usd(spend)} a month for about ${Math.round(og).toLocaleString("en-US")} guests: what each guest costs you, from your own numbers.`
+      : `${usd(spend)} a month. Add how many guests it brings in to see what each guest costs you.`;
+    ot.querySelector(".rc-bars").innerHTML = oCost == null ? "" : bars([["Costs you per guest", oCost, "c-neg"]], max);
   }
   function mountCompare() {
-    $("#cmp").innerHTML = CH.map((c) => `<div class="ch ${c.id === "eb" ? "eb" : ""}" id="ch-${c.id}"><div class="ch-top"><h3>${esc(c.name)}${c.fn ? c.fn : ""}</h3><span class="rc-badge rc-${c.badge[0]}">${c.badge[1]}</span></div><p class="rc-how"></p><div class="rc-bars"></div>${IN[c.id] ? `<div class="ctl" data-grp="${c.id}"></div>` : ""}</div>`).join("");
+    $("#cmp").innerHTML = `<div class="ch eb" id="ch-eb"><div class="ch-top"><h3>Early Bird incentivized tables</h3><span class="rc-badge rc-in">Diners in your seats</span></div><p class="rc-how"></p><div class="rc-bars"></div></div>
+      <div class="ch" id="ch-other"><div class="ch-top"><h3>Your other marketing now</h3></div><p class="rc-how"></p><div class="rc-bars"></div><div class="ctl" data-grp="other"></div></div>`;
     mount($('[data-grp="extra"]'), IN.extra, "Back to $0");
-    CH.forEach((c) => { if (IN[c.id]) mount($(`[data-grp="${c.id}"]`), IN[c.id], "Back to the typical number"); });
-    $("#src").innerHTML = "<li id='src-1'><b>Delivery apps.</b> Three large US delivery apps' published commission plans: 15%, 25% or 30% on delivery orders; one starts at 15% in Los Angeles County; one lists 5–20% marketing commission plus delivery fees from 10%. Published pricing, checked Dec 2026.</li><li id='src-2'><b>Paid ads.</b> Industry ad benchmarks for restaurants: search ads about $2.05 a click and $30.57 per lead (8.05% of clicks become leads); social lead ads about $3.16 per lead, from a very small sample. Published benchmarks, checked Dec 2026.</li><li id='src-3'><b>Reservation apps.</b> Two large reservation apps' published cover fees: one charges $1–$1.50 per guest booked through its network, plus $149–$499 a month; the other charges $289–$459 a month and no per-guest fee. Published pricing, checked Dec 2026.</li><li id='src-4'><b>Voucher sites.</b> A large voucher site's typical split: it says there is no single commission rate, and its own examples keep 20–40% of the voucher price. A 2012 news report put voucher discounts at 40–60% off. Published pricing, checked Dec 2026.</li>";
+    mount($('[data-grp="other"]'), IN.other, "Back to $0");
   }
 
   mount($('[data-grp="table"]'), IN.table);

@@ -213,3 +213,6 @@ a.ls-rrow:hover,button.ls-rrow:not([disabled]):hover{border-color:var(--ink)}
 .ob-docai-off{margin:-4px 0 10px 30px}
 .ob-offer{display:grid;gap:10px;justify-items:start}
 .ob-offer-q p{margin:0 0 8px}
+/* restaurant-messages-01: the intro card's buttons and text stay inside the card on phones */
+.ob-acts{grid-template-columns:minmax(0,1fr)}
+.ob-acts .btn{white-space:normal;text-align:center}

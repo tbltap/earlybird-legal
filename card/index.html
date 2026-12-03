@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terence Ngassa, Founder | Early Bird</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Early Bird for restaurants: deals at your slow times, full price at your busy ones. Launching on Main Street, Santa Monica.">
+<meta name="theme-color" content="#FF4068">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Digital business card (card-page, 3 Dec 2026). One phone screen, no scrolling: the card scales as one piece
+   (container units), so a single screenshot holds everything. Owner (3 Dec): our gradient at the top, fading into the
+   dark; the QR white on the dark. Type and dark/gold as /restaurants/santa-monica/. */
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/InterTight-var.woff2) format("woff2")}
+:root{--ink:#1C1A17;--paper:#F3EEE5;--deal:#EDC457;--soft:rgba(243,238,229,.66);--rule:rgba(243,238,229,.14);
+  --grad:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);
+  --w:min(100vw,calc((100svh - 64px) / 1.8),460px)}   /* card width: whole card + Save button fit one screen */
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100svh;color:#fff;font-family:"Inter Tight",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  display:flex;flex-direction:column;align-items:center;padding-bottom:max(16px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(28,26,23,0) calc(var(--w) * .14),var(--ink) calc(var(--w) * .5)) top/100% calc(var(--w) * .5) no-repeat,
+             var(--grad) top/100% calc(var(--w) * .5) no-repeat,var(--ink)}
+a{color:inherit;text-decoration:none}
+
+.card{width:var(--w);height:calc(var(--w) * 1.8);position:relative}
+.in{container-type:inline-size;height:100%;display:flex;flex-direction:column;padding:7.5% 7.5% 6.5%}  /* cqw below = this box's inner width */
+
+.brand{display:flex;align-items:center;gap:2.6cqw;font-size:5.6cqw;font-weight:650;letter-spacing:-.02em}
+.brand img{width:9.2cqw;height:auto;display:block}
+.brand small{margin-left:auto;font-size:3cqw;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.88)}
+
+.who{margin-top:8cqw}
+.who h1{font-size:9.6cqw;font-weight:500;line-height:1;letter-spacing:-.035em}
+.who .role{margin-top:2.2cqw;font-size:3.5cqw;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.9)}
+.who p{margin-top:3.6cqw;font-size:4.1cqw;line-height:1.38;color:rgba(255,255,255,.86)}
+
+.scan{flex:1;padding:6cqw 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.qr{position:relative;width:64cqw;aspect-ratio:1}
+.qr>img{width:100%;height:100%;display:block}
+.qr .mark{position:absolute;left:50%;top:50%;width:18.9%;aspect-ratio:1;transform:translate(-50%,-50%);background:var(--ink);
+  border-radius:20%;display:grid;place-items:center}
+.qr .mark img{width:80%;height:auto;display:block}
+.scan .say{margin-top:5cqw;font-size:4.5cqw;font-weight:650;line-height:1.15;letter-spacing:-.015em;color:var(--paper)}
+.scan .say small{display:block;margin-top:1.2cqw;font-size:3.3cqw;font-weight:500;line-height:1.35;color:var(--soft);letter-spacing:0}
+
+.offer{margin-top:5cqw;display:inline-block;border:1px solid rgba(237,196,87,.45);color:var(--deal);border-radius:999px;
+  padding:2.1cqw 4.4cqw;font-size:3.75cqw;font-weight:600;letter-spacing:-.005em}
+
+.contact{padding-top:4.6cqw;border-top:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr;column-gap:5cqw;row-gap:2.4cqw;
+  align-items:baseline;font-size:3.75cqw;font-weight:550;color:var(--paper)}
+.contact dt{font-size:2.85cqw;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:rgba(243,238,229,.5)}
+.contact dd{margin:0}
+.contact .web{color:var(--deal)}
+
+.save{appearance:none;border:1px solid rgba(243,238,229,.24);background:transparent;color:var(--paper);border-radius:999px;
+  font:600 14px/1 "Inter Tight",-apple-system,sans-serif;padding:11px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.save:hover{background:rgba(243,238,229,.08)}
+.save svg{width:15px;height:15px}
+
+/* render mode (used once to make the saved PNG): card alone at 390 px, no button */
+html.render{--w:390px}
+html.render body{padding:0}
+html.render .save{display:none}
+</style>
+<script>if (/[?&]render(=|&|$)/.test(location.search)) document.documentElement.className = "render";</script>
+</head>
+<body>
+
+<main class="card" id="card" aria-label="Business card: Terence Ngassa, Founder, Early Bird"><div class="in">
+  <div class="brand"><img src="/img/bird-white.png?v=20261122" alt="" width="197" height="160">Early Bird<small>for restaurants</small></div>
+
+  <div class="who">
+    <h1>Terence Ngassa</h1>
+    <div class="role">Founder</div>
+    <p>We fill your slow hours with new guests. You set the deal and the times. Busy times stay full price.</p>
+  </div>
+
+  <div class="scan">
+    <div class="qr"><img src="qr-card.svg" alt="QR code to eatearlybird.com/restaurants/santa-monica" width="37" height="37"><span class="mark"><img src="/img/bird-mark-gradient.png?v=20261122" alt=""></span></div>
+    <div class="say">Scan to join the Santa Monica launch<small>How it works, our plan and the dates</small></div>
+    <div class="offer">Founding 100: $1 per guest, 6 months free</div>
+  </div>
+
+  <dl class="contact">
+    <dt>Phone</dt><dd><a href="tel:+18018336571">(801) 833-6571</a></dd>
+    <dt>Email</dt><dd><a href="mailto:hello@eatearlybird.com">hello@eatearlybird.com</a></dd>
+    <dt>Web</dt><dd><a class="web" href="https://eatearlybird.com/restaurants/">eatearlybird.com</a></dd>
+    <dt>Deals launch</dt><dd>4 Jan 2027 · Main St, Santa Monica</dd>
+  </dl>
+</div></main>
+
+<button class="save" type="button" id="save"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m-3.5-3.5L8 10l3.5-3.5M2.5 13.5h11"/></svg>Save image</button>
+
+<script>
+// Save image: a ready-made PNG of the card alone (card.png, made from this page in render mode; the button is not in it).
+// Phones get the share sheet ("Save Image" puts it in Photos); other browsers download the file.
+(function () {
+  var btn = document.getElementById("save"), FILE = "early-bird-terence-ngassa.png", blob = null;
+  fetch("card.png?v=20261203c5").then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { blob = b; }).catch(function () {});
+  function download(b) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = FILE;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  btn.addEventListener("click", function () {
+    if (!blob) { location.href = "card.png?v=20261203c5"; return; }
+    var file = new File([blob], FILE, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/.test(navigator.userAgent)) {
+      navigator.share({ files: [file] }).catch(function () {});
+    } else download(blob);
+  });
+})();
+</script>
+<script>
+// Visits: the same first-party cookies and counter as /restaurants/santa-monica/ (owner, 3 Dec 2026; privacy.html
+// #cookies-on-our-launch-pages). Cookies (this site only, 1 year): eb_lp_id = the browser's Early Bird id (same as
+// eb.web.device), eb_lp_n = visits (a new visit after 30 min), eb_lp_first / eb_lp_last, eb_lp_src = how they first
+// came. The count goes through visit.js (api.visit, live site only) with landing /card/?src=<src>&utm_term=visit-N.
+(function () {
+  if (document.documentElement.className === "render") return;
+  var P = "eb_lp_", YEAR = 31536000, HALF_HOUR = 30 * 60 * 1000;
+  function get(k) { var m = document.cookie.match(new RegExp("(?:^|; )" + P + k + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
+  function set(k, v) { document.cookie = P + k + "=" + encodeURIComponent(v) + "; Max-Age=" + YEAR + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
+  function clean(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40); }
+  var id = "";
+  try { id = localStorage.getItem("eb.web.device") || ""; } catch (e) {}
+  id = id || get("id");
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function () {
+      return ((Math.random() * 16) | 0).toString(16); })).toLowerCase();
+  }
+  try { localStorage.setItem("eb.web.device", id); } catch (e) {}
+  set("id", id);
+
+  var q = new URLSearchParams(location.search);
+  var src = clean(q.get("src")) || "direct";
+  var campaign = clean(q.get("utm_campaign"));
+  var now = Date.now(), last = Number(get("last") || 0), n = Number(get("n") || 0);
+  var fresh = !last || now - last > HALF_HOUR;
+  if (fresh) n += 1;
+  set("n", n); set("last", now);
+  if (!get("first")) set("first", now);
+  if (!get("src")) set("src", src);
+
+  var path = location.pathname, landing = path;
+  if (fresh) landing += "?src=" + src + "&utm_term=visit-" + n + (campaign ? "&utm_campaign=" + campaign : "");
+  try { sessionStorage.setItem("eb.web.landing", landing); } catch (e) {}   // read once by visit.js
+  if (location.search) history.replaceState(null, "", path + location.hash); // clean address bar; tags kept above
+})();
+</script>
+<script src="/visit.js?v=20261203look1" defer></script>
+</body>
+</html>

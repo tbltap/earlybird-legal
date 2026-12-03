@@ -23,8 +23,7 @@
 body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
 .sm{padding-bottom:96px}
 .sm section{padding:clamp(48px,7vw,104px) 0}
-.sm .kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
-.sm .kick::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
+.sm .kick{display:inline-flex;align-items:center;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
 .sm h2{max-width:18em}
 .sm .lead{font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:var(--muted);max-width:36em;margin-top:14px}
 .sm .gtext{color:inherit}
@@ -35,9 +34,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 .sm-hero .bg{display:none}
 .sm-hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,23,31,.35) 0%,rgba(20,23,31,.72) 55%,#14171F 100%)}
 .sm-hero .wrap{position:relative;padding-top:clamp(64px,10vw,140px);padding-bottom:clamp(40px,6vw,80px)}
-.sm-hero .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(237,196,87,.16);color:var(--deal);border:0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
-.sm-hero .chip i{display:none}
-.sm-hero h1{font-weight:500;font-size:clamp(46px,7.4vw,108px);line-height:.98;letter-spacing:-.035em;margin:22px 0 0;max-width:11em}
+.sm-hero h1{font-weight:500;font-size:clamp(46px,7.4vw,108px);line-height:.98;letter-spacing:-.035em;margin:0;max-width:11em}
 .sm-hero .sub{max-width:30em;margin:22px 0 30px;font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:rgba(245,246,249,.88)}
 .sm-hero .acts{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
 .sm-hero .acts .link{color:var(--deal)}
@@ -71,7 +68,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 /* pins */
 .sm-pins{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
 .sm-pins .art{background:#fff;border-radius:32px;padding:clamp(24px,4vw,48px)}
-.sm-pins .art img{width:100%;max-width:520px;margin:0 auto}
+.sm-pins .art img{width:100%;height:auto;max-width:520px;margin:0 auto}
 
 /* steps */
 .sm-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(28px,4vw,48px)}
@@ -124,8 +121,6 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 .sm-offer .row span{font-size:15px;color:rgba(245,246,249,.78)}
 .sm-offer .fine{margin-top:18px;font-size:14px;color:rgba(245,246,249,.65)}
 .sm-offer .fine a{color:#fff}
-.sm-wait{margin-top:20px;font-size:clamp(17px,1.5vw,20px);color:rgba(245,246,249,.9)}
-.sm-wait b{color:var(--deal)}
 
 /* faq + contact */
 .sm-two{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
@@ -144,6 +139,12 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 .sm-bar .txt{flex:1;min-width:0;line-height:1.25}
 .sm-bar .txt b{display:block;font-size:15px}
 .sm-bar .txt span{font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap}
+.sm-bar .txt b small{font-size:13px;font-weight:500;color:rgba(255,255,255,.7)}
+.sm-bar #smclock{font-size:15px;font-variant-numeric:tabular-nums;color:var(--deal)}
+.sm-bar .stats{display:block;white-space:normal!important;margin-top:2px}
+.sm-bar .stats:empty{display:none}
+.sm-bar #smclockto{white-space:nowrap}
+.sm-bar .stats em{font-style:normal;font-weight:700;color:#8FD9A8;margin-left:3px}
 .sm-bar .share{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;display:grid;place-items:center}
 .sm-bar .btn{padding:12px 20px;font-size:15px}
 .sm-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:61;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -162,8 +163,10 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   .sm-side .shot{width:62%}
   .sm-side .shot.wide{width:100%}
   .sm-ex{grid-template-columns:1fr}
-  .sm-bar{padding-left:16px}
-  .sm-bar .txt span{display:none}
+  .sm-bar{flex-wrap:wrap;gap:10px;padding:12px 12px 12px 16px;border-radius:24px}
+  .sm-bar .txt{flex:1 1 100%}
+  .sm-bar .btn.grad{flex:1;text-align:center;justify-content:center}
+  .sm-bar .txt span{font-size:12.5px}
   .sm-bar .btn{padding:12px 16px}
 }
 </style>
@@ -184,7 +187,6 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 <main class="sm">
 
 <section class="sm-hero"><div class="bg" role="img" aria-label="The coast road in Santa Monica on a sunny afternoon"></div><div class="wrap">
-  <span class="chip"><i></i>Launching on Main Street, Santa Monica</span>
   <h1>Fill your slow hours. Keep your busy ones.</h1>
   <p class="sub">Early Bird brings people back to dine in and try new places. You offer a deal only at your slow times, so empty seats turn into extra income. Your busy times stay full price.</p>
   <div class="acts"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" href="#how">See how it works ↓</a></div>
@@ -298,7 +300,6 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
       <div><b>6 months</b><span>free on the monthly plan</span></div>
       <div><b>$10</b><span>a month after the 6 free months</span></div>
     </div>
-    <p class="sm-wait" id="sm-wait" hidden></p>
     <p class="fine" id="sm-places" hidden></p>
     <p class="fine">You see every term before you agree, when you make your first deal. <a href="/restaurant-terms.html#founding-offer">Restaurant Terms</a></p>
     <div style="display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" style="color:var(--deal)" href="/book/#/biz/start">Or list your restaurant now</a></div>
@@ -338,7 +339,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 </main>
 
 <div class="sm-bar" id="smbar" role="region" aria-label="Join the Santa Monica launch">
-  <div class="txt"><b>Santa Monica launch</b><span>Deals go live 4 January 2027</span></div>
+  <div class="txt"><b><span id="smclock">Deals go live 4 January 2027</span> <small id="smclockto"></small></b><span class="stats" id="smstats"></span></div>
   <button class="share" type="button" aria-label="Share this page" data-share><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
   <a class="btn grad" href="#join" data-join><span>Join<span class="sm-lng"> the launch</span></span></a>
 </div>
@@ -422,6 +423,64 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   var mail = "mailto:hello@eatearlybird.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   document.querySelectorAll("[data-join]").forEach(function (a) { a.setAttribute("href", mail); });
 
+  // Floating bar: launch timer (deals go live 4 Jan 2027, midnight in Santa Monica = 08:00 UTC), and real counts from the
+  // live site's public functions: guests on the Santa Monica waitlist (api.waitlist_stats; shown only once the city has
+  // the waitlist's own minimum) and Founding 100 places left (owner 3 Dec: "hide the number of places until ve have the
+  // number and put the number left only" = nothing until a place is taken, then "N founding places left", no "of 100";
+  // same rule as live 44122ec5). A count that isn't available, or is 0, isn't shown. The change since this browser's
+  // previous visit shows as "+N" guests / "-N" places left, only when it moved that way.
+  var LAUNCH = Date.UTC(2027, 0, 4, 8, 0, 0);
+  var clock = document.getElementById("smclock"), clockTo = document.getElementById("smclockto");
+  // Owner 3 Dec: date + days left only, no hours/minutes/seconds. Days count to midnight in Santa Monica.
+  function tick() {
+    var ms = LAUNCH - Date.now();
+    if (ms <= 0) { clock.textContent = "Deals are live"; clockTo.textContent = ""; return; }
+    var d = Math.ceil(ms / 86400000);
+    clock.textContent = "Deals go live 4 January 2027";
+    clockTo.textContent = "· " + d + (d === 1 ? " day" : " days") + " to go";
+    setTimeout(tick, 3600000);
+  }
+  tick();
+
+  function rpc(fn) {
+    var KEY = "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
+    return fetch("https://xopcdblqmmrvyocqomqz.supabase.co/rest/v1/rpc/" + fn, { method: "POST",
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: "{}" }).then(function (r) { if (!r.ok) throw new Error(fn); return r.json(); });
+  }
+  function showStats(wl, f) {
+    var lf = f && f.open && Number(f.left) < Number(f.limit) ? Number(f.left) : null;
+    // previous visit's numbers: eb_lp_seen = "visit|waitlist|places left|base waitlist|base places left"
+    var seen = get("seen").split("|"), sn = Number(seen[0] || 0), bwl, blf;
+    if (seen[0] && sn === n) { bwl = seen[3]; blf = seen[4]; } else if (seen[0]) { bwl = seen[1]; blf = seen[2]; }
+    set("seen", [n, wl == null ? "" : wl, lf == null ? "" : lf, bwl == null ? "" : bwl, blf == null ? "" : blf].join("|"));
+    function part(v, b, dir, one, many) {
+      if (!v) return "";
+      var d = b !== "" && b != null ? (v - Number(b)) * dir : 0;
+      var ch = d > 0 ? "<em>" + (dir > 0 ? "+" : "\u2212") + d.toLocaleString("en-US") + "</em>" : "";
+      return "<span>" + v.toLocaleString("en-US") + " " + (v === 1 ? one : many) + ch + "</span>";  // span = keep one count on one line
+    }
+    var out = [part(wl, bwl, 1, "guest waitlisted", "guests waitlisted"), part(lf, blf, -1, "founding place left", "founding places left")]
+      .filter(Boolean).join(" · ");
+    document.getElementById("smstats").innerHTML = out;
+  }
+  // Founding restaurants that ticked "Show my place" (from live 7fc6c8c1, kept in the Founding 100 block).
+  function showPlaces(p) {
+    var pl = document.getElementById("sm-places"); if (!pl || !p || !p.length) return;
+    var esc = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+    pl.innerHTML = "Founding restaurants so far: " + p.map(function (x) { return esc(x.name) + (x.area ? " (" + esc(x.area) + ")" : ""); }).join(", ") + ".";
+    pl.hidden = false;
+  }
+  if (live) {
+    rpc("waitlist_stats").then(function (st) {
+      var sm = (st.cities || []).filter(function (c) { return c.slug === "santa-monica" && c.shown; })[0];
+      showStats(sm ? Number(sm.count) : null, st.founding);
+      showPlaces(st.founding_places);
+    }).catch(function () {
+      rpc("founding_offer").then(function (f) { showStats(null, f); }).catch(function () {});
+    });
+  }
+
   // Floating bar: hide it while the join box is on screen, so it never covers the same buttons.
   var bar = document.getElementById("smbar"), join = document.getElementById("join");
   if ("IntersectionObserver" in window && join) {
@@ -431,29 +490,6 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 </script>
 <script src="/book/config.js?v=20261203left1"></script>
 <script src="/book/links.js?v=20261203left1"></script>
-<script>
-// waitlist set (3 Dec 2026): live Founding 100 count, Santa Monica diners waiting (only at 50+, server rule), and the
-// founding places that ticked "Show my place". Nothing shows if the server doesn't answer.
-(function () {
-  var C = window.EB_CONFIG || {}; if (!C.url) return;
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  fetch(C.url + "/rest/v1/rpc/waitlist_stats", { method: "POST", body: "{}",
-    headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" } })
-  .then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (!s) return;
-    var lines = [], f = s.founding, sm = (s.cities || []).filter(function (c) { return c.slug === "santa-monica"; })[0];
-    if (f && f.open && f.left < f.limit) lines.push("<b>" + esc(f.left) + "</b> founding place" + (f.left == 1 ? "" : "s") + " left");
-    if (sm && sm.shown && sm.count) lines.push("<b>" + Number(sm.count).toLocaleString("en-US") + "</b> diners in Santa Monica are waiting");
-    var el = document.getElementById("sm-wait");
-    if (el && lines.length) { el.innerHTML = lines.join("<span aria-hidden=\"true\"> · </span>"); el.hidden = false; }
-    var p = s.founding_places || [], pl = document.getElementById("sm-places");
-    if (pl && p.length) {
-      pl.innerHTML = "Founding restaurants so far: " + p.map(function (x) { return esc(x.name) + (x.area ? " (" + esc(x.area) + ")" : ""); }).join(", ") + ".";
-      pl.hidden = false;
-    }
-  }).catch(function () {});
-})();
-</script>
 <script type="module" src="/assets/js/shell.js?v=20261203left1" data-active="restaurants"></script>
 <script type="module" src="/assets/js/static.js?v=20261203left1"></script>
 <script src="/visit.js?v=20261203left1" defer></script>

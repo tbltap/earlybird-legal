@@ -189,3 +189,10 @@
   .pk-foot .badge-note{justify-content:flex-end}
 }
 @media (min-width:1536px){.puck{max-width:1280px}}
+
+/* puck-checkin-01: the check-in voucher after a host-stand scan (owner, 3 Dec 2026) */
+.pk-voucher{display:block}
+.pk-voucher .pk-at{color:var(--line);font-size:14px}
+.pk-voucher .pk-off{font-size:30px;font-weight:800;line-height:1.1;color:var(--deal);margin:10px 0 8px}
+.pk-voucher .pk-vrow{margin-top:2px}
+.pk-voucher .pk-vrow b{font-size:17px;color:var(--card)}

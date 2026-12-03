@@ -178,7 +178,37 @@
         // an old or Venuu spelling: show the restaurant's own name in the address
         if (SLUG && P && P.canonical_slug && P.canonical_slug !== SLUG) { SLUG = P.canonical_slug; if (!ON_VM) { try { history.replaceState(null, "", "/t/#m/" + SLUG); } catch (e) {} } }
         render();
+        autoCheckIn();
       });
+  }
+  // Host-stand puck (owner, 3 Dec 2026: "scan the venuu puck at the host stand for check in"): a scan checks today's booking
+  // in by itself, no tap (api.check_in_puck: same window and try limits), then shows the voucher. Once per page load; a
+  // refusal (too early, expired) shows the server's sentence with the Check in button. A checked-in booking shows the voucher.
+  var autoTried = false, checking = false, voucher = null;
+  function autoCheckIn() {
+    if (autoTried || !PUCK || !P || !P.ok || !P.booking || !canCheck()) return;
+    if (P.booking.status !== "confirmed" && P.booking.status !== "redeemed") return;
+    autoTried = true; checking = P.booking.status === "confirmed"; render();
+    rpc("check_in_puck", { p_device: deviceId(), p_booking: P.booking.id, p_puck: PUCK }).then(function (r) {
+      checking = false;
+      if (r && r.ok && r.booking) { voucher = r.booking; P.booking.status = "redeemed"; checkMsg = ""; }
+      else checkMsg = (r && r.message) || "We couldn't check you in. Try again.";
+      render();
+    }, function (e) { checking = false; checkMsg = e.code === "too_many_attempts" ? "Too many tries. Wait a few minutes and try again." : "We couldn't check you in. Try again."; render(); });
+  }
+  // The check-in voucher: % off, guests, place, table time, checked-in time (from the booking check_in_puck returns).
+  function voucherBox(b, tbl) {
+    var v = voucher, place = (v && v.venue && v.venue.name) || P.venue.name, rows = tbl;
+    if (v) {
+      var hm = String(v.time || "").split(":"), h = Number(hm[0]), when = hm.length > 1 ? ((h % 12) || 12) + ":" + hm[1] + (h >= 12 ? " PM" : " AM") : "";
+      rows = v.diners + (v.diners === 1 ? " guest" : " guests") + (when ? " · table at " + when : "");
+    }
+    var at = "";
+    try { if (v && v.redeemed_at) at = new Date(v.redeemed_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: (v.venue && v.venue.timezone) || undefined }); } catch (e) { at = ""; }
+    return '<div class="pk-checkin done pk-voucher" role="status"><div><b class="ok">✓ You’re checked in</b>' + (at ? '<span class="pk-at"> at ' + esc(at) + "</span>" : "") +
+      (v && v.discount ? '<div class="pk-off">' + esc(v.discount) + "% off your bill</div>" : "") +
+      '<div class="pk-vrow"><b>' + esc(place) + "</b></div>" + '<div class="pk-vrow"><span>' + esc(rows) + "</span></div>" +
+      '<div class="small pk-checknote">Nothing to show the staff. Enjoy your meal.</div></div></div>';
   }
   var cashOn = function () { return !!(C && C.mode === "cash" && C.receipts_enabled && C.rate_bps > 0); };
   var receiptsOn = function () { return !!(C && C.mode === "cash" && C.receipts_enabled && C.rate_bps > 0); };
@@ -232,7 +262,8 @@
       (addr ? '<p class="muted addr">' + esc(addr) + "</p>" : "") + checkInBox() +
       (v.page && !ON_VM ? '<a class="link seeus" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>" : "") +
       '</div></div><div class="pk-main">' + menu();
-    h += '<section id="rewards" class="rewards">' + rewards(v) + "</section>";
+    // puck-web-01 (coordinator, 3 Dec 2026): Venuu is its own app; on eatearlybird.com no rewards / receipt section and no perks bar
+    if (ON_VM) h += '<section id="rewards" class="rewards">' + rewards(v) + "</section>";
     h += offers() + "</div></div>";
     // The bottom of the page (owner, 29 Nov 2026: the Early Bird mark "white not color … at the bottom"): a dark footer with
     // the white mark (img/bird-white.png, the brand's own white file) and the address, small.
@@ -242,7 +273,7 @@
     import(ebu("/book/shell.js?v=20261130n52")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
-    BAR.hidden = false;
+    BAR.hidden = !ON_VM;
     document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") +
       '" alt="" aria-hidden="true"><span class="bt"><b>' + PERKS_TITLE + '</b><span style="white-space:normal">' + PERKS_LINE +
       '</span></span><span class="go">View</span>';
@@ -300,9 +331,10 @@
       return '<p class="muted small pk-nobook">You don’t have an Early Bird booking here today.</p>';
     }
     var tbl = "Table for " + b.party_size + " at " + esc(b.time);
-    if (b.status === "redeemed") return '<div class="pk-checkin done"><div><b class="ok">✓ You’re checked in</b><br><span>' + tbl + ". Enjoy your meal.</span></div></div>";
+    if (b.status === "redeemed") return voucherBox(b, tbl);
+    if (checking) return '<div class="pk-checkin"><div><b>Checking you in…</b><br><span>' + tbl + "</span></div></div>";
     if (!canCheck()) return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl +
-      '</span><div class="small pk-checknote">This code shows the menu and rewards. To check in, scan the puck on your table or a menu sticker, or tap Check in in the Early Bird app.</div></div></div>';
+      '</span><div class="small pk-checknote">This code shows the menu and rewards. To check in, scan the Venuu puck at the host stand, or tap Check in in the Early Bird app.</div></div></div>';
     return '<div class="pk-checkin"><div><b>Your table today</b><br><span>' + tbl + '</span></div>' +
       '<button class="btn" id="checkin">Check in</button>' + (checkMsg ? '<div class="err">' + esc(checkMsg) + "</div>" : "") + "</div>";
   }
@@ -633,7 +665,7 @@
     var tooMany = function (e) { return e.code === "too_many_attempts" ? "Too many tries. Wait a few minutes and try again." : "We couldn't check you in. Try again."; };
     if (q("checkin") && !PUCK) q("checkin").onclick = function () {
       // a name link: by location (api.check_in checks the time window and the distance to the restaurant)
-      var btn = this, nogeo = function () { checkMsg = "Turn on location to check in, or scan the puck on your table."; render(); };
+      var btn = this, nogeo = function () { checkMsg = "Turn on location to check in, or scan the Venuu puck at the host stand."; render(); };
       if (!navigator.geolocation) { nogeo(); return; }
       busy(btn, true, "Checking in…");
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -647,6 +679,7 @@
       busy(this, true, "Checking in…");
       rpc("check_in_puck", { p_device: deviceId(), p_booking: P.booking.id, p_puck: PUCK }).then(function (r) {
         checkMsg = r && r.ok ? "" : (r && r.message) || "We couldn't check you in. Try again.";
+        if (r && r.ok && r.booking) voucher = r.booking;
         return reload();
       }, function (e) { checkMsg = e.code === "too_many_attempts" ? "Too many tries. Wait a few minutes and try again." : "We couldn't check you in. Try again."; render(); });
     };

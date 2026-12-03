@@ -1046,3 +1046,10 @@ body.desk .col.bizwide{max-width:980px}
 @keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* puck-checkin-01: check in at the host stand (owner, 3 Dec 2026) */
+.bk-hostpuck{display:flex;gap:14px;align-items:center;margin-top:16px;padding:14px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#e6e1d8)}
+.bk-hostpuck img{flex:none;width:132px;height:auto;border-radius:12px;object-fit:cover}
+.bk-hostpuck h2{font-size:17px;margin:0 0 4px}
+.bk-hostpuck p{margin:0 0 4px}
+@media (max-width:420px){.bk-hostpuck{flex-direction:column;align-items:flex-start}.bk-hostpuck img{width:100%;max-width:240px}}

@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261203ft1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261203ft1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261203ft1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261203pk1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261203pk1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261203pk1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -345,9 +345,9 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261203ft1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261203pk1"; document.head.appendChild(l);
 };
-const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
+const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
 // The name in the menu header belongs to one signed-in user: kept with that user's id, shown only while the same user is
 // signed in (web-n55-01: after a sign-out and another sign-in in the same tab, My bookings showed the last person's email).
@@ -442,7 +442,6 @@ export async function viewAccount() {
     <section class="ac-sec" id="news-card" hidden></section>
     <section class="ac-sec"><h2>More</h2><div class="ac-links">
       <a href="#/account/saved"><b>Saved</b><span class="muted small">Places and dishes you hearted</span></a>
-      <a href="#/account/rewards"><b>Venuu rewards</b><span class="muted small">Receipts and Venuu cash</span></a>
       <a href="#/account/invite"><b>Invite friends</b><span class="muted small">Their first fee is free</span></a>
       <a href="#/account/notifications"><b>Notifications</b><span class="muted small">What we tell you, and when</span></a>
       <a href="#/account/ai"><b>AI bookings</b><span class="muted small" id="ai-state">Book from Claude or ChatGPT</span></a>
@@ -519,7 +518,7 @@ export async function viewAccountSub(name, q = {}) {
   const au = await Auth.user().catch(() => null);
   const p = await rpc("profile").catch(() => ({}));
   setWho([p.first_name, p.last_name].filter(Boolean).join(" ") || au?.email || prettyPhone(au?.phone || "") || "");
-  const fn = { saved: viewSaved, rewards: viewRewards, credit: viewCreditHistory, invite: viewInviteFriends, notifications: viewNotifications, email: window.EB_FEATURES?.emailChange ? viewChangeEmail : null, delete: viewDeleteAccount }[name];
+  const fn = { saved: viewSaved, rewards: viewCreditHistory /* puck-web-01: Venuu is its own app */, credit: viewCreditHistory, invite: viewInviteFriends, notifications: viewNotifications, email: window.EB_FEATURES?.emailChange ? viewChangeEmail : null, delete: viewDeleteAccount }[name];
   if (!fn) return acPage("", `<h1>Page not found</h1><p class="ac-lead muted">That page isn't here. <a class="link" href="#/account">Back to your profile</a></p>`);
   return fn(q, { au, p });
 }

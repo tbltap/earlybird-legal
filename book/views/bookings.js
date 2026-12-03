@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261203ft1";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261203ft1";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261203ft1";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261203pk1";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261203pk1";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261203pk1";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -43,7 +43,7 @@ export async function viewGuestBooking(q) {
   const draw = () => {
     bkPage(`<div class="bk-row bk-first"><div><h1>${q.new ? "You're booked" : "Your booking"}</h1><p class="muted bk-addr">${statusPill(b)}</p></div>
       <div class="bk-ticket">${photoHtml(v)}<p class="muted small">Your table</p><h2>${esc(v.name || "")}</h2><p class="bk-big">${when} · ${partyTxt(b.diners)}</p>
-        ${b.status === "confirmed" ? '<p class="muted">Check in when you arrive, before you sit down.</p>' : ""}
+        ${b.status === "confirmed" ? '<p class="muted">When you arrive, scan the Venuu puck at the host stand to check in.</p>' : ""}
         ${b.status === "confirmed" ? `<div class="btnrow"><button class="btn line" id="g-share" type="button">${ic("share")}&nbsp; Share with your guests</button></div><p class="fine">Sends the restaurant, time, party, address, a map and the restaurant page. It doesn't include your manage link.</p>` : ""}</div></div>
       <div class="bk-row"><h2>Manage this booking</h2><div>
         <p class="small" style="word-break:break-all"><a class="link" href="${esc(link)}">${esc(link)}</a></p>
@@ -160,7 +160,7 @@ export async function viewBooking(id, q) {
   const feeLine = `${money(b.fee_cents)}${b.promo_cents > 0 ? ` (${money(b.promo_cents)} free booking fee)` : ""}${b.credit_used_cents - (b.promo_cents || 0) > 0 ? ` (${money(b.credit_used_cents - (b.promo_cents || 0))} from your ${esc(CREDIT)})` : ""}${b.amount_paid_cents ? ` · ${money(b.amount_paid_cents)} paid by card` : ""}`;
   // The heading follows the booking's own phase (server): today, checked in, missed, canceled.
   let h1 = "Your booking", sub = "";
-  if (isNew) { h1 = "You're booked"; sub = "Check in when you arrive, before you sit down."; }
+  if (isNew) { h1 = "You're booked"; sub = ""; }
   else if (b.status === "cancelled") { h1 = "Booking canceled"; sub = b.cancelled_at ? `Canceled on ${esc(fmtStamp(b.cancelled_at))}.` : ""; }
   else if (b.status === "redeemed") { h1 = "You're checked in"; sub = "Enjoy your meal. Nothing to show the staff."; }
   else if (b.status === "no_show" || phase === "missed") { h1 = "This booking was missed"; sub = `You didn't check in within the time we hold your table (${esc(time12(b.time))}).`; }
@@ -171,7 +171,7 @@ export async function viewBooking(id, q) {
   const creditBox = credited ? `<div class="bk-done"><p class="muted small">${credited.credited_cents > 0 ? `Added to your ${esc(CREDIT)}` : "Canceled"}</p>${credited.credited_cents > 0 ? `<p class="bk-bal">${money(credited.credited_cents)}</p><p class="muted">${credited.credit_expires_at ? "Use it by " + esc(fmtStamp(credited.credit_expires_at)) + ". " : ""}${esc(CREDIT)} pays booking fees.</p>` : `<p class="muted">You didn't get any ${esc(CREDIT)} back for this one.</p>`}</div>` : "";
   const pending = b.change?.pending;
   bkPage(`${b.is_test ? '<div class="notice gold ac-msg"><b>Test booking: no real charge.</b> This restaurant isn\'t on Early Bird yet, so this booking is for testing only.</div>' : ""}
-    <div class="bk-row bk-first"><div><p class="small"><a class="link" href="#/bookings">← My bookings</a></p><h1>${h1}</h1>${sub ? `<p class="muted bk-addr">${sub}</p>` : ""}</div>
+    <div class="bk-row bk-first"><div><p class="small"><a class="link" href="#/bookings">← My bookings</a></p><h1>${h1}</h1>${sub ? `<p class="muted bk-addr">${sub}</p>` : ""}${b.status === "confirmed" ? `<div class="bk-hostpuck" role="note"><img src="/img/puck-pair.jpg" alt="The Venuu puck: a round coaster with a QR code" width="132" height="99"><div><h2>Check in at the host stand</h2><p>When you arrive, scan the Venuu puck at the host stand to check in.</p><p class="muted small">Point your phone camera at its QR code.</p></div></div>` : ""}</div>
       <div class="bk-ticket">${photoHtml(v)}<p class="muted small">${walkIn ? "Walk-in deal" : "Your table"}</p><h2>${esc(v.name || "Restaurant")}</h2>
         <p class="bk-big">${esc(dayTxt(b))}</p>${b.discount && b.status !== "no_show" ? `<span class="deal">${esc(dealLine(v.deal, b.discount))}</span>` : ""}${state}${creditBox}
         <dl class="kv">${v.address ? `<dt>Where</dt><dd>${esc(v.address)}</dd>` : ""}${b.status === "confirmed" && b.arrive_by ? `<dt>Arrive by</dt><dd>${esc(b.arrive_by)}</dd>` : ""}
@@ -184,9 +184,9 @@ export async function viewBooking(id, q) {
           ${b.code && b.status === "confirmed" ? `<dt>Code</dt><dd class="bk-code">${esc(b.code)}</dd>` : ""}</dl>
         ${b.reward_cents > 0 && b.status === "confirmed" ? `<p class="small tag-ok">+${money(b.reward_cents)} ${esc(CREDIT)} for this booking, available after your visit.</p>` : ""}
         ${b.status === "confirmed" && rulesArr.length ? `<div class="notice gold"><b>Before you go.</b> ${rulesArr.map(esc).join(" ")}</div>` : ""}
-        <div class="btnrow">${b.can_check_in ? '<button class="btn" id="checkin" type="button">Check in</button>' : ""}${b.status === "confirmed" ? '<button class="btn line" id="ics" type="button">Add to calendar</button>' : ""}${dirHref ? `<a class="btn line" href="${dirHref}" target="_blank" rel="noopener">Get directions</a>` : ""}${v.slug ? `<a class="btn line" href="#/r/${esc(v.slug)}">${b.status === "confirmed" ? "Restaurant" : "Book again"}</a>` : ""}</div>
+        <div class="btnrow">${b.can_check_in ? '<button class="btn line" id="checkin" type="button">Check in with my location</button>' : ""}${b.status === "confirmed" ? '<button class="btn line" id="ics" type="button">Add to calendar</button>' : ""}${dirHref ? `<a class="btn line" href="${dirHref}" target="_blank" rel="noopener">Get directions</a>` : ""}${v.slug ? `<a class="btn line" href="#/r/${esc(v.slug)}">${b.status === "confirmed" ? "Restaurant" : "Book again"}</a>` : ""}</div>
         <div id="ci-msg"></div></div></div>
-    ${b.status === "confirmed" ? `<div class="bk-row"><h2>Check in</h2><div><p><b>Scan the puck on your table</b> with your phone camera and tap Check in.${b.can_check_in ? " Or tap Check in on this page when you are at the restaurant." : " You can also check in on this page once it opens."}</p>
+    ${b.status === "confirmed" ? `<div class="bk-row"><h2>Check in</h2><div><p><b>Scan the Venuu puck at the host stand</b> when you arrive: point your phone camera at its QR code and you're checked in.${b.can_check_in ? " No puck in sight? Tap Check in with my location." : " If you can't find it, you can check in with your location on this page once check-in opens."}</p>
       <p class="muted">Nothing to show staff. ${esc(dealRule(v.deal) ? `The deal comes off your bill. ${dealRule(v.deal)}` : "The deal comes off your whole bill.")}</p></div></div>` : ""}
     ${pending ? `<div class="bk-row"><h2>A change is waiting</h2><div><p>A change to ${esc(time12(pending.time))} for ${partyTxt(pending.party)} needs ${money(pending.amount_cents)}.</p><div class="btnrow"><a class="btn" href="#/booking/${esc(b.id)}/change">Finish the change</a></div></div></div>` : ""}
     ${cancellable ? `<div class="bk-row"><h2>Change or cancel</h2><div>
@@ -213,7 +213,7 @@ export async function viewBooking(id, q) {
     };
     ci.disabled = true;
     if (!navigator.geolocation) return send(null, null);
-    navigator.geolocation.getCurrentPosition((p) => send(p.coords.latitude, p.coords.longitude), () => { say("Allow your location so we can see you're at the restaurant, or scan the puck on your table."); ci.disabled = false; }, { timeout: 10000, maximumAge: 60000 });
+    navigator.geolocation.getCurrentPosition((p) => send(p.coords.latitude, p.coords.longitude), () => { say("Allow your location so we can see you're at the restaurant, or scan the Venuu puck at the host stand."); ci.disabled = false; }, { timeout: 10000, maximumAge: 60000 });
   };
   const cb = document.getElementById("cancel");
   if (cb) cb.onclick = async () => {
@@ -322,7 +322,7 @@ export function downloadIcs(b) {
   const start = new Date(b.starts_at), end = new Date(start.getTime() + 90 * 60000), v = b.venue || {};
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Early Bird//Booking//EN", "BEGIN:VEVENT", `UID:${b.id}@eatearlybird.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Check in when you arrive, before you sit down. ${dealLine(v.deal, b.discount)}.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:When you arrive, scan the Venuu puck at the host stand to check in. ${dealLine(v.deal, b.discount)}.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar" }));
   a.download = `early-bird-${slugify(v.name || "booking")}.ics`;

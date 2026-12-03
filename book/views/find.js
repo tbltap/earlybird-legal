@@ -1,9 +1,9 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203dv1";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203dv1";
-import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203dv1";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203ld1";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203ld1";
+import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203ld1";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile.jpg", "new-york": "/assets/img/generated/city-new-york-tile.jpg" };
@@ -14,7 +14,7 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261203dv1");
+ensureCss("/assets/css/find.css?v=20261203ld1");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -316,7 +316,7 @@ const wireDealsVideo = (root) => { const v = root?.querySelector("video[data-dea
   const go = () => { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); };
   if (!("IntersectionObserver" in window)) return go();
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? go() : v.getAttribute("src") && v.pause())), { rootMargin: "200px 0px" }).observe(v); };
-const launchBox = (near) => `${DEALS_VIDEO}<div class="fempty g11empty g11launch" data-set="launch-waitlist-01"><b>Early Bird deals start in January 2027</b><p>First on Main Street in Santa Monica. Join the waitlist and we'll tell you the day it starts. The first 1,000 people get $10 Early Bird credit.</p><p style="margin-top:18px"><a class="btn navy" href="/waitlist/?src=find">Join the waitlist</a></p></div><p class="count">Places on Early Bird${near}</p>`;
+const launchBox = (near) => `${DEALS_VIDEO}<div class="fempty g11empty g11launch" data-set="launch-waitlist-01"><b>Early Bird deals start on 13 January 2027</b><p>First on Main Street in Santa Monica. Join the waitlist and we'll tell you the day it starts. The first 1,000 people get $10 Early Bird credit.</p><p style="margin-top:18px"><a class="btn navy" href="/waitlist/?src=find">Join the waitlist</a></p></div><p class="count">Places on Early Bird${near}</p>`;
 function drawResults() {
   const box = document.getElementById("results"); if (!box) return;
   const joined = H.rows.filter((v) => !isPreview(v) && discOk(v)), notYet = H.rows.filter((v) => isPreview(v) && !H.disc);

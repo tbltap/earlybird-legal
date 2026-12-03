@@ -216,3 +216,5 @@ a.ls-rrow:hover,button.ls-rrow:not([disabled]):hover{border-color:var(--ink)}
 /* restaurant-messages-01: the intro card's buttons and text stay inside the card on phones */
 .ob-acts{grid-template-columns:minmax(0,1fr)}
 .ob-acts .btn{white-space:normal;text-align:center}
+/* cafe-feedback-01: the sign-up café thanks line */
+.ob-cafe-ok{margin:-2px 0 10px;padding:10px 14px;border-radius:12px;background:var(--well,#F3EEE5);color:var(--ink,#1C1A17);font-size:15px}

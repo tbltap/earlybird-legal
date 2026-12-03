@@ -11,13 +11,13 @@
 <meta property="og:description" content="Fill your slow hours. Keep your busy ones. Incentivized tables start on Main Street, Santa Monica, on 4 January 2027.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
 <meta property="og:url" content="https://eatearlybird.com/restaurants/santa-monica/">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203fp2">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203fp2">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203fp2">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203cf1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203cf1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203cf1">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203fp2">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261203fp2">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261203fp2">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203cf1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203cf1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203cf1">
 <style>
 /* Santa Monica launch page (sm-launch, 3 Dec 2026). Everything here is scoped to .sm. */
 body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
@@ -269,6 +269,15 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 .sm-seats{max-width:40em;margin:14px 0 0;font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--ink,#1C1A17)}
 .sm-offer .sm-with{max-width:40em;margin:12px 0 0;font-size:16px;line-height:1.5;color:rgba(245,246,249,.82)}
 </style>
+<style data-set="cafe-feedback-01">
+.sm-join textarea{display:block;width:100%;min-width:0;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:12px;background:#fff;color:var(--ink);font:16px/1.4 var(--sans);padding:12px 14px;outline:0;resize:vertical}
+.sm-join textarea:focus{border-color:var(--ink);outline:3px solid var(--pale)}
+.sm-join label.sj-cafe{display:flex;gap:10px;align-items:center;min-height:44px}
+.sm-join label.sj-cafe input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--ink)}
+.sm-join label.sj-cafe span{font-size:16px}
+.sm-join .sj-cafe-ok{margin:-4px 0 0;padding:10px 14px;border-radius:12px;background:var(--well);font-size:15px}
+.sm-offer .fine a[data-join]{color:#fff}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -420,6 +429,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     </div>
     <p class="fine" id="sm-places" hidden></p>
     <p class="fine" data-set="founding-start-wording">Your founding place is yours when you join. A party of 5 is $10, so you only pay when we bring them in. The 3 free months start when your first incentivized table goes live and are rounded up to the end of the month. Nothing is charged before then.</p>
+    <p class="fine" data-set="cafe-feedback-01">Cafés: <a href="#join" data-join>ask us</a> about a lower rate for small parties.</p>
     <p class="fine">You see every term before you agree, when you set up your first incentivized table. <a href="/restaurant-terms.html#founding-offer">Restaurant Terms</a></p>
     <div style="display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" style="color:var(--deal)" href="/book/#/biz/start">Or list your restaurant now</a></div>
   </div>
@@ -430,7 +440,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     <span class="kick">Questions</span>
     <h2>Good to know.</h2>
     <div class="acc one thin faq" style="margin-top:18px">
-      <details><summary>What does it cost?</summary><p>Listing is free. For the first 100 restaurants: $2 for each guest you seat (a party of 5 is $10), and 3 months free, then $20 a month. After the first 100, it's $2 per seated guest and $20 a month, with no free months.</p></details>
+      <details><summary>What does it cost?</summary><p>Listing is free. For the first 100 restaurants: $2 for each guest you seat (a party of 5 is $10), and 3 months free, then $20 a month. After the first 100, it's $2 per seated guest and $20 a month, with no free months. Cafés: <a href="/restaurants/contact/">ask us</a> about a lower rate for small parties.</p></details>
       <details><summary>Who picks the times and the incentive?</summary><p>You do. Pick the days, the hours, 30% to 50% off the bill, and the biggest table you'll take.</p></details>
       <details><summary>How do guests pay?</summary><p>They pay you for their meal as normal, and you take the incentive off their bill. Early Bird charges the guest a small booking fee to hold the table.</p></details>
       <details><summary>How do guests check in?</summary><p>Their phone checks them in by location when they arrive. You also get a puck for the host stand that guests can tap. No codes, nothing for staff to do.</p></details>
@@ -459,6 +469,9 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
       <label><span>Your name</span><input id="sj-name" name="name" autocomplete="name" maxlength="80" required></label>
       <label><span>Email</span><input id="sj-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required></label>
       <label><span>Mobile phone</span><input id="sj-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="(310) 555-0101" required></label>
+      <label data-set="cafe-feedback-01"><span>Your feedback (optional)</span><textarea id="sj-fb" name="feedback" rows="3" maxlength="2000" placeholder="What would make this work for you?"></textarea></label>
+      <label class="sj-cafe" for="sj-cafe"><input type="checkbox" id="sj-cafe" name="cafe"><span>Are you a café?</span></label>
+      <p class="sj-cafe-ok" id="sj-cafe-ok" role="status" hidden>Thanks — we'll take a look and let you know.</p>
       <label class="sj-hp" aria-hidden="true"><span>Leave this empty</span><input id="sj-hp" name="website" tabindex="-1" autocomplete="off"></label>
       <p class="sj-msg" id="sj-msg" role="alert" hidden></p>
       <button class="btn grad lg" type="submit" id="sj-go">Join and make my account</button>
@@ -602,12 +615,15 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     var moved = false; addEventListener("scroll", function () { moved = true; }, { once: true, passive: true });
     addEventListener("load", function () { if (!moved) toForm(false); });
   }
+  var cafeBox = document.getElementById("sj-cafe");   // cafe-feedback-01: the tick says thanks
+  if (cafeBox) cafeBox.addEventListener("change", function () { document.getElementById("sj-cafe-ok").hidden = !cafeBox.checked; });
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
     var C = window.EB_CONFIG || {}, msg = document.getElementById("sj-msg"), go = document.getElementById("sj-go");
     function v(id) { return (document.getElementById(id).value || "").replace(/\s+/g, " ").trim(); }
     function show(t, id) { msg.textContent = t; msg.hidden = false; if (id) document.getElementById(id).focus(); }
     var d = { restaurant: v("sj-rest"), name: v("sj-name"), email: v("sj-email").toLowerCase(), phone: v("sj-phone") };
+    var fb = (document.getElementById("sj-fb").value || "").trim().slice(0, 2000), cafe = document.getElementById("sj-cafe").checked;   // cafe-feedback-01
     if (v("sj-hp")) return;
     if (d.restaurant.length < 2) return show("Add your restaurant's name.", "sj-rest");
     if (!d.name) return show("Add your name.", "sj-name");
@@ -620,10 +636,10 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     fetch(C.url + "/rest/v1/rpc/restaurant_join", { method: "POST",
       headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
       body: JSON.stringify({ p_restaurant: d.restaurant, p_name: d.name, p_email: d.email, p_phone: d.phone,
-        p_src: firstSrc, p_via: via1, p_campaign: campaign, p_city: "santa-monica", p_page: path }) })
+        p_src: firstSrc, p_via: via1, p_campaign: campaign, p_city: "santa-monica", p_page: path, p_is_cafe: cafe, p_feedback: fb || null }) })
     .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.message || "failed"); return j; }); })
     .then(function (j) {
-      var keep = { id: j.id, token: j.token, restaurant: d.restaurant, name: d.name, email: d.email, phone: d.phone, src: firstSrc, at: Date.now() };
+      var keep = { id: j.id, token: j.token, restaurant: d.restaurant, name: d.name, email: d.email, phone: d.phone, src: firstSrc, is_cafe: cafe, at: Date.now() };
       try { localStorage.setItem("eb.biz.join", JSON.stringify(keep)); } catch (e) {}
       document.getElementById("sj-next").setAttribute("href", "/book/#/biz/start?join=1&q=" + encodeURIComponent(d.restaurant));
       document.getElementById("sj-done-h").textContent = "You're in, " + d.name.split(" ")[0] + ".";
@@ -711,10 +727,10 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   }
 })();
 </script>
-<script src="/book/config.js?v=20261203fp2"></script>
-<script src="/book/links.js?v=20261203fp2"></script>
-<script type="module" src="/assets/js/shell.js?v=20261203fp2" data-active="restaurants"></script>
-<script type="module" src="/assets/js/static.js?v=20261203fp2"></script>
-<script src="/visit.js?v=20261203fp2" defer></script>
+<script src="/book/config.js?v=20261203cf1"></script>
+<script src="/book/links.js?v=20261203cf1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203cf1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261203cf1"></script>
+<script src="/visit.js?v=20261203cf1" defer></script>
 </body>
 </html>

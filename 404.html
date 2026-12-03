@@ -23,6 +23,8 @@
   // Invite links (https://eatearlybird.com/r/<code>, what a diner shares from the app) open the invite page.
   var r = location.pathname.match(/^\/r\/([A-Za-z0-9-]{3,40})\/?$/);
   if (r) location.replace("/book/#/invite/" + r[1]);
+  // Review links (https://eatearlybird.com/rate/<booking id>, build 40) opened without the app: the "open the app to rate" page.
+  if (/^\/rate\/[^\/]+\/?$/.test(location.pathname)) location.replace("/rate/");
   // Unsubscribe links in restaurants' offer emails (https://eatearlybird.com/u/<token>, backend 0301): the unsubscribe
   // page, with the token after # so it never reaches a server log or a referrer.
   var u = location.pathname.match(/^\/u\/([A-Za-z0-9_.-]{8,300})\/?$/);

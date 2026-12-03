@@ -116,9 +116,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261203left1");
-const listing = () => import("./listing.js?v=20261203left1");
-const portal = () => import("./portal.js?v=20261203left1");
+const onboarding = () => import("./onboarding.js?v=20261203two1");
+const listing = () => import("./listing.js?v=20261203two1");
+const portal = () => import("./portal.js?v=20261203two1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

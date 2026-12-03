@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261203two1";
-import { showRaw } from "../app.js?v=20261203two1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261203fs1";
+import { showRaw } from "../app.js?v=20261203fs1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261203two1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261203fs1"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -69,7 +69,7 @@ const priceBox = () => {
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. The Founding 100 places are taken.</p>`
     : `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>$1 for each guest who uses a deal</b><br><span class="muted">Founding 100 price, billed monthly. 6 months free on the monthly plan, then $10 a month.</span>${left}${wait}</span></div>
+    <div class="price-opt"><span><b>$1 for each guest who uses a deal</b><br><span class="muted">Founding 100 price, billed monthly. Your place is held when you join. 6 months free from your first live deal, then $10 a month. Nothing is charged before then.</span>${left}${wait}</span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. For the first 100 restaurants. <a href="../restaurant-terms.html#founding-offer" target="_blank" rel="noopener">Founding offer terms</a></p>`;
 };
@@ -270,7 +270,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261203two1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261203fs1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

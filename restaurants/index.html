@@ -45,6 +45,14 @@
 .fx-why .fx-seats{max-width:40em;margin:12px 0 0;font-size:clamp(17px,1.5vw,20px);line-height:1.5}
 .fx-found .fx-with{max-width:40em;margin:10px 0 0;font-size:16px;line-height:1.5;opacity:.85}
 </style>
+<style data-set="restaurant-calc-01">
+.cx-tease{padding-top:0!important}
+.cx-t{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3.4vw,48px);position:relative;overflow:hidden}
+.cx-t::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F)}
+.cx-t .cx-k{display:inline-block;background:var(--pale);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500;margin-bottom:14px}
+.cx-t p{max-width:40em;margin:12px 0 20px;color:var(--muted);font-size:clamp(16px,1.3vw,19px);line-height:1.5}
+.cx-t:hover .btn{filter:brightness(1.1)}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -76,6 +84,14 @@
     <div><h3>You set the times</h3><p>Pick your slow times once and they repeat every week. Pause any time.</p></div>
     <div><h3>No staff needed to check in</h3><p>Guests check in by location on their phone. We give you one puck for your host stand.</p></div>
   </div>
+</div></section>
+<section class="cx-tease" data-set="restaurant-calc-01" aria-labelledby="cx-tease-h"><div class="wrap">
+  <a class="cx-t" href="/restaurants/calculator/">
+    <span class="cx-k">Calculator</span>
+    <h2 id="cx-tease-h">See what a slow hour could earn</h2>
+    <p>Put in your own prices and costs. See what's left after food, drinks and our fee, how much of your staff cost it covers, and how it compares with delivery apps, ads, reservation apps and voucher sites.</p>
+    <span class="btn navy">Open the calculator</span>
+  </a>
 </div></section>
 <section class="fx-found" id="founding" data-set="site-launch-founding" aria-labelledby="fx-found-h"><div class="wrap">
   <div class="fx-card">

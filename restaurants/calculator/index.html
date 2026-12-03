@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incentivized tables calculator | Early Bird</title>
+<meta name="description" content="See what 25–50% off food for a few tables in a slow window can earn, after food cost, drink cost and our fee, and how it compares with delivery apps, ads, reservation apps and voucher sites. Estimates from your numbers.">
+<meta name="theme-color" content="#F3EEE5">
+<link rel="canonical" href="https://eatearlybird.com/restaurants/calculator/">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203pl2">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203pl2">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203pl2">
+<style data-set="restaurant-calc-01">
+.rcx{--g1:#FF2E88;--g2:#FF4F5E;--g3:#FF932F;--keep:#2F8F4E;--cost:#C8402F;--bar:#E7E9EF}
+.cx-head{padding-bottom:clamp(20px,3vw,40px)!important}
+.cx-head h1{font-weight:500;font-size:clamp(38px,6vw,84px);line-height:1.02;letter-spacing:-.03em;max-width:13em;margin-top:14px}
+.cx-head .cx-rhh{max-width:34em;margin-top:clamp(16px,2vw,24px);font-size:clamp(17px,1.5vw,21px);line-height:1.5}
+.cx-head .cx-est{max-width:40em;margin-top:12px;color:var(--muted);font-size:15px}
+.cx-blk{padding:clamp(24px,3.5vw,56px) 0!important}
+.cx-blk+.cx-blk{padding-top:0!important}
+.cx-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2.6vw,36px);min-width:0}
+.cx-card h2{font-size:clamp(24px,2.6vw,38px);max-width:none}
+.cx-card .cx-intro{margin-top:8px;color:var(--muted);max-width:44em}
+.cx-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,48px);margin-top:clamp(18px,2.4vw,28px);align-items:start}
+.cx-ins{display:grid;gap:14px;min-width:0}
+.cx-in{min-width:0}
+.cx-in .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cx-in label{font-weight:600;font-size:15px;line-height:1.25;min-width:0}
+.cx-in label small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.cx-num{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0 8px;height:38px;font-weight:600}
+.cx-num input{width:3.6em;border:0;background:transparent;font:inherit;text-align:right;padding:0;color:var(--ink);-moz-appearance:textfield}
+.cx-num input::-webkit-outer-spin-button,.cx-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cx-num i{font-style:normal;color:var(--muted)}
+.cx-in input[type=range]{-webkit-appearance:none;appearance:none;width:100%;margin:8px 0 0;height:28px;background:transparent;touch-action:pan-y}
+.cx-in input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--navy) var(--p,50%),#D5D9E1 var(--p,50%))}
+.cx-in input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--navy) var(--p,50%),#D5D9E1 var(--p,50%))}
+.cx-in input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:2px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.cx-in input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.cx-in input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
+.cx-reset{justify-self:start;background:none;border:0;padding:4px 0;color:var(--blue);font-weight:600;font-size:14px}
+.cx-tog{display:inline-flex;background:var(--well);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.cx-tog button{border:0;background:transparent;border-radius:999px;padding:9px 14px;font-weight:600;font-size:15px}
+.cx-tog button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.cx-out{min-width:0}
+.cx-out h3{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.wf{display:grid;gap:10px}
+.wf-r{min-width:0}
+.wf-r .t{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.3}
+.wf-r .t b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wf-r .tr{position:relative;height:14px;background:var(--bar);border-radius:7px;margin-top:5px;overflow:hidden}
+.wf-r .tr span{position:absolute;top:0;bottom:0;border-radius:7px;transition:left .18s ease,width .18s ease}
+.wf-r.rc-tot .t{font-weight:700}
+.wf-r.rc-res .t{font-weight:700;font-size:17px}
+.wf-r.rc-res .tr{height:20px;border-radius:10px}
+.wf-r.rc-res .tr span{border-radius:10px}
+.c-pay{background:var(--navy)}
+.c-disc{background:repeating-linear-gradient(135deg,#EDC457 0 6px,#F6DD95 6px 12px)}
+.c-food{background:#8B93A1}
+.c-drk{background:#B4BAC5}
+.c-card{background:#CDD1D9}
+.c-eb{background:linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F)}
+.c-keep{background:var(--keep)}
+.c-neg{background:var(--cost)}
+.cx-hl{margin-top:22px;border-radius:18px;background:var(--ink);color:var(--paper);padding:clamp(16px,2vw,24px);position:relative;overflow:hidden}
+.cx-hl::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F)}
+.cx-hl h3{color:var(--paper);text-transform:none;letter-spacing:0;font-size:18px;margin:0 0 6px}
+.cx-hl p{color:rgba(243,238,229,.88);font-size:15px}
+.rc-split{display:flex;height:22px;border-radius:11px;overflow:hidden;margin:14px 0 8px;background:rgba(255,255,255,.12)}
+.rc-split span{display:block;height:100%;transition:width .18s ease;min-width:0}
+.rc-split .sf{background:#8FD3A6}
+.rc-split .sd{background:linear-gradient(90deg,#FF2E88,#FF932F)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.cx-big{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:16px}
+.cx-big div{min-width:0}
+.cx-big b{display:block;font-size:clamp(30px,4vw,48px);font-weight:500;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.cx-big span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.staff{position:relative;height:44px;border-radius:12px;background:var(--bar);overflow:hidden}
+.staff .fill{position:absolute;left:0;top:0;bottom:0;background:var(--keep);transition:width .18s ease}
+.staff .lbl{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap}
+.staff-x{margin-top:8px;font-size:15px}
+.paid{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--well);font-size:15px}
+.mo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mo>div{border:1px solid var(--line);border-radius:16px;padding:14px}
+.mo h4{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:700}
+.mo .wf-r .t{font-size:14px}
+.cmp{display:grid;gap:14px;margin-top:clamp(18px,2.4vw,28px)}
+.ch{border:1px solid var(--line);border-radius:18px;padding:clamp(14px,1.8vw,20px);min-width:0}
+.ch.eb{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F) border-box}
+.ch-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ch-top h3{font-family:var(--sans);font-size:18px;font-weight:700}
+.rc-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.rc-badge.rc-in{background:#DDF1E3;color:#1F6A38}
+.rc-badge.rc-out{background:#F8E0DC;color:#9A2F21}
+.rc-badge.rc-maybe{background:#FBF0D2;color:#6B5212}
+.ch p.rc-how{margin-top:6px;color:var(--muted);font-size:14px}
+.ch .rc-bars{display:grid;gap:8px;margin-top:12px}
+.ch .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.seat{margin-top:clamp(18px,2.4vw,28px);border-radius:18px;background:var(--well);padding:clamp(14px,2vw,22px);min-width:0}
+.seat h3{font-family:var(--sans);font-size:18px;font-weight:700}
+.seat-t{width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed;font-size:14px}
+.seat-t th,.seat-t td{padding:8px 2px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.seat-t td{white-space:nowrap}
+.seat-t thead th{font-size:12px;hyphens:none;font-weight:700;color:var(--muted);line-height:1.2}
+.seat-t thead th:first-child,.seat-t tbody th{width:34%;text-align:left;font-weight:600}
+.seat-t td.y{color:#1F6A38;font-weight:700}
+.seat-t td.n{color:#9A2F21;font-weight:700}
+.seat-t td.y::before{content:"✓ "}
+.seat-t td.n::before{content:"✕ "}
+.seat-in{border-top:0;padding-top:4px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fn{font-size:12px;vertical-align:super;line-height:0;text-decoration:none;color:var(--blue);font-weight:700;margin-left:2px}
+.cx-src{font-size:13px;color:var(--muted);display:grid;gap:6px;margin-top:18px;padding-left:20px}
+.cx-src li{overflow-wrap:anywhere}
+.cx-src a{color:var(--blue)}
+.cx-foot{margin-top:18px;font-size:14px;color:var(--muted);max-width:52em}
+.cx-cta{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:22px}
+@media (max-width:899px){.cx-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:359px){.seat-t{font-size:13px}.seat-t thead th{font-size:11px}}
+@media (max-width:479px){.mo{grid-template-columns:minmax(0,1fr)}.cx-tog button{padding:8px 12px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.wf-r .tr span,.rc-split span,.staff .fill{transition:none}}
+</style>
+</head>
+<body class="rh">
+<header class="top rbar" id="rbar"><div class="wrap">
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
+  <nav class="nav" aria-label="For restaurants"><a href="/restaurants/">Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
+  <div class="right"><a class="hide-sm link" href="/book/#/biz">Log in</a><a class="btn line sm hide-sm" href="/">For guests</a><a class="btn navy sm" href="/book/#/biz/start">List your restaurant</a><button class="burger" type="button" aria-label="Menu" aria-controls="rdrawer" aria-expanded="false" data-rburger><span></span></button></div>
+</div></header>
+<div class="drawer" id="rdrawer"><a href="/restaurants/">Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="/book/#/biz">Log in</a><a href="/">For guests</a><a class="btn navy block" href="/book/#/biz/start">List your restaurant</a></div>
+<main class="rh rcx" data-set="restaurant-calc-01">
+<section class="pg-head cx-head"><div class="wrap">
+  <span class="tagpill">Calculator</span>
+  <h1>What your slow hours could earn</h1>
+  <p class="cx-rhh"><b>A reverse happy hour:</b> 25–50% off food for a limited number of tables, in a time window you choose. Drinks stay full price.</p>
+  <p class="cx-est">Move the sliders or type your own numbers. Every figure here is an estimate from the numbers you enter, not a promise of what you will earn.</p>
+</div></section>
+
+<!-- 1. one table -->
+<section class="cx-blk" aria-labelledby="t1"><div class="wrap"><div class="cx-card">
+  <h2 id="t1">One incentivized table</h2>
+  <p class="cx-intro">What a guest spends, what it costs you to make, and what is left after our fee.</p>
+  <div class="cx-grid">
+    <div class="cx-ins" data-grp="table"></div>
+    <div class="cx-out">
+      <h3>Per table, <span data-o="guestsWord">2 guests</span></h3>
+      <div class="wf" id="wf-table"></div>
+      <div class="cx-hl" aria-live="polite">
+        <h3>Drinks stay full price</h3>
+        <p data-o="drinkLine"></p>
+        <div class="rc-split" aria-hidden="true"><span class="sf" data-w="splitFood"></span><span class="sd" data-w="splitDrink"></span></div>
+        <div class="legend"><span><i style="background:#8FD3A6"></i>From food <b data-o="fromFood"></b></span><span><i style="background:linear-gradient(90deg,#FF2E88,#FF932F)"></i>From drinks <b data-o="fromDrink"></b></span></div>
+      </div>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- 2. one window -->
+<section class="cx-blk" aria-labelledby="t2"><div class="wrap"><div class="cx-card">
+  <h2 id="t2">One slow window</h2>
+  <p class="cx-intro">Staff and rent are paid anyway in slow hours. Here is how much of that staff cost your incentivized tables could cover.</p>
+  <div class="cx-grid">
+    <div class="cx-ins" data-grp="window"></div>
+    <div class="cx-out" aria-live="polite">
+      <h3>Per window</h3>
+      <div class="cx-big">
+        <div><b data-o="winLeft"></b><span>left over from <span data-o="tablesWord"></span></span></div>
+        <div><b data-o="staffCost"></b><span>staff you already pay</span></div>
+      </div>
+      <div class="staff" role="img" data-a="staffAria"><div class="fill" data-w="staffFill"></div><div class="lbl" data-o="staffPct"></div></div>
+      <p class="staff-x" data-o="staffLine"></p>
+      <p class="paid">The staff cost is the same whether those tables sit empty or not. Money left from incentivized tables helps pay for hours you were paying for anyway.</p>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- 3. a month -->
+<section class="cx-blk" aria-labelledby="t3"><div class="wrap"><div class="cx-card">
+  <h2 id="t3">A month, with our fee</h2>
+  <p class="cx-intro">Our fee is $2 for each guest you seat, plus $20 a month. Founding 100 restaurants pay nothing before their first live incentivized table. From then, the $20 monthly plan is free for 3 months.</p>
+  <div class="cx-grid">
+    <div class="cx-ins" data-grp="month">
+      <div class="cx-in"><div class="row"><span style="font-weight:600;font-size:15px">Your plan</span></div>
+        <div class="cx-tog" role="group" aria-label="Plan" style="margin-top:8px"><button type="button" data-plan="std" aria-pressed="false">Standard</button><button type="button" data-plan="fnd" aria-pressed="true">Founding 100</button></div>
+      </div>
+    </div>
+    <div class="cx-out" aria-live="polite">
+      <h3>Per month, <span data-o="winsWord"></span></h3>
+      <div class="mo" id="mo"></div>
+    </div>
+  </div>
+</div></div></section>
+
+<!-- 4. compare -->
+<section class="cx-blk" aria-labelledby="t4"><div class="wrap"><div class="cx-card">
+  <h2 id="t4">Compared with other marketing</h2>
+  <p class="cx-intro">Diners in your seats instead of delivery orders. For each way to bring in a guest: what it costs you per guest, what you keep after food and drink costs, and whether the guest is in your room. It uses your numbers from above. Where a price varies, the range shown is typical, and you can change it.</p>
+  <div class="seat" aria-labelledby="t5">
+    <h3 id="t5">Why diners in seats matter</h3>
+    <p class="cx-intro" style="margin-top:4px">Some things a guest only finds when they come in.</p>
+    <table class="seat-t">
+      <thead><tr><th scope="col"><span class="vh">What the guest sees</span></th><th scope="col">In your room</th><th scope="col">Delivery</th><th scope="col">An ad</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Your catering</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+        <tr><th scope="row">Private events</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+        <tr><th scope="row">Gift cards</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+        <tr><th scope="row">Your loyalty sign-up</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+        <tr><th scope="row">Your full menu and room</th><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+      </tbody>
+    </table>
+    <div class="ctl seat-in" data-grp="extra"></div>
+    <p class="small muted" style="margin-top:6px">This is your own estimate, not ours. It starts at $0. If you add a number, it goes into "you keep" for every option that puts the guest in your room (not delivery).</p>
+  </div>
+  <div class="cmp" id="cmp"></div>
+  <ol class="cx-src" id="src"></ol>
+  <p class="cx-foot">Estimates only. Your results depend on your menu, your prices, your costs and how many guests book. Outside prices are from each company's public pages or the reports listed above, on the dates shown, and can change. Card fees are left out of the "costs you" bar for every option and taken out of "you keep" where you take the payment.</p>
+  <div class="cx-cta"><a class="btn lg" href="/book/#/biz/start">List your restaurant</a><a class="link" href="/restaurants/contact/">Rather talk to us?</a></div>
+</div></div></section>
+</main>
+<footer class="site" id="site-foot"></footer>
+<script src="/book/config.js?v=20261203pl2"></script>
+<script src="/book/links.js?v=20261203pl2"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203pl2" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261203pl2"></script>
+<script data-set="restaurant-calc-01">
+(() => {
+  "use strict";
+  // Our prices (Restaurant Terms, founding-price-02): $2 per seated guest; $20 a month; Founding 100: 3 months free from the
+  // first live incentivized table, then $20 a month.
+  const FEE_GUEST = 2, FEE_MONTH = 20;
+  // Inputs. Defaults match the example in the restaurant sign-up (food $28 at 32% cost, a $13 drink at 20%, 3% card fees).
+  const IN = {
+    table: [
+      ["food", "Food per guest", "$", 5, 80, 1, 28, "Average food spend, before the discount"],
+      ["drink", "Drinks per guest", "$", 0, 40, 1, 13, "Average drink spend, always full price"],
+      ["disc", "Off food", "%", 25, 50, 5, 50, "25–50%, food only"],
+      ["guests", "Guests per table", "", 1, 8, 1, 2, ""],
+      ["fc", "Food cost", "%", 10, 50, 1, 32, "Ingredients, as a % of the food price"],
+      ["dc", "Drink cost", "%", 5, 50, 1, 20, "As a % of the drink price"],
+      ["card", "Card fees", "%", 0, 5, 0.1, 3, "What your card processor charges"]
+    ],
+    window: [
+      ["tables", "Incentivized tables", "", 1, 12, 1, 3, "Tables you open in this window"],
+      ["staff", "Staff on shift", "", 1, 12, 1, 2, "Already scheduled for this time"],
+      ["wage", "Cost per staff hour", "$", 10, 60, 1, 22, "Pay plus taxes, your number"],
+      ["hours", "Window length", "h", 0.5, 5, 0.5, 2, "Hours"]
+    ],
+    month: [
+      ["wins", "Windows a month", "", 1, 31, 1, 20, "For example 5 days a week"]
+    ],
+    // compare controls (typical ranges; sources below)
+    deliv: [["dk", "Commission", "%", 5, 35, 1, 25, "Typical plans take 15–30% of each delivery order"]],
+    ads: [["cpl", "Cost per lead", "$", 1, 150, 0.01, 30.57, "Search ads average about $31 a lead for restaurants. A lead is not a seated guest"]],
+    resv: [["cover", "Fee per guest", "$", 0, 5, 0.25, 1.5, "Typical $0–$1.50 per guest, plus a monthly plan"]],
+    extra: [["extra", "Extra value per new guest", "$", 0, 100, 1, 0, "Your own estimate: repeat visits, catering, events. Leave at $0 if unsure"]],
+    vouch: [["vd", "Voucher discount", "%", 30, 70, 5, 50, "Typical 40–60% off (2012 report)"], ["vs", "Site's share", "%", 0, 60, 5, 30, "Of what the guest paid. Examples on one site: 20–40%"]]
+  };
+  const S = {}; let plan = "fnd";
+  const $ = (s, r = document) => r.querySelector(s);
+  const usd = (n) => { const a = Math.abs(n), s = n < -0.004 ? "−$" : "$"; return s + (a >= 100 ? Math.round(a).toLocaleString("en-US") : a.toFixed(2)); };
+  const pct = (n) => Math.round(n) + "%";
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  function control([k, label, unit, min, max, step, def, hint]) {
+    S[k] = def;
+    const pre = unit === "$" ? "<i>$</i>" : "", post = unit && unit !== "$" ? `<i>${unit === "h" ? "&nbsp;h" : unit}</i>` : "";
+    return `<div class="cx-in"><div class="row"><label for="n-${k}">${esc(label)}${hint ? `<small>${hint}</small>` : ""}</label>
+      <span class="cx-num">${pre}<input id="n-${k}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${def}" data-k="${k}">${post}</span></div>
+      <input type="range" min="${min}" max="${max}" step="${step}" value="${def}" data-k="${k}" aria-label="${esc(label)}"></div>`;
+  }
+  function mount(el, list, word = "Back to the example numbers") {
+    el.insertAdjacentHTML("afterbegin", list.map(control).join(""));
+    el.insertAdjacentHTML("beforeend", `<button class="cx-reset" type="button" data-reset>${word}</button>`);
+    el.querySelector("[data-reset]").addEventListener("click", () => { list.forEach((c) => set(c[0], c[6])); draw(); });
+  }
+  const fillOf = (r) => { const a = +r.min, b = +r.max; r.style.setProperty("--p", (Math.min(1, Math.max(0, (+r.value - a) / (b - a))) * 100).toFixed(1) + "%"); };
+  function set(k, v) {
+    S[k] = v;
+    document.querySelectorAll(`[data-k="${k}"]`).forEach((i) => { if (document.activeElement !== i || i.type === "range") i.value = v; if (i.type === "range") fillOf(i); });
+  }
+  const ALL = Object.values(IN).flat();
+  function bind() {
+    document.addEventListener("input", (e) => {
+      const i = e.target.closest("[data-k]"); if (!i) return;
+      const c = ALL.find((x) => x[0] === i.dataset.k); let v = parseFloat(i.value);
+      if (!isFinite(v)) return;
+      if (i.type === "range") v = Math.min(c[4], Math.max(c[3], v));
+      else v = Math.max(0, v);
+      S[c[0]] = v;
+      document.querySelectorAll(`[data-k="${c[0]}"]`).forEach((o) => { if (o !== i) o.value = o.type === "range" ? Math.min(c[4], Math.max(c[3], v)) : v; if (o.type === "range") fillOf(o); });
+      draw();
+    });
+    document.addEventListener("change", (e) => {   // tidy a typed number that is out of range
+      const i = e.target.closest('input[type=number][data-k]'); if (!i) return;
+      const c = ALL.find((x) => x[0] === i.dataset.k); let v = parseFloat(i.value);
+      if (!isFinite(v)) v = c[6];
+      if (c[0] === "disc") v = Math.min(50, Math.max(25, v));
+      if (["fc", "dc", "card", "dk", "vd", "vs"].includes(c[0])) v = Math.min(100, v);
+      set(c[0], v); draw();
+    });
+    document.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => {
+      plan = b.dataset.plan; document.querySelectorAll("[data-plan]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); draw();
+    }));
+  }
+
+  // ---------- maths ----------
+  function guest() {
+    const F = S.food, D = S.drink, d = S.disc / 100;
+    const full = F + D, disc = F * d, pays = full - disc;
+    const foodCost = F * S.fc / 100, drinkCost = D * S.dc / 100, card = pays * S.card / 100;
+    const keep = pays - foodCost - drinkCost - card - FEE_GUEST;
+    // where it comes from: food after the discount, drinks at full price (card fees and our fee shared by their share of the bill)
+    const share = pays > 0 ? (F * (1 - d)) / pays : 0;
+    const fromFood = F * (1 - d) - foodCost - (card + FEE_GUEST) * share;
+    const fromDrink = D - drinkCost - (card + FEE_GUEST) * (1 - share);
+    // if drinks were discounted the same
+    const paysAll = full * (1 - d), keepAll = paysAll - foodCost - drinkCost - paysAll * S.card / 100 - FEE_GUEST;
+    return { F, D, full, disc, pays, foodCost, drinkCost, card, keep, fromFood, fromDrink, keepAll };
+  }
+
+  function wfRows(el, rows) {
+    const max = Math.max(...rows.map((r) => r.from ?? 0), ...rows.map((r) => Math.abs(r.v)), 0.01);
+    el.innerHTML = rows.map((r) => {
+      let left, w;
+      if (r.kind === "minus") { left = (r.from - r.v) / max * 100; w = r.v / max * 100; }
+      else { left = 0; w = Math.max(0, r.v) / max * 100; }
+      left = Math.max(0, left); w = Math.max(r.v ? 0.6 : 0, w);
+      const cls = r.kind === "minus" ? "" : "rc-" + r.kind;
+      const neg = r.v < 0 && r.kind === "res";
+      return `<div class="wf-r ${cls}"><div class="t"><span>${r.label}</span><b${neg ? ' style="color:var(--cost)"' : ""}>${r.kind === "minus" ? (r.v === 0 && r.zero ? r.zero : "−" + usd(r.v)) : usd(r.v)}</b></div>
+        <div class="tr"><span class="${neg ? "c-neg" : r.c}" style="left:${left.toFixed(2)}%;width:${(neg ? 100 : w).toFixed(2)}%"></span></div></div>`;
+    }).join("");
+  }
+
+  function out(name, html) { document.querySelectorAll(`[data-o="${name}"]`).forEach((e) => (e.innerHTML = html)); }
+  function width(name, p) { document.querySelectorAll(`[data-w="${name}"]`).forEach((e) => (e.style.width = Math.max(0, Math.min(100, p)).toFixed(2) + "%")); }
+  const plural = (n, one, many) => `${n % 1 ? n : Math.round(n)} ${n === 1 ? one : many}`;
+
+  function draw() {
+    const g = guest(), n = S.guests, T = (x) => x * n;
+    out("guestsWord", plural(n, "guest", "guests"));
+    let run = T(g.full);
+    const rows = [{ kind: "tot", label: "Full menu price", v: T(g.full), c: "c-pay" }];
+    const minus = (label, v, c) => { rows.push({ kind: "minus", label, v, from: run, c }); run -= v; };
+    minus(`Discount (${pct(S.disc)} off food)`, T(g.disc), "c-disc");
+    rows.push({ kind: "tot", label: "Guests pay you", v: T(g.pays), c: "c-pay" }); run = T(g.pays);
+    minus("Food cost", T(g.foodCost), "c-food");
+    minus("Drink cost", T(g.drinkCost), "c-drk");
+    minus("Card fees", T(g.card), "c-card");
+    minus(`Early Bird fee ($${FEE_GUEST} a guest)`, T(FEE_GUEST), "c-eb");
+    rows.push({ kind: "res", label: "Money left over", v: T(g.keep), c: "c-keep" });
+    wfRows($("#wf-table"), rows);
+
+    const ff = Math.max(0, g.fromFood), fd = Math.max(0, g.fromDrink), tot = ff + fd || 1;
+    width("splitFood", ff / tot * 100); width("splitDrink", fd / tot * 100);
+    out("fromFood", usd(T(g.fromFood))); out("fromDrink", usd(T(g.fromDrink)));
+    const lost = T(g.keep - g.keepAll);
+    out("drinkLine", g.D > 0
+      ? `Drinks are ${pct(g.D / g.pays * 100)} of what this table pays, but ${pct(Math.max(0, g.fromDrink) / Math.max(0.01, ff + fd) * 100)} of the money left. If drinks were ${pct(S.disc)} off too, you'd keep ${usd(lost)} less per table.`
+      : "Add a drinks spend to see how full-price drinks add to what you keep.");
+
+    // window
+    const winLeft = S.tables * T(g.keep), staffCost = S.staff * S.wage * S.hours, cover = staffCost > 0 ? winLeft / staffCost * 100 : 0;
+    out("winLeft", usd(winLeft)); out("staffCost", usd(staffCost));
+    out("tablesWord", plural(S.tables, "incentivized table", "incentivized tables"));
+    width("staffFill", cover);
+    out("staffPct", winLeft <= 0 ? "Covers 0%" : cover >= 100 ? "Covers all of it" : `Covers ${pct(cover)}`);
+    document.querySelectorAll('[data-a="staffAria"]').forEach((e) => e.setAttribute("aria-label", `Incentivized tables cover ${pct(Math.max(0, cover))} of staff cost`));
+    out("staffLine", winLeft <= 0 ? "At these numbers the tables don't leave money over. Try a smaller discount or check your costs."
+      : cover >= 100 ? `Your ${plural(S.tables, "table", "tables")} could pay for the ${plural(S.staff, "person", "people")} on shift and leave about ${usd(winLeft - staffCost)} more.`
+      : `About ${pct(cover)} of the ${usd(staffCost)} you pay ${plural(S.staff, "person", "people")} for ${plural(S.hours, "hour", "hours")}.`);
+
+    // month
+    const guestsMo = S.wins * S.tables * n, leftMo = S.wins * winLeft;
+    out("winsWord", plural(S.wins, "window", "windows"));
+    const col = (title) => `<div><h4>${title}</h4><div class="wf"></div></div>`;
+    const mo = $("#mo");
+    const cols = plan === "fnd" ? [["First 3 months", 0, ""], ["After that", FEE_MONTH, ""]] : [["Every month", FEE_MONTH, ""], ["Guests seated", null, ""]];
+    mo.innerHTML = cols.map(([t, m, note]) => m === null
+      ? `<div><h4>${t}</h4><div class="cx-big" style="margin:0"><div><b>${Math.round(guestsMo).toLocaleString("en-US")}</b><span>guests a month, ${usd(guestsMo * FEE_GUEST)} in per-guest fees (already taken out above)</span></div></div></div>`
+      : col(t, m, note)).join("");
+    mo.querySelectorAll(".wf").forEach((el, i) => {
+      const [, m, note] = cols[i];
+      wfRows(el, [{ kind: "tot", label: "Left over from tables", v: leftMo, c: "c-keep" },
+        { kind: "minus", label: `Monthly plan${note}`, v: m, from: leftMo, c: "c-eb", zero: "Free" },
+        { kind: "res", label: "You keep", v: leftMo - m, c: "c-keep" }]);
+    });
+    if (plan === "fnd") mo.insertAdjacentHTML("beforeend", `<p class="small muted" style="grid-column:1/-1">${Math.round(guestsMo).toLocaleString("en-US")} guests a month. The $${FEE_GUEST} per guest (${usd(guestsMo * FEE_GUEST)}) is already taken out above. Nothing is charged before your first live incentivized table.</p>`);
+
+    compare(g);
+  }
+
+  // ---------- compare ----------
+  const CH = [
+    { id: "eb", name: "Early Bird incentivized tables", badge: ["in", "Diners in your seats"], how: () => `${pct(S.disc)} off food for the tables and times you pick. Drinks stay full price. $${FEE_GUEST} a guest you seat, plus $${FEE_MONTH} a month.`,
+      calc: (g) => ({ cost: g.disc + FEE_GUEST, keep: g.keep }) },
+    { id: "deliv", name: "Delivery apps", fn: "<a class='fn' href='#src-1' aria-label='Source 1'>1</a>", badge: ["out", "No diners in your room"], how: () => `The app takes a commission on each order. Here a delivery order is your food spend (${usd(S.food)}), with no drinks.`,
+      calc: (g) => { const F = S.food, c = F * S.dk / 100; return { cost: c, keep: F - g.foodCost - c }; } },
+    { id: "ads", name: "Paid social or search ads", fn: "<a class='fn' href='#src-2' aria-label='Source 2'>2</a>", badge: ["maybe", "Maybe in your room"], how: () => `You pay per click. A lead is someone who takes a step, like calling or asking for directions. Not every lead sits down, so the real cost per guest is higher.`,
+      calc: (g) => { const c = S.cpl; return { cost: c, keep: g.full - g.foodCost - g.drinkCost - g.full * S.card / 100 - c }; } },
+    { id: "resv", name: "Reservation apps", fn: "<a class='fn' href='#src-3' aria-label='Source 3'>3</a>", badge: ["in", "Diners in your seats"], how: () => `A fee for each guest who books through the app's own network, plus a monthly plan (not counted here). Guests pay your normal prices.`,
+      calc: (g) => { const c = S.cover; return { cost: c, keep: g.full - g.foodCost - g.drinkCost - g.full * S.card / 100 - c }; } },
+    { id: "vouch", name: "Voucher sites", fn: "<a class='fn' href='#src-4' aria-label='Source 4'>4</a>", badge: ["in", "Diners in your seats"], how: () => `The guest buys a voucher at ${pct(S.vd)} off and the site keeps ${pct(S.vs)} of what they paid. The voucher covers the whole bill, drinks too.`,
+      calc: (g) => { const got = g.full * (1 - S.vd / 100) * (1 - S.vs / 100); return { cost: g.full - got, keep: got - g.foodCost - g.drinkCost }; } }
+  ];
+  function compare(g) {
+    // the owner's own estimate of extra value from a guest who comes in (repeat visits, catering, events); never delivery
+    const res = CH.map((c) => { const r = c.calc(g); return { c, cost: r.cost, keep: r.keep + (c.id === "deliv" ? 0 : S.extra) }; });
+    const max = Math.max(...res.map((r) => Math.max(r.cost, Math.abs(r.keep))), 0.01);
+    res.forEach(({ c, cost, keep }) => {
+      const el = document.getElementById("ch-" + c.id);
+      el.querySelector(".rc-how").innerHTML = c.how();
+      el.querySelector(".rc-bars").innerHTML = [["Costs you per guest", cost, "c-neg"], ["You keep per guest", keep, "c-keep"]].map(([l, v, cls]) => {
+        const neg = v < 0;
+        return `<div class="wf-r"><div class="t"><span>${l}</span><b${neg ? ' style="color:var(--cost)"' : ""}>${usd(v)}</b></div><div class="tr"><span class="${neg ? "c-neg" : cls}" style="left:0;width:${(Math.max(0, Math.abs(v)) / max * 100).toFixed(2)}%;${neg ? "opacity:.55" : ""}"></span></div></div>`;
+      }).join("");
+    });
+  }
+  function mountCompare() {
+    $("#cmp").innerHTML = CH.map((c) => `<div class="ch ${c.id === "eb" ? "eb" : ""}" id="ch-${c.id}"><div class="ch-top"><h3>${esc(c.name)}${c.fn ? c.fn : ""}</h3><span class="rc-badge rc-${c.badge[0]}">${c.badge[1]}</span></div><p class="rc-how"></p><div class="rc-bars"></div>${IN[c.id] ? `<div class="ctl" data-grp="${c.id}"></div>` : ""}</div>`).join("");
+    mount($('[data-grp="extra"]'), IN.extra, "Back to $0");
+    CH.forEach((c) => { if (IN[c.id]) mount($(`[data-grp="${c.id}"]`), IN[c.id], "Back to the typical number"); });
+    $("#src").innerHTML = "<li id='src-1'><b>Delivery apps.</b> The merchant pricing pages of three large US delivery apps list plans of 15%, 25% or 30% commission on delivery orders; 20%, 25% or 30%, with the lowest plan starting at 15% in Los Angeles County; and 5%, 15% or 20% marketing commission plus delivery fees from 10%. Pages undated; read 3 Dec 2026.</li><li id='src-2'><b>Paid ads.</b> WordStream (LocaliQ), 2026 Google Ads benchmarks, Restaurants &amp; Food: $2.05 a click, 8.05% conversion rate, $30.57 per lead (updated 16 Sep 2026, <a href='https://www.wordstream.com/blog/2026-google-ads-benchmarks' rel='noopener'>wordstream.com</a>). Facebook lead ads, 2025 report: $3.16 per lead, from a very small sample (updated 14 Sep 2026, <a href='https://www.wordstream.com/blog/facebook-ads-benchmarks-2025' rel='noopener'>wordstream.com</a>). Read 3 Dec 2026.</li><li id='src-3'><b>Reservation apps.</b> OpenTable US plans: $149, $299 or $499 a month, plus $1.50 (Basic) or $1 per guest booked through its network (<a href='https://www.opentable.com/restaurant-solutions/plans/' rel='noopener'>opentable.com</a>). Resy: $289 or $459 a month, no per-guest fees (<a href='https://resy.com/join/plans-pricing/' rel='noopener'>resy.com</a>). Pages undated; read 3 Dec 2026.</li><li id='src-4'><b>Voucher sites.</b> Groupon says there is no single commission rate; its own examples keep 20–40% of the voucher price (<a href='https://www.groupon.com/merchant/pricing/' rel='noopener'>groupon.com</a>, undated, read 3 Dec 2026). MIT Technology Review reported vouchers 40–60% off with about half kept by the site (12 Nov 2012, <a href='https://www.technologyreview.com/2012/11/12/114843/groupon-daily-deals-and-the-complex-question-of-business-failure/' rel='noopener'>technologyreview.com</a>); an older figure.</li>";
+  }
+
+  mount($('[data-grp="table"]'), IN.table);
+  mount($('[data-grp="window"]'), IN.window);
+  (() => { const el = $('[data-grp="month"]'); el.insertAdjacentHTML("afterbegin", IN.month.map(control).join("")); })();
+  mountCompare();
+  document.querySelectorAll('input[type=range][data-k]').forEach(fillOf);
+  bind();
+  draw();
+})();
+</script>
+</body>
+</html>

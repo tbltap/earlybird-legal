@@ -36,6 +36,19 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 .lf-fine{grid-column:1/-1;font-size:13px;color:rgba(243,238,229,.7);margin:0}
 @media (max-width:767px){.lf-card{grid-template-columns:1fr}.lf-dates li{flex-direction:column;gap:2px}.lf-dates b{min-width:0}}
 </style>
+<style data-set="site-look-02">
+.hero h1,.hero .sub,.lf h2{text-wrap:balance}
+.hero .sub{max-width:none}
+@media (min-width:640px) and (max-width:1023px){
+  .hero h1{font-size:clamp(64px,10.5vw,100px)}
+  .hero .sub{font-size:21px!important}
+  .lf-card{grid-template-columns:1fr}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  .hero h1{font-size:clamp(88px,8.6vw,108px)}
+  .hero .sub{font-size:20px!important}
+}
+</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -45,11 +58,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-text">
     <h1>Live more<br>for less</h1>
-    <p class="sub">Limited tables, for a limited time. Up to 50% off food.</p>
+    <p class="sub">Limited tables, for a limited time.<br>Up to 50% off food.</p>
     <div class="btnrow"><a class="btn lg" href="/book/#/">Find a table</a></div>
   </div>
   <div class="hero-art">
-    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1023px)" srcset="/assets/img/generated/hero-home-phone-4.jpg"><img src="/assets/img/generated/hero-home-4.jpg" alt="Friends sharing plates on a sunny restaurant patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
+    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:639px)" srcset="/assets/img/generated/hero-home-phone-4.jpg"><img src="/assets/img/generated/hero-home-4.jpg" alt="Friends sharing plates on a sunny restaurant patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
     <div class="ticket" id="ticket" hidden></div>
   </div>
 </div></section>

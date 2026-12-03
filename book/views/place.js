@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261203pk1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261203pk1";
-import { loadLeaflet } from "./find.js?v=20261203pk1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261203pk1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261203pl2";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261203pl2";
+import { loadLeaflet } from "./find.js?v=20261203pl2";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261203pl2";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -10,6 +10,8 @@ export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notif
 // "Booking opens 13 January" with a sign-up. Signed in = notify_when_bookable; signed out = the waitlist (data-pre).
 export const preOpen = () => Date.now() < Date.UTC(2027, 0, 13, 8);
 export const OPENS_DAY = "13 January";
+// prelisted-web-02 (coordinator, 3 Dec 2026): the date only for Santa Monica (first on 13 Jan); elsewhere the sign-up alone
+export const inSM = (v) => String(v?.area || "") === "Santa Monica" || /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i.test(String(v?.address || ""));
 export const notifyOpen = (v, cls) => `<button type="button" class="${cls}" data-notify="${esc(v.id)}" data-pre="${esc(String(v.slug || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 50))}" aria-pressed="${!!v.notify_subscribed}">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Get notified when it opens"}</span></button>`;
 export const previewHtml = (v) => `<p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span>${notifyBtn(v)}</p>`;
 // The list card's photo for a restaurant with no deal: its best food shot (mosaic food first, 0250), like the app's
@@ -67,7 +69,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261203pk1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261203pl2";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -149,7 +151,7 @@ export async function viewVenue(slug, q) {
         <button type="button" class="pl-heart" id="pl-heart" aria-label="Save this place" aria-pressed="false">&#9825;</button>
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
       </div>
-      ${!joined && preOpen() ? `<div class="v-offer pre" data-set="prelisted-web-01"><div class="o-txt"><b>Booking opens 13 January 2027</b><span>Early Bird tables at ${esc(v.name)} aren't open yet.</span></div>${notifyOpen(v, "btn")}</div>`
+      ${!joined && preOpen() ? `<div class="v-offer pre${inSM(v) ? "" : " nd"}" data-set="prelisted-web-01">${inSM(v) ? `<div class="o-txt"><b>Booking opens 13 January 2027</b><span>Early Bird tables at ${esc(v.name)} aren't open yet.</span></div>` : ""}${notifyOpen(v, "btn")}</div>`
       : preview ? `<div class="v-offer"><div class="o-txt"><b>Tell me when they add an offer</b><span>No offer here yet.</span></div>${notifyBtn(v).replace('class="pvlink"', 'class="btn"')}</div>
         <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="${cityHref}">See places with a deal</a></div>`
       : joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div>`

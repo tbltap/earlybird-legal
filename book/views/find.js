@@ -1,9 +1,10 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203pk1";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203pk1";
-import { OPENS_DAY, foodPhoto, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203pk1";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203pl2";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203pl2";
+// prelisted-web-02: inSM = the date label only for Santa Monica places
+import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203pl2";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile.jpg", "new-york": "/assets/img/generated/city-new-york-tile.jpg" };
@@ -14,7 +15,7 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261203pk1");
+ensureCss("/assets/css/find.css?v=20261203pl2");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -103,7 +104,7 @@ export function cardHtml(v, o = {}) {
     // Not joined: the same card as every place (owner, 29 Nov: "only one style"), just never a deal, percent, fee or Book.
     // prelisted-web-01: before launch, "Booking opens 13 January" + a sign-up under it (a div, so the button isn't inside the link).
     if (preOpen()) return `<div class="card fcard pre" data-set="prelisted-web-01"><a class="pre-a" href="${href}">${ph}<div class="row"><div class="name">${esc(v.name)}</div></div>
-      <div class="row sub"><div class="where">${where}</div></div></a><div class="pre-open"><span class="opens">Booking opens ${OPENS_DAY}</span>${notifyOpen(v, "btn line sm pre-notify")}</div></div>`;
+      <div class="row sub"><div class="where">${where}</div></div></a><div class="pre-open">${inSM(v) ? `<span class="opens">Booking opens ${OPENS_DAY}</span>` : ""}${notifyOpen(v, "btn line sm pre-notify")}</div></div>`;
     return `<a class="card fcard" href="${href}">${ph}<div class="row"><div class="name">${esc(v.name)}</div></div>
       <div class="row sub"><div class="where">${where}</div></div></a>`;
   }
@@ -314,7 +315,7 @@ export async function loadResults(append) {
 const launchSoon = () => Date.now() < Date.UTC(2027, 1, 1, 8);
 // deals-video-01 (owner, 3 Dec 2026): the App Store search video above it; loads when near, pauses off screen, poster only
 // with reduced motion
-const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261203pk1" poster="/assets/video/deals-board-poster.jpg?v=20261203pk1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>`;
+const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261203pl2" poster="/assets/video/deals-board-poster.jpg?v=20261203pl2" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>`;
 const wireDealsVideo = (root) => { const v = root?.querySelector("video[data-deals-video]"); if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const go = () => { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); };
   if (!("IntersectionObserver" in window)) return go();
@@ -361,7 +362,7 @@ const miniHtml = (v) => {
   const j = !isPreview(v), n = j ? slotsOf(v)[0] : null, ph = j ? cardPhoto(v) : (foodPhoto(v) || cardPhoto(v));
   return `<a class="mini${H.sel === v.id ? " sel" : ""}" data-id="${esc(v.id)}" href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
     <div><b>${esc(v.name)}</b><div class="small muted">${esc([v.area, j && v.rating != null ? `★ ${(v.rating * 2).toFixed(1)} (${v.review_count ?? 0})` : ""].filter(Boolean).join(" · "))}</div>
-    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% ${offWord(v.deal)}</span>${cardRule(v.deal) ? `<div class="small">${esc(cardRule(v.deal))}</div>` : ""}` : ""}` : preOpen() ? `<div class="small opens-s">Booking opens ${OPENS_DAY}</div>` : ""}</div></a>`;
+    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% ${offWord(v.deal)}</span>${cardRule(v.deal) ? `<div class="small">${esc(cardRule(v.deal))}</div>` : ""}` : ""}` : preOpen() && inSM(v) ? `<div class="small opens-s">Booking opens ${OPENS_DAY}</div>` : ""}</div></a>`;
 };
 
 /* Deals starting soon: places with a bookable time today that starts within the next hour (from availability) */
@@ -654,7 +655,7 @@ export async function drawMap() {
       <div><div class="row"><div class="name">${esc(d.name)}</div>${j && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% ${offWord(d.deal)}</span>` : ""}</div>${j && dealOff(d) && cardRule(d.deal) ? `<div class="small">${esc(cardRule(d.deal))}</div>` : ""}
       <div class="where">${esc([d.area, (d.cuisines || [])[0]].filter(Boolean).join(" · "))}${j && d.rating != null ? ` · <span class="stars">${rate10(d.rating)} (${d.review_count ?? 0})</span>` : ""}</div>
       ${n ? `<div class="next">${dayWord(n.date, d.timezone)} ${tm(n.time)} · ${n.left} table${n.left === 1 ? "" : "s"} left</div>` : ""}
-      ${!j && preOpen() ? `<div class="small opens-s">Booking opens ${OPENS_DAY}</div>` : ""}<span class="btn sm selgo">${j ? "See times" : "See place"}</span></div><button class="selx" type="button" aria-label="Close" id="selx">${I_X}</button></a>`;
+      ${!j && preOpen() && inSM(d) ? `<div class="small opens-s">Booking opens ${OPENS_DAY}</div>` : ""}<span class="btn sm selgo">${j ? "See times" : "See place"}</span></div><button class="selx" type="button" aria-label="Close" id="selx">${I_X}</button></a>`;
     document.getElementById("selx").onclick = (e) => { e.preventDefault(); e.stopPropagation(); card.innerHTML = ""; H.sel = ""; };
   };
   pts.forEach((v) => {

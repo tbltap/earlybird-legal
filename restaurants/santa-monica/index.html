@@ -175,6 +175,60 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 @media (max-width:374px){ .sm-bar .sm-lng{display:none} .sm-bar .btn{padding:12px 18px} }
 @media (max-width:399px){ .btn.lg{white-space:normal;text-align:center;max-width:100%;padding-left:22px;padding-right:22px} }
 </style>
+<style data-set="sm-email-look">
+/* sm-email-look (owner 3 Dec): the after-chat email's look. Pink-to-orange brand band with the bird, heavy caps,
+   pink labels, the weekday chart, the soft pink number box, the launch strip. */
+body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink:#C2185B}
+.sm .kick{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--epink)}
+.sm-card .n,.sm-step .n{color:var(--epink);font-weight:800}
+.sm-tips li::marker{color:var(--epink)}
+.sm-offer .kick{color:#FF9EC0}
+/* hero = the email's brand band */
+.sm-hero{background:#FF4F5E;background-image:var(--eg);color:#fff}
+.sm-hero .wrap{padding-top:clamp(26px,4vw,52px)}
+.sm-brand{display:flex;align-items:center;gap:10px;margin-bottom:clamp(30px,5vw,64px)}
+.sm-brand img{width:36px;height:auto}
+.sm-brand b{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.sm-brand span{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.92}
+.sm-hero h1{font-weight:900;text-transform:uppercase;letter-spacing:-.015em;line-height:1.02;font-size:clamp(34px,6.4vw,92px);max-width:12em}
+.sm-place{margin:14px 0 0;font-size:clamp(17px,1.6vw,22px);line-height:1.4;font-weight:600}
+.sm-hero .sub{color:rgba(255,255,255,.94)}
+.sm-hero .btn.grad{background:#14171F;color:#fff}
+.sm-hero .acts .link{color:#fff;font-weight:700}
+.sm-dates{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.45)}
+.sm-dates div{background:none;box-shadow:0 0 0 1px rgba(255,255,255,.45)}
+.sm-dates .now b{color:#fff}
+.sm-dates span{color:rgba(255,255,255,.9)}
+/* yield block on white, with the chart */
+.sm-band{background:#fff;color:var(--ink)}
+.sm-band .lead{color:var(--muted)}
+.sm-chart{margin:0;border:1px solid #E3E7EE;border-radius:22px;padding:18px 14px 12px;background:#fff}
+.sm-chart h3{font-family:var(--sans);font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0}
+.sm-chart p{font-size:13.5px;line-height:1.4;color:var(--muted);margin:4px 0 6px}
+.sm-chartsvg{display:block;width:100%;height:auto}
+.sm-chartsvg text{font-family:var(--sans)}
+.sm-chartsvg .ax{font-size:11px;fill:#6B7280}
+.sm-chartsvg .w{font-size:10.5px;font-weight:800;fill:#C2185B;letter-spacing:.04em}
+.sm-chartsvg .k{font-size:12px;font-weight:600;fill:#14171F}
+/* steps: the email's rows (icon, number, title, one line) */
+.sm-step{background:transparent;padding:0}
+.sm-after{margin-top:clamp(22px,3vw,34px);font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:36em}
+@media (max-width:639px){
+  .sm-steps{gap:22px}
+  .sm-step{display:grid;grid-template-columns:64px 1fr;column-gap:16px;align-items:start}
+  .sm-step img{grid-row:1 / 4;width:64px;height:64px;border-radius:16px}
+  .sm-step .n{margin-top:0}
+}
+/* the email's soft pink number box */
+.sm-ex{background:#FFF1F5}
+.sm-ex .sum b,.sm-ex .big{font-weight:900}
+.sm-plan li.on .when{background:#FF4F5E;background-image:var(--eg);color:#fff}
+/* early access */
+.sm-early{background:#fff;border-radius:32px;padding:clamp(24px,4vw,48px)}
+.sm-early .getrow{margin-top:18px}
+/* launch strip */
+.sm-strip{background:#FF4F5E;background-image:var(--eg);color:#fff;text-align:center;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:16px 20px;line-height:1.5}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -187,7 +241,9 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 <main class="sm">
 
 <section class="sm-hero"><div class="bg" role="img" aria-label="The coast road in Santa Monica on a sunny afternoon"></div><div class="wrap">
+  <div class="sm-brand"><img src="/img/bird-white.png" alt="" width="36" height="29"><b>Early Bird</b><span>For restaurants</span></div>
   <h1>Fill your slow hours. Keep your busy ones.</h1>
+  <p class="sm-place">We're launching on Main Street in Santa Monica</p>
   <p class="sub">Early Bird brings people back to dine in and try new places. You offer a deal only at your slow times, so empty seats turn into extra income. Your busy times stay full price.</p>
   <div class="acts"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" href="#how">See how it works ↓</a></div>
   <div class="sm-dates">
@@ -210,22 +266,31 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 
 <section class="sm-band"><div class="wrap grid">
   <div>
-    <span class="kick" style="color:var(--deal)">The idea</span>
+    <span class="kick">Yield management, like hotels</span>
     <h2>Hotels do this every night. Now your seats can too.</h2>
-    <p class="lead">Hotels selectively incentivize guests on slow days and nights so rooms don't sit empty, and charge full price when they're busy. Early Bird does the same for your tables.</p>
-    <div class="sm-week" aria-label="Example week: deals only on the slow days">
-      <div><u class="slow" style="--h:30%"></u>Mon</div><div><u class="slow" style="--h:38%"></u>Tue</div><div><u class="slow" style="--h:45%"></u>Wed</div><div><u style="--h:68%"></u>Thu</div><div><u style="--h:92%"></u>Fri</div><div><u style="--h:100%"></u>Sat</div><div><u style="--h:74%"></u>Sun</div>
-    </div>
-    <div class="sm-legend"><span><i style="background:var(--deal)"></i>Deal on: slow</span><span><i style="background:rgba(255,255,255,.4)"></i>Full price: busy</span><span>Example only</span></div>
+    <p class="lead">Hotels selectively incentivize guests on slow days and nights so rooms don't sit empty, and charge full price when they're busy. Early Bird does the same for your seats: a deal only in your quiet hours, full price at your busy ones. In restaurant terms, it raises what each seat earns per hour you're open.</p>
   </div>
-  <div class="ph"><img src="/assets/img/generated/story-dinner-530.jpg" alt="Friends sharing dinner at a candlelit restaurant table" loading="lazy"></div>
+  <figure class="sm-chart"><h3>A typical restaurant weekday</h3><p>Seats filled each hour. An illustration, not real numbers.</p>
+<svg class="sm-chartsvg" viewBox="0 0 360 268" role="img" aria-label="Illustration: seats filled each hour on a typical weekday. With Early Bird, the quiet late morning and afternoon fill up; the busy lunch and dinner stay as they are.">
+<defs><linearGradient id="sm-cg" gradientUnits="userSpaceOnUse" x1="0" x2="360" y1="0" y2="0"><stop offset="0" stop-color="#FF2E88"/><stop offset=".55" stop-color="#FF4F5E"/><stop offset="1" stop-color="#FF932F"/></linearGradient>
+<linearGradient id="sm-cf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF4F5E" stop-opacity=".30"/><stop offset="1" stop-color="#FF4F5E" stop-opacity=".06"/></linearGradient>
+<clipPath id="sm-cw"><rect x="44.0" y="6" width="38.0" height="214"/><rect x="170.7" y="6" width="50.7" height="214"/></clipPath></defs>
+<rect x="44.0" y="6" width="38.0" height="214" rx="8" fill="#FFF0F4"/><text x="78.0" y="20" text-anchor="middle" class="w">EARLY BIRD</text><text x="78.0" y="35" text-anchor="middle" class="w">10&#8211;11:30 AM</text><rect x="170.7" y="6" width="50.7" height="214" rx="8" fill="#FFF0F4"/><text x="196.0" y="20" text-anchor="middle" class="w">EARLY BIRD</text><text x="196.0" y="35" text-anchor="middle" class="w">3&#8211;5 PM</text><line x1="44" x2="348" y1="220.0" y2="220.0" stroke="#E6E9EF"/><text x="37" y="224.0" text-anchor="end" class="ax">0%</text><line x1="44" x2="348" y1="176.5" y2="176.5" stroke="#E6E9EF"/><text x="37" y="180.5" text-anchor="end" class="ax">25%</text><line x1="44" x2="348" y1="133.0" y2="133.0" stroke="#E6E9EF"/><text x="37" y="137.0" text-anchor="end" class="ax">50%</text><line x1="44" x2="348" y1="89.5" y2="89.5" stroke="#E6E9EF"/><text x="37" y="93.5" text-anchor="end" class="ax">75%</text><line x1="44" x2="348" y1="46.0" y2="46.0" stroke="#E6E9EF"/><text x="37" y="50.0" text-anchor="end" class="ax">100%</text>
+<path d="M44.0,193.9 C52.4,184.0 60.9,179.7 69.3,164.3 C77.8,148.9 86.2,112.1 94.7,101.7 C103.1,91.2 111.6,91.2 120.0,91.2 C128.4,91.2 136.9,131.3 145.3,146.9 C153.8,162.6 162.2,178.2 170.7,185.2 C179.1,192.2 187.6,192.2 196.0,192.2 C204.4,192.2 212.9,183.5 221.3,171.3 C229.8,159.1 238.2,135.3 246.7,119.1 C255.1,102.8 263.6,83.1 272.0,73.8 C280.4,64.6 288.9,63.4 297.3,63.4 C305.8,63.4 314.2,92.4 322.7,112.1 C331.1,131.8 339.6,158.5 348.0,181.7 L348.0,220 L44.0,220 Z" fill="#EEF0F4"/>
+<path d="M44.0,157.4 C48.2,152.1 52.4,146.3 56.7,141.7 C60.9,137.1 65.1,133.3 69.3,129.5 C73.6,125.7 77.8,123.7 82.0,119.1 C86.2,114.4 90.4,105.4 94.7,101.7 C103.1,94.1 111.6,91.2 120.0,91.2 C128.4,91.2 136.9,132.4 145.3,146.9 C153.8,161.4 162.2,178.2 170.7,178.2 C174.9,178.2 179.1,158.8 183.3,150.4 C187.6,142.0 191.8,133.3 196.0,127.8 C200.2,122.3 204.4,119.1 208.7,117.3 C212.9,115.6 217.1,115.6 221.3,115.6 C229.8,115.6 238.2,119.1 246.7,119.1 C255.1,119.1 263.6,83.1 272.0,73.8 C280.4,64.6 288.9,63.4 297.3,63.4 C305.8,63.4 314.2,92.4 322.7,112.1 C331.1,131.8 339.6,158.5 348.0,181.7 L348.0,220 L44.0,220 Z" fill="url(#sm-cf)" clip-path="url(#sm-cw)"/>
+<path d="M44.0,193.9 C52.4,184.0 60.9,179.7 69.3,164.3 C77.8,148.9 86.2,112.1 94.7,101.7 C103.1,91.2 111.6,91.2 120.0,91.2 C128.4,91.2 136.9,131.3 145.3,146.9 C153.8,162.6 162.2,178.2 170.7,185.2 C179.1,192.2 187.6,192.2 196.0,192.2 C204.4,192.2 212.9,183.5 221.3,171.3 C229.8,159.1 238.2,135.3 246.7,119.1 C255.1,102.8 263.6,83.1 272.0,73.8 C280.4,64.6 288.9,63.4 297.3,63.4 C305.8,63.4 314.2,92.4 322.7,112.1 C331.1,131.8 339.6,158.5 348.0,181.7" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+<path d="M44.0,157.4 C48.2,152.1 52.4,146.3 56.7,141.7 C60.9,137.1 65.1,133.3 69.3,129.5 C73.6,125.7 77.8,123.7 82.0,119.1 C86.2,114.4 90.4,105.4 94.7,101.7 C103.1,94.1 111.6,91.2 120.0,91.2 C128.4,91.2 136.9,132.4 145.3,146.9 C153.8,161.4 162.2,178.2 170.7,178.2 C174.9,178.2 179.1,158.8 183.3,150.4 C187.6,142.0 191.8,133.3 196.0,127.8 C200.2,122.3 204.4,119.1 208.7,117.3 C212.9,115.6 217.1,115.6 221.3,115.6 C229.8,115.6 238.2,119.1 246.7,119.1 C255.1,119.1 263.6,83.1 272.0,73.8 C280.4,64.6 288.9,63.4 297.3,63.4 C305.8,63.4 314.2,92.4 322.7,112.1 C331.1,131.8 339.6,158.5 348.0,181.7" fill="none" stroke="url(#sm-cg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44.0" y="240" text-anchor="middle" class="ax">10a</text><text x="94.7" y="240" text-anchor="middle" class="ax">12p</text><text x="145.3" y="240" text-anchor="middle" class="ax">2p</text><text x="196.0" y="240" text-anchor="middle" class="ax">4p</text><text x="246.7" y="240" text-anchor="middle" class="ax">6p</text><text x="297.3" y="240" text-anchor="middle" class="ax">8p</text><text x="348.0" y="240" text-anchor="middle" class="ax">10p</text>
+<g transform="translate(44,258)"><line x1="0" x2="22" y1="0" y2="0" stroke="#9AA3B2" stroke-width="2.5" stroke-dasharray="6 5"/><text x="30" y="4" class="k">A normal day</text><line x1="132" x2="154" y1="0" y2="0" stroke="url(#sm-cg)" stroke-width="4" stroke-linecap="round"/><text x="162" y="4" class="k">With Early Bird</text></g>
+</svg>
+  </figure>
 </div></section>
 
 <section><div class="wrap sm-pins">
   <div>
     <span class="kick">Your pin on our map</span>
     <h2>Guests see your deal as a pin.</h2>
-    <p class="lead">You choose how big it is: 25, 30, 40 or 50% off the bill. Live pins mean "come now". Gold pins let guests book ahead.</p>
+    <p class="lead">Guests find deals as pins on the Early Bird map. You choose yours: 25, 30, 40 or 50% off the bill. Live pins mean "come now". Gold pins let guests book ahead.</p>
   </div>
   <div class="art"><img src="/assets/img/launch/pins.png" alt="Four Early Bird map pins: 25%, 30%, 40% and 50% off" width="400" height="172"></div>
 </div></section>
@@ -237,8 +302,9 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
     <div class="sm-step"><img src="/assets/img/launch/icon-clock.png" alt=""><span class="n">01</span><h3>Pick your slow times</h3><p>Choose the days and hours when you have empty tables. Repeat every week.</p></div>
     <div class="sm-step"><img src="/assets/img/launch/icon-deal.png" alt=""><span class="n">02</span><h3>Set the deal and the tables</h3><p>25% to 50% off the bill, and the biggest table you'll take. Keep drinks full price if you like.</p></div>
     <div class="sm-step"><img src="/assets/img/launch/icon-checkin.png" alt=""><span class="n">03</span><h3>Guests check in on their own</h3><p>Their phone checks them in when they arrive. We also give you a puck for the host stand. Nothing for staff to do.</p></div>
-    <div class="sm-step"><img src="/assets/img/launch/icon-pause.png" alt=""><span class="n">04</span><h3>Pause any time, play again</h3><p>Busy night after all? Pause the deal, or just one day. Turn it back on when you want.</p></div>
+    <div class="sm-step"><img src="/assets/img/launch/icon-pause.png" alt=""><span class="n">04</span><h3>Pause any time, play again</h3><p>Busy night after all? Pause the deal, or just one day. Tables already booked stay booked.</p></div>
   </div>
+  <p class="sm-after">New guests try you on a deal, and the ones who like it come back at full price.</p>
   <div class="sm-sides">
     <div class="sm-side"><div class="shot"><img src="/assets/img/app/app-booking.jpg" alt="The Early Bird app: a guest picks how many people for a 50% off table" loading="lazy"></div><div><h3>What your guests see</h3><p>They pick a time, pay a small booking fee to hold the table, and turn up. You take the deal off their bill.</p><div class="getrow" data-badges></div></div></div>
     <div class="sm-side"><div class="shot wide"><img src="/assets/img/generated/portal-deal-setup.jpg" alt="The Early Bird restaurant portal suggesting deals for slow times" loading="lazy"></div><div><h3>What you see</h3><p>We suggest deals for your slow times and show what each could earn before you save it. Then you see today's bookings and who has checked in.</p></div></div>
@@ -290,6 +356,15 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   </ol>
 </div></section>
 
+<section style="padding-bottom:0"><div class="wrap">
+  <div class="sm-early">
+    <span class="kick">Early access</span>
+    <h2>Try the app before we launch.</h2>
+    <p class="lead">Be one of our first restaurants. Get the app now and book a table the way your guests will. To see your side, open Profile and tap <b>See a demo first</b>.</p>
+    <div class="getrow" data-badges></div>
+  </div>
+</div></section>
+
 <section><div class="wrap">
   <div class="sm-offer">
     <span class="kick" style="color:var(--deal)">Founding 100</span>
@@ -336,6 +411,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   <p class="sm-cookie">This page uses its own cookies to count visits and shares. No ads and no other companies' trackers. <a href="/privacy.html#cookies-on-our-launch-pages">About these cookies</a></p>
 </div></section>
 
+<div class="sm-strip">Launching on Main Street, Santa Monica · 4 January 2027</div>
 </main>
 
 <div class="sm-bar" id="smbar" role="region" aria-label="Join the Santa Monica launch">

@@ -437,3 +437,7 @@ body:has(.fpage),body:has(.home){background:var(--paper)}
 .area-ph{aspect-ratio:21/8;border-radius:24px;overflow:hidden;margin:8px 0 clamp(16px,2vw,28px)}
 .area-ph img{width:100%;height:100%;object-fit:cover}
 @media (max-width:639px){.area-ph{aspect-ratio:16/10;border-radius:18px}}
+/* deals-video-01: the App Store search video above the launch box */
+.deals-video{margin:0;border-radius:24px;overflow:hidden;aspect-ratio:3/2;background:#3a1e2a}.deals-video video{display:block;width:100%;height:100%;object-fit:cover}
+#results .deals-video{margin-top:clamp(24px,3vw,40px)}
+#results .deals-video+.g11launch{margin-top:16px}

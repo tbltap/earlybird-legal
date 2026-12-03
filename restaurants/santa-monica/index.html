@@ -11,13 +11,13 @@
 <meta property="og:description" content="Fill your slow hours. Keep your busy ones. Incentivized tables start on Main Street, Santa Monica, on 4 January 2027.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
 <meta property="og:url" content="https://eatearlybird.com/restaurants/santa-monica/">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203lw1">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203lw1">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203lw1">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203dv1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203dv1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203dv1">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203lw1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261203lw1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261203lw1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203dv1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203dv1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203dv1">
 <style>
 /* Santa Monica launch page (sm-launch, 3 Dec 2026). Everything here is scoped to .sm. */
 body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
@@ -278,6 +278,11 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 .sm-join .sj-cafe-ok{margin:-4px 0 0;padding:10px 14px;border-radius:12px;background:var(--well);font-size:15px}
 .sm-offer .fine a[data-join]{color:#fff}
 </style>
+<style data-set="deals-video-01">
+.deals-video{margin:0;border-radius:24px;overflow:hidden;aspect-ratio:3/2;background:#3a1e2a}.deals-video video{display:block;width:100%;height:100%;object-fit:cover}
+.home .lf .deals-video{margin-bottom:clamp(18px,2.5vw,28px)}
+.sm-guests .deals-video{margin-top:18px}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -344,6 +349,11 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     <p class="lead">You choose yours, from 25 to 50% off food. Live pins mean "come now". Gold pins let guests book ahead.</p>
   </div>
   <div class="art"><img src="/assets/img/launch/pins.png?v=20261203p25" alt="Four Early Bird map pins: 25%, 30%, 40% and 50% off" data-set="rhh-web-01" width="400" height="172"></div>
+</div></section>
+
+<section class="sm-guests" data-set="deals-video-01"><div class="wrap">
+  <span class="kick">What guests see</span>
+  <figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4" poster="/assets/video/deals-board-poster.jpg" muted loop playsinline preload="none" width="960" height="640" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>
 </div></section>
 
 <section id="how" style="background:var(--well)"><div class="wrap">
@@ -727,10 +737,11 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   }
 })();
 </script>
-<script src="/book/config.js?v=20261203lw1"></script>
-<script src="/book/links.js?v=20261203lw1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261203lw1" data-active="restaurants"></script>
-<script type="module" src="/assets/js/static.js?v=20261203lw1"></script>
-<script src="/visit.js?v=20261203lw1" defer></script>
+<script src="/book/config.js?v=20261203dv1"></script>
+<script src="/book/links.js?v=20261203dv1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203dv1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261203dv1"></script>
+<script src="/visit.js?v=20261203dv1" defer></script>
+<script src="/assets/js/deals-video.js?v=20261203dv1" defer></script>
 </body>
 </html>

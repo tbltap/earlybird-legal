@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261203cf1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261203rh1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -16,15 +16,31 @@ const STEPS = 8;
 const TAP = (() => { try { return window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"; } catch { return "Tap"; } })();
 // H-B-web-10: one plain line for a menu read that fails (network, server error); server refusals keep aiErr's words.
 const READ_FAIL = "We couldn't read that. You can type your menu instead.";
-// H-B-web-11: one typical guest, the same model as the app's pitch (ListingPitchSheet.swift, PitchNumbers; deal-scope-01:
-// the deal is off the whole bill, so the required item is half price too). Food $28 at 32% cost, the required item $13
-// at 20%, desserts (1 in 5, $11, 25% cost) and starters (15%, $14, 30% cost) at half price.
+// H-B-web-11: one typical guest, the same model as the app's pitch (ListingPitchSheet.swift, PitchNumbers). reverse-happy-hour:
+// new tables are food only, so the example is 50% off food with the drink at full price. Food $28 at 32% cost, the required
+// drink $13 at 20% (full price), desserts (1 in 5, $11, 25% cost) and starters (15%, $14, 30% cost) at half price.
 const PITCH = (() => {
   const food = 28, fc = 0.32, req = 13, rc = 0.20, dS = 0.20, dP = 11, dC = 0.25, sS = 0.15, sP = 14, sC = 0.30;
-  const pays = food * 0.5 + req * 0.5 + dS * dP * 0.5 + sS * sP * 0.5;                    // 22.65
+  const pays = food * 0.5 + req + dS * dP * 0.5 + sS * sP * 0.5;                          // 29.15
   const ingredients = food * fc + req * rc + dS * dP * dC + sS * sP * sC;                   // 12.74
-  return { pays, keep: pays - ingredients };                                                // keep 9.91
+  return { pays, keep: pays - ingredients };                                                // keep 16.41
 })();
+// reverse-happy-hour (owner, 3 Dec 2026): one percent picker for every-week and one-day tables (25-50, the server's
+// listing_status.offer_discounts), and the scope choice: food only (drinks stay full price; new tables start here) or the
+// whole bill. listing_status.scope (0616) says the current one.
+const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50);
+const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
+const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
+const scopeWords = (scope) => (scope === "bill" ? "off the whole bill" : "off food · drinks full price");
+const scopeHint = (scope) => (scope === "bill" ? "The percent comes off everything, drinks too." : "Drinks stay full price, so you keep your best margin.");
+// a live listing changes its scope the way the "What does the percent come off?" card does (save_deal_coverage, no new
+// promise needed); a listing that isn't live yet sends it in the setup (quick_deal "scope")
+async function saveScope(venueId, scope) {
+  const vd = await rpc("venue_deal", { p_venue: venueId });
+  const t = (vd?.off_types || []).filter((x) => x !== "drinks");
+  if (scope === "food") t.push("drinks");
+  return rpc("save_deal_coverage", { p_venue: venueId, p_off_types: t.sort(), p_off_items: vd?.off_items || [] });
+}
 const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
@@ -66,7 +82,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261203cf1";
+const CSS_HREF = "/assets/css/listing.css?v=20261203rh1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -80,6 +96,9 @@ export default async function dealSetup(venueId, q, h) {
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
+  // reverse-happy-hour: the percent and what it comes off (saved in the plan; the server's own values first)
+  const pct = () => S.plan.discount ?? (pctChoices(ls).includes(ls.discount) ? ls.discount : 50);
+  const scope = () => S.plan.scope ?? ls.scope ?? "food";
   const hoursOf = (d) => { const x = (S.plan.hours || {})[d] || data.hours[d]; if (!x) return [660, 1320]; const o = mins(x[0]); let c = mins(x[1]); if (c <= o) c = 1439; return [o, c]; };
   if (!S.plan.open_days) S.plan.open_days = Object.keys(data.hours || {}).length ? Object.keys(data.hours).map(Number).sort() : [0, 1, 2, 3, 4, 5, 6];
   const open = () => [...S.plan.open_days].sort((a, b) => a - b);
@@ -139,7 +158,7 @@ export default async function dealSetup(venueId, q, h) {
     const bits = [dayList(open())], ws = windows();
     if (ws.length) bits.push(ws.slice(0, 2).map(winLabel).join(" & ") + (ws.length > 2 ? ` +${ws.length - 2}` : ""));
     if (S.step >= 6) bits.push(`${tables()} tables`);
-    return `<p class="prev"><b>50% off your bill</b>${esc(bits.join(" · "))}</p>`;
+    return `<p class="prev"><b>${pct()}% ${esc(scopeWords(scope()))}</b>${esc(bits.join(" · "))}</p>`;
   }
   // ai-menu-read-01 = B (owner, 30 Nov 2026): a menu, menu page or cost file is read by AI only with the restaurant's
   // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
@@ -155,7 +174,7 @@ export default async function dealSetup(venueId, q, h) {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
-        <div class="crd"><ol class="three"><li><b>Guests get 50% off the bill</b><small>Only in the quiet times you pick. You can add a rule, like drinks at full price. For example, one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
+        <div class="crd"><ol class="three"><li><b>Guests get 25% to 50% off food</b><small>A reverse happy hour: only at the tables and times you pick. Drinks stay full price, so you keep your best margin. You can choose the whole bill instead. For example, at 50% off food one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
         <li><b>No setup fee</b><small>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. Pause or change your incentive any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest an incentive. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
@@ -330,7 +349,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv tot"><b>Extra money for you</b><b>about ${usd(low(o))}–${usd(high(o))} a month</b></div>
         ${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? `<div class="kv"><span>Left after paying your staff</span><span>about ${usd(netHi)} a month</span></div>` : ""}
                 <p class="sub small">This is a guess, not a promise. It depends on how many guests book.</p></div>` : ""}
-      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : "They're at your discounted price too, unless you add the rule that drinks are full price."}</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
+      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : scope() === "bill" ? "They're at your discounted price too." : "Drinks stay full price."} Only at 50% off: under 50%, guests don't have to order anything extra.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
         <p class="sub small">${items2().length === 2 ? "Two items: you make more per guest, but fewer may book." : items2().length ? "Most places pick a drink." : "Nothing extra: you make less per guest. Most places pick a drink."}</p></div>
       <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->
       <details><summary>How we worked this out</summary><ul>${how.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>
@@ -338,7 +357,7 @@ export default async function dealSetup(venueId, q, h) {
   }
 
 
-  const reqs = () => items2().map((k) => REQ[k]).filter(Boolean);
+  const reqs = () => (pct() < 50 ? [] : items2().map((k) => REQ[k]).filter(Boolean));   // the server keeps them only at 50%
   const uncovered = () => open().filter((d) => !(S.leave || []).includes(d) && !windows().some((w) => w.weekdays.includes(d)));
   const wordingChanged = () => approved && JSON.stringify((ls.setup?.requirements || []).map((r) => r.label)) !== JSON.stringify(reqs().map((r) => r.label));
   function reviewBody() {
@@ -347,8 +366,9 @@ export default async function dealSetup(venueId, q, h) {
       <div class="crd"><div class="kv"><span>Days</span><span>${dayList(open().filter((d) => !(S.leave || []).includes(d)))}</span></div>
         <div class="kv"><span>When</span><span>${windows().map((w) => `${winLabel(w)} ${dayList(w.weekdays)}`).join("<br>") || "—"}</span></div>
         <div class="kv"><span>Tables each time</span><span><label class="field"><input type="number" id="ds-tables" min="1" max="5" value="${tables()}" inputmode="numeric" aria-label="Tables each time"></label></span></div>
-        <div class="kv"><span>Deal</span><span>${items().length ? `50% off ${items().length} dishes` : "50% off the bill"}</span></div>
-        <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : "Nothing"}</span></div></div>
+        <div class="kv"><span>Percent off</span><span>${pctSelect("ds-pct", pct(), pctChoices(ls), "", "")}</span></div>
+        <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span>${scopeSelect("ds-scope", scope(), "")}</span></div>
+        <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no incentivized tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
       ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-deal promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
       <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
@@ -490,6 +510,8 @@ export default async function dealSetup(venueId, q, h) {
       // came back straight to the review without times: use the recommendation's
       if (!windows().length && (option()?.windows?.length || S.rec?.windows?.length)) { S.plan.windows = option()?.windows?.length ? option().windows : S.rec.windows; return draw(); }
       const t = $("ds-tables"); if (t) t.oninput = () => { S.plan.tables = Math.min(5, Math.max(1, +t.value || 1)); };
+      const pe = $("ds-pct"); if (pe) pe.onchange = () => { S.plan.discount = +pe.value; draw(); };
+      const se = $("ds-scope"); if (se) se.onchange = () => { S.plan.scope = se.value; draw(); };
       all(".fix").forEach((b) => (b.onclick = () => { S.plan.windows = [...(S.plan.windows || []), { meal: "dinner", start: "17:00", end: "18:30", weekdays: [+b.dataset.day] }]; draw(); }));
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {
@@ -499,9 +521,12 @@ export default async function dealSetup(venueId, q, h) {
           const days = open().filter((d) => !(S.leave || []).includes(d));
           const setup = { meals: meals(), closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !days.includes(d)), requirements: reqs(),
             conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
+            discount: pct(), ...(approved ? {} : { scope: scope() }),   // reverse-happy-hour
             ...(wordingChanged() ? { pledge: ls.pledge?.version } : {}) };
+          S.plan.discount = pct(); S.plan.scope = scope();
           S.plan.step = 6; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) });
           await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: setup }));
+          if (approved && ls.scope && scope() !== ls.scope) await saveScope(venueId, scope());
           toast(approved ? "Saved. Diners see it now." : "Deal saved.");
           navigate(`#/biz/v/${venueId}`);
         });

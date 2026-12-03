@@ -77,8 +77,8 @@ export function footerCitiesHtml(cities = []) {
 
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
-  ? "Incentivized tables are a percent off the bill. You can add a rule, like drinks at full price."
-  : "Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.";
+  ? "Incentivized tables are 25% to 50% off food, and drinks stay full price. You can choose the whole bill instead."
+  : "Deals are up to 50% off. If drinks are full price, the deal shows it before you book.";
 export function footerHtml({ cities = [] } = {}) {
   // Dark, organised footer (owner, 3 Dec 2026: "more organized ... and dark like the venuu.menu"). The city/area grid is gone.
   const col = (title, links) => `<div><h4>${escHtml(title)}</h4>${links.map(([href, label]) => `<a href="${href}">${escHtml(label)}</a>`).join("")}</div>`;

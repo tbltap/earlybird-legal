@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261203cf1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261203cf1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261203cf1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261203rh1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261203rh1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261203rh1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -139,7 +139,7 @@ export async function viewInvite(raw) {
   store.set(IKEY, p.code || code);
   const head = `<div class="gate"><div class="invite-bird">${ic("bird")}</div><h1 class="display">${esc(p.from_name || "A friend")} invited you</h1>
     <p class="invite-msg">${esc(p.message || (p.friend_fee_cap_cents ? `Get ${dollars(p.friend_fee_cap_cents)} off your first booking fee. Book within 3 days.` : "Get your first booking fee covered. Book within 3 days."))}</p>
-    <p class="muted">Book an early table and get 50% off your bill.</p></div>`;
+    <p class="muted">Book an early table and get up to 50% off.</p></div>`;
   if (Auth.session()) {
     plainPage(`${head}<p class="loading center">Adding it to your account…</p>`);
     const r = await claimInvite(true);
@@ -345,7 +345,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261203cf1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261203rh1"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

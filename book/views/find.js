@@ -1,9 +1,9 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203cf1";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203cf1";
-import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203cf1";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203rh1";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203rh1";
+import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203rh1";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile.jpg", "new-york": "/assets/img/generated/city-new-york-tile.jpg" };
@@ -14,12 +14,12 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261203cf1");
+ensureCss("/assets/css/find.css?v=20261203rh1");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
 // Discount filter (owner, 22 Nov): "at least X% off".
-export const DISCOUNTS = [[50, "50% off"], [40, "40% or more"], [30, "30% or more"], [20, "20% or more"]];
+export const DISCOUNTS = [[50, "50% off"], [40, "40% or more"], [30, "30% or more"], [25, "25% or more"]];
 export const dealOff = (v) => Number(v.deal?.max_discount ?? v.deal?.discount ?? 0);
 export const discOk = (v) => !H.disc || dealOff(v) >= H.disc;
 export const SORTS = [["featured", "Featured first"], ["distance", "Nearest first"], ["highest_rated", "Highest rated"], ["new", "Newest"], ["alphabetical", "A to Z"]];
@@ -108,8 +108,8 @@ export function cardHtml(v, o = {}) {
   const pct = n?.discount ?? dealOff(v);
   const next = n ? `<div class="next">${o.soon != null ? `<span class="soon">Starts in ${o.soon} min</span> ` : ""}${dayWord(n.date, v.timezone)} ${tm(n.time)} · <span class="left">${n.left} table${n.left === 1 ? "" : "s"} left</span></div>`
     : `<div class="next muted">No ${H.meal} tables${H.date ? " that day" : " in the next days"}</div>`;
-  return `<a class="card fcard" href="${href}${n ? `&date=${n.date}` : ""}">${ph}<div class="row"><div class="name">${esc(v.name)}</div>${pct ? `<span class="deal">${pct}% off${dealRule(v.deal) ? "" : " your bill"}</span>` : ""}</div>
-    <div class="row sub"><div class="where">${where}${rating}</div><span class="go">${I_GO}</span></div>${next}</a>`;
+  return `<a class="card fcard" href="${href}${n ? `&date=${n.date}` : ""}">${ph}<div class="row"><div class="name">${esc(v.name)}</div>${pct ? `<span class="deal">${pct}% ${offWord(v.deal)}</span>` : ""}</div>
+    ${pct && cardRule(v.deal) ? `<div class="row sub"><div class="where drk">${esc(cardRule(v.deal))}</div></div>` : ""}<div class="row sub"><div class="where">${where}${rating}</div><span class="go">${I_GO}</span></div>${next}</a>`;
 }
 export const resultHtml = cardHtml, resultHtmlDesk = cardHtml;
 const skeleton = (n = 8) => `<div class="cards fcards" aria-busy="true" aria-label="Loading places">${'<div class="skc"><div class="skp"></div><div class="skl w60"></div><div class="skl w80"></div><div class="skl w40"></div></div>'.repeat(n)}</div>`;
@@ -156,7 +156,7 @@ export async function viewHome(q) {
   const one = H.cuisines.length === 1 && !H.q ? H.cuisines[0] : "";
   const area1 = H.areas.length === 1 ? H.areas[0] : "";
   const h1 = H.now ? "Deals starting soon" : H.near ? "Restaurants near you" : one ? `${esc(one)} in ${esc(area1 || city.name)}` : `Early tables in ${esc(area1 || city.name)}`;
-  setTitle(H.now ? `Deals starting soon in ${city.name}` : one ? `${one} deals in ${city.name}: 50% off your bill` : `Restaurant deals in ${city.name}: 50% off your bill`);
+  setTitle(H.now ? `Deals starting soon in ${city.name}` : one ? `${one} deals in ${city.name}: up to 50% off` : `Restaurant deals in ${city.name}: up to 50% off`);
   const sub = H.now ? "Places with a deal that starts within the next hour. Book now and hold your table."
     : one ? `Early ${esc(one.toLowerCase())} deals ${H.near ? "near you" : "in " + esc(city.name)}.` : "Find early-dinner deals near you.";
   const today = todayAt(city.timezone);
@@ -168,7 +168,7 @@ export async function viewHome(q) {
     <div class="crumbs"><a href="/">Home</a><span>/</span>${one || H.now ? `<a href="${findHref({ c: "", now: "", a: "" })}">Find a table</a><span>/</span><b>${H.now ? "Deals starting soon" : esc(one)}</b>` : `<b>Find a table</b>`}<span class="dash">-</span><button type="button" id="change-city">Change city</button></div>
     ${one ? bannerHtml(one, city.timezone) : ""}
     ${(() => { const ap = !H.now && !H.near && !one && area1 && AREA_PHOTO[String(area1).toLowerCase().replace(/[^a-z0-9]+/g, "-")]; return ap ? `<div class="ph has-img area-ph"><img src="${ap.src}" alt="${esc(ap.alt)}" onerror="this.parentNode.remove()"></div>` : ""; })()}
-    <h1 class="fh1">${h1}</h1><p class="fsub">${sub}<br>Save 50% on your bill. Some deals have a rule, like drinks at full price.</p>
+    <h1 class="fh1">${h1}</h1><p class="fsub">${sub}<br>Save up to 50%. Each deal says if drinks are full price.</p>
     <div class="frow">
       <div class="sugwrap"><label class="search">${I_SEARCH}<input id="q" type="search" value="${esc(H.q)}" placeholder="Search a place, dish or food" aria-label="Search" autocomplete="off"><button class="clear" id="qclear" type="button" ${H.q ? "" : "hidden"} aria-label="Clear search">✕</button></label><div class="sug" id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
       <button class="tg" id="nearme" type="button" aria-pressed="${!!H.near}">${I_NEAR}<span>${H.near ? "Near me: on" : "Near me"}</span></button>
@@ -205,12 +205,12 @@ export async function viewHome(q) {
       <button class="ar" type="button" data-rail="#ex" data-dir="r" aria-label="Next">${I_GO}</button></div></div>
   </div>
   <section class="fdark"><div class="wrap"><h2>${esc(city.name)}</h2><details class="ftext" open><summary class="btn line sm"><span class="lo">Show less</span><span class="lm">Show more</span></summary>
-    <div class="cols"><div><p>Restaurants in ${esc(city.name)} take a percent off the bill at their quieter times. Book one of those times here, pick 1 to ${maxD} people, and pay a small booking fee to hold the table.</p>
+    <div class="cols"><div><p>Restaurants in ${esc(city.name)} take 25% to 50% off at their quieter times. Book one of those times here, pick 1 to ${maxD} people, and pay a small booking fee to hold the table.</p>
       <p>Early Bird is new, so the list grows as more places join. A place with no deal shown can't be booked yet; tap it and ask to hear when it adds an offer.</p></div>
-      <div><p>When you arrive, check in yourself: scan the Venuu puck on your table, or tap Check in on your booking. The deal comes off your bill, unless the deal lists a rule, like drinks at full price.</p>
+      <div><p>When you arrive, check in yourself: scan the Venuu puck on your table, or tap Check in on your booking. The deal comes off your bill. If drinks are full price, the deal says so.</p>
       <p>Plans change. Cancel within ${S.config.cancel_full_credit_minutes ?? 60} minutes of booking and the whole fee comes back as ${esc(CREDIT)}. Cancel before the day and ${S.config.cancel_before_day_percent ?? 50}% comes back. On the day, nothing does.</p></div></div>
     <a class="btn lg fgo" href="#/">Find a table</a></details></div></section>
-  <section class="fusp"><div class="wrap"><div class="usp"><div><i>%</i><span>50% off<br>your bill</span></div><div><i>1–${maxD}</i><span>Tables for<br>1 to ${maxD} people</span></div><div><i>✓</i><span>Check in yourself,<br>no codes</span></div></div></div></section></main>
+  <section class="fusp"><div class="wrap"><div class="usp"><div><i>%</i><span>Up to<br>50% off</span></div><div><i>1–${maxD}</i><span>Tables for<br>1 to ${maxD} people</span></div><div><i>✓</i><span>Check in yourself,<br>no codes</span></div></div></div></section></main>
   <div class="sheet-bg" id="cities"><div class="sheet wide" role="dialog" aria-label="Select a city"><div class="head"><h3>Select a city</h3><button class="x" type="button" data-close aria-label="Close">✕</button></div>${citiesHtml(city)}</div></div>`);
   wireFind(city);
   const cuP = rpc("cuisines", { p_lat: city.lat, p_lng: city.lng, p_radius_km: city.radius_km || 25 }).catch(() => []);
@@ -347,7 +347,7 @@ const miniHtml = (v) => {
   const j = !isPreview(v), n = j ? slotsOf(v)[0] : null, ph = j ? cardPhoto(v) : (foodPhoto(v) || cardPhoto(v));
   return `<a class="mini${H.sel === v.id ? " sel" : ""}" data-id="${esc(v.id)}" href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
     <div><b>${esc(v.name)}</b><div class="small muted">${esc([v.area, j && v.rating != null ? `★ ${(v.rating * 2).toFixed(1)} (${v.review_count ?? 0})` : ""].filter(Boolean).join(" · "))}</div>
-    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% off${dealRule(v.deal) ? "" : " your bill"}</span>` : ""}` : ""}</div></a>`;
+    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% ${offWord(v.deal)}</span>${cardRule(v.deal) ? `<div class="small">${esc(cardRule(v.deal))}</div>` : ""}` : ""}` : ""}</div></a>`;
 };
 
 /* Deals starting soon: places with a bookable time today that starts within the next hour (from availability) */
@@ -423,7 +423,7 @@ export async function viewBio() {
   await loadConfig();
   setTitle("From our Instagram");
   const n = (p) => (p.venues || []).length;
-  showPage(`<div class="bioview"><header class="biohead"><p class="ph-kicker">${ic("tag")}50% off your bill, early tables</p><h1 class="display">From our Instagram</h1><p class="muted">Tap a post to see its restaurants and book.</p></header>
+  showPage(`<div class="bioview"><header class="biohead"><p class="ph-kicker">${ic("tag")}Up to 50% off, early tables</p><h1 class="display">From our Instagram</h1><p class="muted">Tap a post to see its restaurants and book.</p></header>
     <div class="biogrid">${posts.map((p) => `<a class="biotile" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="bt-txt"><b>${esc(p.title || "Early tables")}</b>${n(p) ? `<small>${n(p)} restaurant${n(p) === 1 ? "" : "s"}</small>` : ""}</span></a>`).join("")}</div>
     ${appPlug()}</div>`, { size: "wide" });
 }
@@ -456,7 +456,7 @@ export async function viewPost(code, q) {
   const caption = p.title && p.caption ? String(p.caption).split("\n").find((l) => l.trim() && l.trim() !== p.title) : "";
   const plug = appPlug();
   const head = `<header class="posthead">${pics.length ? `<div class="mosaic m${pics.length}">${pics.map((u, i) => `<span class="mt t${i}"><img src="${esc(u)}" alt="" ${i ? 'loading="lazy"' : ""} onerror="this.parentNode.classList.add('none');this.remove()"></span>`).join("")}</div>` : ""}
-    <p class="ph-kicker">${ic("tag")}50% off your bill at ${(p.venues || []).length === 1 ? "this restaurant" : `these ${(p.venues || []).length} restaurants`}</p>
+    <p class="ph-kicker">${ic("tag")}Up to 50% off at ${(p.venues || []).length === 1 ? "this restaurant" : `these ${(p.venues || []).length} restaurants`}</p>
     <h1 class="display">${esc(title)}</h1>${caption ? `<p class="muted">${esc(caption.trim())}</p>` : ""}</header>`;
   showPage(`<div class="postview">${head}<div id="grid"><p class="loading">Finding tables…</p></div>${plug}</div>`, { size: "wide" });
   // the same cards as Home: full venue rows (deal, fee, timezone) and their open times, in the post's order
@@ -526,7 +526,7 @@ export async function viewArea(path, q) {
     <div class="crumbs"><a href="/">Home</a><span>/</span><a href="#/">Find a table</a><span>/</span>${isCity ? `<b>${esc(a.name)}</b>` : `<a href="#/a/${esc(a.city.slug)}">${esc(a.city.name)}</a><span>/</span><b>${esc(a.name)}</b>`}</div>
     ${!isCity && AREA_PHOTO[a.slug] ? `<div class="ph has-img area-ph"><img src="${AREA_PHOTO[a.slug].src}" alt="${esc(AREA_PHOTO[a.slug].alt)}" onerror="this.parentNode.remove()"></div>` : ""}
     <h1 class="fh1">${isCity ? `${esc(a.name)} restaurants` : `Early tables in ${esc(a.name)}`}</h1>
-    <p class="fsub">Find early-dinner deals ${isCity ? "in" : "in"} ${esc(where)}.<br>Save 50% on your bill. Some deals have a rule, like drinks at full price.</p>
+    <p class="fsub">Find early-dinner deals ${isCity ? "in" : "in"} ${esc(where)}.<br>Save up to 50%. Each deal says if drinks are full price.</p>
     <p class="count muted" id="areacount">${isCity ? `${esc(a.name)} · Finding tables…` : esc(areaCount(a.name, rows))}</p>
     ${a.kind === "group" && (a.areas || []).length ? `<p class="small muted">${esc(a.areas.map((x) => x.name).join(" · "))}</p>` : ""}
     <div class="areaact${follow && !a.following ? " lead" : ""}"><span id="folbtn">${followBtn(a.following)}</span><a class="btn line" href="${find}">Search and filter</a><p class="small muted" id="folwhy" style="flex-basis:100%">${why(a.following)}</p></div>
@@ -637,7 +637,7 @@ export async function drawMap() {
     const card = document.getElementById("selcard"); if (!card) return;
     const d = venueDisplay(v), j = !isPreview(d), n = j ? slotsOf(d)[0] : null, ph = j ? cardPhoto(d) : (foodPhoto(d) || cardPhoto(d));
     card.innerHTML = `<a class="card selcard" href="#/r/${esc(d.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" onerror="this.remove()">` : ""}</div>
-      <div><div class="row"><div class="name">${esc(d.name)}</div>${j && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% off${dealRule(d.deal) ? "" : " your bill"}</span>` : ""}</div>
+      <div><div class="row"><div class="name">${esc(d.name)}</div>${j && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% ${offWord(d.deal)}</span>` : ""}</div>${j && dealOff(d) && cardRule(d.deal) ? `<div class="small">${esc(cardRule(d.deal))}</div>` : ""}
       <div class="where">${esc([d.area, (d.cuisines || [])[0]].filter(Boolean).join(" · "))}${j && d.rating != null ? ` · <span class="stars">${rate10(d.rating)} (${d.review_count ?? 0})</span>` : ""}</div>
       ${n ? `<div class="next">${dayWord(n.date, d.timezone)} ${tm(n.time)} · ${n.left} table${n.left === 1 ? "" : "s"} left</div>` : ""}
       <span class="btn sm selgo">${j ? "See times" : "See place"}</span></div><button class="selx" type="button" aria-label="Close" id="selx">${I_X}</button></a>`;

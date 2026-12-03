@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261203cf1";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261203cf1";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261203cf1";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261203rh1";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261203rh1";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261203rh1";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -113,7 +113,7 @@ export async function viewBookings() {
   const au = await Auth.user().catch(() => null);
   const note = (b) => b.status === "redeemed" ? '<span class="small tag-ok">Checked in</span>' : b.status === "cancelled" ? `<span class="small muted">Canceled${b.cancelled_at ? " " + esc(fmtStamp(b.cancelled_at)) : ""}</span>` : b.status === "no_show" ? '<span class="small tag-late">Missed</span>' : statusPill(b);
   const row = (b, isUp) => { const v = b.venue || {}; return `<div class="bk bk-bk"><div class="ph">${(() => { const i = cardPhoto(v); return i ? `<img src="${esc(i)}" alt="" loading="lazy" onerror="this.remove()">` : ""; })()}</div>
-    <div><b>${esc(v.name || "Restaurant")}</b><div class="muted small">${esc(dayTxt(b))}</div>${isUp ? (b.discount ? `<span class="deal">${b.discount}% off${dealRule(v.deal) ? "" : " your bill"}</span>` : "") : note(b)}${isUp && b.code ? `<div class="small bk-code">${esc(b.code)}</div>` : ""}</div>
+    <div><b>${esc(v.name || "Restaurant")}</b><div class="muted small">${esc(dayTxt(b))}</div>${isUp ? (b.discount ? `<span class="deal">${b.discount}% ${offWord(v.deal)}</span>` : "") : note(b)}${isUp && b.code ? `<div class="small bk-code">${esc(b.code)}</div>` : ""}</div>
     <div class="btnrow"><a class="btn sm ${isUp ? "" : "line"}" href="#/booking/${b.id}">${isUp ? "Manage" : "View"}</a>${!isUp && v.slug ? `<a class="btn sm line" href="#/r/${esc(v.slug)}">Book again</a>` : ""}</div></div>`; };
   bkPage(`<div class="bk-row bk-first"><div><h1>My bookings</h1><p class="muted bk-addr">${esc(au?.email || prettyPhone(au?.phone || ""))}</p></div>
     <div>${list.length ? `<div class="ac-tabs"><button class="chip on" data-tab="up" type="button">Upcoming</button><button class="chip" data-tab="past" type="button">Past</button></div>

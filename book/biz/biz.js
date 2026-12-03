@@ -20,8 +20,10 @@ export const ERRS = {
   venue_not_found: "We couldn't find that restaurant.",
   claim_not_pending: "This claim was already decided.",
   owners_only: "Only the owner can accept the terms.",
-  discount_below_minimum: "Incentivized tables on Early Bird are at least 50% off the bill. Choose 50% or more.",
-  not_in_offer: "That isn't part of the Early Bird offer: 50% off the bill, up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
+  discount_below_minimum: "Incentivized tables on Early Bird are 25% to 50% off. Choose a percent in that range.",
+  discount_above_maximum: "Incentivized tables on Early Bird are 25% to 50% off. Choose a percent in that range.",
+  bad_discount: "Choose 25%, 30%, 35%, 40%, 45% or 50% off.",
+  not_in_offer: "That isn't part of the Early Bird offer: 25% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
   terms_required: "Accept the Restaurant Terms first.",
   location_needed: "We couldn't place your address on the map, so it can't go live yet. Early Bird will fix the location and tell you.",
   too_many_documents: "That's the most documents you can send for one claim.",
@@ -116,9 +118,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261203cf1");
-const listing = () => import("./listing.js?v=20261203cf1");
-const portal = () => import("./portal.js?v=20261203cf1");
+const onboarding = () => import("./onboarding.js?v=20261203rh1");
+const listing = () => import("./listing.js?v=20261203rh1");
+const portal = () => import("./portal.js?v=20261203rh1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261203cf1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261203rh1";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -316,8 +316,15 @@ export function dealRule(deal) {
   const list = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1].toLowerCase();
   return `${list} ${parts.length === 1 && !items && !list.endsWith("s") ? "is" : "are"} full price.`;
 }
-// "50% off your bill", plus " · Drinks are full price" only when the deal has a rule.
-export const dealLine = (deal, pct) => { const r = dealRule(deal); return `${pct}% off your bill${r ? " · " + r.replace(/\.$/, "") : ""}`; };
+// reverse-happy-hour (owner, 3 Dec 2026): new deals are food only (off_types "drinks"); a restaurant can pick the whole bill.
+// offWord: "off food" when drinks are the one thing left off, "off your bill" with no rule, plain "off" with any other rule
+// (the rule shows next to it). cardRule: the short line under a card's chip ("Drinks full price"), null with no rule.
+const offKinds = (deal) => (Array.isArray(deal?.off_types) ? deal.off_types.map((t) => String(t).toLowerCase()) : []);
+const foodOnly = (deal) => { const k = offKinds(deal).filter((t) => t !== "alcohol"); return k.length === 1 && k[0] === "drinks" && !(deal?.off_items || []).length; };
+export const offWord = (deal) => (!dealRule(deal) ? "off your bill" : foodOnly(deal) ? "off food" : "off");
+export const cardRule = (deal) => { const r = dealRule(deal); return !r ? null : foodOnly(deal) ? "Drinks full price" : r.replace(/\.$/, ""); };
+// "40% off your bill", "30% off food · Drinks are full price", or "35% off · Desserts are full price".
+export const dealLine = (deal, pct) => { const r = dealRule(deal); return `${pct}% ${offWord(deal)}${r ? " · " + r.replace(/\.$/, "") : ""}`; };
 export const hasBookableDeal = (v) => isPartner(v) && !!v?.deal && !isPreview(v) && v.can_book !== false;
 export const dealFirst = (rows) => rows.slice().sort((x, y) => hasBookableDeal(y) - hasBookableDeal(x));
 // Ratings: a star, the score out of 10, the count in brackets, "★ 9.4 (12)", never "9.4/10" (owner, 29 Nov 2026: "the

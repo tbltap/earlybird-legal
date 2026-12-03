@@ -142,7 +142,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 .sm-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,0);z-index:60;width:min(720px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;background:#1C1A17;color:#fff;box-shadow:0 10px 30px rgba(28,26,23,.28);transition:transform .25s ease,opacity .25s ease}
 .sm-bar.away{transform:translate(-50%,140%);opacity:0}
 .sm-bar .txt{flex:1;min-width:0;line-height:1.25}
-.sm-bar .txt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-bar .txt b{display:block;font-size:15px}
 .sm-bar .txt span{font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap}
 .sm-bar .share{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;display:grid;place-items:center}
 .sm-bar .btn{padding:12px 20px;font-size:15px}
@@ -166,6 +166,11 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   .sm-bar .txt span{display:none}
   .sm-bar .btn{padding:12px 16px}
 }
+</style>
+<style data-set="sm-fit-01">
+@media (max-width:430px){ .sm-bar .txt b{font-size:14px;line-height:1.2} }
+@media (max-width:374px){ .sm-bar .sm-lng{display:none} .sm-bar .btn{padding:12px 18px} }
+@media (max-width:399px){ .btn.lg{white-space:normal;text-align:center;max-width:100%;padding-left:22px;padding-right:22px} }
 </style>
 </head>
 <body class="rh">
@@ -335,7 +340,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 <div class="sm-bar" id="smbar" role="region" aria-label="Join the Santa Monica launch">
   <div class="txt"><b>Santa Monica launch</b><span>Deals go live 4 January 2027</span></div>
   <button class="share" type="button" aria-label="Share this page" data-share><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
-  <a class="btn grad" href="#join" data-join>Join the launch</a>
+  <a class="btn grad" href="#join" data-join>Join<span class="sm-lng"> the launch</span></a>
 </div>
 <div class="sm-toast" id="smtoast" role="status" aria-live="polite"></div>
 

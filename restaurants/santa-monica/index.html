@@ -229,6 +229,14 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 /* launch strip */
 .sm-strip{background:#FF4F5E;background-image:var(--eg);color:#fff;text-align:center;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:16px 20px;line-height:1.5}
 </style>
+<style data-set="sm-dates-card">
+.sm-dates{background:#E9E3D8;border:0;box-shadow:0 14px 34px rgba(28,26,23,.22)}
+.sm-dates div{position:relative;background:#fff;box-shadow:none;padding-left:26px}
+.sm-dates div::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#FF2E88,#FF4F5E,#FF932F)}
+.sm-dates b,.sm-dates .now b{color:#1C1A17}
+.sm-dates span{color:#4A4540}
+.sm-bar.away2{transform:translate(-50%,140%);opacity:0}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -562,6 +570,9 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   var bar = document.getElementById("smbar"), join = document.getElementById("join");
   if ("IntersectionObserver" in window && join) {
     new IntersectionObserver(function (es) { bar.classList.toggle("away", es[0].isIntersecting); }, { threshold: 0.25 }).observe(join.querySelector(".sm-contact"));
+    // sm-dates-card: the bar also steps aside while the launch timeline is on screen, so it never covers a row
+    var dates = document.querySelector(".sm-dates");
+    if (dates) new IntersectionObserver(function (es) { bar.classList.toggle("away2", es[0].isIntersecting); }, { threshold: 0 }).observe(dates);
   }
 })();
 </script>

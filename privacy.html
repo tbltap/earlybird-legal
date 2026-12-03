@@ -36,8 +36,13 @@ a food allergy, our <a href="consumer-health-data.html">Consumer Health
 Data Privacy Policy</a> covers how we use it.</li>
 <li><strong>No cross-app tracking.</strong> We don't track you across
 other companies' apps or websites, we don't use advertising SDKs or
-analytics on the website, and we don't sell your personal information or
-share it for cross-context behavioural advertising.</li>
+other companies' analytics on the website, and we don't sell your
+personal information or share it for cross-context behavioural
+advertising. Our launch pages set a few first-party cookies to count
+visits, returns and shares (<a
+href="#cookies-on-our-launch-pages">Cookies on our launch pages</a>);
+they aren't used for ads and nothing they record goes to other
+companies.</li>
 <li><strong>No card numbers.</strong> Stripe processes your payments. We
 never see or store your full card number.</li>
 <li><strong>Restaurants get your contact details only when you agree,
@@ -343,16 +348,101 @@ signing in, entering your details and paying), with the device ID and,
 once you sign in or book, your account or booking. We use this to see
 how many people use Early Bird, where they find us, and where booking
 gets hard, so we can fix it. We don't record your IP address or browser
-details for it, don't use cookies or other companies' trackers for it,
-and it isn't used to show you ads.</p>
-<p>The website uses no advertising or analytics cookies and no tracking
-pixels. Its pages and fonts are served from our own site. Two parts come
-from other companies. The checkout loads Stripe's payment code
-(js.stripe.com), which may set its own cookies, such as
-<code>__stripe_mid</code> and <code>__stripe_sid</code>, to prevent
-fraud (see Stripe's cookie policy). An address link opens Google Maps if
-you tap it. You can clear what the website stores at any time in your
-browser's settings; you'll then need to sign in again.</p>
+details for it, don't use other companies' trackers for it, and it isn't
+used to show you ads. On most of the website the count uses the device
+ID the site keeps in your browser's storage, not cookies. On our launch
+pages, first-party cookies also help count it: which visit this is, how
+you first came to the page and whether someone shared it with you (see
+<a href="#cookies-on-our-launch-pages">Cookies on our launch
+pages</a>).</p>
+<p>The website uses no advertising cookies, no other companies'
+analytics and no tracking pixels. Our launch pages set the first-party
+cookies listed below; nothing else on our site sets cookies of ours. Its
+pages and fonts are served from our own site. Two parts come from other
+companies. The checkout loads Stripe's payment code (js.stripe.com),
+which may set its own cookies, such as <code>__stripe_mid</code> and
+<code>__stripe_sid</code>, to prevent fraud (see Stripe's cookie
+policy). An address link opens Google Maps if you tap it. You can clear
+what the website stores at any time in your browser's settings; you'll
+then need to sign in again.</p>
+<h3 id="cookies-on-our-launch-pages">Cookies on our launch pages</h3>
+<p>Our launch pages (for example
+eatearlybird.com/restaurants/santa-monica, the page a launch QR code
+opens) set these cookies to count visits, returns, how people found the
+page and shares. They are <strong>first-party only</strong>: set by
+eatearlybird.com and read only by it. There are no advertising cookies
+and no other companies' cookies or trackers on these pages. We don't
+sell what these cookies record, don't share it with other companies, and
+don't use it to show you ads.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 68%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th>Cookie</th>
+<th>What it does</th>
+<th>How long it lasts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eb_lp_id</code></td>
+<td>the random device ID for this browser (the same one described in
+<strong>Device and app</strong> in §2), so a return visit counts as the
+same visitor</td>
+<td>1 year</td>
+</tr>
+<tr>
+<td><code>eb_lp_n</code></td>
+<td>how many times this browser has visited (at most one visit counted
+every 30 minutes)</td>
+<td>1 year</td>
+</tr>
+<tr>
+<td><code>eb_lp_first</code></td>
+<td>when this browser first visited</td>
+<td>1 year</td>
+</tr>
+<tr>
+<td><code>eb_lp_last</code></td>
+<td>when this browser last visited</td>
+<td>1 year</td>
+</tr>
+<tr>
+<td><code>eb_lp_src</code></td>
+<td>how you first came to the page, for example from a QR code, a shared
+link, an email or directly</td>
+<td>1 year</td>
+</tr>
+<tr>
+<td><code>eb_lp_via</code></td>
+<td>if someone shared the page with you, their short share code (part of
+their random device ID, never their name)</td>
+<td>1 year</td>
+</tr>
+<tr>
+<td><code>eb_lp_shares</code></td>
+<td>how many times you've tapped Share on the page</td>
+<td>1 year</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cookie lasts 1 year from when it was last set (a new visit
+renews some of them), unless you clear it sooner. They use SameSite=Lax,
+so other websites can't read them, and they're sent only over a secure
+connection. When a visit or a share tap is counted, our visit counter
+(§2, <strong>Counting visits and booking steps</strong>) records the
+device ID, which visit it is, how you came and the share code, if any.
+If you email us from a launch page, the email includes your short share
+code and how you came, so we know which link brought you.</p>
+<p><strong>Clearing or blocking them.</strong> You can delete these
+cookies at any time by clearing eatearlybird.com's cookies and site data
+in your browser's settings, or block them with your browser's cookie
+settings. The page works the same without them; you'll just be counted
+as a new visitor.</p>
 <p><strong>Your taste profile and booking details.</strong> Answering
 taste questions and adding booking details is optional. Learning from
 what you do in Early Bird is part of how Early Bird works and is always
@@ -893,6 +983,10 @@ or neighbourhood) is kept with your activity</td>
 <td>13 months, then deleted or kept only in aggregate</td>
 </tr>
 <tr>
+<td>Launch-page cookies (in your browser)</td>
+<td>1 year from when each was last set, or until you clear them</td>
+</tr>
+<tr>
 <td>Server logs</td>
 <td>30 days</td>
 </tr>
@@ -1038,7 +1132,9 @@ other diners you choose (first name and last initial)</td>
 </tr>
 <tr>
 <td>Internet or other electronic activity</td>
-<td>in-app activity, featured-listing views and taps</td>
+<td>in-app activity, featured-listing views and taps; website visits,
+how you came to a launch page and shares there (first-party cookies,
+§2)</td>
 <td>service providers; restaurants (totals only)</td>
 </tr>
 <tr>
@@ -1073,8 +1169,11 @@ dietary needs and allergies, on each booking)</td>
 </table></div>
 <p><strong>Sale and sharing.</strong> We don't sell personal information
 and don't share it for cross-context behavioural advertising, and
-haven't done so in the last 12 months. We have no actual knowledge of
-selling or sharing information of anyone under 16.</p>
+haven't done so in the last 12 months. This includes what our
+launch-page cookies record: they're first-party only, and nothing they
+record is sold, shared with other companies or used for ads. We have no
+actual knowledge of selling or sharing information of anyone under
+16.</p>
 <p><strong>Sensitive personal information.</strong> Dietary needs and
 allergies are used only for your bookings and recommendations, and are
 never sold or shared for advertising. We use sensitive personal
@@ -1156,7 +1255,7 @@ requires, ask for your consent.</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-02.earlybird-privacy-v2.20.1</p>
+<p class="version">Version 2026-12-03.earlybird-privacy-v2.20.2</p>
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

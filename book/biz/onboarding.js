@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261203it1";
-import { showRaw } from "../app.js?v=20261203it1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261203join1";
+import { showRaw } from "../app.js?v=20261203join1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261203it1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261203join1"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -111,6 +111,18 @@ const BIZ_PREFILL = "eb.biz.restaurant-prefill";
 const savePrefill = (a) => { try { sessionStorage.setItem(BIZ_PREFILL, JSON.stringify(a)); } catch { /* private browser */ } };
 const readPrefill = () => { try { return JSON.parse(sessionStorage.getItem(BIZ_PREFILL) || "null"); } catch { return null; } };
 const clearPrefill = () => { try { sessionStorage.removeItem(BIZ_PREFILL); } catch { /* private browser */ } };
+// sm-join-form (3 Dec 2026): the Santa Monica page's Join form keeps its entry here (localStorage, so it survives an email
+// confirmation in a new tab). After sign-in it is tied to the account (api.restaurant_join_link, 0612: owner alert), its names
+// fill in the forms, and it is cleared once the place is added or claimed (the server ties the claim to it).
+const BIZ_JOIN = "eb.biz.join";
+const readJoin = () => { try { const j = JSON.parse(localStorage.getItem(BIZ_JOIN) || "null"); return j && j.id && Date.now() - (j.at || 0) < 30 * 864e5 ? j : null; } catch { return null; } };
+const clearJoin = () => { try { localStorage.removeItem(BIZ_JOIN); } catch { /* private browser */ } };
+// No entry on this browser but opened from the Join email (?join=1): the server matches the account's confirmed email or
+// phone to the entry instead (0613).
+let joinLinked = null;
+const linkJoin = (fromLink = false) => { const j = readJoin(); if (!Auth.session() || (!j && !fromLink)) return Promise.resolve(null);
+  return (joinLinked ||= rpc("restaurant_join_link", j ? { p_join: j.id, p_token: j.token } : { p_join: null, p_token: null })
+    .catch(() => { joinLinked = null; return null; })); };
 export async function restaurantFunction(body) {
   const token = await Auth.token();
   const res = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/find-restaurant`, {
@@ -132,8 +144,9 @@ const PREVIEW_SEARCH = {
 };
 export async function viewFind(q, onboarding = false) {
   setTitle("Find your restaurant");
+  linkJoin(!!q.join);
   const p = await rpc("profile").catch(() => ({}));
-  const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "");
+  const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || readJoin()?.name || "";
   const preview = CFG.env !== "production" ? PREVIEW_SEARCH[q.preview] : null;
   const startQuery = preview?.q || q.q || "";
   panel(`<div id="bf-head"><h2>Find your restaurant</h2><p class="ls-sub">Search Early Bird and Google Maps. If it isn't there, you can add it manually.</p>
@@ -205,7 +218,9 @@ export async function viewFind(q, onboarding = false) {
       if (!document.getElementById("bc-rights").checked) { msg.innerHTML = note("Confirm the statement to continue."); return; }
       e.target.querySelector('button[type="submit"]').disabled = true;
       try {
+        await linkJoin();
         const c = await rpc("start_venue_claim", { p_venue: r.id, p_name: name, p_role: role });
+        clearJoin();
         go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
       } catch (err) { msg.innerHTML = note(errText(err)); e.target.querySelector('button[type="submit"]').disabled = false; }
     };
@@ -223,11 +238,13 @@ export async function geocode(address) {
 export async function viewNew(q = {}) {
   const prefill = q.prefill ? readPrefill() : null;
   setTitle(prefill ? "Confirm your restaurant" : "Add your restaurant");
+  linkJoin();
   const p = await rpc("profile").catch(() => ({}));
-  const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "");
+  const join = readJoin();
+  const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || join?.name || "";
   panel(`<h2>${prefill ? "Confirm your restaurant" : "Add your restaurant"}</h2><p class="ls-sub">${prefill ? "Google Maps filled in the basics. Check them, then continue." : "Only the details we need to create the draft. You can finish the page after the menu is added."}</p>
     <form class="ob-form" id="bn" novalidate>
-      <label class="ls-f"><span class="ob-lab">Restaurant name</span><input id="bn-v" maxlength="160" autocomplete="organization" value="${esc(prefill?.name || "")}" required></label>
+      <label class="ls-f"><span class="ob-lab">Restaurant name</span><input id="bn-v" maxlength="160" autocomplete="organization" value="${esc(prefill?.name || join?.restaurant || "")}" required></label>
       <label class="ls-f"><span class="ob-lab">Address</span><input id="bn-a" maxlength="400" autocomplete="street-address" placeholder="Street, city, state, ZIP" value="${esc(prefill?.address || "")}" required></label>
       <label class="ls-f"><span class="ob-lab">Your name</span><input id="bn-n" maxlength="120" autocomplete="name" value="${esc(myName)}" required></label>
       <fieldset class="ob-seg"><legend class="ob-lab">You are the</legend><label class="price-opt"><input type="radio" name="bn-role" value="owner" checked><span>Owner</span></label><label class="price-opt"><input type="radio" name="bn-role" value="manager"><span>Manager</span></label></fieldset>
@@ -245,9 +262,10 @@ export async function viewNew(q = {}) {
     const pos = prefill?.lat != null && prefill?.lng != null ? { lat: prefill.lat, lng: prefill.lng } : await geocode(v("bn-a"));
     try {
       const role = document.querySelector('input[name="bn-role"]:checked').value;
+      await linkJoin();
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
-      clearPrefill();
+      clearPrefill(); clearJoin();
       const next = c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`;
       // H5: the address didn't place on the map. Say so now and let the owner put the pin on their door (the app's
       // "Is the pin on your door?", api.set_venue_location), instead of finding out at Send.
@@ -270,7 +288,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261203it1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261203join1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

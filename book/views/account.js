@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261203it1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261203it1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261203it1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261203join1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261203join1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261203join1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -196,6 +196,10 @@ export async function viewSignIn(q) {
   };
   if (Auth.session() && (await Auth.token())) return done();
   const st = { method: q.mode === "up" || billingLink ? "email" : "phone", mode: q.mode === "up" || (ownerCreate && q.mode !== "in") ? "up" : "in", step: 0, dial: "+1", phone: "", e164: "", email: "", first: "", last: "", resendAt: 0, busy: false };
+  // sm-join-form (3 Dec 2026): someone who just used the Santa Monica page's Join form gets their details filled in here.
+  if (ownerCreate) { try { const j = JSON.parse(localStorage.getItem("eb.biz.join") || "null"); if (j && j.id) {
+    const parts = String(j.name || "").trim().split(/\s+/); st.phone = j.phone || ""; st.email = j.email || ""; st.first = parts.shift() || ""; st.last = parts.join(" ");
+  } } catch { /* private browser */ } }
   let tick = null;
   view.cleanup = () => clearInterval(tick);
   const booking = next.startsWith("#/book?");   // the last step of a booking: the table is already held
@@ -341,7 +345,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261203it1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261203join1"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["rewards", "#/account/rewards", "Venuu rewards"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

@@ -11,13 +11,13 @@
 <meta property="og:description" content="Fill your slow hours. Keep your busy ones. Incentivized tables start on Main Street, Santa Monica, on 4 January 2027.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
 <meta property="og:url" content="https://eatearlybird.com/restaurants/santa-monica/">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203it1">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203it1">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203it1">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203join1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203join1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203join1">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203it1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261203it1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261203it1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203join1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203join1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203join1">
 <style>
 /* Santa Monica launch page (sm-launch, 3 Dec 2026). Everything here is scoped to .sm. */
 body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
@@ -242,6 +242,27 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 @media (max-width:760px){.sm-offer .row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:360px){.sm-offer .row div{padding:20px 14px}}
 </style>
+<style data-set="sm-join-form">
+.sm-join{display:grid;gap:12px;margin:0}
+.sm-join label{display:grid;gap:6px;min-width:0}
+.sm-join label span{font-size:14px;font-weight:600}
+.sm-join input{display:block;width:100%;min-width:0;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:12px;background:#fff;color:var(--ink);font:16px/1.35 var(--sans);padding:12px 14px;min-height:52px;outline:0}
+.sm-join input:focus{border-color:var(--ink);outline:3px solid var(--pale)}
+.sm-join .sj-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sm-join .btn,.sj-next{width:100%;justify-content:center;text-align:center;white-space:normal}
+.sm-join .btn[disabled]{opacity:.6}
+.sm-contact .fine{font-size:13px;color:var(--muted);margin:0}
+.sm-join .sj-msg{margin:0;padding:10px 14px;border-radius:12px;background:var(--well);font-size:15px}
+.sj-what{margin:0 0 4px;border-radius:14px;background:var(--well);padding:12px 16px}
+.sj-what summary{cursor:pointer;font-weight:600}
+.sj-means{margin:10px 0 8px;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.sj-done-h{font-family:var(--sans);font-size:24px;font-weight:700;margin:0}
+#sj-done{display:grid;gap:12px}
+#sj-done[hidden]{display:none}
+.sj-or{margin:6px 0 0;font-size:14px;color:var(--muted)}
+#join-box{scroll-margin-top:84px}
+@media (max-width:1023px){.sm-two .sm-contact{order:-1}}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -409,11 +430,50 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
       <details><summary>When does it start?</summary><p>The demo is on Main Street from 14 December. Incentivized tables go live on 4 January 2027, first on Main Street in Santa Monica.</p></details>
     </div>
   </div>
-  <div class="sm-contact">
-    <span class="kick">Talk to us</span>
+  <div class="sm-contact" id="join-box">
+    <span class="kick">Join</span>
     <h3>Join the Santa Monica launch</h3>
-    <p class="muted">Send us one line and Terence will come by to set it up with you. It takes about 10 minutes.</p>
-    <a class="row" href="mailto:hello@eatearlybird.com" data-join><i>✉</i><span>Email us<small>hello@eatearlybird.com</small></span></a>
+    <div id="sj-body">
+    <p class="muted">Tell us who you are, then make your free restaurant account. It takes about 5 minutes, and Terence will come by to help you set it up.</p>
+    <details class="sj-what"><summary>What joining means</summary>
+      <ol class="sj-means">
+        <li><b>You claim a founding spot, one of the first 100.</b> Free to list, no setup fee. $1 for each guest who uses an incentivized table. The monthly plan is free for 6 months, then $10 a month.</li>
+        <li><b>Nothing is charged until your first incentivized table goes live.</b> You can leave any time before that.</li>
+        <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
+        <li><b>You go live on 4 January 2027</b> with the other Main Street places.</li>
+        <li><b>You agree</b> to honour the incentivized tables you set (your times, your % off) and to let guests check in.</li>
+      </ol>
+      <p class="fine">Your spot counts once your restaurant account is made. If there's no live incentivized table by 4 January 2027, it goes to the next restaurant.</p>
+    </details>
+    <form class="sm-join" id="sm-join" novalidate>
+      <label><span>Restaurant</span><input id="sj-rest" name="restaurant" autocomplete="organization" maxlength="120" required></label>
+      <label><span>Your name</span><input id="sj-name" name="name" autocomplete="name" maxlength="80" required></label>
+      <label><span>Email</span><input id="sj-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required></label>
+      <label><span>Mobile phone</span><input id="sj-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="(310) 555-0101" required></label>
+      <label class="sj-hp" aria-hidden="true"><span>Leave this empty</span><input id="sj-hp" name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="sj-msg" id="sj-msg" role="alert" hidden></p>
+      <button class="btn grad lg" type="submit" id="sj-go">Join and make my account</button>
+      <p class="fine">We use these details to set up your restaurant account and to contact you about the launch. <a href="/privacy.html#restaurant-contacts">Privacy Policy</a></p>
+    </form>
+    </div>
+    <div id="sj-done" hidden>
+      <p class="sj-done-h" id="sj-done-h">You're in.</p>
+      <p>Make your restaurant account now to claim your founding spot. It takes about 5 minutes.</p>
+      <a class="btn grad lg sj-next" id="sj-next" href="/book/#/biz/start">Make my account</a>
+      <p class="muted" id="sj-mailed" hidden></p>
+      <details class="sj-what" open><summary>What joining means</summary>
+      <ol class="sj-means">
+        <li><b>You claim a founding spot, one of the first 100.</b> Free to list, no setup fee. $1 for each guest who uses an incentivized table. The monthly plan is free for 6 months, then $10 a month.</li>
+        <li><b>Nothing is charged until your first incentivized table goes live.</b> You can leave any time before that.</li>
+        <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
+        <li><b>You go live on 4 January 2027</b> with the other Main Street places.</li>
+        <li><b>You agree</b> to honour the incentivized tables you set (your times, your % off) and to let guests check in.</li>
+      </ol>
+      <p class="fine">Your spot counts once your restaurant account is made. If there's no live incentivized table by 4 January 2027, it goes to the next restaurant.</p>
+      </details>
+    </div>
+    <p class="sj-or">Or</p>
+    <a class="row" href="mailto:hello@eatearlybird.com" data-mail><i>✉</i><span>Email us<small>hello@eatearlybird.com</small></span></a>
     <a class="row" href="/restaurants/contact/"><i>☎</i><span>Ask for a call<small>Leave your number, we'll call you back</small></span></a>
     <a class="row" href="/book/#/biz/start"><i>＋</i><span>List your restaurant now<small>Free, about 5 minutes</small></span></a>
   </div>
@@ -511,7 +571,68 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   var subject = "Join the Santa Monica launch";
   var body = "Hi Terence,\n\nWe'd like to be part of the Early Bird launch on Main Street.\n\nRestaurant:\nYour name:\nBest phone:\n\n(ref " + short + (src !== "direct" ? " · " + src : "") + (get("via") ? " · from " + get("via") : "") + ")";
   var mail = "mailto:hello@eatearlybird.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  document.querySelectorAll("[data-join]").forEach(function (a) { a.setAttribute("href", mail); });
+  document.querySelectorAll("[data-mail]").forEach(function (a) { a.setAttribute("href", mail); });
+
+  // Join form (sm-join-form, owner 3 Dec 2026: "make join a real form that leads into the creation flow ... i get a notif
+  // of every one"). Every Join button goes to the form. The form saves the entry (api.restaurant_join: owner alert, how they
+  // came and who shared; Privacy #restaurant-contacts; no browser id is sent), keeps it on this browser (eb.biz.join) for
+  // the sign-up, then shows "You're in" with Make my account (/book/#/biz/start, restaurant searched). Arrivals from the QR
+  // flyer (src=qr) or the business card (src=card), or with #join, land on the form.
+  var form = document.getElementById("sm-join"), box = document.getElementById("join-box");
+  function toForm(focus) {
+    if (!box) return;
+    box.scrollIntoView({ block: "start" });
+    if (focus && form && !form.closest("[hidden]")) { try { document.getElementById("sj-rest").focus({ preventScroll: true }); } catch (e) {} }
+  }
+  document.querySelectorAll("[data-join]").forEach(function (a) {
+    a.setAttribute("href", "#join");
+    a.addEventListener("click", function (e) { e.preventDefault(); toForm(true); });
+  });
+  if (src === "qr" || src === "card" || location.hash === "#join") {
+    toForm(false);
+    var moved = false; addEventListener("scroll", function () { moved = true; }, { once: true, passive: true });
+    addEventListener("load", function () { if (!moved) toForm(false); });
+  }
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var C = window.EB_CONFIG || {}, msg = document.getElementById("sj-msg"), go = document.getElementById("sj-go");
+    function v(id) { return (document.getElementById(id).value || "").replace(/\s+/g, " ").trim(); }
+    function show(t, id) { msg.textContent = t; msg.hidden = false; if (id) document.getElementById(id).focus(); }
+    var d = { restaurant: v("sj-rest"), name: v("sj-name"), email: v("sj-email").toLowerCase(), phone: v("sj-phone") };
+    if (v("sj-hp")) return;
+    if (d.restaurant.length < 2) return show("Add your restaurant's name.", "sj-rest");
+    if (!d.name) return show("Add your name.", "sj-name");
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(d.email)) return show("Check your email address.", "sj-email");
+    var digits = d.phone.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15) return show("Check your mobile number.", "sj-phone");
+    if (!C.url) return show("This didn't load. Refresh the page and try again.");
+    msg.hidden = true; go.disabled = true; go.textContent = "One moment…";
+    var firstSrc = get("src") || src, via1 = get("via") || via;
+    fetch(C.url + "/rest/v1/rpc/restaurant_join", { method: "POST",
+      headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_restaurant: d.restaurant, p_name: d.name, p_email: d.email, p_phone: d.phone,
+        p_src: firstSrc, p_via: via1, p_campaign: campaign, p_city: "santa-monica", p_page: path }) })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.message || "failed"); return j; }); })
+    .then(function (j) {
+      var keep = { id: j.id, token: j.token, restaurant: d.restaurant, name: d.name, email: d.email, phone: d.phone, src: firstSrc, at: Date.now() };
+      try { localStorage.setItem("eb.biz.join", JSON.stringify(keep)); } catch (e) {}
+      document.getElementById("sj-next").setAttribute("href", "/book/#/biz/start?join=1&q=" + encodeURIComponent(d.restaurant));
+      document.getElementById("sj-done-h").textContent = "You're in, " + d.name.split(" ")[0] + ".";
+      if (j.emailed) { var m2 = document.getElementById("sj-mailed"); m2.textContent = "We also emailed this to " + d.email + "."; m2.hidden = false; }
+      document.getElementById("sj-body").hidden = true; document.getElementById("sj-done").hidden = false;
+      toForm(false);
+      try { document.getElementById("sj-next").focus({ preventScroll: true }); } catch (e) {}
+    })
+    .catch(function (err) {
+      go.disabled = false; go.textContent = "Join and make my account";
+      var m = String(err && err.message || "");
+      show(/too_many/.test(m) ? "Lots of tries from here just now. Try again in a while, or email us below."
+         : /invalid_phone/.test(m) ? "Check your mobile number."
+         : /invalid_email/.test(m) ? "Check your email address."
+         : /join_closed/.test(m) ? "Joining is paused for a moment. Email us below and we'll set you up."
+         : "That didn't go through. Check your connection and try again, or email us below.");
+    });
+  });
 
   // Floating bar: launch timer (deals go live 4 Jan 2027, midnight in Santa Monica = 08:00 UTC), and real counts from the
   // live site's public functions: guests on the Santa Monica waitlist (api.waitlist_stats; shown only once the city has
@@ -574,17 +695,17 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   // Floating bar: hide it while the join box is on screen, so it never covers the same buttons.
   var bar = document.getElementById("smbar"), join = document.getElementById("join");
   if ("IntersectionObserver" in window && join) {
-    new IntersectionObserver(function (es) { bar.classList.toggle("away", es[0].isIntersecting); }, { threshold: 0.25 }).observe(join.querySelector(".sm-contact"));
+    new IntersectionObserver(function (es) { bar.classList.toggle("away", es[es.length - 1].isIntersecting); }, { threshold: 0 }).observe(document.getElementById("join-box") || join.querySelector(".sm-contact"));
     // sm-dates-card: the bar also steps aside while the launch timeline is on screen, so it never covers a row
     var dates = document.querySelector(".sm-dates");
     if (dates) new IntersectionObserver(function (es) { bar.classList.toggle("away2", es[0].isIntersecting); }, { threshold: 0 }).observe(dates);
   }
 })();
 </script>
-<script src="/book/config.js?v=20261203it1"></script>
-<script src="/book/links.js?v=20261203it1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261203it1" data-active="restaurants"></script>
-<script type="module" src="/assets/js/static.js?v=20261203it1"></script>
-<script src="/visit.js?v=20261203it1" defer></script>
+<script src="/book/config.js?v=20261203join1"></script>
+<script src="/book/links.js?v=20261203join1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203join1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261203join1"></script>
+<script src="/visit.js?v=20261203join1" defer></script>
 </body>
 </html>

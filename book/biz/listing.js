@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261203rm1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261203fp2";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261203rm1";
-import * as Portal from "./portal.js?v=20261203rm1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261203fp2";
+import * as Portal from "./portal.js?v=20261203fp2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261203rm1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261203fp2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -91,13 +91,13 @@ export async function viewSetup(venueId, q) {
   const rowAt = (k) => { const i = (ls.checklist || []).findIndex((c) => c.key === k); return i < 0 ? 999 : i; };
   const steps = [
     [rowAt("document"), (n) => secHtml("document", n, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
-    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}Founding 100: $1 for each guest at an incentivized table, billed once a month. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
+    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}Founding 100: $2 for each guest you seat, billed once a month. 3 months free from your first live incentivized table, then $20 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
     [rowAt("deal"), (n) => secHtml("deal", n, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
     [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", `<div id="pt-photos-slot"></div>${pageHtml(prof)}`, firstOpen === "page")],
     [rowAt("page") + 0.5, (n) => menuSection(n)],
     [Math.min(rowAt("pledge"), rowAt("review")), (n) => secHtml("pledge", n, "Agree and send", sendHtml(ls, venueId), firstOpen === "pledge" || firstOpen === "review")],
   ].sort((a, b) => a[0] - b[0]);
-  const pricingCard = cardStep ? "" : `<div class="lp-card"><h3>Free to list</h3><p class="small">Founding 100: $1 per guest at an incentivized table. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>`;
+  const pricingCard = cardStep ? "" : `<div class="lp-card"><h3>Free to list</h3><p class="small">Founding 100: $2 per guest you seat. 3 months free, then $20 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>`;
   if (pricingCard) { const first = steps[0][1]; steps[0][1] = (n) => first(n) + pricingCard; }
   const body = `${statusLine}
     <ol class="lp-check">${(ls.checklist || []).map((c) => `<li class="${c.done ? "ok" : ""}">${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`).join("")}</ol>

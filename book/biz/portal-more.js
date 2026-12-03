@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261203rm1";
-import { rate10 } from "../core.js?v=20261203rm1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261203rm1";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261203fp2";
+import { rate10 } from "../core.js?v=20261203fp2";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261203fp2";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -233,7 +233,9 @@ async function viewCodes(vid, q) {
   loadingFrame(vid, "codes", "QR codes and pucks");
   let codes, orders, venue;
   let prices = null;   // 0415: pucks and stickers are paid once prices are set (live); none set = the old free request
-  try { [codes, orders, venue, prices] = await Promise.all([rpc("venue_codes", { p_venue: vid }), rpc("venue_supply_orders", { p_venue: vid }), venueInfo(vid), rpc("supply_prices").catch(() => null)]); }
+  let freePuck = false;   // founding-price-02: 0619 founding_json.free_puck
+  try { [codes, orders, venue, prices, freePuck] = await Promise.all([rpc("venue_codes", { p_venue: vid }), rpc("venue_supply_orders", { p_venue: vid }), venueInfo(vid), rpc("supply_prices").catch(() => null),
+    rpc("restaurant_pricing", { p_venue: vid }).then((r) => !!r?.founding?.free_puck).catch(() => false)]); }
   catch (e) { return failFrame(vid, "codes", "QR codes and pucks", e); }
   codes = codes || []; orders = orders || [];
   const n = (k) => codes.filter((c) => c.kind === k).length;
@@ -262,6 +264,7 @@ async function viewCodes(vid, q) {
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each. Guests scan or tap them to see your menu, join your rewards and check in.</p>
+        ${freePuck ? note("Founding partner: your first puck is free. Order just one and there's nothing to pay.", "ok") : ""}
         <label class="field"><span>Sticker rolls</span><input id="so-r" type="number" min="0" max="30" value="0" inputmode="numeric"><small class="hint">${num(prices.stickers_per_sheet)} clear QR stickers a roll, for your menus. ${usd(prices.sticker_sheet_cents)} a roll.</small></label>
         ${stickerPicker(prices)}
         <p class="small muted so-shipline">${prices.ship_la_cents === 0 ? "Shipping is free in Los Angeles County" : `Shipping is ${usd(prices.ship_la_cents)} in Los Angeles County`}, ${usd(prices.ship_other_cents)} anywhere else.</p>
@@ -284,7 +287,7 @@ async function viewCodes(vid, q) {
         <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>`}
       ${orders.length ? `<h3 class="so-past-h">Earlier orders</h3>` : ""}
       ${orders.map((o) => kv(`${[o.black_pucks ? pl(o.black_pucks, "black puck") : "", o.white_pucks ? pl(o.white_pucks, "white puck") : "", !o.black_pucks && !o.white_pucks && o.pucks ? pl(o.pucks, "puck") : "", o.sheets ? pl(o.sheets, "sticker roll") + (o.sticker_color === "white" ? ", white print" : "") : o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}${o.total_cents != null ? ` · ${usd(o.total_cents)}` : ""}`,
-        o.status === "awaiting_payment" ? `<button class="btn sm navy so-pay" type="button" data-id="${esc(o.id)}">Pay</button>` : esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
+        o.status === "awaiting_payment" ? `<button class="btn sm navy so-pay" type="button" data-id="${esc(o.id)}">Pay</button>` : o.status === "requested" && o.free_pucks > 0 && !(o.total_cents > 0) ? "Ordered · your first puck is free" : esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
       <p class="small muted">${prices ? "You pay by card on Stripe's page. Early Bird posts your order and marks it sent. You link a puck when it arrives, in the Early Bird app." : "Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app."}</p></section>`;
   showPortal(venue, "codes", "QR codes and pucks", body);
   const reload = () => viewCodes(vid, q);
@@ -310,7 +313,7 @@ async function viewCodes(vid, q) {
       catch (err) { msg.innerHTML = note(/too_many_codes/.test(err.code || err.message || "") ? "You have 50 codes. Remove one first." : errText(err)); }
     });
   };
-  if (prices) return bindPaidOrder(vid, q, prices);
+  if (prices) return bindPaidOrder(vid, q, prices, freePuck);
   document.getElementById("so").onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById("so-msg");
     const P = Math.round(+document.getElementById("so-p").value || 0), St = Math.round(+document.getElementById("so-s").value || 0);
@@ -445,7 +448,7 @@ function bindShipTo(vid, changed) {
 // Paid pucks and stickers (0415, the app's VenueQRCodes.swift): a live total from api.supply_quote, then
 // api.order_paid_supplies, then the billing function's Stripe page ({action: "supply_checkout", order_id}). Stripe sends
 // the owner back to ?tab=codes&order=paid|cancelled. No card details ever touch this page.
-function bindPaidOrder(vid, q, prices) {
+function bindPaidOrder(vid, q, prices, freePuck = false) {
   const $ = (id) => document.getElementById(id), msg = $("so-msg"), go = $("so-go"), nx = $("so-next");
   // Two pages, like the app (owner 30 Nov: "2 step pages please so its easy"): what you order, then where it goes and Pay.
   // One form, so Back keeps every choice; step 2 adds a history entry, so the browser's Back returns to step 1 too.
@@ -478,10 +481,16 @@ function bindPaidOrder(vid, q, prices) {
       let x = await billingCall({ action: "supply_quote", venue_id: vid, black: b, white: w, sheets: r, address: a || null }).catch(() => null);
       if (!x || x.tax_cents == null) x = await rpc("supply_quote", { p_black: b, p_white: w, p_sheets: r, p_address: a || null });
       if (my !== seq) return;
+      // founding-price-02: supply_quote shows full price; the founding first puck comes off (just that puck: free shipping, $0)
+      if (freePuck && b + w > 0 && x.subtotal_cents != null) {
+        const only = b + w === 1 && !r;
+        x = { ...x, free_cents: prices.puck_cents, subtotal_cents: x.subtotal_cents - prices.puck_cents, shipping_cents: only ? 0 : x.shipping_cents, tax_cents: only ? 0 : null };
+        x.total_cents = x.shipping_cents == null ? null : x.subtotal_cents + x.shipping_cents + (x.tax_cents || 0);
+      }
       quote = x; msg.innerHTML = "";
-      $("so-q").innerHTML = kv("Items", usd(x.subtotal_cents)) + kv("Shipping", x.shipping_cents == null ? "Add your ZIP" : x.shipping_cents === 0 ? "Free" : usd(x.shipping_cents)) + (x.tax_cents == null ? "" : kv("Tax", "$" + (x.tax_cents / 100).toFixed(2))) + kv("<b>Total</b>", `<b>${x.total_cents == null ? "–" : usd(x.total_cents)}</b>`);
-      go.disabled = x.total_cents == null; go.textContent = x.total_cents == null ? "Pay" : `Pay ${usd(x.total_cents)}`;
-      nx.disabled = !(x.subtotal_cents > 0); nx.textContent = x.subtotal_cents > 0 ? `Next · ${usd(x.subtotal_cents)}` : "Next";
+      $("so-q").innerHTML = (x.free_cents ? kv("First puck", "Free for founding partners") : "") + kv("Items", usd(x.subtotal_cents)) + kv("Shipping", x.shipping_cents == null ? "Add your ZIP" : x.shipping_cents === 0 ? "Free" : usd(x.shipping_cents)) + (x.tax_cents == null ? "" : kv("Tax", "$" + (x.tax_cents / 100).toFixed(2))) + kv("<b>Total</b>", `<b>${x.total_cents == null ? "–" : usd(x.total_cents)}</b>`);
+      go.disabled = x.total_cents == null; go.textContent = x.total_cents == null ? "Pay" : x.total_cents === 0 ? "Order my free puck" : `Pay ${usd(x.total_cents)}`;
+      nx.disabled = !(x.subtotal_cents > 0 || x.free_cents); nx.textContent = x.subtotal_cents > 0 ? `Next · ${usd(x.subtotal_cents)}` : x.free_cents ? "Next · Free" : "Next";
     } catch (err) { if (my !== seq) return; quote = null; go.disabled = true; go.textContent = "Pay"; nx.disabled = true; nx.textContent = "Next"; (step2() ? msg : $("so-msg1")).innerHTML = note(why(err)); }
   }, 300); };
   ["so-b", "so-w", "so-r", "so-a"].forEach((id) => $(id).addEventListener("input", refresh));
@@ -500,7 +509,11 @@ function bindPaidOrder(vid, q, prices) {
     try {
       const args = { p_venue: vid, p_black: n("so-b"), p_white: n("so-w"), p_sheets: n("so-r"), p_address: $("so-a").value.trim(), p_note: $("so-n").value.trim() || null };
       const pc = $("so-print")?.dataset.c; if (pc && args.p_sheets > 0) args.p_sticker_color = pc;
-      const o = await rpc("order_paid_supplies", args);
+      // founding-price-02: just the founding free puck = api.founding_free_puck ($0, 'requested', no Stripe)
+      const free1 = freePuck && args.p_black + args.p_white === 1 && !args.p_sheets && !args.p_note;
+      const o = free1 ? await rpc("founding_free_puck", { p_venue: vid, p_address: args.p_address, p_color: args.p_black ? "black" : "white" })
+        : await rpc("order_paid_supplies", args);
+      if (o && o.status === "requested" && !(o.total_cents > 0)) { toast("Ordered. Your first puck is free. We'll post it and mark it sent."); return viewCodes(vid, q); }
       await checkout(o.id, go);
     } catch (err) { go.disabled = false; msg.innerHTML = note(why(err)); }
   };

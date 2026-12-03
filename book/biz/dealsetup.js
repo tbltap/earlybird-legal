@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261203rm1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261203fp2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -66,7 +66,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261203rm1";
+const CSS_HREF = "/assets/css/listing.css?v=20261203fp2";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -157,7 +157,7 @@ export default async function dealSetup(venueId, q, h) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
         <div class="crd"><ol class="three"><li><b>Guests get 50% off the bill</b><small>Only in the quiet times you pick. You can add a rule, like drinks at full price. For example, one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
-        <li><b>No setup fee</b><small>Founding 100: $1 per guest at an incentivized table. 6 months free on the monthly plan, then $10 a month. Pause or change your incentive any time.</small></li></ol></div>
+        <li><b>No setup fee</b><small>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. Pause or change your incentive any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest an incentive. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
       case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>

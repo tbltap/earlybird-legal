@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261203rm1";
-import { showRaw } from "../app.js?v=20261203rm1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261203fp2";
+import { showRaw } from "../app.js?v=20261203fp2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,7 +13,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261203rm1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261203fp2"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -52,24 +52,25 @@ function cardPage(body, { one = true } = {}) {
   showRaw(`${minBar()}<main class="ob ls-login"><section class="ls-card ${one ? "ls-one" : ""}">${body}</section></main>${foot}`);
 }
 // The restaurant price, shown before any box that accepts the Restaurant Terms (owner rule). Founding 100 (owner, 2 Dec
-// 2026; Restaurant Terms §2 #founding-offer): $1 per redemption, 6 months free on the monthly plan, then $10 a month.
+// 2026; Restaurant Terms §2 #founding-offer): founding-price-02: the numbers come from api.founding_offer ($2 per seated guest, 3 months free, then $20 a month).
 // The count comes from the server (api.founding_offer, 0596); once the 100 places are gone the standard price shows.
 let FOUNDING = null;
 rpc("founding_offer").then((x) => { FOUNDING = x || null; }).catch(() => {});
 // waitlist (0608): "Y diners in Santa Monica are waiting", only when the server shows the count (50 or more)
 let WAITING = null;
 rpc("waitlist_stats").then((x) => { WAITING = (x?.cities || []).find((c) => c.slug === "santa-monica" && c.shown && c.count) || null; }).catch(() => {});
+const usd = (c) => "$" + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));   // founding-price-02
 const priceBox = () => {
   const f = FOUNDING, closed = f && f.open === false;
   const left = f && f.open && f.left < f.limit ? `<br><span class="muted">${f.left} founding place${f.left === 1 ? "" : "s"} left.</span>` : "";
   const wait = WAITING ? `<br><span class="muted">${Number(WAITING.count).toLocaleString("en-US")} diners in ${esc(WAITING.name)} are waiting.</span>` : "";
   return closed
     ? `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>$${((f.standard_seat_cents || 200) / 100).toFixed(0)} per seated diner</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
+    <div class="price-opt"><span><b>${usd(f.standard_seat_cents ?? 200)} per seated guest, plus ${usd(f.monthly_cents ?? 2000)} a month</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. The Founding 100 places are taken.</p>`
     : `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>$1 for each guest at an incentivized table</b><br><span class="muted">Founding 100 price, billed monthly. Your place is held when you join. 6 months free from the day your incentivized tables first go live, then $10 a month. Nothing is charged before then.</span>${left}${wait}</span></div>
+    <div class="price-opt"><span><b>${usd(f?.seat_cents ?? 200)} for each guest you seat</b><br><span class="muted">Founding 100 price, billed monthly. A party of 5 is ${usd(5 * (f?.seat_cents ?? 200))}, so you only pay when we bring them in. Your place is held when you join. ${f?.free_months ?? 3} months free from the day your first incentivized table goes live, rounded up to the end of the month, then ${usd(f?.monthly_cents ?? 2000)} a month. Nothing is charged before then.</span>${left}${wait}</span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. For the first 100 restaurants. <a href="../restaurant-terms.html#founding-offer" target="_blank" rel="noopener">Founding offer terms</a></p>`;
 };
@@ -289,7 +290,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261203rm1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261203fp2")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

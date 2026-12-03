@@ -76,15 +76,25 @@ export function footerCitiesHtml(cities = []) {
 }
 
 export function footerHtml({ cities = [] } = {}) {
+  // Dark, organised footer (owner, 3 Dec 2026: "more organized ... and dark like the venuu.menu"). The city/area grid is gone.
+  const col = (title, links) => `<div><h4>${escHtml(title)}</h4>${links.map(([href, label]) => `<a href="${href}">${escHtml(label)}</a>`).join("")}</div>`;
   return `<div class="wrap">
-  <div data-shell-cities>${footerCitiesHtml(cities)}</div>
-  <div class="foot-low">
-    <a class="logo" href="/"><img src="${LOGO}" alt="" width="34" height="28">Early Bird</a>
-    ${FOOT_LINKS.map((l) => `<a href="${l.href}">${escHtml(l.label)}</a>`).join("")}
-    <span class="muted">Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.</span>
+  <div class="ft-top">
+    <div class="ft-id">
+      <a class="ft-mark" href="/"><img src="/img/bird-white.png?v=20261122" alt="" width="30" height="25"><span>Early Bird</span></a>
+      <p class="ft-tag">Live more for less. Limited tables, for a limited time, up to 50% off food.</p>
+      <div class="foot-apps">${badgesHtml()}</div>
+    </div>
+    <nav class="ft-cols" aria-label="Footer">
+      ${col("Guests", [["/book/#/", "Find a table"], ["/book/#/bookings", "My bookings"], ["/book/#/account", "Your account"], ["/stories/", "Stories"]])}
+      ${col("Restaurants", [["/restaurants/", "For restaurants"], ["/restaurants/how-it-works/", "How it works"], ["/restaurants/faq/", "Restaurant FAQ"], ["/restaurants/contact/", "Contact us"]])}
+      ${col("Help", [["/faq/", "FAQ"], ["/support.html", "Support"], ["/terms.html", "Terms"], ["/privacy.html", "Privacy"]])}
+    </nav>
   </div>
-  <div class="foot-apps">${badgesHtml()}</div>
-  <p class="muted small foot-legal">© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
+  <div class="ft-low">
+    <p>© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
+    <p>Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.</p>
+  </div>
 </div>`;
 }
 

@@ -499,3 +499,21 @@ footer.site .tabs{position:static!important;inset:auto!important;transform:none!
 .pgd-track i{flex:none;width:var(--pgd-dot);height:var(--pgd-dot);border-radius:50%;background:#fff;opacity:.55;box-shadow:0 0 2px rgba(0,0,0,.25);transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .5s ease}
 .pgd-track i.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.pgd-track,.pgd-track i{transition:none}}
+
+/* site-look-01 (owner, 3 Dec 2026): dark, organised footer like venuu.menu */
+footer.site{background:#1C1A17;color:#F3EEE5;border-top:0;margin-top:64px;padding:56px 0 calc(28px + env(safe-area-inset-bottom))}
+footer.site a{color:#F3EEE5;text-decoration:none}
+footer.site a:hover{color:#fff;text-decoration:underline}
+footer.site .ft-top{display:grid;grid-template-columns:minmax(260px,1.1fr) 2fr;gap:40px 64px}
+footer.site .ft-mark{display:inline-flex;align-items:center;gap:10px;font:650 22px/1 var(--sans);letter-spacing:-.02em}
+footer.site .ft-mark:hover{text-decoration:none}
+footer.site .ft-mark img{width:30px;height:auto;flex:none}
+footer.site .ft-tag{color:#C6C2BB;margin:14px 0 22px;font-size:15px;line-height:1.5;max-width:32ch}
+footer.site .foot-apps{justify-content:flex-start;padding-top:0}
+footer.site .badge-note{color:#C6C2BB}
+footer.site .ft-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+footer.site .ft-cols h4{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#9C968C;margin:4px 0 14px}
+footer.site .ft-cols a{display:block;font-size:15px;padding:7px 0}
+footer.site .ft-low{border-top:1px solid rgba(243,238,229,.16);margin-top:44px;padding-top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;font-size:13px;line-height:1.5;color:#9C968C}
+footer.site .ft-low p{margin:0;max-width:62ch}
+@media (max-width:767px){footer.site{padding-top:44px}footer.site .ft-top{grid-template-columns:1fr;gap:32px}footer.site .ft-cols{grid-template-columns:1fr 1fr;gap:24px 20px}}

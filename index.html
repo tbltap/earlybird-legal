@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save 50% on your bill"><meta property="og:description" content="Book an early table and save 50% on your bill.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203fd1">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261203fd1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203look1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261203look1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -44,13 +44,12 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <main class="home">
 <section class="hero"><div class="wrap hero-grid">
   <div class="hero-text">
-    <h1>Eat early,<br>save more</h1>
-    <p class="sub">Save 50% on your bill at restaurants in your city, at the quiet times when they have tables to fill. Book and pay right here on the website.</p>
+    <h1>Live more<br>for less</h1>
+    <p class="sub">Limited tables, for a limited time. Up to 50% off food.</p>
     <div class="btnrow"><a class="btn lg" href="/book/#/">Find a table</a></div>
-    <p class="fine">No membership. A small booking fee per guest holds your table. You see it before you pay. Some deals have a rule, like drinks at full price; the deal shows it before you book.</p>
   </div>
   <div class="hero-art">
-    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1023px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends sharing plates at a sunny window table" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
+    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1023px)" srcset="/assets/img/generated/hero-home-phone-4.jpg"><img src="/assets/img/generated/hero-home-4.jpg" alt="Friends sharing plates on a sunny restaurant patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
     <div class="ticket" id="ticket" hidden></div>
   </div>
 </div></section>
@@ -58,7 +57,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <section class="lf" id="launch" data-set="site-launch-founding" aria-labelledby="lf-h"><div class="wrap">
   <div class="lf-card">
     <div><span class="lf-kick">Launching in Santa Monica</span>
-      <h2 id="lf-h">25–50% off your bill at quiet times</h2></div>
+      <h2 id="lf-h">Limited tables, up to 50% off food</h2></div>
     <ul class="lf-dates">
       <li><b>14 December</b><span>Coming to the App Store</span></li>
       <li><b>4 January 2027</b><span>Deals start, first on Main Street in Santa Monica</span></li>
@@ -151,11 +150,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261203fd1"></script>
-<script src="/book/links.js?v=20261203fd1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261203fd1" data-active=""></script>
+<script src="/book/config.js?v=20261203look1"></script>
+<script src="/book/links.js?v=20261203look1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203look1" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261203fd1";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261203look1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

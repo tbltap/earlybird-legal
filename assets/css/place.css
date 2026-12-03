@@ -223,3 +223,6 @@
   .v-more{flex-wrap:wrap}
   .place .v-top{padding-bottom:24px}
 }
+/* prelisted-web-01: the place page before launch */
+.v-offer.pre .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.v-offer.pre .btn .i{width:16px;height:16px}

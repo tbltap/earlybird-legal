@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the Santa Monica launch | Early Bird for restaurants</title>
+<meta name="description" content="Early Bird is launching on Main Street in Santa Monica. Offer a deal only at your slow times, keep busy times full price, and meet new guests. Deals start 4 January 2027.">
+<meta name="theme-color" content="#14171F">
+<link rel="canonical" href="https://eatearlybird.com/restaurants/santa-monica/">
+<meta property="og:title" content="Join the Santa Monica launch | Early Bird">
+<meta property="og:description" content="Fill your slow hours. Keep your busy ones. Deals start on Main Street, Santa Monica, on 4 January 2027.">
+<meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
+<meta property="og:url" content="https://eatearlybird.com/restaurants/santa-monica/">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203look1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203look1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203look1">
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203look1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203look1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203look1">
+<style>
+/* Santa Monica launch page (sm-launch, 3 Dec 2026). Everything here is scoped to .sm. */
+body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
+.sm{padding-bottom:96px}
+.sm section{padding:clamp(48px,7vw,104px) 0}
+.sm .kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.sm .kick::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
+.sm h2{max-width:18em}
+.sm .lead{font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:var(--muted);max-width:36em;margin-top:14px}
+.sm .gtext{color:inherit}
+.btn.grad,.sm-bar .btn.grad{background:var(--deal);color:#1C1A17;border:0;box-shadow:none}
+
+/* hero */
+.sm-hero{position:relative;background:#1C1A17;color:var(--paper);overflow:hidden;padding:0!important}
+.sm-hero .bg{display:none}
+.sm-hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,23,31,.35) 0%,rgba(20,23,31,.72) 55%,#14171F 100%)}
+.sm-hero .wrap{position:relative;padding-top:clamp(64px,10vw,140px);padding-bottom:clamp(40px,6vw,80px)}
+.sm-hero .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(237,196,87,.16);color:var(--deal);border:0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+.sm-hero .chip i{display:none}
+.sm-hero h1{font-weight:500;font-size:clamp(46px,7.4vw,108px);line-height:.98;letter-spacing:-.035em;margin:22px 0 0;max-width:11em}
+.sm-hero .sub{max-width:30em;margin:22px 0 30px;font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:rgba(245,246,249,.88)}
+.sm-hero .acts{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.sm-hero .acts .link{color:var(--deal)}
+.sm-dates{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:clamp(40px,6vw,72px);background:rgba(255,255,255,.16);border-radius:22px;overflow:hidden}
+.sm-dates div{background:#1C1A17;padding:18px 20px}
+.sm-dates b{display:block;font-size:clamp(20px,2vw,28px);font-weight:600;letter-spacing:-.01em}
+.sm-dates span{font-size:14px;color:rgba(245,246,249,.75)}
+.sm-dates .now b{color:var(--deal)}
+
+/* pitch cards */
+.sm-why{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(28px,4vw,48px)}
+.sm-card{background:#fff;border-radius:24px;padding:26px 24px;box-shadow:0 1px 0 var(--line)}
+.sm-card .n{font-size:13px;font-weight:700;color:var(--pink);letter-spacing:.06em}
+.sm-card h3{font-family:var(--sans);font-size:20px;font-weight:700;margin:10px 0 8px;letter-spacing:-.01em}
+.sm-card p{color:var(--muted);font-size:16px;line-height:1.55}
+
+/* yield band */
+.sm-band{background:#1C1A17;color:var(--paper)}
+.sm-band .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.sm-band .lead{color:rgba(245,246,249,.8)}
+.sm-band .ph{border-radius:28px;overflow:hidden;aspect-ratio:4/3}
+.sm-band .ph img{width:100%;height:100%;object-fit:cover}
+.sm-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:28px;max-width:520px}
+.sm-week div{display:grid;gap:6px;text-align:center;font-size:12px;color:rgba(245,246,249,.7)}
+.sm-week u{display:block;height:80px;border-radius:10px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;text-decoration:none}
+.sm-week u::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h);background:rgba(255,255,255,.28);border-radius:10px}
+.sm-week u.slow::after{background:var(--deal)}
+.sm-legend{display:flex;gap:18px;margin-top:12px;font-size:13px;color:rgba(245,246,249,.75)}
+.sm-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* pins */
+.sm-pins{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.sm-pins .art{background:#fff;border-radius:32px;padding:clamp(24px,4vw,48px)}
+.sm-pins .art img{width:100%;max-width:520px;margin:0 auto}
+
+/* steps */
+.sm-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(28px,4vw,48px)}
+.sm-step{background:#fff;border-radius:24px;padding:22px}
+.sm-step img{width:76px;height:76px;border-radius:18px}
+.sm-step .n{display:block;margin-top:18px;font-size:13px;font-weight:700;color:var(--pink)}
+.sm-step h3{font-family:var(--sans);font-size:19px;font-weight:700;margin:6px 0 8px}
+.sm-step p{color:var(--muted);font-size:15.5px;line-height:1.55}
+
+/* both sides */
+.sm-sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:clamp(28px,4vw,48px)}
+.sm-side{background:var(--well);border-radius:28px;padding:clamp(22px,3vw,36px);display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,2.4vw,32px);align-items:center}
+.sm-side .shot{width:clamp(130px,14vw,190px);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(20,23,31,.18);background:#fff}
+.sm-side .shot.wide{width:clamp(150px,17vw,240px);border-radius:14px}
+.sm-side h3{font-family:var(--sans);font-size:21px;font-weight:700;margin-bottom:8px}
+.sm-side p{color:var(--muted)}
+.sm-side .getrow{margin-top:16px}
+
+/* example */
+.sm-ex{background:#fff;border-radius:32px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
+.sm-ex .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;font-size:clamp(18px,1.6vw,22px)}
+.sm-ex .sum b{font-size:clamp(28px,3vw,40px);font-weight:600}
+.sm-ex .big{font-size:clamp(48px,6vw,84px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.sm-ex small{display:block;color:var(--muted);font-size:14px;margin-top:10px}
+
+/* elsewhere */
+.sm-else{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(28px,4vw,48px)}
+.sm-else div{border-top:2px solid var(--ink);padding-top:16px}
+.sm-else b{display:block;font-size:19px;margin-bottom:6px}
+.sm-else p{color:var(--muted);font-size:15.5px}
+.sm-tips{margin-top:clamp(32px,4vw,56px);background:var(--pale);border-radius:28px;padding:clamp(22px,3.4vw,44px)}
+.sm-tips h3{font-family:var(--sans);font-size:21px;font-weight:700}
+.sm-tips ol{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;font-size:17px}
+.sm-tips li::marker{font-weight:700;color:var(--pink)}
+
+/* plan timeline */
+.sm-plan{list-style:none;margin:clamp(28px,4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative}
+.sm-plan li{background:#fff;border-radius:24px;padding:24px 22px;position:relative}
+.sm-plan .when{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--well)}
+.sm-plan li.on .when{background:var(--deal);color:#1C1A17}
+.sm-plan h3{font-family:var(--sans);font-size:20px;font-weight:700;margin:14px 0 8px}
+.sm-plan p{color:var(--muted);font-size:15.5px}
+
+/* offer */
+.sm-offer{background:#1C1A17;color:var(--paper);border-radius:36px;padding:clamp(28px,5vw,64px);position:relative;overflow:hidden}
+.sm-offer::before{display:none}
+.sm-offer .row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);border-radius:22px;overflow:hidden;margin-top:28px}
+.sm-offer .row div{background:#1C1A17;padding:22px 18px}
+.sm-offer .row b{display:block;font-size:clamp(28px,3vw,44px);font-weight:600;letter-spacing:-.02em}
+.sm-offer .row span{font-size:15px;color:rgba(245,246,249,.78)}
+.sm-offer .fine{margin-top:18px;font-size:14px;color:rgba(245,246,249,.65)}
+.sm-offer .fine a{color:#fff}
+
+/* faq + contact */
+.sm-two{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
+.sm-contact{background:#fff;border-radius:28px;padding:clamp(22px,3vw,36px);display:grid;gap:14px}
+.sm-contact h3{font-family:var(--sans);font-size:22px;font-weight:700}
+.sm-contact a.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--well);text-decoration:none;font-weight:600}
+.sm-contact a.row small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.sm-contact a.row i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--deal);color:#1C1A17;font-style:normal;font-size:18px}
+.sm-share{margin-top:clamp(40px,5vw,72px);text-align:center;display:grid;justify-items:center;gap:14px}
+.sm-share p{color:var(--muted);max-width:30em}
+.sm-cookie{margin-top:28px;text-align:center;font-size:13px;color:var(--muted)}
+
+/* floating bar */
+.sm-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,0);z-index:60;width:min(720px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;background:#1C1A17;color:#fff;box-shadow:0 10px 30px rgba(28,26,23,.28);transition:transform .25s ease,opacity .25s ease}
+.sm-bar.away{transform:translate(-50%,140%);opacity:0}
+.sm-bar .txt{flex:1;min-width:0;line-height:1.25}
+.sm-bar .txt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-bar .txt span{font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap}
+.sm-bar .share{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;display:grid;place-items:center}
+.sm-bar .btn{padding:12px 20px;font-size:15px}
+.sm-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:61;opacity:0;transition:opacity .2s;pointer-events:none}
+.sm-toast.on{opacity:1}
+
+@media (max-width:1023px){
+  .sm-why,.sm-steps,.sm-else,.sm-plan,.sm-offer .row{grid-template-columns:repeat(2,1fr)}
+  .sm-band .grid,.sm-pins,.sm-two,.sm-sides{grid-template-columns:1fr}
+}
+@media (max-width:639px){
+  .sm-why,.sm-steps,.sm-else,.sm-plan{grid-template-columns:1fr}
+  .sm-dates{grid-template-columns:1fr}
+  .sm-dates div{padding:14px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .sm-dates b{font-size:19px}
+  .sm-side{grid-template-columns:1fr;justify-items:center}
+  .sm-side .shot{width:62%}
+  .sm-side .shot.wide{width:100%}
+  .sm-ex{grid-template-columns:1fr}
+  .sm-bar{padding-left:16px}
+  .sm-bar .txt span{display:none}
+  .sm-bar .btn{padding:12px 16px}
+}
+</style>
+</head>
+<body class="rh">
+<header class="top rbar" id="rbar"><div class="wrap">
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261122" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
+  <nav class="nav" aria-label="For restaurants"><a href="/restaurants/">Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
+  <div class="right"><a class="hide-sm link" href="/book/#/biz">Log in</a><a class="btn line sm hide-sm" href="/">For guests</a><a class="btn navy sm" href="/book/#/biz/start">List your restaurant</a><button class="burger" type="button" aria-label="Menu" aria-controls="rdrawer" aria-expanded="false" data-rburger><span></span></button></div>
+</div></header>
+<div class="drawer" id="rdrawer"><a href="/restaurants/">Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="/book/#/biz">Log in</a><a href="/">For guests</a><a class="btn navy block" href="/book/#/biz/start">List your restaurant</a></div>
+
+<main class="sm">
+
+<section class="sm-hero"><div class="bg" role="img" aria-label="The coast road in Santa Monica on a sunny afternoon"></div><div class="wrap">
+  <span class="chip"><i></i>Launching on Main Street, Santa Monica</span>
+  <h1>Fill your slow hours. Keep your busy ones.</h1>
+  <p class="sub">Early Bird brings people back to dine in and try new places. You offer a deal only at your slow times, so empty seats turn into extra income. Your busy times stay full price.</p>
+  <div class="acts"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" href="#how">See how it works ↓</a></div>
+  <div class="sm-dates">
+    <div class="now"><b>Now</b><span>Early access: try the app</span></div>
+    <div><b>14 December</b><span>Demo on Main Street</span></div>
+    <div><b>4 January 2027</b><span>Deals go live</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="kick">Why restaurants join</span>
+  <h2>More guests when you're quiet. Nothing changes when you're busy.</h2>
+  <div class="sm-why">
+    <div class="sm-card"><span class="n">01</span><h3>Extra income from empty seats</h3><p>A table that sits empty earns nothing. A deal at 5 pm on a Tuesday turns it into a paying guest.</p></div>
+    <div class="sm-card"><span class="n">02</span><h3>Full price stays full price</h3><p>Deals only show at the times you pick. Your busy nights, and guests who would pay full price anyway, are not touched.</p></div>
+    <div class="sm-card"><span class="n">03</span><h3>New people find you</h3><p>Guests open Early Bird to try somewhere new. Every deal is a first visit for someone who might come back.</p></div>
+    <div class="sm-card"><span class="n">04</span><h3>People dine in again</h3><p>A good reason to go out, sit down and eat together, at the times your room needs it most.</p></div>
+  </div>
+</div></section>
+
+<section class="sm-band"><div class="wrap grid">
+  <div>
+    <span class="kick" style="color:var(--deal)">The idea</span>
+    <h2>Hotels do this every night. Now your seats can too.</h2>
+    <p class="lead">Hotels selectively incentivize guests on slow days and nights so rooms don't sit empty, and charge full price when they're busy. Early Bird does the same for your tables.</p>
+    <div class="sm-week" aria-label="Example week: deals only on the slow days">
+      <div><u class="slow" style="--h:30%"></u>Mon</div><div><u class="slow" style="--h:38%"></u>Tue</div><div><u class="slow" style="--h:45%"></u>Wed</div><div><u style="--h:68%"></u>Thu</div><div><u style="--h:92%"></u>Fri</div><div><u style="--h:100%"></u>Sat</div><div><u style="--h:74%"></u>Sun</div>
+    </div>
+    <div class="sm-legend"><span><i style="background:var(--deal)"></i>Deal on: slow</span><span><i style="background:rgba(255,255,255,.4)"></i>Full price: busy</span><span>Example only</span></div>
+  </div>
+  <div class="ph"><img src="/assets/img/generated/story-dinner-530.jpg" alt="Friends sharing dinner at a candlelit restaurant table" loading="lazy"></div>
+</div></section>
+
+<section><div class="wrap sm-pins">
+  <div>
+    <span class="kick">Your pin on our map</span>
+    <h2>Guests see your deal as a pin.</h2>
+    <p class="lead">You choose how big it is: 25, 30, 40 or 50% off the bill. Live pins mean "come now". Gold pins let guests book ahead.</p>
+  </div>
+  <div class="art"><img src="/assets/img/launch/pins.png" alt="Four Early Bird map pins: 25%, 30%, 40% and 50% off" width="400" height="172"></div>
+</div></section>
+
+<section id="how" style="background:var(--well)"><div class="wrap">
+  <span class="kick">How it works</span>
+  <h2>You stay in control.</h2>
+  <div class="sm-steps">
+    <div class="sm-step"><img src="/assets/img/launch/icon-clock.png" alt=""><span class="n">01</span><h3>Pick your slow times</h3><p>Choose the days and hours when you have empty tables. Repeat every week.</p></div>
+    <div class="sm-step"><img src="/assets/img/launch/icon-deal.png" alt=""><span class="n">02</span><h3>Set the deal and the tables</h3><p>25% to 50% off the bill, and the biggest table you'll take. Keep drinks full price if you like.</p></div>
+    <div class="sm-step"><img src="/assets/img/launch/icon-checkin.png" alt=""><span class="n">03</span><h3>Guests check in on their own</h3><p>Their phone checks them in when they arrive. We also give you a puck for the host stand. Nothing for staff to do.</p></div>
+    <div class="sm-step"><img src="/assets/img/launch/icon-pause.png" alt=""><span class="n">04</span><h3>Pause any time, play again</h3><p>Busy night after all? Pause the deal, or just one day. Turn it back on when you want.</p></div>
+  </div>
+  <div class="sm-sides">
+    <div class="sm-side"><div class="shot"><img src="/assets/img/app/app-booking.jpg" alt="The Early Bird app: a guest picks how many people for a 50% off table" loading="lazy"></div><div><h3>What your guests see</h3><p>They pick a time, pay a small booking fee to hold the table, and turn up. You take the deal off their bill.</p><div class="getrow" data-badges></div></div></div>
+    <div class="sm-side"><div class="shot wide"><img src="/assets/img/generated/portal-deal-setup.jpg" alt="The Early Bird restaurant portal suggesting deals for slow times" loading="lazy"></div><div><h3>What you see</h3><p>We suggest deals for your slow times and show what each could earn before you save it. Then you see today's bookings and who has checked in.</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <span class="kick">The math</span>
+  <h2>What one slow night could add.</h2>
+  <div class="sm-ex" style="margin-top:28px">
+    <div>
+      <div class="sum"><b>10</b> extra guests <span class="muted">×</span> <b>$40</b> bill <span class="muted">×</span> <b>30%</b> off</div>
+      <small>Example only. Your numbers depend on your menu, your times and your deal. Early Bird shows an estimate for your place before you save a deal.</small>
+    </div>
+    <div><div class="big gtext">+$280</div><small style="text-align:right">on a night those seats sat empty</small></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <span class="kick">The same idea, elsewhere</span>
+  <h2>Other businesses already price by the hour.</h2>
+  <p class="lead">Most restaurants still charge the same at 5 pm on a Tuesday as at 8 pm on a Saturday. Many other businesses don't.</p>
+  <div class="sm-else">
+    <div><b>Hotels</b><p>Lower rates on slow nights, full rates on busy weekends.</p></div>
+    <div><b>Airlines</b><p>Cheaper seats on quiet days and times, so planes fly full.</p></div>
+    <div><b>Cinemas</b><p>Matinee prices bring people in before the evening rush.</p></div>
+    <div><b>Bars</b><p>Happy hour fills the room early, before the night gets going.</p></div>
+  </div>
+  <div class="sm-tips">
+    <h3>How to get the most from Early Bird</h3>
+    <ol>
+      <li>Start with your two or three slowest times, not every quiet hour.</li>
+      <li>Try 30% to start. Go to 40 or 50% for the times that are really empty.</li>
+      <li>Set the biggest table you'll take, so a deal never blocks a big party.</li>
+      <li>Put the puck at your host stand so check-in takes no time.</li>
+      <li>Pause on a night that turns busy. Turn it back on the next day.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section style="background:var(--well)"><div class="wrap">
+  <span class="kick">Our plan</span>
+  <h2>We start on Main Street, with you.</h2>
+  <ol class="sm-plan">
+    <li class="on"><span class="when">Now</span><h3>Early access</h3><p>Get the app and book a table the way your guests will. To see your side, open Profile and tap See a demo.</p></li>
+    <li><span class="when">14 December</span><h3>Demo on Main Street</h3><p>Early Bird comes to the App Store and we show it on Main Street in Santa Monica. The App Store date depends on Apple's approval.</p></li>
+    <li><span class="when">4 January 2027</span><h3>Deals go live</h3><p>Guests can book deals at Main Street restaurants. We help you set up your first deal in about 10 minutes.</p></li>
+    <li><span class="when">After that</span><h3>More of Santa Monica and LA</h3><p>We grow street by street, so each new area has the guests and the restaurants to make it work.</p></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sm-offer">
+    <span class="kick" style="color:var(--deal)">Founding 100</span>
+    <h2 style="color:#fff">Be one of our first 100 restaurants.</h2>
+    <div class="row">
+      <div><b>Free</b><span>to list, no setup fee</span></div>
+      <div><b>$1</b><span>for each guest who uses a deal</span></div>
+      <div><b>6 months</b><span>free on the monthly plan</span></div>
+      <div><b>$10</b><span>a month after the 6 free months</span></div>
+    </div>
+    <p class="fine">You see every term before you agree, when you make your first deal. <a href="/restaurant-terms.html#founding-offer">Restaurant Terms</a></p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" style="color:var(--deal)" href="/book/#/biz/start">Or list your restaurant now</a></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0" id="join"><div class="wrap sm-two">
+  <div>
+    <span class="kick">Questions</span>
+    <h2>Good to know.</h2>
+    <div class="acc one thin faq" style="margin-top:18px">
+      <details><summary>What does it cost?</summary><p>Listing is free. For the first 100 restaurants: $1 for each guest who uses a deal, and 6 months free on the monthly plan, then $10 a month.</p></details>
+      <details><summary>Who picks the times and the deal?</summary><p>You do. Pick the days, the hours, 25% to 50% off the bill, and the biggest table you'll take.</p></details>
+      <details><summary>How do guests pay?</summary><p>They pay you for their meal as normal, and you take the deal off their bill. Early Bird charges the guest a small booking fee to hold the table.</p></details>
+      <details><summary>How do guests check in?</summary><p>Their phone checks them in by location when they arrive. You also get a puck for the host stand that guests can tap. No codes, nothing for staff to do.</p></details>
+      <details><summary>Do drinks count?</summary><p>Yes, deals are off the whole bill, unless you add a rule like drinks at full price.</p></details>
+      <details><summary>What if a guest is late?</summary><p>Guests must arrive within 15 minutes of their time. After that the deal no longer applies.</p></details>
+      <details><summary>When does it start?</summary><p>The demo is on Main Street from 14 December. Deals go live on 4 January 2027, first on Main Street in Santa Monica.</p></details>
+    </div>
+  </div>
+  <div class="sm-contact">
+    <span class="kick">Talk to us</span>
+    <h3>Join the Santa Monica launch</h3>
+    <p class="muted">Send us one line and Terence will come by to set it up with you. It takes about 10 minutes.</p>
+    <a class="row" href="mailto:hello@eatearlybird.com" data-join><i>✉</i><span>Email us<small>hello@eatearlybird.com</small></span></a>
+    <a class="row" href="/restaurants/contact/"><i>☎</i><span>Ask for a call<small>Leave your number, we'll call you back</small></span></a>
+    <a class="row" href="/book/#/biz/start"><i>＋</i><span>List your restaurant now<small>Free, about 5 minutes</small></span></a>
+  </div>
+</div>
+<div class="wrap sm-share">
+  <h3 style="font-family:var(--sans);font-size:22px;font-weight:700">Know a restaurant on Main Street?</h3>
+  <p>Send them this page. We'd love the whole street to be part of it.</p>
+  <button class="btn line" type="button" data-share>Share this page</button>
+  <p class="sm-cookie">This page uses its own cookies to count visits and shares. No ads and no other companies' trackers. <a href="/privacy.html#cookies-on-our-launch-pages">About these cookies</a></p>
+</div></section>
+
+</main>
+
+<div class="sm-bar" id="smbar" role="region" aria-label="Join the Santa Monica launch">
+  <div class="txt"><b>Santa Monica launch</b><span>Deals go live 4 January 2027</span></div>
+  <button class="share" type="button" aria-label="Share this page" data-share><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+  <a class="btn grad" href="#join" data-join>Join the launch</a>
+</div>
+<div class="sm-toast" id="smtoast" role="status" aria-live="polite"></div>
+
+<footer class="site" id="site-foot"></footer>
+
+<script>
+// Santa Monica launch page: first-party cookies for visits, returns and shares (owner, 3 Dec 2026).
+// Cookies (this site only, 1 year): eb_lp_id = the browser's Early Bird id (same as eb.web.device), eb_lp_n = visits,
+// eb_lp_first / eb_lp_last = first and last visit time, eb_lp_src = how they first came (qr, share, email, direct),
+// eb_lp_via = who shared it with them, eb_lp_shares = how many times they shared it.
+// Counting goes through the site's existing visit counter (visit.js, api.visit, live site only): the landing it sends
+// carries src, utm_term=visit-N and, for shared links, utm_content=from-<sharer>. A share tap is one more count with
+// src=share_tap. No other server and no third parties.
+(function () {
+  var P = "eb_lp_", YEAR = 31536000, HALF_HOUR = 30 * 60 * 1000;
+  var live = /(^|\.)eatearlybird\.com$/.test(location.hostname);
+  function get(k) { var m = document.cookie.match(new RegExp("(?:^|; )" + P + k + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
+  function set(k, v) { document.cookie = P + k + "=" + encodeURIComponent(v) + "; Max-Age=" + YEAR + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
+  function clean(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40); }
+  var id = "";
+  try { id = localStorage.getItem("eb.web.device") || ""; } catch (e) {}
+  id = id || get("id");
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function () {
+      return ((Math.random() * 16) | 0).toString(16); })).toLowerCase();
+  }
+  try { localStorage.setItem("eb.web.device", id); } catch (e) {}
+  set("id", id);
+  var short = id.replace(/-/g, "").slice(0, 8);
+
+  var q = new URLSearchParams(location.search);
+  var src = clean(q.get("src")) || (q.get("utm_content") ? "share" : "") || "direct";
+  var via = clean((q.get("utm_content") || "").replace(/^from-/, ""));
+  var campaign = clean(q.get("utm_campaign"));
+  var now = Date.now(), last = Number(get("last") || 0), n = Number(get("n") || 0);
+  var fresh = !last || now - last > HALF_HOUR;
+  if (fresh) n += 1;
+  set("n", n); set("last", now);
+  if (!get("first")) set("first", now);
+  if (!get("src")) set("src", src);
+  if (via && via !== short && !get("via")) set("via", via);
+
+  var path = location.pathname;
+  var landing = path;
+  if (fresh) {
+    landing += "?src=" + src + "&utm_term=visit-" + n + (via ? "&utm_content=from-" + via : "") + (campaign ? "&utm_campaign=" + campaign : "");
+  }
+  try { sessionStorage.setItem("eb.web.landing", landing); } catch (e) {}   // read once by visit.js
+  if (location.search) history.replaceState(null, "", path + location.hash); // clean address bar; the tags are kept above
+
+  function count(extra) {
+    if (!live) return;
+    var KEY = "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
+    var ua = navigator.userAgent || "";
+    var platform = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : /Mobi/.test(ua) ? "other" : "desktop";
+    fetch("https://xopcdblqmmrvyocqomqz.supabase.co/rest/v1/rpc/visit", {
+      method: "POST", keepalive: true,
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_device: id, p_surface: "web", p_platform: platform, p_referrer: "", p_path: "/restaurants", p_landing: path + extra })
+    }).catch(function () {});
+  }
+
+  var toast = document.getElementById("smtoast"), tt;
+  function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("on"); }, 2200); }
+
+  var shareUrl = location.origin + path + "?src=share&utm_content=from-" + short;
+  document.querySelectorAll("[data-share]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      set("shares", Number(get("shares") || 0) + 1);
+      count("?src=share_tap&utm_content=from-" + short);
+      var data = { title: "Join the Santa Monica launch | Early Bird", text: "Early Bird is launching on Main Street in Santa Monica. Thought of you:", url: shareUrl };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(shareUrl) : Promise.reject()).then(function () { say("Link copied"); }, function () { prompt("Copy this link", shareUrl); });
+    });
+  });
+
+  var subject = "Join the Santa Monica launch";
+  var body = "Hi Terence,\n\nWe'd like to be part of the Early Bird launch on Main Street.\n\nRestaurant:\nYour name:\nBest phone:\n\n(ref " + short + (src !== "direct" ? " · " + src : "") + (get("via") ? " · from " + get("via") : "") + ")";
+  var mail = "mailto:hello@eatearlybird.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  document.querySelectorAll("[data-join]").forEach(function (a) { a.setAttribute("href", mail); });
+
+  // Floating bar: hide it while the join box is on screen, so it never covers the same buttons.
+  var bar = document.getElementById("smbar"), join = document.getElementById("join");
+  if ("IntersectionObserver" in window && join) {
+    new IntersectionObserver(function (es) { bar.classList.toggle("away", es[0].isIntersecting); }, { threshold: 0.25 }).observe(join.querySelector(".sm-contact"));
+  }
+})();
+</script>
+<script src="/book/config.js?v=20261203look1"></script>
+<script src="/book/links.js?v=20261203look1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203look1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261203look1"></script>
+<script src="/visit.js?v=20261203look1" defer></script>
+</body>
+</html>

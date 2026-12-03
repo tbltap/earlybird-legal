@@ -21,8 +21,9 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save 50% on your bill"><meta property="og:description" content="Book an early table and save 50% on your bill.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203ft2">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261203ft2">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203wl1">
+<link rel="stylesheet" href="/assets/css/waitlist-box.css?v=20261203wl1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261203wl1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -76,17 +77,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </div></section>
 
 <section class="lf" id="launch" data-set="site-launch-founding" aria-labelledby="lf-h"><div class="wrap">
-  <figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261203ft2" poster="/assets/video/deals-board-poster.jpg?v=20261203ft2" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>
-  <div class="lf-card">
-    <div><span class="lf-kick">Launching in Santa Monica</span>
-      <h2 id="lf-h">Limited tables, up to 50% off food</h2></div>
-    <ul class="lf-dates">
-      <li><b>14 December</b><span>Coming to the App Store</span></li>
-      <li><b>13 January 2027</b><span>Deals start, first on Main Street in Santa Monica</span></li>
-    </ul>
-    <p class="lf-cta" data-set="waitlist"><a class="btn lg" href="/waitlist/?src=home">Join the waitlist</a><span>The first 1,000 people get $10 Early Bird credit.</span></p>
-    <p class="lf-fine">The App Store date depends on Apple's approval.</p>
-  </div>
+  <figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261203wl1" poster="/assets/video/deals-board-poster.jpg?v=20261203wl1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>
+  <div data-wlbox data-src="home" data-city="santa-monica" data-set="waitlist-box-01"><b>Be first on Main Street</b><p>Early Bird deals start on 13 January 2027 in Santa Monica, first on Main Street. The first 1,000 people get $10 Early Bird credit.</p><p><a class="btn" href="/waitlist/?src=home">Join the waitlist</a></p></div>
 </div></section>
 
 <section class="explore"><div class="wrap">
@@ -173,11 +165,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261203ft2"></script>
-<script src="/book/links.js?v=20261203ft2"></script>
-<script type="module" src="/assets/js/shell.js?v=20261203ft2" data-active=""></script>
+<script src="/book/config.js?v=20261203wl1"></script>
+<script src="/book/links.js?v=20261203wl1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203wl1" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261203ft2";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261203wl1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -230,6 +222,7 @@ function draw(c, rows) {
   show(0);
 })();
 </script>
-<script src="/assets/js/deals-video.js?v=20261203ft2" defer></script>
+<script src="/assets/js/waitlist-box.js?v=20261203wl1" defer></script>
+<script src="/assets/js/deals-video.js?v=20261203wl1" defer></script>
 </body>
 </html>

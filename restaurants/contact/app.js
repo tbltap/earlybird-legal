@@ -15,7 +15,7 @@
   var METHODS = ["phone", "sms", "email", "either"];
   var STEP_FIELDS = [
     ["restaurant_name", "city", "website_social"],
-    ["submitter_name", "submitter_role", "phone", "email", "preferred_contact_method"],
+    ["submitter_name", "submitter_role", "phone", "email", "preferred_contact_method", "sms_consent"],
     ["tables_per_day", "help_wanted", "consent", "confirmation_email_consent", "website", "elapsed_ms", "idempotency_key"]
   ];
   var startedAt = Date.now();
@@ -137,6 +137,7 @@
       notes: text(values.notes, 1200),
       consent: values.consent === true || values.consent === "true" || values.consent === "on",
       confirmation_email_consent: values.consent === true || values.consent === "true" || values.consent === "on",
+      sms_consent: values.sms_consent === true || values.sms_consent === "true" || values.sms_consent === "on",
       website: text(values.website, 200),
       elapsed_ms: Math.max(0, Math.round(submittedAt - beganAt)),
       idempotency_key: text(requestKey || idempotencyKey, 80)
@@ -153,6 +154,7 @@
     if (!payload.phone) errors.phone = "Enter a valid phone number, including country code outside the U.S. or Canada.";
     if (!validEmail(payload.email)) errors.email = "Enter a valid email address.";
     if (METHODS.indexOf(payload.preferred_contact_method) < 0) errors.preferred_contact_method = "Choose how you would like us to contact you.";
+    if (payload.preferred_contact_method === "sms" && !payload.sms_consent) errors.sms_consent = "Tick the box to get texts, or choose another way to reach you.";
     if (!Number.isInteger(payload.tables_per_day) || payload.tables_per_day < 1 || payload.tables_per_day > 500) errors.tables_per_day = "Enter a whole number from 1 to 500.";
     if (!payload.help_wanted.length) errors.help_wanted = "Choose at least one way we can help.";
     if (!payload.consent) errors.consent = "Please agree so we can respond to your request.";
@@ -181,7 +183,7 @@
   }
 
   function firstError(errors) {
-    var order = ["restaurant_name", "city", "website_social", "submitter_name", "submitter_role", "phone", "email", "preferred_contact_method", "tables_per_day", "help_wanted", "consent", "confirmation_email_consent", "elapsed_ms", "idempotency_key"];
+    var order = ["restaurant_name", "city", "website_social", "submitter_name", "submitter_role", "phone", "email", "preferred_contact_method", "sms_consent", "tables_per_day", "help_wanted", "consent", "confirmation_email_consent", "elapsed_ms", "idempotency_key"];
     for (var i = 0; i < order.length; i++) if (errors[order[i]]) return { field: order[i], message: errors[order[i]] };
     return null;
   }
@@ -337,6 +339,7 @@
         if (!tsToken) { status.className = "status error"; status.textContent = "One moment: we're checking this is a real person. Press Send again in a few seconds."; status.focus(); return; }
         payload.turnstile_token = tsToken;
       }
+      delete payload.sms_consent;   // the form's own check (Text needs the tick); the server texts only when the method is Text
       button.disabled = true;
       status.className = "status busy";
       status.textContent = "Sending your request…";

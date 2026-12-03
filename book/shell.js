@@ -84,7 +84,7 @@ export function footerHtml({ cities = [] } = {}) {
     <span class="muted">Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.</span>
   </div>
   <div class="foot-apps">${badgesHtml()}</div>
-  <p class="muted small foot-legal">© 2026 NGASSA Holdings, LLC, doing business as Early Bird</p>
+  <p class="muted small foot-legal">© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
 </div>`;
 }
 

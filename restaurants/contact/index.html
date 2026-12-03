@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=20261202n61">
 <link rel="stylesheet" href="/assets/css/shell.css?v=20261202n61">
 <link rel="stylesheet" href="/assets/css/static.css?v=20261202n61">
+<style>.ct .step-actions .ts-box{grid-column:1/-1;order:3}.ct .step-actions .ts-box:empty{display:none}.ct .hint span{display:inline;font:inherit;margin:0}</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -115,6 +116,12 @@
                 <label><input type="radio" name="preferred_contact_method" value="either" required><span>Whatever is easiest</span></label>
               </div>
             </div>
+            <div class="consent field full sms-consent">
+              <label>
+                <input type="checkbox" id="sms-consent" name="sms_consent" value="true">
+                <span>Yes, Early Bird may text me about setting up my restaurant's page. Up to 4 msgs/month. Message and data rates may apply. Reply STOP to opt out; reply HELP for help. See our <a href="/sms/" target="_blank" rel="noopener">SMS Terms</a>, <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i>Needed for Text</i></span>
+              </label>
+            </div>
           </fieldset>
 
           <fieldset class="form-step" data-step="2" data-title="What can we help with?" hidden>
@@ -150,7 +157,7 @@
             <div class="consent field full">
               <label>
                 <input type="checkbox" id="consent" name="consent" value="true" required>
-                <span>I agree that Early Bird may send an immediate confirmation email and respond to this inquiry by my selected method. Texts are sent only if I choose Text; message and data rates may apply. This is not consent to recurring marketing messages. <i>Required</i></span>
+                <span>I agree that Early Bird may email me a confirmation and reply to this request the way I chose. Early Bird texts me only if I ticked the text box: message and data rates may apply; reply STOP to opt out; reply HELP for help. See our <a href="/sms/" target="_blank" rel="noopener">SMS Terms</a>, <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i>Required</i></span>
               </label>
             </div>
           </fieldset>
@@ -165,7 +172,7 @@
             <div id="ts-box" class="ts-box"></div>
             <button class="submit" id="submit-button" type="submit" hidden><span>Send my request</span><i aria-hidden="true">→</i></button>
           </div>
-          <p class="fine">We only use these details to evaluate and respond to your request. Read our <a href="/privacy.html">Privacy Policy</a> and <a href="/restaurant-terms.html">Restaurant Terms</a>.</p>
+          <p class="fine">We only use these details to answer your request. See our <a href="/sms/">SMS Terms</a>, <a href="/terms.html">Terms</a>, <a href="/restaurant-terms.html">Restaurant Terms</a> and <a href="/privacy.html">Privacy Policy</a>. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
         </form>
 
         <section id="success" class="success" hidden aria-labelledby="success-title" tabindex="-1">
@@ -194,6 +201,6 @@
 <script src="/book/config.js?v=20261202n61"></script>
 <script src="/book/links.js?v=20261202n61"></script>
 <script type="module" src="/assets/js/shell.js?v=20261202n61" data-active="restaurants"></script>
-<script src="app.js?v=20261202n61" defer></script>
+<script src="app.js?v=20261202tfv" defer></script>
 </body>
 </html>

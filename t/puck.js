@@ -491,7 +491,7 @@
       // unticked (US texting law). Behind EB_FEATURES.messages until the server is live.
       (MSGS ? '<label class="share"><input type="checkbox" id="msgs"' + (msgsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Get messages from ' + esc(v.name) + '</b><br>In the Early Bird app. Mute or stop any time.</span></label>' +
         '<label class="share"><input type="checkbox" id="texts"' + (textsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Share my number with ' + esc(v.name) + ' for texts</b><br>' + esc(v.name) +
-        ' may text me offers, sometimes sent automatically. Not needed to buy anything. Msg &amp; data rates may apply. Reply STOP to stop.</span></label>' : "");
+        ' may text me offers, sometimes sent automatically. Not needed to buy anything. Reply STOP to opt out; reply HELP for help. Msg &amp; data rates may apply.</span></label>' : "");
     if (!P.signed_in) {
       // Number first (owner, 29 Nov 2026: "if it is a known guest their number then they enter their password or pin"): the
       // same screen and the same "we texted a code" for everyone, so a stranger never learns whether a number has an

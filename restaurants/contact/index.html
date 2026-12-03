@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=20261202n61">
 <link rel="stylesheet" href="/assets/css/shell.css?v=20261202n61">
 <link rel="stylesheet" href="/assets/css/static.css?v=20261202n61">
-<style>.ct .step-actions .ts-box{grid-column:1/-1;order:3}.ct .step-actions .ts-box:empty{display:none}.ct .hint span{display:inline;font:inherit;margin:0}.ct .ts-help{border-radius:8px;margin:0 0 16px;padding:12px 14px;font-size:14px;background:#F8E8E3;color:#73271A;border:1px solid #E5B8AA;display:flex;align-items:center;gap:12px;justify-content:space-between}.ct .ts-help[hidden]{display:none}.ct .ts-help p{margin:0}.ct select{-webkit-appearance:none;appearance:none;width:100%;height:52px;padding:12px 40px 12px 14px;border-radius:12px;font:inherit;font-size:16px;color:inherit;background:#FFFDF8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C1A17' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/16px}.ct .ts-retry{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #73271A;background:#fff;color:#73271A;font:inherit;font-weight:600;cursor:pointer}</style>
+<style>.ct .step-actions .ts-box{grid-column:1/-1;order:3}.ct .step-actions .ts-box:empty{display:none}.ct .hint span{display:inline;font:inherit;margin:0}.ct .ts-help{border-radius:8px;margin:0 0 16px;padding:12px 14px;font-size:14px;background:#F8E8E3;color:#73271A;border:1px solid #E5B8AA;display:flex;align-items:center;gap:12px;justify-content:space-between}.ct .ts-help[hidden]{display:none}.ct .ts-help p{margin:0}.ct .choices span{min-height:48px;padding:10px 16px;font-size:15px}.ct .progress-track{height:6px}.ct .progress-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:8px 0 0;padding:0;font-size:12px;font-weight:600;color:var(--muted)}.ct .progress-steps li:nth-child(2){text-align:center}.ct .progress-steps li:nth-child(3){text-align:right}.ct .progress-steps li.is-on{color:var(--ink)}.ct .field-error:empty{display:none}.ct [aria-invalid=true]{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)}.ct .city-other{margin-top:10px}.ct .city-other[hidden]{display:none}.ct select{-webkit-appearance:none;appearance:none;width:100%;height:52px;padding:12px 40px 12px 14px;border-radius:12px;font:inherit;font-size:16px;color:inherit;background:#FFFDF8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C1A17' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/16px}.ct .ts-retry{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #73271A;background:#fff;color:#73271A;font:inherit;font-weight:600;cursor:pointer}</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -52,6 +52,7 @@
             <div class="progress-track" role="progressbar" aria-label="Inquiry progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
               <span id="progress-fill"></span>
             </div>
+            <ol class="progress-steps" aria-hidden="true"><li class="is-on is-now">Restaurant</li><li>You</li><li>Finish</li></ol>
           </div>
 
           <div class="step-viewport" id="step-viewport">
@@ -59,20 +60,22 @@
             <legend><span>01</span>Your restaurant</legend>
             <div class="field full">
               <label for="restaurant-name">Restaurant or business name <i>Required</i></label>
-              <input id="restaurant-name" name="restaurant_name" type="text" maxlength="120" autocomplete="organization" required>
+              <input id="restaurant-name" name="restaurant_name" type="text" maxlength="120" autocomplete="organization" autocapitalize="words" enterkeyhint="next" required aria-describedby="err-restaurant_name">
+              <p class="field-error" id="err-restaurant_name" aria-live="polite"></p>
             </div>
-            <div class="field">
-              <label for="city">City <i>Required</i></label>
-              <input id="city" name="city" type="text" maxlength="100" autocomplete="address-level2" required>
-            </div>
-            <div class="field">
-              <label for="address">Street address</label>
-              <input id="address" name="address" type="text" maxlength="200" autocomplete="street-address" placeholder="If you have it">
+            <div class="field full">
+              <span class="label" id="city-label">City</span>
+              <div class="choices inline" role="radiogroup" aria-labelledby="city-label">
+                <label><input type="radio" name="city_choice" value="Santa Monica"><span>Santa Monica</span></label>
+                <label><input type="radio" name="city_choice" value="Los Angeles"><span>Los Angeles</span></label>
+                <label><input type="radio" name="city_choice" value="other"><span>Somewhere else</span></label>
+              </div>
+              <input id="city" name="city" type="text" maxlength="100" autocomplete="address-level2" autocapitalize="words" enterkeyhint="next" placeholder="Which city?" aria-label="Which city?" class="city-other" hidden>
             </div>
             <div class="field full">
               <label for="restaurant-link">Website or social link</label>
-              <input id="restaurant-link" name="website_social" type="text" inputmode="url" maxlength="300" autocomplete="url" placeholder="yoursite.com or @restaurant">
-              <p class="hint">A website, Instagram, Google Maps, or another public page is helpful.</p>
+              <input id="restaurant-link" name="website_social" type="text" inputmode="url" maxlength="300" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="yoursite.com or @restaurant">
+              <p class="hint">Optional. A website, Instagram or Google Maps page helps us find you.</p>
             </div>
             <div class="field full">
               <label for="owner-operator">Owner or operator, if known</label>
@@ -92,51 +95,53 @@
             <legend><span>02</span>How to reach you</legend>
             <div class="field">
               <label for="submitter-name">Your name <i>Required</i></label>
-              <input id="submitter-name" name="submitter_name" type="text" maxlength="120" autocomplete="name" required>
+              <input id="submitter-name" name="submitter_name" type="text" maxlength="120" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="err-submitter_name">
+              <p class="field-error" id="err-submitter_name" aria-live="polite"></p>
             </div>
-            <div class="field">
-              <label for="submitter-role">Your role <i>Required</i></label>
-              <select id="submitter-role" name="submitter_role" required>
-                <option value="">Choose one</option>
-                <option>Owner</option>
-                <option>Operator</option>
-                <option>General manager</option>
-                <option>Marketing or events</option>
-                <option>Chef</option>
-                <option>Staff member</option>
-                <option>Agency or representative</option>
-                <option>Other</option>
-              </select>
+            <div class="field full">
+              <span class="label" id="role-label">Your role</span>
+              <div class="choices inline" role="radiogroup" aria-labelledby="role-label">
+                <label><input type="radio" name="submitter_role" value="Owner"><span>Owner</span></label>
+                <label><input type="radio" name="submitter_role" value="Operator / Partner"><span>Operator / Partner</span></label>
+                <label><input type="radio" name="submitter_role" value="General manager"><span>General manager</span></label>
+                <label><input type="radio" name="submitter_role" value="Manager"><span>Manager</span></label>
+                <label><input type="radio" name="submitter_role" value="Chef"><span>Chef</span></label>
+                <label><input type="radio" name="submitter_role" value="Other"><span>Other</span></label>
+              </div>
             </div>
             <div class="field">
               <label for="phone">Phone <i>Required</i></label>
-              <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="(310) 555-0123" required>
+              <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" enterkeyhint="next" placeholder="(310) 555-0123" required aria-describedby="err-phone">
+              <p class="field-error" id="err-phone" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="email">Email <i>Required</i></label>
-              <input id="email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" required>
+              <input id="email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" required aria-describedby="err-email">
+              <p class="field-error" id="err-email" aria-live="polite"></p>
             </div>
             <div class="field full">
-              <span class="label">Preferred contact method <i>Required</i></span>
+              <span class="label">How should we reach you? <i>Required</i></span>
               <div class="choices inline" role="radiogroup" aria-label="Preferred contact method">
                 <label><input type="radio" name="preferred_contact_method" value="phone" required><span>Phone call</span></label>
                 <label><input type="radio" name="preferred_contact_method" value="sms" required><span>Text</span></label>
                 <label><input type="radio" name="preferred_contact_method" value="email" required><span>Email</span></label>
                 <label><input type="radio" name="preferred_contact_method" value="either" required><span>Whatever is easiest</span></label>
               </div>
+              <p class="field-error" id="err-preferred_contact_method" aria-live="polite"></p>
             </div>
             <div class="consent field full sms-consent">
               <label>
                 <input type="checkbox" id="sms-consent" name="sms_consent" value="true">
                 <span>Yes, Early Bird may text me about setting up my restaurant's page. Up to 4 msgs/month. Message and data rates may apply. Reply STOP to opt out; reply HELP for help. See our <a href="/sms/" target="_blank" rel="noopener">SMS Terms</a>, <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i>Needed for Text</i></span>
               </label>
+              <p class="field-error" id="err-sms_consent" aria-live="polite"></p>
             </div>
           </fieldset>
 
           <fieldset class="form-step" data-step="2" data-title="What can we help with?" hidden>
             <legend><span>03</span>What can we help with?</legend>
             <div class="field full">
-              <label for="tables-per-day">How many tables would you like us to help fill each day? <i>Required</i></label>
+              <label for="tables-per-day">How many tables would you like us to help fill each day?</label>
               <div class="number-stepper" data-number-stepper>
                 <button type="button" class="stepper-button" id="tables-decrement" data-stepper-action="decrement" aria-label="Decrease tables per day">&minus;</button>
                 <input id="tables-per-day" name="tables_per_day" type="number" inputmode="numeric" min="1" max="500" step="1" value="1" required aria-describedby="tables-per-day-hint tables-error">
@@ -146,9 +151,9 @@
               <p class="field-error" id="tables-error" aria-live="polite"></p>
             </div>
             <div class="field full">
-              <span class="label">Choose all that apply <i>Required</i></span>
+              <span class="label">Choose all that apply</span>
               <div class="choices help-grid" id="help-options">
-                <label><input type="checkbox" name="help_wanted" value="listing"><span>Create or claim my listing</span></label>
+                <label><input type="checkbox" name="help_wanted" value="listing" checked><span>Create or claim my listing</span></label>
                 <label><input type="checkbox" name="help_wanted" value="menu"><span>Add my menu</span></label>
                 <label><input type="checkbox" name="help_wanted" value="photos"><span>Add restaurant photos</span></label>
                 <label><input type="checkbox" name="help_wanted" value="offers"><span>Plan an early-table offer</span></label>
@@ -168,6 +173,7 @@
                 <input type="checkbox" id="consent" name="consent" value="true" required>
                 <span>I agree that Early Bird may email me a confirmation and reply to this request the way I chose. Early Bird texts me only if I ticked the text box: message and data rates may apply; reply STOP to opt out; reply HELP for help. See our <a href="/sms/" target="_blank" rel="noopener">SMS Terms</a>, <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i>Required</i></span>
               </label>
+              <p class="field-error" id="err-consent" aria-live="polite"></p>
             </div>
           </fieldset>
           </div>
@@ -210,6 +216,6 @@
 <script src="/book/config.js?v=20261202n61"></script>
 <script src="/book/links.js?v=20261202n61"></script>
 <script type="module" src="/assets/js/shell.js?v=20261202n61" data-active="restaurants"></script>
-<script src="app.js?v=20261203cff" defer></script>
+<script src="app.js?v=20261203cfs" defer></script>
 </body>
 </html>

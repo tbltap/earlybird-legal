@@ -14,10 +14,14 @@
   var HELP = ["listing", "menu", "offers", "bookings", "photos", "owner_setup", "other"];
   var METHODS = ["phone", "sms", "email", "either"];
   var STEP_FIELDS = [
-    ["restaurant_name", "city", "website_social"],
-    ["submitter_name", "submitter_role", "phone", "email", "preferred_contact_method", "sms_consent"],
-    ["tables_per_day", "help_wanted", "consent", "confirmation_email_consent", "website", "elapsed_ms", "idempotency_key"]
+    ["restaurant_name"],
+    ["submitter_name", "phone", "email", "preferred_contact_method", "sms_consent"],
+    ["consent", "confirmation_email_consent", "website", "idempotency_key"]
   ];
+  // contact-form-smooth (owner, 3 Dec): only the restaurant name, your name, phone, email, how to reach you and the
+  // agreement are asked for. The server still needs a city, a role, one "help" choice and a table count, so the form
+  // sends plain defaults when they are skipped: "Not given", "Not given", Create or claim my listing, 1 table.
+  var NOT_GIVEN = "Not given";
   var startedAt = Date.now();
   var idempotencyKey = "";
 
@@ -133,6 +137,14 @@
 
   function buildPayload(values, now, formStartedAt, requestKey) {
     var help = Array.isArray(values.help_wanted) ? values.help_wanted.filter(function (v, i, a) { return HELP.indexOf(v) >= 0 && a.indexOf(v) === i; }) : [];
+    if (!help.length) help = ["listing"];
+    var choice = text(values.city_choice, 100);
+    var city = choice && choice !== "other" ? choice : text(values.city, 100);
+    if (city.length < 2) city = NOT_GIVEN;
+    var role = text(values.submitter_role, 80);
+    if (role.length < 2) role = NOT_GIVEN;
+    var tables = wholeNumber(values.tables_per_day);
+    if (!Number.isInteger(tables) || tables < 1 || tables > 500) tables = 1;
     var method = METHODS.indexOf(values.preferred_contact_method) >= 0 ? values.preferred_contact_method : "";
     var submittedAt = Number(now || Date.now());
     var beganAt = Number(formStartedAt || startedAt);
@@ -141,17 +153,17 @@
     if (site.note) notes = text(notes ? notes + "\n" + site.note : site.note, 1200);
     return {
       restaurant_name: text(values.restaurant_name, 120),
-      city: text(values.city, 100),
+      city: city,
       address: text(values.address, 200),
       website_social: site.link,
       owner_operator_name: text(values.owner_operator_name, 120),
       submitter_name: text(values.submitter_name, 120),
-      submitter_role: text(values.submitter_role, 80),
+      submitter_role: role,
       phone: normalizePhone(values.phone),
       email: text(values.email, 254).toLowerCase(),
       preferred_contact_method: method,
       preferred_contact_time: "",
-      tables_per_day: wholeNumber(values.tables_per_day),
+      tables_per_day: tables,
       help_wanted: help,
       notes: notes,
       consent: values.consent === true || values.consent === "true" || values.consent === "on",
@@ -165,20 +177,16 @@
 
   function validate(payload, now) {
     var errors = {};
-    if (payload.restaurant_name.length < 2) errors.restaurant_name = "Enter the restaurant or business name.";
-    if (payload.city.length < 2) errors.city = "Enter the city.";
-    if (payload.submitter_name.length < 2) errors.submitter_name = "Enter your name.";
-    if (payload.submitter_role.length < 2) errors.submitter_role = "Choose your role.";
-    if (!payload.phone) errors.phone = "Enter a valid phone number, including country code outside the U.S. or Canada.";
-    if (!validEmail(payload.email)) errors.email = "Enter a valid email address.";
-    if (METHODS.indexOf(payload.preferred_contact_method) < 0) errors.preferred_contact_method = "Choose how you would like us to contact you.";
-    if (payload.preferred_contact_method === "sms" && !payload.sms_consent) errors.sms_consent = "Tick the box to get texts, or choose another way to reach you.";
-    if (!Number.isInteger(payload.tables_per_day) || payload.tables_per_day < 1 || payload.tables_per_day > 500) errors.tables_per_day = "Enter a whole number from 1 to 500.";
-    if (!payload.help_wanted.length) errors.help_wanted = "Choose at least one way we can help.";
-    if (!payload.consent) errors.consent = "Please agree so we can respond to your request.";
+    if (payload.restaurant_name.length < 2) errors.restaurant_name = "Add the restaurant's name.";
+    if (payload.submitter_name.length < 2) errors.submitter_name = "Add your name.";
+    if (!payload.phone) errors.phone = "Add a phone number, like (310) 555-0123. Outside the U.S. or Canada, start with +.";
+    if (!validEmail(payload.email)) errors.email = "Add an email, like you@restaurant.com.";
+    if (METHODS.indexOf(payload.preferred_contact_method) < 0) errors.preferred_contact_method = "Pick one way to reach you.";
+    if (payload.preferred_contact_method === "sms" && !payload.sms_consent) errors.sms_consent = "Tick the box to get texts, or pick another way to reach you.";
+    if (!payload.consent) errors.consent = "Tick the box so we can reply to you.";
     if (!payload.confirmation_email_consent) errors.confirmation_email_consent = "Please agree so we can send your confirmation email.";
     if (payload.website) errors.website = "Invalid submission.";
-    if (!Number.isFinite(payload.elapsed_ms) || payload.elapsed_ms < 3000 || payload.elapsed_ms > 24 * 60 * 60 * 1000) errors.elapsed_ms = "Please reload the page and try again.";
+    if (!Number.isFinite(payload.elapsed_ms) || payload.elapsed_ms > 24 * 60 * 60 * 1000) errors.elapsed_ms = "Please reload the page and try again.";
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.idempotency_key)) errors.idempotency_key = "Please reload the page and try again.";
     return errors;
   }
@@ -201,7 +209,7 @@
   }
 
   function firstError(errors) {
-    var order = ["restaurant_name", "city", "website_social", "submitter_name", "submitter_role", "phone", "email", "preferred_contact_method", "sms_consent", "tables_per_day", "help_wanted", "consent", "confirmation_email_consent", "elapsed_ms", "idempotency_key"];
+    var order = ["restaurant_name", "submitter_name", "phone", "email", "preferred_contact_method", "sms_consent", "consent", "confirmation_email_consent", "elapsed_ms", "idempotency_key"];
     for (var i = 0; i < order.length; i++) if (errors[order[i]]) return { field: order[i], message: errors[order[i]] };
     return null;
   }
@@ -277,19 +285,34 @@
       status.textContent = "";
       helpError.textContent = "";
       if (tablesError) tablesError.textContent = "";
+      Array.prototype.forEach.call(form.querySelectorAll('[id^="err-"]'), function (el) { el.textContent = ""; });
+      Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid="true"]'), function (el) { el.removeAttribute("aria-invalid"); });
     }
 
-    function focusProblem(problem) {
-      if (problem.field === "help_wanted") helpError.textContent = problem.message;
-      if (problem.field === "tables_per_day" && tablesError) tablesError.textContent = problem.message;
-      status.className = "status error";
-      status.textContent = problem.message;
+    function markInline(field, message) {
+      var inline = document.getElementById("err-" + field);
+      if (!inline) return null;
+      inline.textContent = message;
+      var box = form.elements[field];
+      if (box && box.setAttribute && !box.length) box.setAttribute("aria-invalid", "true");
+      return inline;
+    }
+
+    function focusProblem(problem, allErrors) {
+      if (allErrors) Object.keys(allErrors).forEach(function (f) { if ((STEP_FIELDS[currentStep] || []).indexOf(f) >= 0) markInline(f, allErrors[f]); });
+      var inline = markInline(problem.field, problem.message);
+      if (inline) {
+        /* shown under its own box */
+      } else {
+        status.className = "status error";
+        status.textContent = problem.message;
+      }
       var target = problem.field === "preferred_contact_method"
         ? form.querySelector('[name="preferred_contact_method"]')
         : problem.field === "help_wanted"
           ? form.querySelector('[name="help_wanted"]')
           : form.elements[problem.field];
-      if (target && target.focus) target.focus(); else status.focus();
+      if (target && target.focus) { target.focus(); if (inline && inline.scrollIntoView) inline.scrollIntoView({ block: "center" }); } else status.focus();
     }
 
     function syncTablesButtons() {
@@ -325,6 +348,7 @@
       document.getElementById("step-name").textContent = incoming.getAttribute("data-title") || "";
       document.getElementById("progress-fill").style.width = String(((currentStep + 1) / steps.length) * 100) + "%";
       progress.setAttribute("aria-valuenow", String(currentStep + 1));
+      Array.prototype.forEach.call(form.querySelectorAll(".progress-steps li"), function (li, i) { li.classList.toggle("is-on", i <= currentStep); li.classList.toggle("is-now", i === currentStep); });
       backButton.hidden = currentStep === 0;
       nextButton.hidden = currentStep === steps.length - 1;
       button.hidden = currentStep !== steps.length - 1;
@@ -354,8 +378,9 @@
     function advance() {
       clearStatus();
       var payload = buildPayload(valuesFromForm(form));
-      var problem = firstError(validateStep(payload, currentStep));
-      if (problem) { focusProblem(problem); return; }
+      var stepErrors = validateStep(payload, currentStep);
+      var problem = firstError(stepErrors);
+      if (problem) { focusProblem(problem, stepErrors); return; }
       showStep(currentStep + 1, true);
     }
 
@@ -367,6 +392,19 @@
     if (tablesDecrement) tablesDecrement.addEventListener("click", function () { changeTablesBy(-1); });
     if (tablesIncrement) tablesIncrement.addEventListener("click", function () { changeTablesBy(1); });
     form.addEventListener("input", clearStatus);
+    var cityOther = document.getElementById("city");
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="city_choice"]'), function (radio) {
+      radio.addEventListener("change", function () {
+        if (!cityOther) return;
+        cityOther.hidden = radio.value !== "other";
+        if (radio.value === "other") cityOther.focus(); else cityOther.value = "";
+      });
+    });
+    // Enter on a text box moves on like Continue (iPhone's "next" key), not a silent submit of a half-done step
+    form.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" || !event.target || event.target.tagName !== "INPUT" || event.target.type === "checkbox" || event.target.type === "radio") return;
+      if (currentStep < steps.length - 1) { event.preventDefault(); advance(); }
+    });
     nextButton.addEventListener("click", advance);
     backButton.addEventListener("click", function () { showStep(currentStep - 1, true); });
 
@@ -380,10 +418,14 @@
       if (problem) {
         var stepWithProblem = STEP_FIELDS.findIndex(function (fields) { return fields.indexOf(problem.field) >= 0; });
         if (stepWithProblem >= 0 && stepWithProblem !== currentStep) showStep(stepWithProblem, false);
-        focusProblem(problem);
+        focusProblem(problem, errors);
         return;
       }
-      if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (payload.elapsed_ms < 3100) {
+        status.className = "status busy"; status.textContent = "Sending your request…";
+        window.setTimeout(function () { if (form.requestSubmit) form.requestSubmit(button); else button.click(); }, 3100 - payload.elapsed_ms);
+        return;
+      }
 
       if (tsKey) {
         if (!tsToken) {

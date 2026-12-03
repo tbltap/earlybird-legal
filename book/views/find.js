@@ -1,9 +1,9 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261202n61";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261202n61";
-import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261202n61";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261203fd1";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261203fd1";
+import { foodPhoto, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261203fd1";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile.jpg", "new-york": "/assets/img/generated/city-new-york-tile.jpg" };
@@ -14,7 +14,7 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261202n61");
+ensureCss("/assets/css/find.css?v=20261203fd1");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -24,6 +24,14 @@ export const dealOff = (v) => Number(v.deal?.max_discount ?? v.deal?.discount ??
 export const discOk = (v) => !H.disc || dealOff(v) >= H.disc;
 export const SORTS = [["featured", "Featured first"], ["distance", "Nearest first"], ["highest_rated", "Highest rated"], ["new", "Newest"], ["alphabetical", "A to Z"]];
 export const list = (v) => String(v || "").split("|").filter(Boolean);
+// Food by default (owner, 3 Dec 2026: "food only please by default"): a place whose every cuisine is a drinks one (bar,
+// wine bar, juice or boba shop) is left out unless the guest asks for drinks (a drinks cuisine picked, drinks words typed)
+// or typed its name. A place with no cuisine on record stays. Same rule as the app (FoodOnly).
+const DRINK_CUISINES = new Set(["wine & cocktails", "wine bar", "bars & pubs", "bar", "pub", "cocktail bar", "sports bar", "brewery", "juice & smoothies", "boba & tea"]);
+const DRINK_WORDS = /(^|[^a-z])(drinks?|bars?|pubs?|wines?|cocktails?|beers?|brewery|tavern|lounge|boba|juice|smoothies?|happy|spirits|sake|vineyard)([^a-z]|$)/i;
+export const drinksOnly = (v) => (v.cuisines || []).length > 0 && v.cuisines.every((c) => DRINK_CUISINES.has(String(c).toLowerCase()));
+export const keepFood = (v) => !drinksOnly(v) || H.cuisines.some((c) => DRINK_CUISINES.has(String(c).toLowerCase())) || DRINK_WORDS.test(H.q || "")
+  || (H.q.trim().length >= 2 && String(v.name || "").toLowerCase().includes(H.q.trim().toLowerCase()));
 export function homeParams(extra = {}) {
   const p = { city: S.city.slug, meal: H.meal, diners: H.diners, ...(H.q ? { q: H.q } : {}), ...(H.cuisines.length ? { c: H.cuisines.join("|") } : {}),
     ...(H.areas.length ? { a: H.areas.join("|") } : {}), ...(H.prices.length ? { p: H.prices.join("|") } : {}), ...(H.sort !== "featured" ? { sort: H.sort } : {}),
@@ -290,7 +298,7 @@ export async function loadResults(append) {
     const avail = bookable.length ? await loadAvail(bookable.map((r) => r.id), H.meal, H.diners, H.date || null).catch(() => ({})) : {};
     if (!document.getElementById("results") || seq !== H.seq) return;
     rows.forEach((r) => (r._avail = avail[r.id]));
-    H.rows = H.rows.concat(rows);
+    H.rows = H.rows.concat(rows.filter(keepFood));   // food by default (keepFood); offset and "more" still count every row
     H.offset += rows.length;
     H.more = rows.length === 24;
     drawResults();
@@ -355,7 +363,7 @@ export async function loadDealsNow() {
         p_cuisines: H.cuisines.length ? H.cuisines : null, p_areas: H.areas.length ? H.areas : null, p_price: H.prices.length ? H.prices : null, p_limit: 50, p_offset: off, p_sort: "featured" });
       rows = rows.concat(page); if (page.length < 50) break;
     }
-    rows = rows.filter((v) => hasBookableDeal(v) && discOk(v));
+    rows = rows.filter((v) => hasBookableDeal(v) && discOk(v) && keepFood(v));
     const found = new Map();
     for (const meal of MEALS) for (let i = 0; i < rows.length; i += 40) {
       const got = await loadAvail(rows.slice(i, i + 40).map((v) => v.id), meal, H.diners).catch(() => ({}));

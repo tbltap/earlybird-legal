@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261203fs1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261203it1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261203fs1";
-import * as Portal from "./portal.js?v=20261203fs1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261203it1";
+import * as Portal from "./portal.js?v=20261203it1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261203fs1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261203it1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -91,13 +91,13 @@ export async function viewSetup(venueId, q) {
   const rowAt = (k) => { const i = (ls.checklist || []).findIndex((c) => c.key === k); return i < 0 ? 999 : i; };
   const steps = [
     [rowAt("document"), (n) => secHtml("document", n, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
-    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}Founding 100: $1 for each guest who uses a deal, billed once a month. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
+    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}Founding 100: $1 for each guest at an incentivized table, billed once a month. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
     [rowAt("deal"), (n) => secHtml("deal", n, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
     [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", `<div id="pt-photos-slot"></div>${pageHtml(prof)}`, firstOpen === "page")],
     [rowAt("page") + 0.5, (n) => menuSection(n)],
     [Math.min(rowAt("pledge"), rowAt("review")), (n) => secHtml("pledge", n, "Agree and send", sendHtml(ls, venueId), firstOpen === "pledge" || firstOpen === "review")],
   ].sort((a, b) => a[0] - b[0]);
-  const pricingCard = cardStep ? "" : `<div class="lp-card"><h3>Free to list</h3><p class="small">Founding 100: $1 per guest who uses a deal. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>`;
+  const pricingCard = cardStep ? "" : `<div class="lp-card"><h3>Free to list</h3><p class="small">Founding 100: $1 per guest at an incentivized table. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>`;
   if (pricingCard) { const first = steps[0][1]; steps[0][1] = (n) => first(n) + pricingCard; }
   const body = `${statusLine}
     <ol class="lp-check">${(ls.checklist || []).map((c) => `<li class="${c.done ? "ok" : ""}">${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`).join("")}</ol>
@@ -188,7 +188,7 @@ function dealEditorHtml(s) {
 }
 function dealHtml(s, ls) {
   return `<a class="btn" href="#/biz/deal/${esc(ls?.venue_id || "")}">${s.meals.length ? "Change your deal, step by step" : "Set your deal in 3 minutes"}</a>
-    <p class="small muted">We ask a few quick questions (your quiet times, your menu, your food cost), suggest a deal and estimate what you'd keep.</p>
+    <p class="small muted">We ask a few quick questions (your quiet times, your menu, your food cost), suggest an incentive and estimate what you'd keep.</p>
     <details class="dealmanual"><summary class="small"><b>Or set the details yourself</b></summary>${dealEditorHtml(s)}</details>`;
 }
 function readDeal(S) {
@@ -522,7 +522,7 @@ function wireSend(venueId, S, ls, after) {
     const s = document.getElementById("d-meals") ? readDeal(S) : S.setup, p = dealProblem(s);
     if (p) { msg.innerHTML = note(p); document.getElementById("s-deal").open = true; return; }
     b.disabled = true;
-    if (!(await termsGate(venueId))) { msg.innerHTML = note("Accept the Restaurant Terms to send your deal. Only the restaurant's owner can accept them."); b.disabled = false; return; }
+    if (!(await termsGate(venueId))) { msg.innerHTML = note("Accept the Restaurant Terms to send your incentivized tables. Only the restaurant's owner can accept them."); b.disabled = false; return; }
     msg.innerHTML = note("Sending…", "info");
     try { await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, publish: true, pledge: ls.pledge.version } })); toast("Sent to Early Bird."); after(); }
     catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
@@ -557,12 +557,12 @@ async function viewDealsTab(venueId, q) {
     const rows = days.filter((x) => x && (x.windows || []).length).flatMap((x) => x.windows.map((w) => ({ date: x.date, ...w })));
     list = rows.length ? rows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(dayLabel(w.date))}${w.one_day ? " (one day only)" : ""}</b><span>${esc(MEALS[w.meal] || "")} · ${esc(time12(w.start))} to ${esc(time12(w.end))}</span></div>
         <div>${w.discount ? `<span class="deal">${w.discount}% off the bill</span>` : ""}</div><div><small>Tables</small>${w.tables}</div>${statusCell(w.paused, live)}
-        <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "schedule")}">Change</a></div></div>`).join("") : `<p class="lp-note">No deal times in the next two weeks.</p>`;
+        <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "schedule")}">Change</a></div></div>`).join("") : `<p class="lp-note">No incentivized tables in the next two weeks.</p>`;
   } else {
     list = meals.length ? meals.map((m) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[m.meal] || "Deal")}</b><span>${esc(dayNames(m.weekdays))} · ${esc(time12(m.start))} to ${esc(time12(m.end))}</span></div>
         <div>${pct ? `<span class="deal">${esc(pct)}</span>` : ""}</div><div><small>Tables each time</small>${m.tables}</div>${statusCell(paused, live)}
         <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "deal")}">Change</a>${live ? `<a class="btn sm line" href="${hv(venueId, "pause")}">${paused ? "Resume" : "Pause"}</a>` : ""}</div></div>`).join("")
-      : `<div class="center" style="padding:24px 0"><h3>No deal yet</h3><p class="muted">Pick the quiet times you want to fill. Guests get a percent off the bill. You can add a rule, like drinks at full price.</p><div class="btnrow" style="justify-content:center"><a class="btn" href="#/biz/deal/${esc(venueId)}">Set your deal in 3 minutes</a><a class="btn line" href="${hv(venueId, "deal")}">Set the details yourself</a></div></div>`;
+      : `<div class="center" style="padding:24px 0"><h3>No incentivized tables yet</h3><p class="muted">Pick the quiet times you want to fill. Guests get a percent off the bill. You can add a rule, like drinks at full price.</p><div class="btnrow" style="justify-content:center"><a class="btn" href="#/biz/deal/${esc(venueId)}">Set your deal in 3 minutes</a><a class="btn line" href="${hv(venueId, "deal")}">Set the details yourself</a></div></div>`;
   }
   const daysWith = new Set(meals.flatMap((m) => m.weekdays)).size;
   page(frame(venueOf(venueId, ls, prof), "deals", "Deals", `
@@ -570,7 +570,7 @@ async function viewDealsTab(venueId, q) {
     <div class="lp-tiles">${tile("Deal", !meals.length ? "None yet" : !live ? "Not live yet" : paused ? "Paused" : "Live", pct || "")}${tile("Time windows", String(meals.length), "each week")}${tile("Days with a deal", String(daysWith), "of 7")}${tile("Tables each time", meals.length ? String(Math.max(...meals.map((m) => m.tables))) : "–", "most in one window")}</div>
     ${cm?.message ? `<div class="msg info">${esc(cm.message)}</div>` : ""}
     <div class="lp-card"><div class="lp-fh"><h2>Your deals</h2><a class="btn line sm" href="#/biz/deal/${esc(venueId)}">Set your deal step by step</a></div><div class="lp-rows">${list}</div>
-      <p class="lp-fine">Deals are a percent off the bill unless you add a rule.</p></div>
+      <p class="lp-fine">Incentivized tables get a percent off the bill unless you add a rule.</p></div>
     ${vd ? coverageHtml(vd) : ""}`));
   if (vd) wireCoverage(venueId, vd);
 }
@@ -623,8 +623,8 @@ function coverageSummary(types, items) {
   return "Covers the menu except " + [...types, ...dishes].join(" and ") + ".";
 }
 // The simple card first (the app's deal page): "Whole bill" or "Add a rule" (drinks at full price). Only "drinks" changes.
-const BILL_HINT = { whole: "The deal is off everything: food and drinks. This is for all your deal times.",
-  rule: "Guests pay full price for drinks. This rule is for all your deal times. To leave out some dishes, use the dish list below." };
+const BILL_HINT = { whole: "The discount is off everything: food and drinks. This is for all your incentivized tables.",
+  rule: "Guests pay full price for drinks. This rule is for all your incentivized tables. To leave out some dishes, use the dish list below." };
 const billCardHtml = (rule) => `<form class="lp-card" id="wb-card"><h2>Off the whole bill?</h2>
     <div class="lp-seg" role="radiogroup" aria-label="Off the whole bill?"><button type="button" class="wb-pill ${rule ? "" : "on"}" data-v="whole" role="radio" aria-checked="${!rule}">Whole bill</button><button type="button" class="wb-pill ${rule ? "on" : ""}" data-v="rule" role="radio" aria-checked="${rule}">Add a rule</button></div>
     <p class="wb-line" id="wb-line" ${rule ? "" : "hidden"}><b>Drinks are full price</b></p>
@@ -717,7 +717,7 @@ async function viewDealTab(venueId, q) {
       ${live ? `${sel("od-day", "Day", dayOpts)}<div class="lp-grid">${sel("od-from", "From", timeOpts("17:00"))}${sel("od-to", "To", timeOpts("18:30"))}</div>
       <div class="lp-grid">${sel("od-tables", "Tables", [1, 2, 3, 4, 5].map((n) => `<option ${n === 2 ? "selected" : ""}>${n}</option>`).join(""))}${sel("od-pct", "Percent off the bill", `<option value="">Same as your deal${vd?.discount ? ` (${vd.discount}%)` : ""}</option>${[50, 45, 40, 35, 30].map((n) => `<option value="${n}">${n}%</option>`).join("")}`)}</div>
       <div id="od-msg"></div><div class="btnrow"><button class="btn" type="button" id="od-add">Add for this day</button></div><h4>On that day</h4><div class="lp-rows" id="od-list"><p class="loading">Loading…</p></div>`
-      : note("One-day deals can be added once your listing is live.", "info")}</div>`;
+      : note("You can add one-day incentivized tables once your listing is live.", "info")}</div>`;
   const weekly = `<div class="lp-card"><div class="lp-fh"><h2>Set your offer</h2><span class="muted small">A percent off the bill.</span></div>${dealEditorHtml(S.setup)}
       ${live ? pledgeBox(ls.pledge || {}, ls.venue_name) : ""}</div>`;
   page(frame(venueOf(venueId, ls, prof), "deals", "Add a deal", `
@@ -731,7 +731,7 @@ async function viewDealTab(venueId, q) {
       const r = await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "status" });
       list.innerHTML = (r.windows || []).length ? r.windows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[w.meal] || "")}</b><span>${esc(time12(w.start))} to ${esc(time12(w.end))}${w.one_day ? " · this day only" : ""}</span></div>
         <div>${w.discount ? `<span class="deal">${w.discount}% off the bill</span>` : ""}</div><div><small>Tables</small>${w.tables}</div><span></span>
-        <div class="lp-act">${w.one_day ? `<button class="btn sm line od-rm" type="button" data-start="${esc(w.start)}">Remove</button>` : ""}</div></div>`).join("") : `<p class="lp-note">No deal on this day.</p>`;
+        <div class="lp-act">${w.one_day ? `<button class="btn sm line od-rm" type="button" data-start="${esc(w.start)}">Remove</button>` : ""}</div></div>`).join("") : `<p class="lp-note">No incentivized tables on this day.</p>`;
       list.querySelectorAll(".od-rm").forEach((b) => { b.onclick = async () => {
         try { await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "remove", p_start: b.dataset.start }); toast("Removed."); loadDay(); } catch (e) { msg.innerHTML = note(errText(e)); }
       }; });
@@ -763,7 +763,7 @@ async function viewScheduleTab(venueId, q) {
       ${(x.windows || []).length ? `<div class="lp-rows">${x.windows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(time12(w.start))} to ${esc(time12(w.end))}</b><span>${esc(MEALS[w.meal] || "")}${w.one_day ? " · this day only" : ""}</span></div>
         <div>${w.discount ? `<span class="deal">${w.discount}% off the bill</span>` : ""}</div>
         <div><small>Tables each time${w.tables_changed ? " (changed today)" : ""}</small>${live ? `<input class="sc-t" type="number" min="1" max="5" value="${w.tables}" aria-label="Tables each time" style="width:72px;font-size:16px;padding:6px 8px" data-date="${esc(x.date)}" data-meal="${esc(w.meal)}" data-start="${esc(w.start)}" data-was="${w.tables}">` : w.tables}</div>
-        ${statusCell(w.paused, live)}<div class="lp-act">${live ? `<button class="btn sm line sc-tsave" type="button">Save tables</button>` : ""}</div></div>`).join("")}</div>` : `<p class="lp-note">${x.bad ? "Not available for this day." : "No deal on this day."}</p>`}</div>`).join("");
+        ${statusCell(w.paused, live)}<div class="lp-act">${live ? `<button class="btn sm line sc-tsave" type="button">Save tables</button>` : ""}</div></div>`).join("")}</div>` : `<p class="lp-note">${x.bad ? "Not available for this day." : "No incentivized tables on this day."}</p>`}</div>`).join("");
   page(frame(venueOf(venueId, ls, prof), "schedule", "Schedule", `
     ${bar(`<div class="lp-seg"><a class="${next ? "" : "on"}" href="${hv(venueId, "schedule")}">This week</a><a class="${next ? "on" : ""}" href="${hv(venueId, "schedule", "&week=next")}">Next week</a></div>`, `<a class="btn line sm" href="${hv(venueId, "deals")}">Deals</a>`)}
     <div class="lp-tiles">${tile("Days with a deal", String(days.filter((x) => (x.windows || []).length).length), "of 7")}${tile("Deal times", String(wins.length), next ? "next week" : "this week")}${tile("Paused times", String(wins.filter((w) => w.paused).length), "")}${tile("Most tables", wins.length ? String(Math.max(...wins.map((w) => w.tables))) : "–", "in one window")}</div>
@@ -795,17 +795,17 @@ async function viewPauseTab(venueId, q) {
   const dayOpts = Array.from({ length: 14 }, (_, i) => `<option value="${isoDay(i)}">${esc(i === 0 ? "Today, " + dayLabel(isoDay(0)) : dayLabel(isoDay(i)))}</option>`).join("");
   page(frame(venueOf(venueId, ls, prof), "deals", "Pause", `
     ${bar("", `<a class="btn line sm" href="${hv(venueId, "deals")}">Back to deals</a>`)}
-    ${!live || !vd ? note("You can pause once your listing is live and your deal is saved.", "info") : ""}
+    ${!live || !vd ? note("You can pause once your listing is live and your incentivized tables are saved.", "info") : ""}
     <div class="lp-pause">
       <div class="lp-card"><h2>${paused ? "Your deal is paused" : "Pause your deal?"}</h2>
-        <p class="muted">${paused ? "Guests can't book new tables. Guests already booked still get the deal." : "Guests can't book new tables until you resume. Guests already booked still get the deal."}</p>
+        <p class="muted">${paused ? "Guests can't book new tables. Guests already booked still get their discount." : "Guests can't book new tables until you resume. Guests already booked still get their discount."}</p>
         <div id="pz-msg"></div><div class="btnrow"><button class="btn" type="button" id="pz-all" ${live && vd ? "" : "disabled"}>${paused ? "Resume deal" : "Pause deal"}</button><a class="btn line" href="${hv(venueId, "deals")}">${paused ? "Keep it paused" : "Keep it live"}</a></div></div>
       <div class="lp-card"><h2>Pause one day</h2>
         <label class="field"><span>Day</span><select id="pz-day">${dayOpts}</select></label>
         <p class="muted small" id="pz-state" style="margin-top:10px"></p>
         <div id="pz-dmsg"></div><div class="btnrow"><button class="btn" type="button" id="pz-d" ${live && vd ? "" : "disabled"}>Pause this day</button></div>
         <p class="lp-fine">Every other day stays live. You can resume any time.</p></div></div>
-    <p class="lp-note">Paused: your deal doesn't show to guests and no new tables are booked.</p>`));
+    <p class="lp-note">Paused: your incentivized tables don't show to guests and no new tables are booked.</p>`));
   const msg = document.getElementById("pz-msg"), dmsg = document.getElementById("pz-dmsg");
   document.getElementById("pz-all").onclick = async (e) => {
     e.target.disabled = true;
@@ -818,7 +818,7 @@ async function viewPauseTab(venueId, q) {
   const refresh = async () => {
     try {
       const r = await rpc("deal_day", { p_venue: venueId, p_date: dayEl.value, p_action: "status" }), ws = r.windows || [];
-      if (!ws.length) { st.textContent = "No deal on this day."; dbtn.disabled = true; return; }
+      if (!ws.length) { st.textContent = "No incentivized tables on this day."; dbtn.disabled = true; return; }
       mode = ws.every((w) => w.paused) ? "resume" : "pause"; dbtn.disabled = false; dbtn.textContent = mode === "pause" ? "Pause this day" : "Resume this day";
       st.textContent = mode === "pause" ? `Guests can't book ${dayLabel(dayEl.value)} until you resume it. Bookings already made stay.` : `${dayLabel(dayEl.value)} is paused.`;
     } catch (e) { st.textContent = ""; dmsg.innerHTML = note(errText(e)); }

@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261203fs1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261203it1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -66,7 +66,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261203fs1";
+const CSS_HREF = "/assets/css/listing.css?v=20261203it1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -157,8 +157,8 @@ export default async function dealSetup(venueId, q, h) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
         <div class="crd"><ol class="three"><li><b>Guests get 50% off the bill</b><small>Only in the quiet times you pick. You can add a rule, like drinks at full price. For example, one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
-        <li><b>No setup fee</b><small>Founding 100: $1 per guest who uses a deal. 6 months free on the monthly plan, then $10 a month. Pause or change your deal any time.</small></li></ol></div>
-        <p class="sub">We'll ask a few quick questions and suggest a deal. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
+        <li><b>No setup fee</b><small>Founding 100: $1 per guest at an incentivized table. 6 months free on the monthly plan, then $10 a month. Pause or change your incentive any time.</small></li></ol></div>
+        <p class="sub">We'll ask a few quick questions and suggest an incentive. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
       case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>
         <div class="crd hrs">${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? `<select class="hr" data-day="${k}" data-w="0" aria-label="${d} opens">${opts(o, 300, 840)}</select>–<select class="hr" data-day="${k}" data-w="1" aria-label="${d} closes">${opts(c, o + 60, 1410)}</select>` : `<span class="closed">Closed</span>`}</span></div>`; }).join("")}</div>
@@ -175,7 +175,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function quietBody() {
     const mode = S.plan.busy_mode;
-    if (!mode) return `<h1 class="q">Are your quiet times the same every day?</h1><p class="sub">The deal only runs when you'd have empty tables anyway.</p>
+    if (!mode) return `<h1 class="q">Are your quiet times the same every day?</h1><p class="sub">Incentivized tables only run when you'd have empty tables anyway.</p>
       ${big("same", "same", "Yes, about the same", "Pick them once")}${big("per_day", "per_day", "No, it changes by day", "Pick them for each day")}
       ${big("pos", "pos", "Work it out from my sales", "Upload a report from Toast, Square, Clover, Lightspeed…")}${foot(null, "I'm not sure: suggest something")}`;
     if (mode === "pos") {
@@ -185,9 +185,9 @@ export default async function dealSetup(venueId, q, h) {
         <label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>CSV, Excel (.xlsx) or PDF</small></span><input type="file" id="ds-pos" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden></label>
         <p class="sub small">We only use it to find your quiet hours. It stays private to your restaurant.</p>${foot(null, "Pick times myself instead")}`;
       const sug = S.rec?.windows_source === "sales" ? S.rec.windows : [];
-      return `<h1 class="q">Here's when you're quiet</h1><p class="sub">From ${sp.weeks ? `${sp.weeks} week${sp.weeks === 1 ? "" : "s"} of ` : ""}your sales. Outlined: quiet enough for the deal.</p>
+      return `<h1 class="q">Here's when you're quiet</h1><p class="sub">From ${sp.weeks ? `${sp.weeks} week${sp.weeks === 1 ? "" : "s"} of ` : ""}your sales. Outlined: quiet enough for incentivized tables.</p>
         ${heat(sp.hourly)}
-        <div class="crd"><b>Suggested deal times</b>${sug.length ? sug.map((w, i) => `<label class="dish"><input type="checkbox" class="sugw" data-i="${i}" ${windows().some((x) => x.meal === w.meal && x.start === w.start && x.end === w.end) ? "checked" : ""}><span class="nm">${winLabel(w)}<small>${dayList(w.weekdays)}</small></span></label>`).join("")
+        <div class="crd"><b>Suggested times</b>${sug.length ? sug.map((w, i) => `<label class="dish"><input type="checkbox" class="sugw" data-i="${i}" ${windows().some((x) => x.meal === w.meal && x.start === w.start && x.end === w.end) ? "checked" : ""}><span class="nm">${winLabel(w)}<small>${dayList(w.weekdays)}</small></span></label>`).join("")
           : `<p class="sub">We couldn't find a quiet stretch of 2 hours or more. Pick times yourself instead.</p>`}</div>
         <p class="sub small">Your busy hours stay full price.</p>${foot("Use these times", "Pick times myself", windows().length > 0)}`;
     }
@@ -220,7 +220,7 @@ export default async function dealSetup(venueId, q, h) {
         g += isOpen ? `<span class="${inW ? "w" : ""}" style="background:color-mix(in srgb,var(--deal) ${Math.round(10 + 90 * Math.min(1, v / peak))}%,transparent)" title="${DAYS[d]} ${time12(hhmm(x * 60))}"></span>` : `<span class="x"></span>`;
       }
     }
-    return `<div class="crd">${g}</div></div><p class="sub small" style="margin-top:-4px">Darker = busier. Outlined = deal time. Striped = closed.</p>`;
+    return `<div class="crd">${g}</div></div><p class="sub small" style="margin-top:-4px">Darker = busier. Outlined = incentivized time. Striped = closed.</p>`;
   }
 
   function menuBody() {
@@ -236,9 +236,9 @@ export default async function dealSetup(venueId, q, h) {
       <p class="sub small">DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.</p>${failBox()}${foot("Get my menu", "Back")}`;
     if (S.sub === "type") return `<h1 class="q">Type your menu</h1><p class="sub">One dish per line with its price, like “Margherita pizza 19”. A line without a price starts a new section.</p>
       <textarea id="ds-typed" rows="10" aria-label="Your menu"></textarea>${foot("Check it", "Back")}`;
-    if ((data.dishes || []).length && S.sub !== "replace") return `<h1 class="q">We have your menu</h1><p class="sub">${data.dishes.length} dishes are on your Early Bird page. We'll use them to suggest your deal.</p>
+    if ((data.dishes || []).length && S.sub !== "replace") return `<h1 class="q">We have your menu</h1><p class="sub">${data.dishes.length} dishes are on your Early Bird page. We'll use them to suggest your incentive.</p>
       <div class="crd">${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${usd(d.price)}</span></div>`).join("")}${data.dishes.length > 6 ? `<p class="sub small">and ${data.dishes.length - 6} more</p>` : ""}</div>${foot("Use this menu", "Replace it with my latest menu")}`;
-    return `<h1 class="q">Add your menu</h1><p class="sub">We need your current menu and prices so we can price the listing properly and suggest deal rules.</p>
+    return `<h1 class="q">Add your menu</h1><p class="sub">We need your current menu and prices so we can price the listing properly and suggest your incentive.</p>
       ${aiLine("your menu file or menu page")}
       ${failBox()}
       <div class="${S.aiOk ? "" : "ai-off"}">${big("link", "link", "Import it from your website", "Your website's menu page, Toast, Square…").replace("<button ", S.aiOk ? "<button " : "<button disabled ")}
@@ -274,7 +274,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function staffBody() {
     const n = staffN();
-    return `<h1 class="q">Who works your quiet hours?</h1><p class="sub">The people on shift while the deal runs.</p>
+    return `<h1 class="q">Who works your quiet hours?</h1><p class="sub">The people on shift while your incentivized tables run.</p>
       <div class="crd"><div class="kv"><span><b>People on shift</b><br><small>A cook, a server and a dishwasher is typical</small></span><span><label class="field"><input type="number" id="ds-staff" min="1" max="30" value="${n}" inputmode="numeric" aria-label="People on shift"></label></span></div>
         <div class="kv"><span><b>Pay an hour, each</b><br><small>Average pay, with payroll taxes if you like</small></span><span><label class="field"><i>$</i><input type="number" id="ds-wage" min="10" max="80" step="1" value="${wage()}" inputmode="numeric" aria-label="Pay an hour"></label></span></div></div>
       ${foot("Next", "Skip: use 3 people at $20")}`;
@@ -330,7 +330,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv tot"><b>Extra money for you</b><b>about ${usd(low(o))}–${usd(high(o))} a month</b></div>
         ${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? `<div class="kv"><span>Left after paying your staff</span><span>about ${usd(netHi)} a month</span></div>` : ""}
                 <p class="sub small">This is a guess, not a promise. It depends on how many guests book.</p></div>` : ""}
-      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : "They're at your deal price too, unless you add the rule that drinks are full price."}</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
+      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : "They're at your discounted price too, unless you add the rule that drinks are full price."}</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
         <p class="sub small">${items2().length === 2 ? "Two items: you make more per guest, but fewer may book." : items2().length ? "Most places pick a drink." : "Nothing extra: you make less per guest. Most places pick a drink."}</p></div>
       <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->
       <details><summary>How we worked this out</summary><ul>${how.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>
@@ -349,9 +349,9 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv"><span>Tables each time</span><span><label class="field"><input type="number" id="ds-tables" min="1" max="5" value="${tables()}" inputmode="numeric" aria-label="Tables each time"></label></span></div>
         <div class="kv"><span>Deal</span><span>${items().length ? `50% off ${items().length} dishes` : "50% off the bill"}</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : "Nothing"}</span></div></div>
-      ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no deal time.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
+      ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no incentivized tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
       ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-deal promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
-      <p class="sub small">${approved ? "Saving changes your live deal at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
+      <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
       ${foot(approved ? "Save: diners see it now" : "Save my deal", null, windows().length > 0)}`;
   }
   function meals() {

@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261203fs1";
-import { rate10 } from "../core.js?v=20261203fs1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261203fs1";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261203it1";
+import { rate10 } from "../core.js?v=20261203it1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261203it1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -64,14 +64,14 @@ async function viewResults(vid, q) {
       btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=bookings">Today</a>`, empty: "Your results show here after your first Early Bird guests check in." })}
     ${darkCard(curName, [
       kv("Bookings", num(cur.bookings)), kv("Diners booked", num(cur.booked_covers)), kv("Diners seated", num(cur.covers), mealTxt),
-      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the deal."),
-      kv("Deal discount given", dollars(cur.discount)),
+      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the discount."),
+      kv("Discount given", dollars(cur.discount)),
       ...(r.extras_item ? [kv(`Estimated ${esc(String(r.extras_item).toLowerCase())} sold`, dollars(cur.extras_estimate), `${num(cur.covers)} seated × ${dollars(r.extras_price)} from your menu`)] : []),
       kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
     <section class="pt-card"><h3>Last ${rows.length} ${period}s</h3>
-      ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Deal discount given", dollars(T.discount))}</section>
+      ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Discount given", dollars(T.discount))}</section>
     ${receiptsCard(ins?.receipts)}
-    <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the deal; the estimate of extras uses your menu price.</p>`;
+    <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the discount; the estimate of extras uses your menu price.</p>`;
   showPortal(venue, "results", "Results", body, { toggle });
 }
 
@@ -146,7 +146,7 @@ async function viewGuest(vid, q) {
           kv("Cancellations", num(c.cancellations)), kv("No-shows", num(c.no_shows)), kv("First seen", c.first_seen ? esc(short(c.first_seen)) : "—"),
           ...(c.receipt_visits ? [kv("Visits with a receipt", num(c.receipt_visits))] : []), ...(c.reviews ? [kv("Reviews", num(c.reviews))] : [])].join(""),
           { cls: "pt-kvs", right: `<span class="pt-note0">${[c.share_contact ? "Shared contact" : "", c.marketing ? "Hears your offers" : "", c.favourite ? "♥ Favorite" : "", c.following ? "Follows you" : ""].filter(Boolean).join(" · ")}</span>`,
-            foot: "Only this restaurant's visits. Deals are a percent off the bill unless you add a rule." })}
+            foot: "Only this restaurant's visits. Incentivized tables get a percent off the bill unless you add a rule." })}
         ${said ? `<section class="pt-card"><h3>What they've said</h3>${said}<p class="small muted">Their reviews of you and what they asked for when booking.</p></section>` : ""}
       </div>
       <div class="pt-col">

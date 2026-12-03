@@ -75,6 +75,10 @@ export function footerCitiesHtml(cities = []) {
     <div><a href="${escHtml(find(c))}"><b>All in ${escHtml(c.name)}</b></a></div></div>`).join("")}`;
 }
 
+// restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
+const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
+  ? "Incentivized tables are a percent off the bill. You can add a rule, like drinks at full price."
+  : "Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.";
 export function footerHtml({ cities = [] } = {}) {
   // Dark, organised footer (owner, 3 Dec 2026: "more organized ... and dark like the venuu.menu"). The city/area grid is gone.
   const col = (title, links) => `<div><h4>${escHtml(title)}</h4>${links.map(([href, label]) => `<a href="${href}">${escHtml(label)}</a>`).join("")}</div>`;
@@ -93,7 +97,7 @@ export function footerHtml({ cities = [] } = {}) {
   </div>
   <div class="ft-low">
     <p>© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
-    <p>Deals are a percent off your bill. Some have a rule, like drinks at full price; the deal shows it before you book.</p>
+    <p data-ft-note>${escHtml(ftNote())}</p>
   </div>
 </div>`;
 }
@@ -119,6 +123,7 @@ function bind(top, drawer, foot) {
     drawer.onclick = (e) => { if (e.target.closest("a")) close(); };
     addEventListener("hashchange", close);
   }
+  if (foot) addEventListener("hashchange", () => { const n = foot.querySelector("[data-ft-note]"); if (n) n.textContent = ftNote(); });
   if (foot) foot.onclick = (e) => {
     const b = e.target.closest("[data-shell-city]"); if (!b) return;
     foot.querySelectorAll("[data-shell-city]").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", String(on)); });

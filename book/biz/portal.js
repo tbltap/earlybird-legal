@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261203fs1";
-import { showRaw } from "../app.js?v=20261203fs1";
-import { termsGate, withTerms } from "./onboarding.js?v=20261203fs1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261203it1";
+import { showRaw } from "../app.js?v=20261203it1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261203it1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261203fs1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261203it1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -344,9 +344,9 @@ export async function viewBillingTab(vid, q) {
     const payg = p.key === "per_seated_diner";
     const f = r.founding, fnd = payg && f && f.gets_founding;
     const day = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-    const price = fnd ? `${money(p.seat_cents)} per guest who uses a deal` : payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
+    const price = fnd ? `${money(p.seat_cents)} per guest at an incentivized table` : payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
     const detail = payg
-      ? (fnd ? `Founding 100${f.number ? ` · founding restaurant ${f.number} of ${f.limit}` : (f.left < f.limit ? ` · ${f.left} place${f.left === 1 ? "" : "s"} left` : "")}. You pay ${money(p.seat_cents)} for each guest checked in on a deal booking, billed once a month. The monthly plan is free for ${f.free_months} months from your first live deal, then ${money(f.monthly_cents)} a month. Nothing is charged before your first live deal.`
+      ? (fnd ? `Founding 100${f.number ? ` · founding restaurant ${f.number} of ${f.limit}` : (f.left < f.limit ? ` · ${f.left} place${f.left === 1 ? "" : "s"} left` : "")}. You pay ${money(p.seat_cents)} for each guest checked in at an incentivized table, billed once a month. The monthly plan is free for ${f.free_months} months from the day your incentivized tables first go live, then ${money(f.monthly_cents)} a month. Nothing is charged before then.`
         : `You pay ${money(p.seat_cents)} for each guest who sits down, billed once a month. Cancelled bookings aren't charged.`)
       : `${money(p.annual_cents)} charged upfront for 12 months. The monthly figure is an equivalent, not a monthly payment.`;
     const action = p.current ? `<span class="pt-st ok">${card ? "Card on file" : "Your price"}</span>`
@@ -365,10 +365,10 @@ export async function viewBillingTab(vid, q) {
   showPortal(venue, "billing", "Billing", `${checkoutNote}
     ${tiles(items)}
     <div class="pt-two">${(r.plans || []).filter((p) => p.key === "per_seated_diner" || p.current).map(planCard).join("")}</div>
-    <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">Every guest on a deal booking that checks in, by the booked party size. Guests check in themselves with your Venuu puck or their location. A booking nobody checks in counts 48 hours after its time, unless you report a no-show before then. Cancelled bookings aren't charged.</p></div></div>
+    <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">Every guest at an incentivized table who checks in, by the booked party size. Guests check in themselves with your Venuu puck or their location. A booking nobody checks in counts 48 hours after its time, unless you report a no-show before then. Cancelled bookings aren't charged.</p></div></div>
     <div id="billing-msg"></div>
     <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card or see bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
-    <p class="small muted">You pay ${money((r.plans || []).find((p) => p.key === "per_seated_diner")?.seat_cents || 100)} for each guest who ${r.founding?.gets_founding ? "uses a deal" : "sits down"}. We bill your card once a month. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
+    <p class="small muted">You pay ${money((r.plans || []).find((p) => p.key === "per_seated_diner")?.seat_cents || 100)} for each guest who ${r.founding?.gets_founding ? "sits at an incentivized table" : "sits down"}. We bill your card once a month. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
   const msg = document.getElementById("billing-msg");
   const openBilling = async (action, plan) => {
     // Choosing a price needs the CURRENT Restaurant Terms, with the price (terms-at-deal-01, billing-terms-01 option A)
@@ -622,4 +622,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261203fs1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261203it1")).default(vid, q); }

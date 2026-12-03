@@ -20,7 +20,7 @@ export const ERRS = {
   venue_not_found: "We couldn't find that restaurant.",
   claim_not_pending: "This claim was already decided.",
   owners_only: "Only the owner can accept the terms.",
-  discount_below_minimum: "Early Bird deals are at least 50% off the bill. Choose 50% or more.",
+  discount_below_minimum: "Incentivized tables on Early Bird are at least 50% off the bill. Choose 50% or more.",
   not_in_offer: "That isn't part of the Early Bird offer: 50% off the bill, up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
   terms_required: "Accept the Restaurant Terms first.",
   location_needed: "We couldn't place your address on the map, so it can't go live yet. Early Bird will fix the location and tell you.",
@@ -46,13 +46,13 @@ export const ERRS = {
   bad_closed_days: "A day marked closed can't also have tables.",
   no_open_days: "Open at least one day.",
   page_needed: "Add a photo and a short description on your page first.",
-  listing_not_approved: "Early Bird hasn't approved your listing yet. Set up your deal and send it for review first.",
+  listing_not_approved: "Early Bird hasn't approved your listing yet. Set up your incentivized tables and send them for review first.",
   not_submitted: "This listing isn't waiting for review any more.",
   listing_not_found: "This restaurant hasn't set up its listing yet.",
   pledge_required: "Check the fair-deal promise first.",
   bad_pledge: "The fair-deal promise has changed. Read it again and check the box.",
   photo_not_found: "That photo is no longer there.",
-  bad_setup: "Something in the deal didn't look right. Check it and try again.",
+  bad_setup: "Something in your incentivized tables didn't look right. Check it and try again.",
   not_allowed: "Only the restaurant's owner or manager can do this.",
   too_many_checks: "That's a lot of documents in a short time. Try again later.",
   menu_needed: "Add and confirm your menu with prices before you send the listing.",
@@ -116,9 +116,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261203fs1");
-const listing = () => import("./listing.js?v=20261203fs1");
-const portal = () => import("./portal.js?v=20261203fs1");
+const onboarding = () => import("./onboarding.js?v=20261203it1");
+const listing = () => import("./listing.js?v=20261203it1");
+const portal = () => import("./portal.js?v=20261203it1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -207,7 +207,7 @@ function pitchHtml() {
   </section>
 
   <section class="p-pillars">
-    <div>${ic("tag")}<b>Restaurant pricing</b><span>Founding 100: $1 per guest who uses a deal. 6 months free on the monthly plan, then $10 a month. No setup fee.</span></div>
+    <div>${ic("tag")}<b>Restaurant pricing</b><span>Founding 100: $1 per guest at an incentivized table. 6 months free on the monthly plan, then $10 a month. No setup fee.</span></div>
     <div>${ic("card")}<b>Extra revenue</b><span>Money from your quiet hours, served by staff you're already paying.</span></div>
     <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
   </section>
@@ -215,7 +215,7 @@ function pitchHtml() {
   <section class="p-sec">
     <h2 class="p-h2">Who pays what</h2>
     <div class="p-who">
-      <div><span>Founding 100</span><b class="sm">$1 per guest who uses a deal.</b><em>6 months free on the monthly plan, then $10 a month. No setup fee.</em></div>
+      <div><span>Founding 100</span><b class="sm">$1 per guest at an incentivized table.</b><em>6 months free on the monthly plan, then $10 a month. No setup fee.</em></div>
       <div><span>Guests pay</span><b class="sm">Their booking fee</b><em>Separate from your restaurant price.</em></div>
       <div class="keep"><span>You keep</span><b class="sm">Every dollar they spend</b><em>On food and drink, at your till.</em></div>
     </div>
@@ -243,7 +243,7 @@ function pitchHtml() {
     <details class="p-more"><summary>Your prices and costs</summary><div class="ecalc-in">
       ${[["main", "Average food per guest", 10, 60, 1, "$"], ["drink", "Average drink", 3, 25, 1, "$"], ["side", "Average side, starter or dessert", 4, 25, 1, "$"], ["foodPct", "Food cost", 20, 45, 1, "%"], ["drinkPct", "Drink cost", 10, 40, 1, "%"]].map(rng).join("")}
     </div></details>
-    <p class="p-note">Founding 100: $1 per guest who uses a deal. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>
+    <p class="p-note">Founding 100: $1 per guest at an incentivized table. 6 months free on the monthly plan, then $10 a month. No setup fee.</p>
   </section>
 
   <section class="p-sec">

@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261203bg1";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261203bg1";
-import { previewHtml } from "./place.js?v=20261203bg1";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261203bg1";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261203bg2";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261203bg2";
+import { previewHtml } from "./place.js?v=20261203bg2";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261203bg2";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261203bg1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261203bg2"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -78,9 +78,10 @@ export async function viewCheckout(q) {
   };
   const bookNow = () => { const hz = S.config?.book_now_horizon_min; return typeof hz === "number" && minsAway() <= hz; };
   const readFix = () => new Promise((done) => {
-    if (!navigator.geolocation) return done({});
-    navigator.geolocation.getCurrentPosition((p) => done({ p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_accuracy: p.coords.accuracy }),
-      () => done({}), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    // 0626: p_accuracy always goes on a book-now hold (0 = asked, no reading), so the server knows this client checks
+    if (!navigator.geolocation) return done({ p_accuracy: 0 });
+    navigator.geolocation.getCurrentPosition((p) => done({ p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_accuracy: p.coords.accuracy || 0 }),
+      () => done({ p_accuracy: 0 }), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   });
   let fix = null;   // read once per checkout (a party change re-holds with the same reading)
   const holdOnce = async () => {

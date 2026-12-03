@@ -23,6 +23,19 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=20261202n61">
 <link rel="stylesheet" href="/assets/css/find.css?v=20261202n61">
+<style data-set="site-launch-founding">
+.lf{padding:clamp(8px,2vw,24px) 0 0!important}
+.lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
+.lf-card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F)}
+.lf-kick{display:inline-block;background:linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F);color:#1C1A17;font-weight:700;font-size:13px;letter-spacing:.02em;border-radius:999px;padding:6px 14px;margin-bottom:14px}
+.lf h2{color:var(--paper);font-size:clamp(28px,3.2vw,48px);line-height:1.08}
+.lf-dates{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.lf-dates li{display:flex;gap:16px;align-items:baseline;border-top:1px solid rgba(243,238,229,.18);padding-top:12px}
+.lf-dates b{flex:0 0 auto;min-width:8.6em;font-size:clamp(18px,1.6vw,22px);font-weight:600}
+.lf-dates span{color:rgba(243,238,229,.85)}
+.lf-fine{grid-column:1/-1;font-size:13px;color:rgba(243,238,229,.7);margin:0}
+@media (max-width:767px){.lf-card{grid-template-columns:1fr}.lf-dates li{flex-direction:column;gap:2px}.lf-dates b{min-width:0}}
+</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -39,6 +52,18 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   <div class="hero-art">
     <div class="ph" data-label="Hero photo"><picture><source media="(max-width:1023px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends sharing plates at a sunny window table" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
     <div class="ticket" id="ticket" hidden></div>
+  </div>
+</div></section>
+
+<section class="lf" id="launch" data-set="site-launch-founding" aria-labelledby="lf-h"><div class="wrap">
+  <div class="lf-card">
+    <div><span class="lf-kick">Launching in Santa Monica</span>
+      <h2 id="lf-h">25–50% off your bill at quiet times</h2></div>
+    <ul class="lf-dates">
+      <li><b>14 December</b><span>Coming to the App Store</span></li>
+      <li><b>4 January 2027</b><span>Deals start, first on Main Street in Santa Monica</span></li>
+    </ul>
+    <p class="lf-fine">The App Store date depends on Apple's approval.</p>
   </div>
 </div></section>
 

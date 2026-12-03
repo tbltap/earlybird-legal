@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate your meal | Early Bird</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F3EEE5">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203look1">
+<script src="/book/links.js?v=20261203look1"></script>
+</head>
+<body>
+<!-- 0580: the review text's link. With the app installed, iOS opens the app at this booking's rating (AASA /rate/*). -->
+<main class="wrap" style="max-width:560px;padding:48px 16px">
+  <h1>How was your meal?</h1>
+  <p class="muted">Open the Early Bird app on your iPhone to rate what you had. You'll find it under Bookings.</p>
+  <p><a class="btn lg" id="get" href="/">Get Early Bird</a></p>
+</main>
+<script>
+  // The app's beta link until the App Store listing is live (links.js); the home page otherwise.
+  try { if (window.EB_LINKS && EB_LINKS.testflight) document.getElementById('get').href = EB_LINKS.testflight; } catch (e) {}
+</script>
+</body>
+</html>

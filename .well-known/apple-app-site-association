@@ -29,6 +29,10 @@
           {
             "/": "/r/*",
             "comment": "Invite links a diner shares from the app (eatearlybird.com/r/<code>); the app keeps the code and redeems it after sign-in"
+          },
+          {
+            "/": "/rate/*",
+            "comment": "The review link in texts and emails (https://eatearlybird.com/rate/<booking id>): opens the booking with How was it? (build 40)"
           }
         ]
       }

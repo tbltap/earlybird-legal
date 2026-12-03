@@ -51,12 +51,24 @@ function cardPage(body, { one = true } = {}) {
   ensureCss();
   showRaw(`${minBar()}<main class="ob ls-login"><section class="ls-card ${one ? "ls-one" : ""}">${body}</section></main>${foot}`);
 }
-// The restaurant price, shown before any box that accepts the Restaurant Terms (owner rule). One price since 29 Nov (owner:
-// "only the 2 dollar per seated guest"; the $1,080 annual plan is gone).
-const PRICE_BOX = `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>$2 per seated diner</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
+// The restaurant price, shown before any box that accepts the Restaurant Terms (owner rule). Founding 100 (owner, 2 Dec
+// 2026; Restaurant Terms §2 #founding-offer): $1 per redemption, 6 months free on the monthly plan, then $10 a month.
+// The count comes from the server (api.founding_offer, 0596); once the 100 places are gone the standard price shows.
+let FOUNDING = null;
+rpc("founding_offer").then((x) => { FOUNDING = x || null; }).catch(() => {});
+const priceBox = () => {
+  const f = FOUNDING, closed = f && f.open === false;
+  const left = f && f.open ? `<br><span class="muted">${f.left} of ${f.limit} founding places left.</span>` : "";
+  return closed
+    ? `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
+    <div class="price-opt"><span><b>$${((f.standard_seat_cents || 200) / 100).toFixed(0)} per seated diner</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
   </div>
-  <p class="small muted ob-price-note">Free to list. No setup fee. You pay only for guests who came.</p>`;
+  <p class="small muted ob-price-note">Free to list. No setup fee. The Founding 100 places are taken.</p>`
+    : `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
+    <div class="price-opt"><span><b>$1 for each guest who uses a deal</b><br><span class="muted">Founding 100 price, billed monthly. 6 months free on the monthly plan, then $10 a month.</span>${left}</span></div>
+  </div>
+  <p class="small muted ob-price-note">Free to list. No setup fee. For the first 100 restaurants. <a href="../restaurant-terms.html#founding-offer" target="_blank" rel="noopener">Founding offer terms</a></p>`;
+};
 
 /* ───────────────────────────── home: pitch, or your restaurants ───────────────────────────── */
 export async function viewBizHome() {
@@ -317,7 +329,7 @@ const RIGHTS_LINE = "I own or manage this restaurant, can create its listing, an
 export function setupAcknowledgements(pre) {
   return `<div class="setup-ack ob-ack">
     <p class="ob-lab">Price</p>
-    ${PRICE_BOX}
+    ${priceBox()}
     <label class="check" for="${pre}-rights"><input type="checkbox" id="${pre}-rights" name="${pre}-rights" value="agree" required aria-labelledby="${pre}-rights-l" aria-label="${RIGHTS_LINE}"><span id="${pre}-rights-l">${RIGHTS_LINE}</span></label>
     <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
     <p class="small muted">You agree to the Restaurant Terms, with the price, only when you make your first deal.</p>
@@ -459,7 +471,7 @@ export function termsHtml(c) {
   if (termsCurrent(c)) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
   if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")} before this deal goes live. Ask them to sign in to Early Bird and accept them.</p>`;
   return `<div class="ob ob-terms"><p class="small">Before your deal goes live: there is no setup fee. Read the restaurant price, the deal, cancellations and how you honor bookings.</p>
-    ${PRICE_BOX}
+    ${priceBox()}
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
     <label class="check" for="t-ok"><input type="checkbox" id="t-ok" name="t-ok" required aria-labelledby="t-ok-l"><span id="t-ok-l">I've read the Restaurant Terms, including the per-location pricing and marketing license in section 2, and accept them for this restaurant</span></label>

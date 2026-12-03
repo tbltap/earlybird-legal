@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261203pl1";
-import { showRaw } from "../app.js?v=20261203pl1";
-import { termsGate, withTerms } from "./onboarding.js?v=20261203pl1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261203ft1";
+import { showRaw } from "../app.js?v=20261203ft1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261203ft1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261203pl1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261203ft1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -206,6 +206,77 @@ export function photosCardHtml(s, hrefs = {}) {
     <div class="pt-photos-act">${btn}</div></section>`;
 }
 
+/* ───────────────────────────── Fill tables now (0625) ───────────────────────────── */
+// Owner 3 Dec 2026: "the web portal should be able to do now deals". The app's "Now" deal (api.deal_now) from the Today
+// page in a few taps: how much off (25-50, the server's list), how many tables (1-5), for how long (30 / 60 / 90 min).
+// api.fill_tables_now works out the end in the restaurant's own time (never this computer's clock), calls deal_now
+// (deal_now_merge, where the server has it, when a weekly time is running now: these run instead until they end) and queues
+// the same pushes as the app (people who saved the place or follow its area, with the usual limits). Times are half-hours. The percent comes off what the deal covers: food only unless it is a whole-bill deal.
+const FN = { mins: [[30, "30 min"], [60, "1 hour"], [90, "1½ hours"]] };
+const fnSeg = (name, items, on) => `<div class="pt-seg fn-seg" role="group" data-name="${name}" style="flex-wrap:wrap;max-width:100%">${items.map(([v, label]) => `<button type="button" data-v="${v}" class="${String(v) === String(on) ? "on" : ""}" aria-pressed="${String(v) === String(on)}">${esc(label)}</button>`).join("")}</div>`;
+const fnRow = (label, html) => `<div style="margin:14px 0 0"><div class="small" style="font-weight:600;margin-bottom:6px">${esc(label)}</div>${html}</div>`;
+const fillNowHtml = (venue) => `<section class="pt-card" id="fn-card" style="margin-bottom:16px;border:2px solid var(--gold,#e9c46a)">
+    <h3 style="margin-bottom:4px">Fill tables now</h3>
+    <p class="small muted" style="margin:0">Quiet right now? Turn on incentivized tables that start now. Guests near you see them right away.</p>
+    <div id="fn-body"><p class="small muted">Loading…</p></div></section>`;
+async function wireFillNow(vid, venue) {
+  const body = document.getElementById("fn-body");
+  if (!body) return;
+  const [ls, vd, nt] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_deal", { p_venue: vid }).catch(() => null),
+    rpc("now_tables", { p_venue: vid }).catch(() => null)]);
+  if (!body.isConnected) return;   // the page moved on while these loaded
+  if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your incentivized tables first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
+  const pcts = (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50).sort((a, b) => a - b);
+  const food = (vd.off_types || []).map((t) => String(t).toLowerCase()).includes("drinks");
+  const st = { pct: pcts.includes(vd.discount) ? vd.discount : (pcts.includes(30) ? 30 : pcts[0]), tables: 2, mins: 60 };
+  const usual = nt?.usual || null;   // a weekly time running now: going live runs these instead until they end (deal_now_merge)
+  const canMerge = nt?.can_merge === true;   // false until 0575 is live: then the weekly time just shows (showUsual)
+  const msg = (m, k = "err") => { const el = body.querySelector("#fn-msg"); if (el) el.innerHTML = note(m, k); };
+  const draw = () => {
+    body.innerHTML = `${fnRow("How much off?", fnSeg("pct", pcts.map((n) => [n, `${n}%`]), st.pct))}
+      <p class="small muted" style="margin:6px 0 0">${food ? "Off food. Drinks stay full price." : "Off the whole bill, drinks too."}</p>
+      ${fnRow("How many tables?", fnSeg("tables", [1, 2, 3, 4, 5].map((n) => [n, String(n)]), st.tables))}
+      ${fnRow("For how long?", fnSeg("mins", FN.mins, st.mins))}
+      ${usual ? `<p class="small muted" style="margin:12px 0 0">Your usual incentivized tables run until ${esc(time12(usual.end))}. Going live uses these instead until they end.</p>` : ""}
+      <div id="fn-msg" style="margin-top:12px"></div>
+      ${venue.noCard ? `<p class="small" style="margin-top:12px"><a href="#/biz/v/${esc(vid)}?tab=billing">Add a card</a> to take bookings, then turn these on.</p>` : ""}
+      <div class="pt-btns" style="margin-top:14px"><button class="btn" type="button" id="fn-go" ${venue.noCard ? "disabled" : ""}>Go live now</button></div>`;
+    body.querySelectorAll(".fn-seg").forEach((g) => g.querySelectorAll("button").forEach((b) => { b.onclick = () => { st[g.dataset.name] = +b.dataset.v; draw(); }; }));
+    body.querySelector("#fn-go").onclick = (e) => goLive(e.target);
+  };
+  // Live now: what is running, with Stop (removes today's one-day window; bookings already made stay)
+  const showLive = (w, date) => {
+    body.innerHTML = `<div class="msg ok" role="status">Live now until ${esc(time12(w.end))}: ${w.tables} incentivized table${w.tables === 1 ? "" : "s"} at ${w.discount}% off${food ? " food" : ""}. Guests near you can book and come in.</div>
+      <div class="pt-btns" style="margin-top:12px"><button class="btn line" type="button" id="fn-stop">Stop now</button></div><div id="fn-msg"></div>`;
+    body.querySelector("#fn-stop").onclick = async (ev) => {
+      ev.target.disabled = true;
+      try { await rpc("deal_one_day", { p_venue: vid, p_date: date, p_action: "remove", p_start: w.start }); toast("Stopped."); draw(); }
+      catch (err) { msg(errText(err)); ev.target.disabled = false; }
+    };
+  };
+  const ERR = { overlap: "You already have incentivized tables running now. To change them, open Schedule.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
+    past_time: "It's too late to start tables today. Try again tomorrow.", deal_not_found: "Set up your incentivized tables first.",
+    bad_discount: "Pick one of the percents shown.", bad_tables: "Pick 1 to 5 tables.", bad_minutes: "Pick how long." };
+  const goLive = async (btn) => {
+    btn.disabled = true;
+    try {
+      const r = await withTerms(vid, () => rpc("fill_tables_now", { p_venue: vid, p_minutes: st.mins, p_tables: st.tables, p_discount: st.pct, p_merge: !!usual && canMerge }));
+      showLive({ start: r.now_start, end: r.now_end, tables: st.tables, discount: st.pct }, r.date);
+      toast("Your tables are live.");
+    } catch (err) {
+      const raw = `${err?.code || ""} ${err?.message || ""}`, k = Object.keys(ERR).find((c) => raw.includes(c));
+      msg(k ? ERR[k] : errText(err));
+      btn.disabled = false;
+    }
+  };
+  // A weekly time is running and the server can't run these over it: say so, nothing to turn on
+  const showUsual = () => {
+    body.innerHTML = `<div class="msg ok" role="status">Your usual incentivized tables are on now until ${esc(time12(usual.end))}. Guests near you can already book and come in.</div>
+      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Schedule.</p>`;
+  };
+  if (nt?.now) showLive(nt.now, nt.date); else if (usual && !canMerge) showUsual(); else draw();
+}
+
 /* ───────────────────────────── Today: bookings and check-in ───────────────────────────── */
 export async function viewBookingsTab(vid, q) {
   setTitle("Bookings");
@@ -218,6 +289,7 @@ export async function viewBookingsTab(vid, q) {
   catch (e) { return failFrame(vid, "bookings", T, e); }
   // H2-7: not live yet: one line with the next step (listing_status, as the setup page) and a link to the setup page.
   const notLive = venue.live ? "" : await nextStepLine(vid);
+  const nowCard = !q.date && venue.live ? fillNowHtml(venue) : "";   // fill-tables-now (0625)
   // The puck line only once the restaurant has a code that checks guests in (venue_codes: a puck or an Early Bird menu
   // sticker). No answer (null): keep the line as before.
   const canScan = !Array.isArray(codes) || codes.some((c) => c.kind === "puck" || c.kind === "menu");
@@ -248,7 +320,7 @@ export async function viewBookingsTab(vid, q) {
         <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}</div>
         <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${b.status === "redeemed" ? esc(inLabel(b)) : esc(st[b.status]?.[1] || b.status)}</span>
           ${b.status === "confirmed" ? `<button class="btn sm bk-in" type="button" data-code="${esc(b.code)}" data-diners="${b.diners}">Check in ${b.diners}</button><button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : b.can_mark_no_show ? `<button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}</div></div>`).join("");
-  showPortal(venue, "bookings", T, `<div id="pt-photos-slot"></div>${notLive}
+  showPortal(venue, "bookings", T, `${nowCard}<div id="pt-photos-slot"></div>${notLive}
     ${tiles([[q.date ? "Booked" : "Booked today", "cal", num(list.length), pl(diners, "diner"), "booked", ""],
       ["Checked in", "users", num(inn.length), `${seated} seated`, "so far", ""],
       ["Late or missed", "pause", num(late), late ? pl(late, "booking") : "none", "late or no-show", ""],
@@ -261,6 +333,7 @@ export async function viewBookingsTab(vid, q) {
     <p class="fine">${canScan ? "Guests check in by scanning the Venuu puck on their table. If a guest can't, tap Check in." : "When guests arrive, tap Check in."} You can mark a no-show once the booking time has passed.</p>`,
     { toggle, extra: dayNav });
   photosP.then((ps) => { const el = document.getElementById("pt-photos-slot"); if (el) el.outerHTML = photosCardHtml(ps, { place: `#/biz/v/${vid}?tab=page&photos=1`, dishes: `#/biz/v/${vid}?tab=menu` }); });
+  if (nowCard) wireFillNow(vid, venue);   // fill-tables-now (0625)
   const redeem = async (code, seated, msgEl) => {
     seated = Math.round(Number(seated));
     if (!Number.isFinite(seated) || seated < 1 || seated > 8) { msgEl.innerHTML = note("Enter 1 to 8 seated diners."); return; }
@@ -622,4 +695,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261203pl1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261203ft1")).default(vid, q); }

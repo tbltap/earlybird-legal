@@ -124,6 +124,8 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 .sm-offer .row span{font-size:15px;color:rgba(245,246,249,.78)}
 .sm-offer .fine{margin-top:18px;font-size:14px;color:rgba(245,246,249,.65)}
 .sm-offer .fine a{color:#fff}
+.sm-wait{margin-top:20px;font-size:clamp(17px,1.5vw,20px);color:rgba(245,246,249,.9)}
+.sm-wait b{color:var(--deal)}
 
 /* faq + contact */
 .sm-two{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
@@ -291,6 +293,8 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
       <div><b>6 months</b><span>free on the monthly plan</span></div>
       <div><b>$10</b><span>a month after the 6 free months</span></div>
     </div>
+    <p class="sm-wait" id="sm-wait" hidden></p>
+    <p class="fine" id="sm-places" hidden></p>
     <p class="fine">You see every term before you agree, when you make your first deal. <a href="/restaurant-terms.html#founding-offer">Restaurant Terms</a></p>
     <div style="display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" style="color:var(--deal)" href="/book/#/biz/start">Or list your restaurant now</a></div>
   </div>
@@ -422,6 +426,29 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
 </script>
 <script src="/book/config.js?v=20261203look1"></script>
 <script src="/book/links.js?v=20261203look1"></script>
+<script>
+// waitlist set (3 Dec 2026): live Founding 100 count, Santa Monica diners waiting (only at 50+, server rule), and the
+// founding places that ticked "Show my place". Nothing shows if the server doesn't answer.
+(function () {
+  var C = window.EB_CONFIG || {}; if (!C.url) return;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  fetch(C.url + "/rest/v1/rpc/waitlist_stats", { method: "POST", body: "{}",
+    headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" } })
+  .then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+    if (!s) return;
+    var lines = [], f = s.founding, sm = (s.cities || []).filter(function (c) { return c.slug === "santa-monica"; })[0];
+    if (f && f.open) lines.push("<b>" + esc(f.left) + " of " + esc(f.limit) + "</b> founding places left");
+    if (sm && sm.shown && sm.count) lines.push("<b>" + Number(sm.count).toLocaleString("en-US") + "</b> diners in Santa Monica are waiting");
+    var el = document.getElementById("sm-wait");
+    if (el && lines.length) { el.innerHTML = lines.join("<span aria-hidden=\"true\"> · </span>"); el.hidden = false; }
+    var p = s.founding_places || [], pl = document.getElementById("sm-places");
+    if (pl && p.length) {
+      pl.innerHTML = "Founding restaurants so far: " + p.map(function (x) { return esc(x.name) + (x.area ? " (" + esc(x.area) + ")" : ""); }).join(", ") + ".";
+      pl.hidden = false;
+    }
+  }).catch(function () {});
+})();
+</script>
 <script type="module" src="/assets/js/shell.js?v=20261203look1" data-active="restaurants"></script>
 <script type="module" src="/assets/js/static.js?v=20261203look1"></script>
 <script src="/visit.js?v=20261203look1" defer></script>

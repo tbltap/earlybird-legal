@@ -56,16 +56,20 @@ function cardPage(body, { one = true } = {}) {
 // The count comes from the server (api.founding_offer, 0596); once the 100 places are gone the standard price shows.
 let FOUNDING = null;
 rpc("founding_offer").then((x) => { FOUNDING = x || null; }).catch(() => {});
+// waitlist (0608): "Y diners in Santa Monica are waiting", only when the server shows the count (50 or more)
+let WAITING = null;
+rpc("waitlist_stats").then((x) => { WAITING = (x?.cities || []).find((c) => c.slug === "santa-monica" && c.shown && c.count) || null; }).catch(() => {});
 const priceBox = () => {
   const f = FOUNDING, closed = f && f.open === false;
   const left = f && f.open ? `<br><span class="muted">${f.left} of ${f.limit} founding places left.</span>` : "";
+  const wait = WAITING ? `<br><span class="muted">${Number(WAITING.count).toLocaleString("en-US")} diners in ${esc(WAITING.name)} are waiting.</span>` : "";
   return closed
     ? `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
     <div class="price-opt"><span><b>$${((f.standard_seat_cents || 200) / 100).toFixed(0)} per seated diner</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. The Founding 100 places are taken.</p>`
     : `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>$1 for each guest who uses a deal</b><br><span class="muted">Founding 100 price, billed monthly. 6 months free on the monthly plan, then $10 a month.</span>${left}</span></div>
+    <div class="price-opt"><span><b>$1 for each guest who uses a deal</b><br><span class="muted">Founding 100 price, billed monthly. 6 months free on the monthly plan, then $10 a month.</span>${left}${wait}</span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. For the first 100 restaurants. <a href="../restaurant-terms.html#founding-offer" target="_blank" rel="noopener">Founding offer terms</a></p>`;
 };
@@ -475,6 +479,7 @@ export function termsHtml(c) {
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
     <label class="check" for="t-ok"><input type="checkbox" id="t-ok" name="t-ok" required aria-labelledby="t-ok-l"><span id="t-ok-l">I've read the Restaurant Terms, including the per-location pricing and marketing license in section 2, and accept them for this restaurant</span></label>
+    ${FOUNDING?.open !== false ? `<label class="check" for="t-show"><input type="checkbox" id="t-show" name="t-show"><span>Show my restaurant by name on Early Bird's public list of founding restaurants</span></label>` : ""}
     <div id="t-msg"></div><button class="btn lg block" type="button" id="t-go">Accept the terms</button></div>`;
 }
 // The same box in a pop-up, at deal time. Resolves true once the current Terms are accepted (or already were),
@@ -530,7 +535,11 @@ export function wireTerms(venueId, c, after) {
     if (!document.getElementById("t-ok").checked) { msg.innerHTML = note("Check the box to accept the terms."); return; }
     b.disabled = true;
     // No "Terms accepted." toast: the box closes and the deal goes on saving, so the toast only covered the next button.
-    try { await rpc("accept_restaurant_terms", { p_venue: venueId, p_version: c.terms_current_version || TERMS_VERSION }); after(); }
+    try {
+      await rpc("accept_restaurant_terms", { p_venue: venueId, p_version: c.terms_current_version || TERMS_VERSION });
+      if (document.getElementById("t-show")?.checked) await rpc("set_founding_show", { p_venue: venueId, p_show: true }).catch(() => {});   // waitlist set (0608)
+      after();
+    }
     catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
   };
 }

@@ -352,7 +352,7 @@ export async function viewBillingTab(vid, q) {
     const action = p.current ? `<span class="pt-st ok">${card ? "Card on file" : "Your price"}</span>`
       : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Add a card" : "Choose annual"}</button>`;
     return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${fnd ? "Founding 100" : payg ? "Pay only for diners who come" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
-      <div class="pt-price">${price}</div><p class="small">${detail}</p>${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
+      <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of founding restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
   const items = [["Current price", "card", current ? esc(current.name) : "Not set up yet", "", "", ""]];
@@ -381,6 +381,20 @@ export async function viewBillingTab(vid, q) {
     } catch (e) { msg.innerHTML = note(errText(e)); }
   };
   document.querySelectorAll(".price-choose").forEach((b) => { b.onclick = () => openBilling("restaurant_checkout", b.dataset.plan); });
+  // waitlist set (0608): "Show my place" on the public founding list, off unless the owner turns it on
+  const fshow = document.getElementById("fshow");
+  if (fshow) {
+    rpc("founding_show", { p_venue: vid }).then((x) => { fshow.checked = !!x?.show; fshow.disabled = false; }).catch(() => {});
+    fshow.onchange = async () => {
+      fshow.disabled = true;
+      try {
+        const x = await rpc("set_founding_show", { p_venue: vid, p_show: fshow.checked });
+        fshow.checked = !!x?.show;
+        toast(fshow.checked ? "Your restaurant can show on the founding list." : "Your restaurant is off the founding list.");
+      } catch (e) { fshow.checked = !fshow.checked; toast(errText(e)); }
+      fshow.disabled = false;
+    };
+  }
   const manage = document.getElementById("billing-manage");
   if (manage) manage.onclick = () => openBilling("restaurant_portal");
   // H2-10: read again on a tap of the Billing link itself (same address, so the router doesn't run) and on Back from Stripe.

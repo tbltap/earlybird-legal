@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the waitlist | Early Bird</title>
+<meta name="description" content="Early Bird deals go live on Main Street, Santa Monica, on 4 January 2027. Join the waitlist: the first 1,000 people get $10 Early Bird credit toward booking fees.">
+<link rel="canonical" href="https://eatearlybird.com/waitlist/">
+<meta name="theme-color" content="#F5F6F9">
+<meta property="og:title" content="Join the Early Bird waitlist">
+<meta property="og:description" content="Deals go live on Main Street, Santa Monica, on 4 January 2027. The first 1,000 on the list get $10 Early Bird credit.">
+<meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
+<meta property="og:url" content="https://eatearlybird.com/waitlist/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203look1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203look1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203look1">
+<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203look1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203look1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203look1">
+<style>
+/* Diner waitlist (waitlist set, 3 Dec 2026). Scoped to .wl. */
+.wl{padding:clamp(28px,5vw,72px) 0 clamp(56px,8vw,112px)}
+.wl-grid{display:grid;grid-template-columns:1fr minmax(0,560px);gap:clamp(28px,5vw,88px);align-items:start}
+.wl-kick{display:inline-flex;align-items:center;gap:8px;background:rgba(237,196,87,.22);color:var(--deal-ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+.wl h1{margin-top:18px;font-size:clamp(40px,5.4vw,80px);text-wrap:balance}
+.wl .sub{font-size:clamp(18px,1.6vw,22px);line-height:1.5;color:var(--muted);margin-top:18px;max-width:30em}
+.wl-dates{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px;max-width:30em}
+.wl-dates li{display:flex;gap:16px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
+.wl-dates b{min-width:8.4em;font-weight:600}
+.wl-dates span{color:var(--muted)}
+.wl-count{margin-top:26px;font-size:18px}
+.wl-count b{font-family:var(--serif);font-size:28px}
+.wl-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,32px)}
+.wl-card h2{font-size:clamp(26px,2.4vw,34px)}
+.wl-card .lead{color:var(--muted);margin-top:6px}
+.wl-f{display:grid;gap:14px;margin-top:18px}
+.wl-f label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+.wl-f label.f small{font-weight:400;color:var(--muted)}
+.wl-f input[type=text],.wl-f input[type=email],.wl-f input[type=tel],.wl-f select{font:inherit;font-size:17px;padding:13px 14px;border:1px solid #C9CED8;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.wl-f input:focus,.wl-f select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.wl-f .check{margin-top:2px;font-size:15px;line-height:1.45}
+.wl-f .check input{flex:0 0 auto}
+.wl-f .btn{width:100%;margin-top:6px}
+.wl-f .btn[disabled]{opacity:.6}
+.wl-fine{font-size:13px;color:var(--muted);margin-top:4px}
+.wl-fine a{color:var(--blue)}
+.wl-err{background:#FDECEA;color:var(--red);border-radius:12px;padding:10px 12px;font-size:15px}
+.wl-done{text-align:left;scroll-margin-top:84px}
+.wl-pos{display:flex;align-items:baseline;gap:12px;margin:14px 0 4px}
+.wl-pos b{font-family:var(--serif);font-size:clamp(56px,7vw,88px);line-height:1}
+.wl-pos span{color:var(--muted);font-size:18px}
+.wl-credit{background:rgba(237,196,87,.2);border-radius:16px;padding:14px 16px;margin-top:14px;font-size:16px}
+.wl-test{display:inline-block;background:var(--well);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;margin-top:10px}
+.wl-done .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.wl-feed{margin-top:34px;max-width:30em}
+.wl-feed h3{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wl-feed ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.wl-feed li{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.wl-feed li span{color:var(--muted);font-size:14px;white-space:nowrap}
+@media (max-width:1023px){.wl-grid{grid-template-columns:1fr}.wl-feed{display:none}.wl-feed.m{display:block}}
+@media (max-width:639px){.wl-dates li{flex-direction:column;gap:2px}.wl-dates b{min-width:0}}
+</style>
+</head>
+<body>
+<header class="top" id="site-top"></header>
+<div class="drawer" id="site-drawer"></div>
+
+<main class="wl"><div class="wrap wl-grid">
+  <div>
+    <span class="wl-kick">Launching on Main Street, Santa Monica</span>
+    <h1>Be first in line</h1>
+    <p class="sub">Deals go live on 4 January 2027: up to 50% off food at the quiet times when restaurants have tables to fill. The first 1,000 people on the waitlist get $10 Early Bird credit toward booking fees.</p>
+    <ul class="wl-dates">
+      <li><b>14 December</b><span>The Early Bird app comes to the App Store</span></li>
+      <li><b>4 January 2027</b><span>Deals go live on Main Street, Santa Monica. The $10 credit lands that day.</span></li>
+    </ul>
+    <p class="wl-count" id="wl-count" hidden></p>
+    <div class="wl-feed" id="wl-feed" hidden><h3>Recently joined</h3><ul id="wl-feed-list"></ul></div>
+  </div>
+
+  <div class="wl-card" id="wl-card">
+    <div id="wl-form-wrap">
+      <h2>Join the waitlist</h2>
+      <p class="lead">It's free. We'll save your place.</p>
+      <form class="wl-f" id="wl-form" novalidate>
+        <label class="f" for="wl-name">First name<input type="text" id="wl-name" name="first_name" autocomplete="given-name" maxlength="30" required></label>
+        <label class="f" for="wl-email">Email<input type="email" id="wl-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required></label>
+        <label class="f" for="wl-city">City<select id="wl-city" name="city">
+          <option value="santa-monica" selected>Santa Monica</option>
+          <option value="los-angeles">Los Angeles</option>
+          <option value="new-york">New York</option>
+          <option value="other">Other</option>
+        </select></label>
+        <label class="f" for="wl-other" id="wl-other-l" hidden>Which city? <small>(optional)</small><input type="text" id="wl-other" name="city_other" autocomplete="address-level2" maxlength="60"></label>
+        <label class="f" for="wl-phone">Phone <small>(optional, only used to match your Early Bird account for the $10 credit)</small><input type="tel" id="wl-phone" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(310) 555-0123"></label>
+        <label class="check" for="wl-news"><input type="checkbox" id="wl-news" name="marketing"><span id="wl-news-t">Email me launch news and deals</span></label>
+        <label class="check" for="wl-show"><input type="checkbox" id="wl-show" name="show_name"><span id="wl-show-t">Show my first name on the waitlist</span></label>
+        <div id="wl-msg" role="alert"></div>
+        <button class="btn lg" type="submit" id="wl-go">Join the waitlist</button>
+        <p class="wl-fine">By joining you agree to the <a href="/terms.html#waitlist-credit">Waitlist credit terms</a> and our <a href="/privacy.html">Privacy Policy</a>. One credit per person. No cash value. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
+      </form>
+    </div>
+    <div class="wl-done" id="wl-done" hidden aria-live="polite"></div>
+  </div>
+</div></main>
+
+<footer class="site" id="site-foot"></footer>
+
+<script src="/book/config.js?v=20261203look1"></script>
+<script src="/book/links.js?v=20261203look1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261203look1" data-active=""></script>
+<script>
+(function () {
+  var C = window.EB_CONFIG || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function rpc(fn, args) {
+    return fetch(C.url + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify(args || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (b) {
+        if (!r.ok) { var e = new Error((b && b.message) || "request_failed"); e.code = (b && b.message) || "request_failed"; throw e; }
+        return b;
+      });
+    });
+  }
+  function device() {
+    try {
+      var id = localStorage.getItem("eb.web.device");
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function () { return ((Math.random() * 16) | 0).toString(16); })).toLowerCase();
+        localStorage.setItem("eb.web.device", id);
+      }
+      return id;
+    } catch (e) { return null; }
+  }
+  var src = (location.search.match(/[?&]src=([A-Za-z0-9_.-]{1,60})/) || [])[1] || null;
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var day = function (iso) { var p = String(iso || "").split("-"); return p.length === 3 ? Number(p[2]) + " " + MONTHS[Number(p[1]) - 1] + " " + p[0] : ""; };
+  var ago = function (t) {
+    var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
+    return m < 15 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago";
+  };
+
+  // counts: a city's number only when the server shows it (50 or more); nothing at all otherwise
+  var STATS = null;
+  function showCount() {
+    var el = $("wl-count"), slug = $("wl-city").value;
+    var c = STATS && (STATS.cities || []).filter(function (x) { return x.slug === slug; })[0];
+    if (c && c.shown && c.count) {
+      el.innerHTML = "<b>" + Number(c.count).toLocaleString("en-US") + "</b> people in " + esc(c.name) + " are waiting.";
+      el.hidden = false;
+    } else { el.hidden = true; el.textContent = ""; }
+  }
+  rpc("waitlist_stats").then(function (s) { STATS = s; showCount(); }).catch(function () {});
+  rpc("waitlist_feed", { p_limit: 8 }).then(function (list) {
+    if (!list || !list.length) return;
+    $("wl-feed-list").innerHTML = list.map(function (x) {
+      return "<li><b>" + esc(x.name) + (x.city ? " · " + esc(x.city) : "") + "</b><span>" + esc(ago(x.at)) + "</span></li>";
+    }).join("");
+    $("wl-feed").hidden = false;
+  }).catch(function () {});
+
+  // the form
+  var city = $("wl-city"), phone = $("wl-phone");
+  city.addEventListener("change", function () { $("wl-other-l").hidden = city.value !== "other"; showCount(); });
+  var ERR = {
+    invalid_name: "Please enter your first name, using letters only.",
+    invalid_email: "Please check your email address.",
+    invalid_phone: "Please enter a 10-digit US phone number, or leave it empty.",
+    invalid_city: "Please pick a city.",
+    too_many_tries: "Too many tries from here. Please try again in an hour.",
+    waitlist_closed: "The waitlist is closed for now."
+  };
+  $("wl-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("wl-msg"), go = $("wl-go");
+    msg.innerHTML = "";
+    var name = $("wl-name").value.trim(), email = $("wl-email").value.trim();
+    if (!name) { msg.innerHTML = '<p class="wl-err">' + ERR.invalid_name + "</p>"; $("wl-name").focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) { msg.innerHTML = '<p class="wl-err">' + ERR.invalid_email + "</p>"; $("wl-email").focus(); return; }
+    go.disabled = true; go.textContent = "Joining…";
+    rpc("waitlist_join", {
+      p_first_name: name, p_email: email, p_city: city.value, p_phone: phone.value.trim() || null,
+      p_marketing: $("wl-news").checked, p_sms: false, p_show_name: $("wl-show").checked,
+      p_city_other: city.value === "other" ? ($("wl-other").value.trim() || null) : null, p_device: device(), p_src: src
+    }).then(function (r) { done(r, name); }).catch(function (err) {
+      msg.innerHTML = '<p class="wl-err">' + (ERR[err.code] || "Something went wrong. Please try again.") + "</p>";
+      go.disabled = false; go.textContent = "Join the waitlist";
+    });
+  });
+
+  function done(r, name) {
+    var d = $("wl-done");
+    if (r && r.state === "already") {
+      d.innerHTML = "<h2>You're already on the list</h2><p class=\"lead\">We've got you. Your place in line hasn't changed.</p>" +
+        "<p class=\"wl-fine\" style=\"margin-top:14px\">Didn't get our email? Write to <a href=\"mailto:support@eatearlybird.com\">support@eatearlybird.com</a>.</p>";
+    } else {
+      var money = "$" + Math.round((r.credit_cents || 1000) / 100);
+      var cap = Number(r.cap || 1000).toLocaleString("en-US");
+      d.innerHTML = "<h2>You're on the list, " + esc(name.split(" ")[0]) + "</h2>" +
+        "<div class=\"wl-pos\"><b>#" + esc(Number(r.position).toLocaleString("en-US")) + "</b><span>in line" + (r.city !== "other" ? " for " + esc(r.city_name) : "") + "</span></div>" +
+        (r.test ? "<span class=\"wl-test\">Test entry: not counted</span>" : "") +
+        "<p class=\"wl-credit\">" + (r.in_first
+          ? "You're one of the first " + cap + ". Your " + money + " Early Bird credit lands on " + esc(day(r.credit_from)) +
+            ", when deals go live on Main Street in Santa Monica, in the Early Bird account that uses this email" + ($("wl-phone").value.trim() ? " or phone number" : "") +
+            ". Use it by " + esc(day(r.credit_until)) + ". It's for booking fees and has no cash value."
+          : "The " + money + " credit is for the first " + cap + " people, and those places are taken. You keep your place in line.") + "</p>" +
+        "<p class=\"lead\" style=\"margin-top:14px\">We've emailed you a confirmation from hello@eatearlybird.com.</p>" +
+        "<div class=\"acts\"><button class=\"btn line\" type=\"button\" id=\"wl-share\">Tell a friend</button><a class=\"btn line\" href=\"/\">How Early Bird works</a></div>" +
+        "<p class=\"wl-fine\" style=\"margin-top:14px\"><a href=\"/terms.html#waitlist-credit\">Waitlist credit terms</a></p>";
+      var sh = $("wl-share");
+      if (sh) sh.onclick = function () {
+        var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals go live in Santa Monica on 4 January 2027. Join the waitlist:";
+        if (navigator.share) navigator.share({ title: "Early Bird waitlist", text: text, url: url }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { sh.textContent = "Link copied"; }).catch(function () {});
+      };
+    }
+    $("wl-form-wrap").hidden = true; d.hidden = false;
+    d.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+})();
+</script>
+<script src="/visit.js?v=20261203look1" defer></script>
+</body>
+</html>

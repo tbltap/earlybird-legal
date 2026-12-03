@@ -34,6 +34,9 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 .lf-dates b{flex:0 0 auto;min-width:8.6em;font-size:clamp(18px,1.6vw,22px);font-weight:600}
 .lf-dates span{color:rgba(243,238,229,.85)}
 .lf-fine{grid-column:1/-1;font-size:13px;color:rgba(243,238,229,.7);margin:0}
+.lf-cta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0}
+.lf-cta .btn{background:#EDC457;color:#1C1A17}
+.lf-cta span{color:rgba(243,238,229,.85)}
 @media (max-width:767px){.lf-card{grid-template-columns:1fr}.lf-dates li{flex-direction:column;gap:2px}.lf-dates b{min-width:0}}
 </style>
 <style data-set="site-look-02">
@@ -75,6 +78,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
       <li><b>14 December</b><span>Coming to the App Store</span></li>
       <li><b>4 January 2027</b><span>Deals start, first on Main Street in Santa Monica</span></li>
     </ul>
+    <p class="lf-cta" data-set="waitlist"><a class="btn lg" href="/waitlist/?src=home">Join the waitlist</a><span>The first 1,000 people get $10 Early Bird credit.</span></p>
     <p class="lf-fine">The App Store date depends on Apple's approval.</p>
   </div>
 </div></section>

@@ -49,6 +49,22 @@
     } catch (_) { return false; }
   }
 
+  // The link box never blocks (owner, 3 Dec): a bare domain (metheratabar.com, www.x.com, instagram.com/x) gets https://,
+  // an @handle stays as it is, and anything else goes into the notes word for word so nothing typed is lost.
+  function normalizeLink(value) {
+    var link = text(value, 300);
+    if (!link) return { link: "", note: "" };
+    if (/^@[A-Za-z0-9._-]{2,64}$/.test(link)) return { link: link, note: "" };
+    var candidate = link;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate) && /^[^\s\/@:]+\.[a-z]{2,}(?::\d+)?(?:[\/?#]\S*)?$/i.test(candidate)) candidate = "https://" + candidate;
+    try {
+      var url = new URL(candidate);
+      var clean = url.toString();
+      if ((url.protocol === "https:" || url.protocol === "http:") && url.hostname.indexOf(".") > 0 && !url.username && !url.password && !/\s/.test(candidate) && clean.length <= 300) return { link: clean, note: "" };
+    } catch (_) { /* goes to the notes */ }
+    return { link: "", note: "Website or social: " + link };
+  }
+
   function wholeNumber(value) {
     var raw = String(value == null ? "" : value).trim();
     if (!/^-?\d+$/.test(raw)) return NaN;
@@ -120,11 +136,14 @@
     var method = METHODS.indexOf(values.preferred_contact_method) >= 0 ? values.preferred_contact_method : "";
     var submittedAt = Number(now || Date.now());
     var beganAt = Number(formStartedAt || startedAt);
+    var site = normalizeLink(values.website_social);
+    var notes = text(values.notes, 1200);
+    if (site.note) notes = text(notes ? notes + "\n" + site.note : site.note, 1200);
     return {
       restaurant_name: text(values.restaurant_name, 120),
       city: text(values.city, 100),
       address: text(values.address, 200),
-      website_social: text(values.website_social, 300),
+      website_social: site.link,
       owner_operator_name: text(values.owner_operator_name, 120),
       submitter_name: text(values.submitter_name, 120),
       submitter_role: text(values.submitter_role, 80),
@@ -134,7 +153,7 @@
       preferred_contact_time: "",
       tables_per_day: wholeNumber(values.tables_per_day),
       help_wanted: help,
-      notes: text(values.notes, 1200),
+      notes: notes,
       consent: values.consent === true || values.consent === "true" || values.consent === "on",
       confirmation_email_consent: values.consent === true || values.consent === "true" || values.consent === "on",
       sms_consent: values.sms_consent === true || values.sms_consent === "true" || values.sms_consent === "on",
@@ -148,7 +167,6 @@
     var errors = {};
     if (payload.restaurant_name.length < 2) errors.restaurant_name = "Enter the restaurant or business name.";
     if (payload.city.length < 2) errors.city = "Enter the city.";
-    if (payload.website_social && !validLink(payload.website_social)) errors.website_social = "Enter a full web link or an @handle.";
     if (payload.submitter_name.length < 2) errors.submitter_name = "Enter your name.";
     if (payload.submitter_role.length < 2) errors.submitter_role = "Choose your role.";
     if (!payload.phone) errors.phone = "Enter a valid phone number, including country code outside the U.S. or Canada.";
@@ -196,16 +214,46 @@
     var button = document.getElementById("submit-button");
     // Cloudflare Turnstile (security check H2): an invisible check, shown only if Cloudflare wants a click. Off when the
     // site key is empty. Its token goes with the request and the server checks it; a token works once.
+    // If the check fails (blocked script, Cloudflare error, refused or expired token) the form says so and shows a
+    // "Try again" button; pressing Send while the check is still running sends by itself once it passes (3 Dec).
     var tsKey = (window.EB_CONFIG && window.EB_CONFIG.turnstileSiteKey) || "", tsToken = "", tsId = null;
-    var tsReset = function () { tsToken = ""; if (window.turnstile && tsId !== null) { try { window.turnstile.reset(tsId); } catch (e) { /* ignore */ } } };
-    if (tsKey && document.getElementById("ts-box")) {
-      window.ebTsReady = function () {
-        tsId = window.turnstile.render("#ts-box", { sitekey: tsKey, appearance: "interaction-only",
-          callback: function (t) { tsToken = t; }, "expired-callback": function () { tsToken = ""; }, "error-callback": function () { tsToken = ""; } });
-      };
-      var tsScript = document.createElement("script");
+    var tsBox = document.getElementById("ts-box"), tsFailed = false, tsWaiting = false, tsTimer = null, tsScript = null;
+    if (!tsBox) tsKey = "";
+    var tsHelp = document.createElement("div");
+    tsHelp.className = "ts-help"; tsHelp.id = "ts-help"; tsHelp.hidden = true; tsHelp.setAttribute("role", "alert");
+    var tsHelpText = document.createElement("p");
+    var tsRetry = document.createElement("button");
+    tsRetry.type = "button"; tsRetry.id = "ts-retry"; tsRetry.className = "ts-retry"; tsRetry.textContent = "Try again";
+    tsHelp.appendChild(tsHelpText); tsHelp.appendChild(tsRetry);
+    function tsShowHelp(message) {
+      tsWaiting = false; if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; }
+      status.className = "status"; status.textContent = "";
+      tsHelpText.textContent = message; tsHelp.hidden = false;
+    }
+    function tsHideHelp() { tsHelp.hidden = true; }
+    function tsLoad() {
+      if (tsScript) tsScript.remove();
+      tsScript = document.createElement("script");
       tsScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=ebTsReady"; tsScript.async = true; tsScript.defer = true;
+      tsScript.onerror = function () { tsFailed = true; tsScript = null; if (tsWaiting || !tsHelp.hidden) tsShowHelp("We couldn't load the quick security check. Check your connection, then tap Try again."); };
       document.head.appendChild(tsScript);
+    }
+    var tsReset = function () {
+      tsToken = "";
+      if (window.turnstile && tsId !== null) { try { window.turnstile.reset(tsId); tsFailed = false; } catch (e) { tsFailed = true; } }
+      else if (window.turnstile) { tsFailed = false; window.ebTsReady(); }
+      else { tsFailed = false; tsLoad(); }
+    };
+    if (tsKey) {
+      window.ebTsReady = function () {
+        try {
+          tsId = window.turnstile.render("#ts-box", { sitekey: tsKey, appearance: "interaction-only",
+            callback: function (t) { tsToken = t; tsFailed = false; tsHideHelp(); if (tsWaiting) { tsWaiting = false; if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; } if (form.requestSubmit) form.requestSubmit(button); else button.click(); } },
+            "expired-callback": function () { tsToken = ""; },
+            "error-callback": function () { tsToken = ""; tsFailed = true; if (tsWaiting || !tsHelp.hidden) tsShowHelp("The quick security check didn't finish. Tap Try again."); return true; } });
+        } catch (e) { tsFailed = true; }
+      };
+      tsLoad();
     }
     var nextButton = document.getElementById("next-button");
     var backButton = document.getElementById("back-button");
@@ -220,6 +268,7 @@
     var tablesDecrement = document.getElementById("tables-decrement");
     var tablesIncrement = document.getElementById("tables-increment");
     var currentStep = 0;
+    if (tsKey) { actions.parentNode.insertBefore(tsHelp, actions); tsRetry.addEventListener("click", function () { tsHideHelp(); tsReset(); status.className = "status busy"; status.textContent = "Checking again…"; tsWaiting = true; if (tsTimer) window.clearTimeout(tsTimer); tsTimer = window.setTimeout(function () { if (tsWaiting && !tsToken) tsShowHelp("The quick security check is taking too long. Tap Try again."); }, 15000); }); }
     startedAt = Date.now();
     idempotencyKey = makeIdempotencyKey(window.crypto);
 
@@ -264,6 +313,7 @@
       if (next < 0 || next >= steps.length || next === currentStep) return;
       var previous = steps[currentStep];
       var incoming = steps[next];
+      tsWaiting = false; if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; } tsHideHelp();
       var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var fromHeight = viewport.getBoundingClientRect().height;
       if (!reduceMotion) viewport.style.height = fromHeight + "px";
@@ -336,7 +386,15 @@
       if (!form.checkValidity()) { form.reportValidity(); return; }
 
       if (tsKey) {
-        if (!tsToken) { status.className = "status error"; status.textContent = "One moment: we're checking this is a real person. Press Send again in a few seconds."; status.focus(); return; }
+        if (!tsToken) {
+          if (tsFailed || !window.turnstile) { tsShowHelp(tsFailed ? "The quick security check didn't finish. Tap Try again." : "We couldn't load the quick security check. Check your connection, then tap Try again."); tsRetry.focus(); return; }
+          tsHideHelp(); tsWaiting = true;
+          status.className = "status busy"; status.textContent = "Checking you're a real person… this sends by itself in a moment.";
+          if (tsTimer) window.clearTimeout(tsTimer);
+          tsTimer = window.setTimeout(function () { if (tsWaiting && !tsToken) { tsShowHelp("The quick security check is taking too long. Tap Try again."); tsRetry.focus(); } }, 15000);
+          return;
+        }
+        tsHideHelp();
         payload.turnstile_token = tsToken;
       }
       delete payload.sms_consent;   // the form's own check (Text needs the tick); the server texts only when the method is Text
@@ -374,15 +432,15 @@
         success.hidden = false; success.focus();
       }).catch(function (error) {
         if (timer) window.clearTimeout(timer);
+        if (error && error.message === "captcha") { tsShowHelp("The security check ran out. Tap Try again and we'll send it."); tsRetry.focus(); return; }
         status.className = "status error";
         status.textContent = error && (error.message === "rate_limited" || error.status === 429)
           ? "We've received several requests from this connection. Please wait and try again later."
-          : error && error.message === "captcha" ? "We couldn't check this is a real person. Please try again."
           : "We couldn't send your request right now. Please try again in a moment.";
         status.focus();
       }).then(function () { button.disabled = false; if (tsKey) tsReset(); });
     });
   }
 
-  return { ENDPOINT: ENDPOINT, HELP: HELP.slice(), METHODS: METHODS.slice(), STEP_FIELDS: STEP_FIELDS.map(function (fields) { return fields.slice(); }), text: text, normalizePhone: normalizePhone, validEmail: validEmail, validLink: validLink, wholeNumber: wholeNumber, tablesLabel: tablesLabel, completionCopy: completionCopy, makeIdempotencyKey: makeIdempotencyKey, buildPayload: buildPayload, validate: validate, validateStep: validateStep, firstError: firstError, bind: bind };
+  return { ENDPOINT: ENDPOINT, HELP: HELP.slice(), METHODS: METHODS.slice(), STEP_FIELDS: STEP_FIELDS.map(function (fields) { return fields.slice(); }), text: text, normalizePhone: normalizePhone, validEmail: validEmail, validLink: validLink, normalizeLink: normalizeLink, wholeNumber: wholeNumber, tablesLabel: tablesLabel, completionCopy: completionCopy, makeIdempotencyKey: makeIdempotencyKey, buildPayload: buildPayload, validate: validate, validateStep: validateStep, firstError: firstError, bind: bind };
 });

@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261203rh1";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261203rh1";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261203rh1";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261203bg1";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261203bg1";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261203bg1";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -43,7 +43,7 @@ export async function viewGuestBooking(q) {
   const draw = () => {
     bkPage(`<div class="bk-row bk-first"><div><h1>${q.new ? "You're booked" : "Your booking"}</h1><p class="muted bk-addr">${statusPill(b)}</p></div>
       <div class="bk-ticket">${photoHtml(v)}<p class="muted small">Your table</p><h2>${esc(v.name || "")}</h2><p class="bk-big">${when} · ${partyTxt(b.diners)}</p>
-        ${b.status === "confirmed" ? '<p class="muted">Check in when you arrive.</p>' : ""}
+        ${b.status === "confirmed" ? '<p class="muted">Check in when you arrive, before you sit down.</p>' : ""}
         ${b.status === "confirmed" ? `<div class="btnrow"><button class="btn line" id="g-share" type="button">${ic("share")}&nbsp; Share with your guests</button></div><p class="fine">Sends the restaurant, time, party, address, a map and the restaurant page. It doesn't include your manage link.</p>` : ""}</div></div>
       <div class="bk-row"><h2>Manage this booking</h2><div>
         <p class="small" style="word-break:break-all"><a class="link" href="${esc(link)}">${esc(link)}</a></p>
@@ -160,7 +160,7 @@ export async function viewBooking(id, q) {
   const feeLine = `${money(b.fee_cents)}${b.promo_cents > 0 ? ` (${money(b.promo_cents)} free booking fee)` : ""}${b.credit_used_cents - (b.promo_cents || 0) > 0 ? ` (${money(b.credit_used_cents - (b.promo_cents || 0))} from your ${esc(CREDIT)})` : ""}${b.amount_paid_cents ? ` · ${money(b.amount_paid_cents)} paid by card` : ""}`;
   // The heading follows the booking's own phase (server): today, checked in, missed, canceled.
   let h1 = "Your booking", sub = "";
-  if (isNew) { h1 = "You're booked"; sub = "Check in when you arrive."; }
+  if (isNew) { h1 = "You're booked"; sub = "Check in when you arrive, before you sit down."; }
   else if (b.status === "cancelled") { h1 = "Booking canceled"; sub = b.cancelled_at ? `Canceled on ${esc(fmtStamp(b.cancelled_at))}.` : ""; }
   else if (b.status === "redeemed") { h1 = "You're checked in"; sub = "Enjoy your meal. Nothing to show the staff."; }
   else if (b.status === "no_show" || phase === "missed") { h1 = "This booking was missed"; sub = `You didn't check in within the time we hold your table (${esc(time12(b.time))}).`; }
@@ -322,7 +322,7 @@ export function downloadIcs(b) {
   const start = new Date(b.starts_at), end = new Date(start.getTime() + 90 * 60000), v = b.venue || {};
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Early Bird//Booking//EN", "BEGIN:VEVENT", `UID:${b.id}@eatearlybird.com`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
-    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Check in when you arrive. ${dealLine(v.deal, b.discount)}.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    `SUMMARY:Early Bird at ${v.name || "restaurant"}`, `DESCRIPTION:Check in when you arrive, before you sit down. ${dealLine(v.deal, b.discount)}.`, `LOCATION:${(v.address || "").replace(/,/g, "\\,")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/calendar" }));
   a.download = `early-bird-${slugify(v.name || "booking")}.ics`;

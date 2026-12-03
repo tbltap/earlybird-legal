@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261203rh1";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261203rh1";
-import { previewHtml } from "./place.js?v=20261203rh1";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261203rh1";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261203bg1";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261203bg1";
+import { previewHtml } from "./place.js?v=20261203bg1";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261203bg1";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261203rh1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261203bg1"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -51,6 +51,14 @@ export async function viewCheckout(q) {
   const wantedWhen = () => `${esc(dayWord(v, wanted.date))} · ${time12(wanted.time)} · ${dinersWord(wanted.diners)}`;
   const out = (msg, e) => { const other = e?.code === "overlapping_booking" && e.hint;
     if (e?.code === "not_yet_bookable") return scene(v, `${previewHtml(v)}<a class="btn lg line" href="#/r/${esc(v.slug)}">See ${esc(v.name)}</a>`, "", v.name);
+    if (e?.code === "already_here") {   // 0621: inside the restaurant
+      return scene(v, `${gateHtml("You're already here.", `<div class="notice gold ck-alert" role="alert">${esc(ERR.already_here.replace(/^You're already here\. /, ""))}</div>`)}<div class="ck-acts"><a class="btn lg line" href="#/r/${esc(v.slug)}">Back to ${esc(v.name)}</a></div>`, sideHtml(v, wantedWhen()), "You're already here");
+    }
+    if (e?.code === "location_needed") {   // 0621: book-now, location off or refused
+      scene(v, `${gateHtml("Turn on location", `<p class="lead">${esc(ERR.location_needed)}</p><p class="small muted">Allow location for eatearlybird.com in your browser settings (on iPhone: Settings, Privacy &amp; Security, Location Services, Safari Websites), then tap Try again.</p>`)}<div class="ck-acts"><button class="btn lg" type="button" id="ck-geo-retry">Try again</button><a class="btn lg line" href="#/r/${esc(v.slug)}">Pick a later time</a></div>`, sideHtml(v, wantedWhen()), "Turn on location");
+      const t = document.getElementById("ck-geo-retry"); if (t) t.onclick = () => location.reload();
+      return;
+    }
     const code = e?.code, full = code === "sold_out" || code === "slot_in_past" || code === "slot_not_offered", expired = code === "hold_expired";
     const head = other ? "You already have a table then" : full ? "Pick another time" : expired ? "We let your table go" : "Couldn't hold that table";
     const alert = full ? `<div class="notice gold ck-alert" role="alert"><b>Sorry, ${time12(wanted.time)} isn't free.</b> ${esc(msg)} Nothing was charged.</div>`
@@ -59,9 +67,26 @@ export async function viewCheckout(q) {
     const acts = other ? `<a class="btn lg" href="#/booking/${esc(other)}">View booking</a><a class="btn lg line" href="#/r/${esc(v.slug)}">Choose another time</a>`
       : `<a class="btn lg" href="#/r/${esc(v.slug)}">Choose ${full ? "another" : "a"} time${expired ? " again" : ""}</a>`;
     scene(v, `${expired ? "" : alert}${gateHtml(esc(head), expired ? alert : "")}<div class="ck-acts">${acts}</div><p class="fine">Want somewhere else? <a class="link" href="#/">See other places with a deal</a>.</p>`, sideHtml(v, wantedWhen()), head); };
-  const holdOnce = () => {
+  // 0621 book-now guard: a table that starts within the server's book-now horizon reads the browser's location once, here,
+  // when the guest picks the time; the server measures the distance and decides (already_here inside the restaurant).
+  // Nothing is kept in the browser. Before 0621 the config has no horizon, so nothing is read or sent.
+  const minsAway = () => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: v.timezone || "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const [y, mo, d] = wanted.date.split("-").map(Number), [h, mi] = wanted.time.split(":").map(Number);
+    return (Date.UTC(y, mo - 1, d, h, mi) - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute)) / 60000;
+  };
+  const bookNow = () => { const hz = S.config?.book_now_horizon_min; return typeof hz === "number" && minsAway() <= hz; };
+  const readFix = () => new Promise((done) => {
+    if (!navigator.geolocation) return done({});
+    navigator.geolocation.getCurrentPosition((p) => done({ p_lat: p.coords.latitude, p_lng: p.coords.longitude, p_accuracy: p.coords.accuracy }),
+      () => done({}), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  });
+  let fix = null;   // read once per checkout (a party change re-holds with the same reading)
+  const holdOnce = async () => {
     wanted.diners = clampParty(wanted.diners);
-    return rpc("hold", { p_device: deviceId, p_deal: wanted.deal, p_date: wanted.date, p_time: wanted.time, p_diners: wanted.diners, p_meal: wanted.meal, p_option: wanted.option });
+    const at = bookNow() ? (fix ||= await readFix()) : {};
+    return rpc("hold", { p_device: deviceId, p_deal: wanted.deal, p_date: wanted.date, p_time: wanted.time, p_diners: wanted.diners, p_meal: wanted.meal, p_option: wanted.option, ...at });
   };
   const makeHold = async () => {
     C.hold = await holdOnce();   // no Terms update dialog (owner, 29 Nov 2026; 0382); the booking tick stays

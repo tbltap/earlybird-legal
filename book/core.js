@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261203rh1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261203bg1";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -57,6 +57,8 @@ export const ERR = {
   config_unavailable: "Payments are temporarily unavailable. Please try again.",
   terms_required: "Something went wrong. Please try again.",   // 0382: the server no longer asks; no Terms prompt on the web
   not_yet_bookable: "This restaurant has no active deals right now. Tap Notify me and we'll tell you in the app when it has one.",
+  already_here: "You're already here. Book-now tables are for guests on their way. Ask your host about today's offer.",   // 0621
+  location_needed: "Book-now needs your location once, to check you're on your way. Booking a later time doesn't.",   // 0621
 };
 export class ApiError extends Error { constructor(code, message, status) { super(message || code); this.code = code; this.status = status; } }
 export const friendly = (e) => (e?.code === "overlapping_booking" && e.details) || ERR[e?.code] || (e?.code && !/^http_|^\d+$|^PGRST|^\d{5}$/.test(e.code) && /\s/.test(e.message) ? e.message : null) || "Something went wrong. Please try again.";

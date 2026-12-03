@@ -11,13 +11,13 @@
 <meta property="og:description" content="Fill your slow hours. Keep your busy ones. Deals start on Main Street, Santa Monica, on 4 January 2027.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
 <meta property="og:url" content="https://eatearlybird.com/restaurants/santa-monica/">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203look1">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203look1">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203look1">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261203left1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261203left1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261203left1">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203look1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261203look1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261203look1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203left1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261203left1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261203left1">
 <style>
 /* Santa Monica launch page (sm-launch, 3 Dec 2026). Everything here is scoped to .sm. */
 body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
@@ -424,8 +424,8 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   }
 })();
 </script>
-<script src="/book/config.js?v=20261203look1"></script>
-<script src="/book/links.js?v=20261203look1"></script>
+<script src="/book/config.js?v=20261203left1"></script>
+<script src="/book/links.js?v=20261203left1"></script>
 <script>
 // waitlist set (3 Dec 2026): live Founding 100 count, Santa Monica diners waiting (only at 50+, server rule), and the
 // founding places that ticked "Show my place". Nothing shows if the server doesn't answer.
@@ -437,7 +437,7 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   .then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
     if (!s) return;
     var lines = [], f = s.founding, sm = (s.cities || []).filter(function (c) { return c.slug === "santa-monica"; })[0];
-    if (f && f.open) lines.push("<b>" + esc(f.left) + " of " + esc(f.limit) + "</b> founding places left");
+    if (f && f.open && f.left < f.limit) lines.push("<b>" + esc(f.left) + "</b> founding place" + (f.left == 1 ? "" : "s") + " left");
     if (sm && sm.shown && sm.count) lines.push("<b>" + Number(sm.count).toLocaleString("en-US") + "</b> diners in Santa Monica are waiting");
     var el = document.getElementById("sm-wait");
     if (el && lines.length) { el.innerHTML = lines.join("<span aria-hidden=\"true\"> · </span>"); el.hidden = false; }
@@ -449,8 +449,8 @@ body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold
   }).catch(function () {});
 })();
 </script>
-<script type="module" src="/assets/js/shell.js?v=20261203look1" data-active="restaurants"></script>
-<script type="module" src="/assets/js/static.js?v=20261203look1"></script>
-<script src="/visit.js?v=20261203look1" defer></script>
+<script type="module" src="/assets/js/shell.js?v=20261203left1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261203left1"></script>
+<script src="/visit.js?v=20261203left1" defer></script>
 </body>
 </html>

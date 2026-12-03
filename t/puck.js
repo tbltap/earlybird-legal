@@ -273,10 +273,7 @@
     import(ebu("/book/shell.js?v=20261130n52")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
-    BAR.hidden = !ON_VM;
-    document.getElementById("bar-btn").innerHTML = '<img class="vlogo" src="' + ebu("/img/venuu-glass-mark.png") +
-      '" alt="" aria-hidden="true"><span class="bt"><b>' + PERKS_TITLE + '</b><span style="white-space:normal">' + PERKS_LINE +
-      '</span></span><span class="go">View</span>';
+    BAR.hidden = true;   // puck-web-02 (coordinator, 3 Dec 2026): no "Restaurant perks" bar anywhere
   }
   function footer(v, addr) {
     var mainLinks = ON_VM ? "" : '<a href="/">Early Bird home</a><a href="/book/">Find a table</a><a href="/restaurants/">For restaurants</a>';

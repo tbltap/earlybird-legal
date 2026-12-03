@@ -74,7 +74,10 @@ exact location to filter places, deals and offers near you and to match
 you to offers for an area. We keep the general area (for example the
 city or neighbourhood), not your exact position, except where you take a
 receipt photo: we store where it was taken, to check the receipt and
-prevent fraud.</li>
+prevent fraud. When you book a table for right now (starting within 60
+minutes), we check your location once to prevent misuse. We keep only
+your distance from the restaurant and how accurate the reading was,
+never your location.</li>
 <li><strong>Friends see only a little about you.</strong> If you add
 friends, they see your first name, your last initial and your photo, and
 only the bookings you add them to. Never your phone number, email, other
@@ -275,7 +278,11 @@ address itself isn't stored</td>
 your exact position is used at the time to filter results and match you
 to area offers, and isn't stored; we keep the general area (city or
 neighbourhood) with your activity; when you take a receipt photo, we
-store where it was taken (your device's location at that moment)</td>
+store where it was taken (your device's location at that moment); when
+you book a table starting within 60 minutes, we read your location once
+to check you aren't already at the restaurant, and keep only your
+distance from it in metres, how accurate the reading was, the time and
+whether the booking went ahead, never your location itself</td>
 <td>your device</td>
 </tr>
 <tr>
@@ -1061,8 +1068,10 @@ them</td>
 <tr>
 <td>Location</td>
 <td>exact position not stored, except where a receipt photo was taken,
-which is kept with the receipt record (up to 400 days); the area (city
-or neighbourhood) is kept with your activity</td>
+which is kept with the receipt record (up to 400 days); for a booking
+starting within 60 minutes, only the distance from the restaurant, its
+accuracy, the time and the result are kept, with the booking; the area
+(city or neighbourhood) is kept with your activity</td>
 </tr>
 <tr>
 <td>Device ID and activity data</td>
@@ -1369,7 +1378,7 @@ requires, ask for your consent.</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-03.earlybird-privacy-v2.20.5</p>
+<p class="version">Version 2026-12-03.earlybird-privacy-v2.20.6</p>
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

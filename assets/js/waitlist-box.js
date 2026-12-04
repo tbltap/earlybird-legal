@@ -1,3 +1,4 @@
+/* contact-pretick-01 (owner, 4 Dec 2026): "Email me launch news and deals" starts ticked; show my name stays unticked; no SMS. */
 /* waitlist-box-01 (owner via coordinator, 3 Dec 2026: "Yes, build it").
    One waitlist box for Find before launch, the home page and /waitlist/. It replaces the flat yellow box:
    - the reward as a gradient ticket ($10 Early Bird credit, first 1,000). No "credits left" line: the server gives no
@@ -148,7 +149,7 @@
           '<label class="wlb-in" for="' + id + '-email"><span class="wlb-vh">Email</span><input type="email" id="' + id + '-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="Email" value="' + esc(who.email || "") + '"></label>' +
           '<button class="btn wlb-go" type="submit">Join</button>' +
         "</div>" + more +
-        '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing"><span>Email me launch news and deals</span></label>' +
+        '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me launch news and deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +

@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261204np1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261204np1";
-import { loadLeaflet } from "./find.js?v=20261204np1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261204np1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261204ol1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261204ol1";
+import { loadLeaflet } from "./find.js?v=20261204ol1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261204ol1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -69,7 +69,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261204np1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261204ol1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });

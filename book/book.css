@@ -1061,3 +1061,31 @@ body.desk .col.bizwide{max-width:980px}
 .exwl p{margin:0;color:var(--muted,#6B645A);font-size:15px;line-height:1.4}
 .exwl .btn{flex:0 0 auto;width:auto;margin:0}
 @media (max-width:600px){.exwl .btn{flex:1 1 100%;width:100%;justify-content:center;text-align:center}}
+
+/* waitlist-account-01: the inline waitlist sign-up in Find's Explore block, before launch */
+.exwl{align-items:flex-start}
+.exwl-h{flex:1 1 300px;min-width:0}
+.exwl-body{flex:1 1 340px;min-width:0}
+.exwl-body > .btn{width:auto}
+.exwl-form{display:grid;gap:10px}
+.exwl-field{display:grid;gap:6px;font-weight:600;font-size:14px}
+.exwl-field input{width:100%;min-height:50px;font-size:17px;border-radius:12px;margin:0}
+.exwl-two{display:grid;gap:10px;grid-template-columns:1fr}
+.exwl-chk{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.4;color:var(--muted,#6B645A);font-weight:400}
+.exwl-chk input{width:20px;height:20px;margin:1px 0 0}
+.exwl .exwl-go{width:100%;justify-content:center;text-align:center;margin:2px 0 0}
+.exwl .btn:hover,.exwl .btn:active{color:#fff}   /* the site's .btn:hover turns the button black: keep the words readable */
+.exwl-fine{margin:0;font-size:12px;line-height:1.45;color:var(--muted,#6B645A)}
+.exwl-fine a{color:inherit;text-decoration:underline}
+.exwl-note{margin:0;font-size:14px;line-height:1.45}
+.exwl-alt{margin:0;font-size:14px}
+.exwl-alt .linklike{font-size:14px}
+.exwl-lead{margin:0;font-size:15px}
+.exwl-lead b{white-space:nowrap}
+.exwl-err{margin:0}
+.exwl-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.exwl-done{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.exwl-done svg{width:30px;height:30px;padding:5px;border-radius:50%;background:var(--green,#2E8B4E);fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.exwl-done b{font-size:18px}
+.exwl-done p{margin:4px 0 0}
+@media (min-width:700px){.exwl-two{grid-template-columns:1fr 1.4fr}}

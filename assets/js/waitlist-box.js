@@ -3,7 +3,7 @@
    One waitlist box for Find before launch, the home page and /waitlist/. It replaces the flat yellow box:
    - the reward as a gradient ticket ($10 Early Bird credit, first 1,000). No "credits left" line: the server gives no
      total (waitlist_stats only shows a city's count from 50 people), and we never show a made-up number;
-   - "Be first on Main Street" and a "13 Jan · N days to go" chip, counted from today's date in Los Angeles;
+   - "Be first on Main Street" (no-date-01, 4 Dec 2026: no countdown chip and no date shown to guests);
    - first name + email + Join inline, the same waitlist_join call and opt-in rules as /waitlist/ (the server needs a
      first name; nothing pre-ticked; the legal line as before). Signed in on this site: name and email filled in;
    - "First up in Santa Monica": 4 to 6 real pre-listed Santa Monica places (Main Street first), the same card as Find.
@@ -78,7 +78,7 @@
       return { email: String(s.user.email || ""), name: /^[A-Za-z][A-Za-z' -]{0,29}$/.test(fn) ? fn : "" };
     } catch (e) { return {}; }
   }
-  // Days from today (Los Angeles) to 13 January 2027.
+  // Days from today (Los Angeles) to the planned start. Not shown to guests (no-date-01).
   function daysToGo() {
     try {
       var p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
@@ -118,14 +118,14 @@
     var where = [p.main ? "Main Street" : "Santa Monica", p.cuisine].filter(Boolean).map(esc).join(" · ");
     return '<div class="card fcard pre" role="listitem"><a class="pre-a" href="/book/#/r/' + esc(p.slug) + '"><div class="ph"><img src="' + esc(p.photo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>' +
       '<div class="row"><div class="name">' + esc(p.name) + '</div></div><div class="row sub"><div class="where">' + where + "</div></div></a>" +
-      '<div class="pre-open"><span class="opens">Booking opens 13 January</span></div></div>';
+      '</div>';
   };
 
   /* ── the box ── */
   var n = 0;
   function html(o) {
     var id = "wlb" + (++n), d = daysToGo(), H = o.h1 ? "h1" : "h2", who = me();
-    var chip = d != null && d > 0 ? '<span class="wlb-chip">' + ico("clock") + "<span>13 Jan · " + d + (d === 1 ? " day" : " days") + " to go</span></span>" : "";
+    var chip = "";   // no-date-01: no countdown
     var cityOpts = Object.keys(CITIES).map(function (k) { return '<option value="' + k + '"' + (k === o.city ? " selected" : "") + ">" + CITIES[k] + "</option>"; }).join("");
     var more = o.more ? '<details class="wlb-more"><summary>More options</summary><div class="wlb-more-in">' +
       '<label class="wlb-f" for="' + id + '-city">City<select id="' + id + '-city" name="city">' + cityOpts + "</select></label>" +
@@ -137,10 +137,10 @@
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
         "<" + H + ' class="wlb-h" id="' + id + '-h">Be first on Main Street</' + H + ">" +
-        '<p class="wlb-sub">Early Bird deals start on 13 January 2027 in Santa Monica, first on Main Street. Limited tables, up to 50% off food.</p>' +
+        '<p class="wlb-sub">Early Bird deals are coming to Santa Monica, first on Main Street. Limited tables, up to 50% off food.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
-          '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span><small>Lands 13 January</small></div></div>' +
+          '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
       "</div></div>" +
       '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Best tables first</li></ul>" +
       '<div class="wlb-body"><form class="wlb-form" novalidate>' +
@@ -216,7 +216,7 @@
       r = r || {};
       var money = "$" + Math.round((r.credit_cents || 1000) / 100), cap = Number(r.cap || 1000).toLocaleString("en-US");
       h = '<p class="wlb-ok">' + ico("check") + "<b>You're on the list.</b></p>" +
-        (r.in_first ? '<p class="wlb-big">Your ' + money + " lands " + esc(dayMonth(r.credit_from) || "13 January") + ".</p>" : "") +
+        (r.in_first ? '<p class="wlb-big">Your ' + money + " credit is saved for you.</p>" : "") +
         (r.position ? '<p class="wlb-pos">#' + esc(Number(r.position).toLocaleString("en-US")) + " in line" + (r.city !== "other" && r.city_name ? " for " + esc(r.city_name) : "") + "</p>" : "") +
         (r.test ? '<span class="wlb-test">Test entry: not counted</span>' : "") +
         '<p class="wlb-fine">' + (r.in_first
@@ -229,7 +229,7 @@
     d.innerHTML = h;
     var sh = d.querySelector("[data-wlb-share]");
     if (sh) sh.onclick = function () {
-      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals start in Santa Monica on 13 January 2027. Join the waitlist:";
+      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals are coming to Santa Monica. Join the waitlist:";
       if (navigator.share) navigator.share({ title: "Early Bird waitlist", text: text, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { sh.textContent = "Link copied"; }).catch(function () {});
     };

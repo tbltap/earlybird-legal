@@ -145,7 +145,7 @@
   var SHOW_EMAIL = false, SHOW_APP = false;
   // restaurant messages: on once the server is live (0438; it also gives join_venue, the name-link join, the same two choices)
   var MSGS = !!(window.EB_FEATURES && window.EB_FEATURES.messages);
-  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = false, msgsOn = false, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
+  var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = false, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
 
   function load() {
     if (!RM && !PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
@@ -516,8 +516,8 @@
     var tick = '<div class="tiny" style="color:var(--ink)">' + esc(v.name) + " will see your name, phone and email, your birthday month and how often you visit. It can send you rewards and contact you directly.</div>" +
       '<label class="share"><input type="checkbox" id="share"' + (share ? " checked" : "") + '><span><b style="color:var(--ink)">Share my phone and email</b><br>Off: ' + esc(v.name) +
       " sees your first name, birthday month and visit counts only, and reaches you through Early Bird only. You can leave any time.</span></label>" +
-      // Restaurant messages (eb-messages hand-off, 30 Nov): two own choices, both start unticked (puck-web-03, owner 4 Dec 2026:
-      // nothing pre-ticked; replaces od-83's ticked "Get messages"). Behind EB_FEATURES.messages until the server is live.
+      // Restaurant messages (eb-messages hand-off, 30 Nov): two own choices. "Get messages" (in the app) starts ticked (puck-web-04,
+      // owner 4 Dec 2026: "pre tick the contact me"); texts start unticked (US texting law). Behind EB_FEATURES.messages until the server is live.
       (MSGS ? '<label class="share"><input type="checkbox" id="msgs"' + (msgsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Get messages from ' + esc(v.name) + '</b><br>In the Early Bird app. Mute or stop any time.</span></label>' +
         '<label class="share"><input type="checkbox" id="texts"' + (textsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Share my number with ' + esc(v.name) + ' for texts</b><br>' + esc(v.name) +
         ' may text me offers, sometimes sent automatically. Not needed to buy anything. Reply STOP to opt out; reply HELP for help. Msg &amp; data rates may apply.</span></label>' : "");

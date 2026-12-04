@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261204nd1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261204iw1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,7 +82,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261204nd1";
+const CSS_HREF = "/assets/css/listing.css?v=20261204iw1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -349,7 +349,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv tot"><b>Extra money for you</b><b>about ${usd(low(o))}–${usd(high(o))} a month</b></div>
         ${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? `<div class="kv"><span>Left after paying your staff</span><span>about ${usd(netHi)} a month</span></div>` : ""}
                 <p class="sub small">This is a guess, not a promise. It depends on how many guests book.</p></div>` : ""}
-      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : scope() === "bill" ? "They're at your discounted price too." : "Drinks stay full price."} Only at 50% off: under 50%, guests don't have to order anything extra.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
+      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : scope() === "bill" ? "They get the same % off too." : "Drinks stay full price."} Only at 50% off: under 50%, guests don't have to order anything extra.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
         <p class="sub small">${items2().length === 2 ? "Two items: you make more per guest, but fewer may book." : items2().length ? "Most places pick a drink." : "Nothing extra: you make less per guest. Most places pick a drink."}</p></div>
       <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->
       <details><summary>How we worked this out</summary><ul>${how.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>

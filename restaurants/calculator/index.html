@@ -11,9 +11,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261204nd1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261204nd1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261204nd1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261204iw1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261204iw1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261204iw1">
 <style data-set="restaurant-calc-01">
 .rcx{--g1:#FF2E88;--g2:#FF4F5E;--g3:#FF932F;--keep:#2F8F4E;--cost:#C8402F;--bar:#E7E9EF}
 .cx-head{padding-bottom:clamp(20px,3vw,40px)!important}
@@ -123,7 +123,7 @@
 @media (max-width:359px){.seat-t{font-size:13px}.seat-t thead th{font-size:11px}}
 @media (max-width:479px){.mo{grid-template-columns:minmax(0,1fr)}.cx-tog button{padding:8px 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.wf-r .tr span,.rc-split span,.staff .fill{transition:none}}
-/* restaurant-calc-03: a bigger discount, a fuller room */
+/* restaurant-calc-03: a bigger incentive, a fuller room */
 .fl-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
 .fl-t th,.fl-t td{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .fl-t thead th{font-size:12px;font-weight:700;color:var(--muted);line-height:1.2;hyphens:none}
@@ -198,10 +198,10 @@
   </div>
 </div></div></section>
 
-<!-- 2b. a bigger discount, a fuller room (restaurant-calc-03) -->
+<!-- 2b. a bigger incentive, a fuller room (restaurant-calc-03) -->
 <section class="cx-blk" aria-labelledby="t2b" data-set="restaurant-calc-03"><div class="wrap"><div class="cx-card">
-  <h2 id="t2b">What we're aiming for: a bigger discount, a fuller room</h2>
-  <p class="cx-intro"><!-- calc-claims-01 --> A bigger discount leaves less per table. What we hope it does is book more of your tables and bring in friends of the booker who have never been to your restaurant. It isn't proven yet. A table that sits empty earns $0, and you still pay staff and rent for those hours. <b>The starting numbers are examples, not data.</b> Change them to your own guesses.</p>
+  <h2 id="t2b">What we're aiming for: a bigger incentive, a fuller room</h2>
+  <p class="cx-intro"><!-- calc-claims-01 --> A bigger incentive leaves less per table. What we hope it does is book more of your tables and bring in friends of the booker who have never been to your restaurant. It isn't proven yet. A table that sits empty earns $0, and you still pay staff and rent for those hours. <b>The starting numbers are examples, not data.</b> Change them to your own guesses.</p>
   <div class="cx-grid">
     <div class="cx-ins">
       <div data-grp="fill"></div>
@@ -259,10 +259,10 @@
 </div></div></section>
 </main>
 <footer class="site" id="site-foot"></footer>
-<script src="/book/config.js?v=20261204nd1"></script>
-<script src="/book/links.js?v=20261204nd1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261204nd1" data-active="restaurants"></script>
-<script type="module" src="/assets/js/static.js?v=20261204nd1"></script>
+<script src="/book/config.js?v=20261204iw1"></script>
+<script src="/book/links.js?v=20261204iw1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261204iw1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261204iw1"></script>
 <script data-set="restaurant-calc-01 restaurant-calc-02 restaurant-calc-03">
 (() => {
   "use strict";
@@ -272,7 +272,7 @@
   // Inputs. Defaults match the example in the restaurant sign-up (food $28 at 32% cost, a $13 drink at 20%, 3% card fees).
   const IN = {
     table: [
-      ["food", "Food per guest", "$", 5, 80, 1, 28, "Average food spend, before the discount"],
+      ["food", "Food per guest", "$", 5, 80, 1, 28, "Average food spend, before the incentive"],
       ["drink", "Drinks per guest", "$", 0, 40, 1, 13, "Average drink spend, always full price"],
       ["disc", "Off food", "%", 25, 50, 5, 50, "25–50%, food only"],
       ["guests", "Guests per table", "", 1, 8, 1, 2, ""],
@@ -353,11 +353,11 @@
     const full = F + D, disc = F * d, pays = full - disc;
     const foodCost = F * S.fc / 100, drinkCost = D * S.dc / 100, card = pays * S.card / 100;
     const keep = pays - foodCost - drinkCost - card - FEE_GUEST;
-    // where it comes from: food after the discount, drinks at full price (card fees and our fee shared by their share of the bill)
+    // where it comes from: food after the incentive, drinks at full price (card fees and our fee shared by their share of the bill)
     const share = pays > 0 ? (F * (1 - d)) / pays : 0;
     const fromFood = F * (1 - d) - foodCost - (card + FEE_GUEST) * share;
     const fromDrink = D - drinkCost - (card + FEE_GUEST) * (1 - share);
-    // if drinks were discounted the same
+    // if drinks had the same incentive
     const paysAll = full * (1 - d), keepAll = paysAll - foodCost - drinkCost - paysAll * S.card / 100 - FEE_GUEST;
     return { F, D, full, disc, pays, foodCost, drinkCost, card, keep, fromFood, fromDrink, keepAll };
   }
@@ -386,7 +386,7 @@
     let run = T(g.full);
     const rows = [{ kind: "tot", label: "Full menu price", v: T(g.full), c: "c-pay" }];
     const minus = (label, v, c) => { rows.push({ kind: "minus", label, v, from: run, c }); run -= v; };
-    minus(`Discount (${pct(S.disc)} off food)`, T(g.disc), "c-disc");
+    minus(`Incentive (${pct(S.disc)} off food)`, T(g.disc), "c-disc");
     rows.push({ kind: "tot", label: "Guests pay you", v: T(g.pays), c: "c-pay" }); run = T(g.pays);
     minus("Food cost", T(g.foodCost), "c-food");
     minus("Drink cost", T(g.drinkCost), "c-drk");
@@ -410,7 +410,7 @@
     width("staffFill", cover);
     out("staffPct", winLeft <= 0 ? "Covers 0%" : cover >= 100 ? "Covers all of it" : `Covers ${pct(cover)}`);
     document.querySelectorAll('[data-a="staffAria"]').forEach((e) => e.setAttribute("aria-label", `Incentivized tables cover ${pct(Math.max(0, cover))} of staff and rent`));
-    out("staffLine", winLeft <= 0 ? "At these numbers the tables don't leave money over. Try a smaller discount or check your costs."
+    out("staffLine", winLeft <= 0 ? "At these numbers the tables don't leave money over. Try a smaller incentive or check your costs."
       : cover >= 100 ? `Your ${plural(S.tables, "table", "tables")} could pay for the ${plural(S.staff, "person", "people")} on shift and the rent for these hours, and leave about ${usd(winLeft - staffCost)} more.`
       : `About ${pct(cover)} of the ${usd(staffCost)} for staff and rent in these ${plural(S.hours, "hour", "hours")}.`);
 
@@ -448,7 +448,7 @@
     const max = Math.max(ebCost, Math.abs(ebKeep), oCost || 0, 0.01);
     const eb = document.getElementById("ch-eb"), ot = document.getElementById("ch-other");
     eb.querySelector(".rc-how").innerHTML = `${pct(S.disc)} off food for the tables and times you pick. Drinks stay full price. $${FEE_GUEST} a guest you seat, plus $${FEE_MONTH} a month. About ${Math.round(guestsMo).toLocaleString("en-US")} guests a month at your numbers above.`;
-    eb.querySelector(".rc-bars").innerHTML = bars([["Costs you per guest (discount + our fee)", ebCost, "c-neg"], ["You keep per guest", ebKeep, "c-keep"]], max);
+    eb.querySelector(".rc-bars").innerHTML = bars([["Costs you per guest (incentive + our fee)", ebCost, "c-neg"], ["You keep per guest", ebKeep, "c-keep"]], max);
     ot.querySelector(".rc-how").innerHTML = spend <= 0
       ? "Add what you spend a month on other marketing to see it here. It starts at $0."
       : og > 0 ? `${usd(spend)} a month for about ${Math.round(og).toLocaleString("en-US")} guests: what each guest costs you, from your own numbers.`
@@ -462,7 +462,7 @@
     mount($('[data-grp="other"]'), IN.other, "Back to $0");
   }
 
-  // ---------- a bigger discount, a fuller room (restaurant-calc-03) ----------
+  // ---------- a bigger incentive, a fuller room (restaurant-calc-03) ----------
   const LEVELS = [25, 30, 40, 50];
   const fnum = (x) => { const r = Math.round(x * 10) / 10; return r % 1 ? r.toFixed(1) : String(r); };
   function keepAt(d) {   // money left per guest at d off food (the same sum as guest())
@@ -482,7 +482,7 @@
   }
   function fill() {
     const F = S.food, D = S.drink, n = S.guests;
-    const full = (F + D) * (1 - S.card / 100) - F * S.fc / 100 - D * S.dc / 100;   // a full-price return visit: no discount, no Early Bird fee
+    const full = (F + D) * (1 - S.card / 100) - F * S.fc / 100 - D * S.dc / 100;   // a full-price return visit: no incentive, no Early Bird fee
     const fixed = S.staff * S.wage * S.hours + S.rent;
     const rows = LEVELS.map((p) => {
       const booked = S.tables * Math.min(100, S["b" + p]) / 100, newG = booked * Math.min(n, S["f" + p]);
@@ -498,8 +498,8 @@
         <div class="tr"><span class="c-keep" style="left:0;width:${w1.toFixed(2)}%;border-radius:7px 0 0 7px"></span><span class="c-back" style="left:${w1.toFixed(2)}%;width:${w2.toFixed(2)}%"></span></div>
         <div class="s">${fnum(r.booked)} of ${fnum(S.tables)} tables likely to book, ${fnum(r.newG)} new ${r.newG === 1 ? "guest" : "guests"}. ${usd(r.now)} left from the tables, plus ${usd(r.back)} when new guests come back at full price.</div></div>`;
     }).join("") + `<div class="fl-r empty"><div class="t"><span><b style="font-size:15px">Tables that sit empty</b></span><b>$0</b></div><div class="s">Staff and rent for this window cost ${usd(fixed)} either way.</div></div>`;
-    out("fillLine", best.tot <= 0 ? "At these numbers the tables don't leave money over. Check your costs, or try a smaller discount."
-      : best.p === 25 ? `At these numbers 25% off leaves the most: about ${usd(best.tot)} a window. A bigger discount wins when more tables book or more new guests come.`
+    out("fillLine", best.tot <= 0 ? "At these numbers the tables don't leave money over. Check your costs, or try a smaller incentive."
+      : best.p === 25 ? `At these numbers 25% off leaves the most: about ${usd(best.tot)} a window. A bigger incentive wins when more tables book or more new guests come.`
       : `At these numbers ${best.p}% off leaves the most: about ${usd(best.tot)} a window, against ${usd(rows[0].tot)} at 25% off. That covers ${pct(Math.min(999, best.tot / Math.max(0.01, fixed) * 100))} of the ${usd(fixed)} you pay for staff and rent in these hours.`);
     const k25 = keepAt(0.25), k50 = keepAt(0.5), r25 = rows[0], r50 = rows[rows.length - 1];
     out("evenLine", k50 > 0 && r25.booked > 0

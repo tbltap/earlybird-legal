@@ -137,7 +137,7 @@
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
         "<" + H + ' class="wlb-h" id="' + id + '-h">Be first on Main Street</' + H + ">" +
-        '<p class="wlb-sub">Early Bird deals are coming to Santa Monica, first on Main Street. Limited tables, up to 50% off food.</p>' +
+        '<p class="wlb-sub">Early Bird deals are coming to Santa Monica, first on Main Street. Limited tables, for a limited time.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +

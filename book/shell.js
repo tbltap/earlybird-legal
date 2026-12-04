@@ -75,9 +75,12 @@ export function footerCitiesHtml(cities = []) {
     <div><a href="${escHtml(find(c))}"><b>All in ${escHtml(c.name)}</b></a></div></div>`).join("")}`;
 }
 
+// no-percent-01: no percent on guest pages before launch (the same switch as Find's preOpen)
+const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 13, 8);
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
   ? "Incentivized tables are 25% to 50% off food, and drinks stay full price. You can choose the whole bill instead."
+  : PRE_LAUNCH() ? "Each place shows its deal before you book. If drinks are full price, it says so."
   : "Deals are up to 50% off. If drinks are full price, the deal shows it before you book.";
 export function footerHtml({ cities = [] } = {}) {
   // Dark, organised footer (owner, 3 Dec 2026: "more organized ... and dark like the venuu.menu"). The city/area grid is gone.
@@ -86,7 +89,7 @@ export function footerHtml({ cities = [] } = {}) {
   <div class="ft-top">
     <div class="ft-id">
       <a class="ft-mark" href="/"><img src="/img/bird-white.png?v=20261122" alt="" width="30" height="25"><span>Early Bird</span></a>
-      <p class="ft-tag">Live more for less. Limited tables, for a limited time, up to 50% off food.</p>
+      <p class="ft-tag">Live more for less. Limited tables, for a limited time${PRE_LAUNCH() ? "." : ", up to 50% off food."}</p>
       <div class="foot-apps">${badgesHtml()}</div>
     </div>
     <nav class="ft-cols" aria-label="Footer">

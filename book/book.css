@@ -1053,3 +1053,11 @@ body.desk .col.bizwide{max-width:980px}
 .bk-hostpuck h2{font-size:17px;margin:0 0 4px}
 .bk-hostpuck p{margin:0 0 4px}
 @media (max-width:420px){.bk-hostpuck{flex-direction:column;align-items:flex-start}.bk-hostpuck img{width:100%;max-width:240px}}
+
+/* no-percent-01: the waitlist block under Find's search, before launch */
+.exwl{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:14px 0 6px;padding:16px 18px;border-radius:16px;background:#FFFDF8;border:1px solid var(--hairline,#E2D9CA)}
+.exwl > div{flex:1 1 300px;min-width:0}
+.exwl h2{font-size:19px;line-height:1.2;margin:0 0 4px}
+.exwl p{margin:0;color:var(--muted,#6B645A);font-size:15px;line-height:1.4}
+.exwl .btn{flex:0 0 auto;width:auto;margin:0}
+@media (max-width:600px){.exwl .btn{flex:1 1 100%;width:100%;justify-content:center;text-align:center}}

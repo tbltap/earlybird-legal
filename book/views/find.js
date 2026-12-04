@@ -1,10 +1,10 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261204iw1";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261204iw1";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261204np1";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261204np1";
 // prelisted-web-02: inSM = the date label only for Santa Monica places
-import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261204iw1";
+import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261204np1";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile.jpg", "new-york": "/assets/img/generated/city-new-york-tile.jpg" };
@@ -15,10 +15,10 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261204iw1");
+ensureCss("/assets/css/find.css?v=20261204np1");
 // waitlist-box-01: the shared waitlist box (Find before launch, home, /waitlist/): its CSS, and its script once
-ensureCss("/assets/css/waitlist-box.css?v=20261204iw1");
-if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261204iw1"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
+ensureCss("/assets/css/waitlist-box.css?v=20261204np1");
+if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261204np1"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -112,7 +112,7 @@ export function cardHtml(v, o = {}) {
       <div class="row sub"><div class="where">${where}</div></div></a>`;
   }
   const n = o.next ?? slotsOf(v)[0];
-  const pct = n?.discount ?? dealOff(v);
+  const pct = preOpen() ? 0 : (n?.discount ?? dealOff(v));   // no-percent-01: no percent before launch
   const next = n ? `<div class="next">${o.soon != null ? `<span class="soon">Starts in ${o.soon} min</span> ` : ""}${dayWord(n.date, v.timezone)} ${tm(n.time)} · <span class="left">${n.left} table${n.left === 1 ? "" : "s"} left</span></div>`
     : `<div class="next muted">No ${H.meal} tables${H.date ? " that day" : " in the next days"}</div>`;
   return `<a class="card fcard" href="${href}${n ? `&date=${n.date}` : ""}">${ph}<div class="row"><div class="name">${esc(v.name)}</div>${pct ? `<span class="deal">${pct}% ${offWord(v.deal)}</span>` : ""}</div>
@@ -163,19 +163,19 @@ export async function viewHome(q) {
   const one = H.cuisines.length === 1 && !H.q ? H.cuisines[0] : "";
   const area1 = H.areas.length === 1 ? H.areas[0] : "";
   const h1 = H.now ? "Deals starting soon" : H.near ? "Restaurants near you" : one ? `${esc(one)} in ${esc(area1 || city.name)}` : `Early tables in ${esc(area1 || city.name)}`;
-  setTitle(H.now ? `Deals starting soon in ${city.name}` : one ? `${one} deals in ${city.name}: up to 50% off` : `Restaurant deals in ${city.name}: up to 50% off`);
+  setTitle(H.now ? `Deals starting soon in ${city.name}` : preOpen() ? (one ? `${one} in ${city.name}` : `Restaurants in ${city.name}`) : one ? `${one} deals in ${city.name}: up to 50% off` : `Restaurant deals in ${city.name}: up to 50% off`);
   const sub = H.now ? "Places with a deal that starts within the next hour. Book now and hold your table."
     : one ? `Early ${esc(one.toLowerCase())} deals ${H.near ? "near you" : "in " + esc(city.name)}.` : "Find early-dinner deals near you.";
   const today = todayAt(city.timezone);
   const days = Array.from({ length: Math.min(S.config.max_days_ahead || 14, 7) }, (_, i) => { const d = dateObj(today); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); });
   const dayLbl = (d, i) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmtDate(d, { weekday: "short", day: "numeric", month: "short" }));
-  const chips = [...H.cuisines.map((c) => ["c", c, c]), ...H.areas.map((a) => ["a", a, a]), ...H.prices.map((p) => ["p", p, "$".repeat(p)]), ...(H.disc ? [["off", H.disc, `${H.disc}%+ off`]] : [])];
+  const chips = [...H.cuisines.map((c) => ["c", c, c]), ...H.areas.map((a) => ["a", a, a]), ...H.prices.map((p) => ["p", p, "$".repeat(p)]), ...(H.disc && !preOpen() ? [["off", H.disc, `${H.disc}%+ off`]] : [])];
   const times = []; for (let m = 11 * 60; m <= 21 * 60 + 30; m += 30) times.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
   showRaw(`<main><div class="wrap fpage">
     <div class="crumbs"><a href="/">Home</a><span>/</span>${one || H.now ? `<a href="${findHref({ c: "", now: "", a: "" })}">Find a table</a><span>/</span><b>${H.now ? "Deals starting soon" : esc(one)}</b>` : `<b>Find a table</b>`}<span class="dash">-</span><button type="button" id="change-city">Change city</button></div>
     ${one ? bannerHtml(one, city.timezone) : ""}
     ${(() => { const ap = !H.now && !H.near && !one && area1 && AREA_PHOTO[String(area1).toLowerCase().replace(/[^a-z0-9]+/g, "-")]; return ap ? `<div class="ph has-img area-ph"><img src="${ap.src}" alt="${esc(ap.alt)}" onerror="this.parentNode.remove()"></div>` : ""; })()}
-    <h1 class="fh1">${h1}</h1><p class="fsub">${sub}<br>Save up to 50%. Each deal says if drinks are full price.</p>
+    <h1 class="fh1">${h1}</h1><p class="fsub">${sub}${preOpen() ? "" : "<br>Save up to 50%. Each deal says if drinks are full price."}</p>
     <div class="frow">
       <div class="sugwrap"><label class="search">${I_SEARCH}<input id="q" type="search" value="${esc(H.q)}" placeholder="Search a place, dish or food" aria-label="Search" autocomplete="off"><button class="clear" id="qclear" type="button" ${H.q ? "" : "hidden"} aria-label="Clear search">✕</button></label><div class="sug" id="sug" role="listbox" aria-label="Suggestions" hidden></div></div>
       <button class="tg" id="nearme" type="button" aria-pressed="${!!H.near}">${I_NEAR}<span>${H.near ? "Near me: on" : "Near me"}</span></button>
@@ -189,7 +189,7 @@ export async function viewHome(q) {
             <div class="fgroup"><span class="fl">Meal</span><div class="opts two" data-k="meal">${MEALS.map((m) => `<button type="button" class="opt ${H.meal === m ? "on" : ""}" data-v="${m}">${cap(m)}</button>`).join("")}</div></div>
             <div class="fgroup"><span class="fl">Around a time</span><div class="opts"><select id="f-time" aria-label="Around a time"><option value="">Any time</option>${times.map((t) => `<option value="${t}" ${H.time === t ? "selected" : ""}>${tm(t)}</option>`).join("")}</select></div></div>
             <div class="fgroup"><span class="fl">People</span><div class="opts row8" data-k="diners">${Array.from({ length: maxD }, (_, i) => i + 1).map((n) => `<button type="button" class="opt ${H.diners === n ? "on" : ""}" data-v="${n}">${n}</button>`).join("")}</div></div>
-            <div class="fgroup"><span class="fl">Deal</span><div class="opts two" data-k="off"><button type="button" class="opt ${H.disc ? "" : "on"}" data-v="">Any deal</button>${DISCOUNTS.filter(([n]) => n !== 20).reverse().map(([n, t]) => `<button type="button" class="opt ${H.disc === n ? "on" : ""}" data-v="${n}">${esc(t)}</button>`).join("")}</div></div>
+            <div class="fgroup"${preOpen() ? ' style="display:none"' : ""}><span class="fl">Deal</span><div class="opts two" data-k="off"><button type="button" class="opt ${H.disc ? "" : "on"}" data-v="">Any deal</button>${DISCOUNTS.filter(([n]) => n !== 20).reverse().map(([n, t]) => `<button type="button" class="opt ${H.disc === n ? "on" : ""}" data-v="${n}">${esc(t)}</button>`).join("")}</div></div>
           </div>
           <div class="fcol"><h4>Area</h4>
             <label class="asearch">${I_SEARCH}<input id="area-q" placeholder="Search areas" aria-label="Search areas"></label>
@@ -202,6 +202,7 @@ export async function viewHome(q) {
           <div class="r"><button class="btn navy sm" type="button" id="f-save">Save</button></div></div>
       </div></div>
     </div>
+    ${preOpen() ? EXPLORE_WL : ""}
     ${chips.length ? `<div class="chiprow">${chips.map(([k, v, t]) => `<span class="chipx">${esc(t)}<button type="button" data-rm="${k}" data-v="${esc(v)}" aria-label="Remove ${esc(t)}">${I_X}</button></span>`).join("")}</div>` : ""}
     ${H.time ? `<div class="chosen"><span class="tg2">${H.date ? esc(dayWord(H.date, city.timezone)) : "Any day"}</span><span class="tg2">${tm(H.time)}</span><span class="tg2">${H.diners} ${H.diners === 1 ? "person" : "people"}</span><a href="#" id="chg-time">Change</a></div>` : ""}
     <div id="listview"${H.map ? " hidden" : ""}><div id="results">${skeleton()}</div><div class="more"><button class="btn line" id="more" type="button" hidden>Show more</button></div></div>
@@ -212,12 +213,12 @@ export async function viewHome(q) {
       <button class="ar" type="button" data-rail="#ex" data-dir="r" aria-label="Next">${I_GO}</button></div></div>
   </div>
   <section class="fdark"><div class="wrap"><h2>${esc(city.name)}</h2><details class="ftext" open><summary class="btn line sm"><span class="lo">Show less</span><span class="lm">Show more</span></summary>
-    <div class="cols"><div><p>Restaurants in ${esc(city.name)} take 25% to 50% off at their quieter times. Book one of those times here, pick 1 to ${maxD} people, and pay a small booking fee to hold the table.</p>
+    <div class="cols"><div><p>Restaurants in ${esc(city.name)} ${preOpen() ? "will offer deals at their quieter times." : "take 25% to 50% off at their quieter times."} Book one of those times here, pick 1 to ${maxD} people, and pay a small booking fee to hold the table.</p>
       <p>Early Bird is new, so the list grows as more places join. A place with no deal shown can't be booked yet; tap it and ask to hear when it adds an offer.</p></div>
       <div><p>When you arrive, check in yourself: scan the Venuu puck on your table, or tap Check in on your booking. The deal comes off your bill. If drinks are full price, the deal says so.</p>
       <p>Plans change. Cancel within ${S.config.cancel_full_credit_minutes ?? 60} minutes of booking and the whole fee comes back as ${esc(CREDIT)}. Cancel before the day and ${S.config.cancel_before_day_percent ?? 50}% comes back. On the day, nothing does.</p></div></div>
     <a class="btn lg fgo" href="#/">Find a table</a></details></div></section>
-  <section class="fusp"><div class="wrap"><div class="usp"><div><i>%</i><span>Up to<br>50% off</span></div><div><i>1–${maxD}</i><span>Tables for<br>1 to ${maxD} people</span></div><div><i>✓</i><span>Check in yourself,<br>no codes</span></div></div></div></section></main>
+  <section class="fusp"><div class="wrap"><div class="usp">${preOpen() ? "" : "<div><i>%</i><span>Up to<br>50% off</span></div>"}<div><i>1–${maxD}</i><span>Tables for<br>1 to ${maxD} people</span></div><div><i>✓</i><span>Check in yourself,<br>no codes</span></div></div></div></section></main>
   <div class="sheet-bg" id="cities"><div class="sheet wide" role="dialog" aria-label="Select a city"><div class="head"><h3>Select a city</h3><button class="x" type="button" data-close aria-label="Close">✕</button></div>${citiesHtml(city)}</div></div>`);
   wireFind(city);
   const cuP = rpc("cuisines", { p_lat: city.lat, p_lng: city.lng, p_radius_km: city.radius_km || 25 }).catch(() => []);
@@ -314,16 +315,19 @@ export async function loadResults(append) {
     const b = document.getElementById("results"); if (b) b.innerHTML = `<div class="fempty g11empty"><b>We couldn't load places.</b><p>${esc(friendly(e))} <a href="#/" onclick="location.reload()">Try again</a>.</p></div>`;
   } finally { H.loading = false; }
 }
+// no-percent-01 (owner via coordinator, 4 Dec 2026): before launch, under the search: "explore places near you and join
+// the waitlist". The button opens the existing sign-up (/waitlist/), so the form and its consent ticks are the same.
+const EXPLORE_WL = `<section class="exwl" data-set="no-percent-01"><div><h2>Explore places near you</h2><p>Early Bird is getting ready to launch. Join the waitlist and we'll tell you when you can book.</p></div><a class="btn" href="/waitlist/?src=find">Join the waitlist</a></section>`;
 // launch-waitlist-01 (owner, 3 Dec 2026): before launch, no deals yet = say the launch is coming and ask for the waitlist
 const launchSoon = () => Date.now() < Date.UTC(2027, 1, 1, 8);
 // deals-video-01 (owner, 3 Dec 2026): the App Store search video above it; loads when near, pauses off screen, poster only
 // with reduced motion
-const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261204iw1" poster="/assets/video/deals-board-poster.jpg?v=20261204iw1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>`;
+const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261204np1" poster="/assets/video/deals-board-poster.jpg?v=20261204np1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables at restaurants near you"></video></figure>`;
 const wireDealsVideo = (root) => { const v = root?.querySelector("video[data-deals-video]"); if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const go = () => { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); };
   if (!("IntersectionObserver" in window)) return go();
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? go() : v.getAttribute("src") && v.pause())), { rootMargin: "200px 0px" }).observe(v); };
-const launchBox = (near) => `${DEALS_VIDEO}<div data-wlbox data-src="find" data-city="${S.city && S.city.slug === "new-york" ? "new-york" : "santa-monica"}"><b>Be first on Main Street</b><p>Early Bird deals are coming to Santa Monica, first on Main Street. The first 1,000 people get $10 Early Bird credit.</p><p><a class="btn" href="/waitlist/?src=find">Join the waitlist</a></p></div><p class="count">Places on Early Bird${near}</p>`;
+const launchBox = (near) => `<p class="count">Places on Early Bird${near}</p>`;   // no-percent-01: the waitlist is under the search now
 function drawResults() {
   const box = document.getElementById("results"); if (!box) return;
   const joined = H.rows.filter((v) => !isPreview(v) && discOk(v)), notYet = H.rows.filter((v) => isPreview(v) && !H.disc);
@@ -365,7 +369,7 @@ const miniHtml = (v) => {
   const j = !isPreview(v), n = j ? slotsOf(v)[0] : null, ph = j ? cardPhoto(v) : (foodPhoto(v) || cardPhoto(v));
   return `<a class="mini${H.sel === v.id ? " sel" : ""}" data-id="${esc(v.id)}" href="#/r/${esc(v.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
     <div><b>${esc(v.name)}</b><div class="small muted">${esc([v.area, j && v.rating != null ? `★ ${(v.rating * 2).toFixed(1)} (${v.review_count ?? 0})` : ""].filter(Boolean).join(" · "))}</div>
-    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% ${offWord(v.deal)}</span>${cardRule(v.deal) ? `<div class="small">${esc(cardRule(v.deal))}</div>` : ""}` : ""}` : ""}</div></a>`;
+    ${j ? `${n ? `<div class="small">${dayWord(n.date, v.timezone)} ${tm(n.time)}</div>` : ""}${!preOpen() && dealOff(v) ? `<span class="deal" style="margin-top:6px">${n?.discount ?? dealOff(v)}% ${offWord(v.deal)}</span>${cardRule(v.deal) ? `<div class="small">${esc(cardRule(v.deal))}</div>` : ""}` : ""}` : ""}</div></a>`;
 };
 
 /* Deals starting soon: places with a bookable time today that starts within the next hour (from availability) */
@@ -544,7 +548,7 @@ export async function viewArea(path, q) {
     <div class="crumbs"><a href="/">Home</a><span>/</span><a href="#/">Find a table</a><span>/</span>${isCity ? `<b>${esc(a.name)}</b>` : `<a href="#/a/${esc(a.city.slug)}">${esc(a.city.name)}</a><span>/</span><b>${esc(a.name)}</b>`}</div>
     ${!isCity && AREA_PHOTO[a.slug] ? `<div class="ph has-img area-ph"><img src="${AREA_PHOTO[a.slug].src}" alt="${esc(AREA_PHOTO[a.slug].alt)}" onerror="this.parentNode.remove()"></div>` : ""}
     <h1 class="fh1">${isCity ? `${esc(a.name)} restaurants` : `Early tables in ${esc(a.name)}`}</h1>
-    <p class="fsub">Find early-dinner deals ${isCity ? "in" : "in"} ${esc(where)}.<br>Save up to 50%. Each deal says if drinks are full price.</p>
+    <p class="fsub">Find early-dinner deals ${isCity ? "in" : "in"} ${esc(where)}.${preOpen() ? "" : "<br>Save up to 50%. Each deal says if drinks are full price."}</p>
     <p class="count muted" id="areacount">${isCity ? `${esc(a.name)} · Finding tables…` : esc(areaCount(a.name, rows))}</p>
     ${a.kind === "group" && (a.areas || []).length ? `<p class="small muted">${esc(a.areas.map((x) => x.name).join(" · "))}</p>` : ""}
     <div class="areaact${follow && !a.following ? " lead" : ""}"><span id="folbtn">${followBtn(a.following)}</span><a class="btn line" href="${find}">Search and filter</a><p class="small muted" id="folwhy" style="flex-basis:100%">${why(a.following)}</p></div>
@@ -655,7 +659,7 @@ export async function drawMap() {
     const card = document.getElementById("selcard"); if (!card) return;
     const d = venueDisplay(v), j = !isPreview(d), n = j ? slotsOf(d)[0] : null, ph = j ? cardPhoto(d) : (foodPhoto(d) || cardPhoto(d));
     card.innerHTML = `<a class="card selcard" href="#/r/${esc(d.slug)}?meal=${H.meal}&diners=${H.diners}"><div class="ph">${ph ? `<img src="${esc(ph)}" alt="" onerror="this.remove()">` : ""}</div>
-      <div><div class="row"><div class="name">${esc(d.name)}</div>${j && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% ${offWord(d.deal)}</span>` : ""}</div>${j && dealOff(d) && cardRule(d.deal) ? `<div class="small">${esc(cardRule(d.deal))}</div>` : ""}
+      <div><div class="row"><div class="name">${esc(d.name)}</div>${j && !preOpen() && dealOff(d) ? `<span class="deal">${n?.discount ?? dealOff(d)}% ${offWord(d.deal)}</span>` : ""}</div>${j && !preOpen() && dealOff(d) && cardRule(d.deal) ? `<div class="small">${esc(cardRule(d.deal))}</div>` : ""}
       <div class="where">${esc([d.area, (d.cuisines || [])[0]].filter(Boolean).join(" · "))}${j && d.rating != null ? ` · <span class="stars">${rate10(d.rating)} (${d.review_count ?? 0})</span>` : ""}</div>
       ${n ? `<div class="next">${dayWord(n.date, d.timezone)} ${tm(n.time)} · ${n.left} table${n.left === 1 ? "" : "s"} left</div>` : ""}
       <span class="btn sm selgo">${j ? "See times" : "See place"}</span></div><button class="selx" type="button" aria-label="Close" id="selx">${I_X}</button></a>`;
@@ -663,7 +667,7 @@ export async function drawMap() {
   };
   pts.forEach((v) => {
     const j = !isPreview(v), ph = !j ? (foodPhoto(v) || cardPhoto(v)) : "";
-    const icon = L.divIcon({ className: "ebpinw", html: j ? `<span class="pinl${H.sel === v.id ? " sel" : ""}">${dealOff(v) ? dealOff(v) + "%" : "·"}</span>` : `<span class="pinl nj${H.sel === v.id ? " sel" : ""}"${ph ? ` style="background-image:url('${esc(ph)}')"` : ""}></span>`, iconSize: [0, 0] });
+    const icon = L.divIcon({ className: "ebpinw", html: j ? `<span class="pinl${H.sel === v.id ? " sel" : ""}">${dealOff(v) && !preOpen() ? dealOff(v) + "%" : "·"}</span>` : `<span class="pinl nj${H.sel === v.id ? " sel" : ""}"${ph ? ` style="background-image:url('${esc(ph)}')"` : ""}></span>`, iconSize: [0, 0] });
     MARKS[v.id] = L.marker([v.lat, v.lng], { icon }).addTo(MAP).on("click", () => select(v));
   });
   if (pts.length > 1) MAP.fitBounds(pts.map((v) => [v.lat, v.lng]), { padding: [40, 40] });

@@ -19,8 +19,8 @@ button{font:700 16px/1 inherit;font-family:inherit;background:#265682;color:#fff
 button[disabled]{opacity:.5;cursor:default}
 a{color:#265682}
 </style>
-<script src="/book/config.js?v=20261204wa1"></script>
-<script src="/book/links.js?v=20261204wa1"></script>
+<script src="/book/config.js?v=20261204ul1"></script>
+<script src="/book/links.js?v=20261204ul1"></script>
 </head>
 <body>
 <main>
@@ -31,36 +31,18 @@ a{color:#265682}
   <p class="note"><a href="/">eatearlybird.com</a></p>
 </main>
 <script>
-// The unsubscribe link in a restaurant's offer email (backend 0301): eatearlybird.com/u/<token> (404.html sends it here
-// as /u/#<token>). Signed out, it calls api.email_unsubscribe(token) at once and shows the server's message, then offers
-// "Stop all restaurants" (all: true). The token is the whole credential: it never goes in a query string or to anyone
-// but Early Bird's API, and the page sends no referrer.
+// Unsubscribe (unsub-live-01, 4 Dec 2026): every link (/u/#news:<token>, /u/#<token>; /unsubscribe?t=<token> forwards to
+// /u/#news:<token>; 404.html sends /u/<token> here as /u/#<token>) calls api.email_news_unsubscribe(token), the live
+// function (0298), at once. The token is the whole credential: it never goes in a query string or to anyone but Early
+// Bird's API, and the page sends no referrer.
 (function () {
   var CFG = window.EB_CONFIG || {};
   var token = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
   var title = document.getElementById("title"), message = document.getElementById("message"), all = document.getElementById("all");
   function show(t, m) { title.textContent = t; message.textContent = m; }
-  function call(stopAll) {
-    return fetch(CFG.url + "/rest/v1/rpc/email_unsubscribe", {
-      method: "POST",
-      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json",
-                 "Content-Profile": "api", "Accept-Profile": "api" },
-      body: JSON.stringify({ p_token: token, p_all: !!stopAll })
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (j) {
-        if (!res.ok) throw new Error(String((j && j.message) || "error"));
-        return j;
-      });
-    });
-  }
-  function failed(e) {
-    var code = String(e && e.message || "").split(":")[0];
-    if (code === "invalid_link") show("This link doesn't work", "It may be old or incomplete. Open the Early Bird app and go to Profile → Privacy to choose which restaurants can message you.");
-    else show("Something went wrong", "We couldn't unsubscribe you just now. Try the link again in a minute.");
-  }
   // Early Bird news emails (0298) arrive as /u/#news:<token> (the old /unsubscribe?t=<token> page forwards here, wm-40).
-  if (/^news:/.test(token)) {
-    var news = token.slice(5).trim().toLowerCase();
+  {
+    var news = token.replace(/^news:/, "").trim().toLowerCase();
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* old browser */ }
     var bad = function () { show("This link doesn't work", "It may be old or incomplete. Write to support@eatearlybird.com and we'll take you off the list."); };
     if (!/^[0-9a-f-]{32,40}$/.test(news) || !CFG.url) { bad(); return; }
@@ -77,19 +59,6 @@ a{color:#265682}
     }).catch(function () { show("Something went wrong", "We couldn't unsubscribe you just now. Try the link again in a minute."); });
     return;
   }
-  if (!/^[A-Za-z0-9_.-]{8,300}$/.test(token) || !CFG.url) { failed(new Error("invalid_link")); return; }
-  call(false).then(function (r) {
-    show(r.all ? "You're unsubscribed" : "Unsubscribed" + (r.venue_name ? " from " + r.venue_name : ""),
-         r.message || "You won't get emails from this restaurant any more.");
-    if (!r.all) all.hidden = false;
-  }).catch(failed);
-  all.addEventListener("click", function () {
-    all.disabled = true;
-    call(true).then(function (r) {
-      show("You're unsubscribed", r.message || "No restaurant will email you through Early Bird any more.");
-      all.hidden = true;
-    }).catch(function (e) { all.disabled = false; failed(e); });
-  });
 })();
 </script>
 </body>

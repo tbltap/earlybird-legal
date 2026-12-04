@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261204wa1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261204wa1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261204wa1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261204ul1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261204ul1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261204ul1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -64,7 +64,7 @@ export async function viewMembership(q = {}) {
   const terms = (p) => `Renews automatically at ${usd(p.web_cents)} every ${p.period} until you cancel. Cancel any time on this page.`;
   // exp-04 (0368): booking credit expires when membership starts and becomes Venuu cash. Same wording as the app, from the
   // server. A server without 0368 (no membership_credit) or a guest with no credit: no box, nothing else changes.
-  const credit = Auth.session() ? await rpc("membership_credit").catch(() => null) : null;
+  const credit = null;   // unsub-live-01: live has no api.membership_credit, so no credit box (as when the call failed)
   if (location.hash !== pageHash) return;
   const box = credit?.show_box === true && Number.isSafeInteger(credit.credit_cents) && credit.credit_cents > 0 &&
     typeof credit.box_text === "string" && credit.box_text && Number.isSafeInteger(credit.version) ? credit : null;
@@ -345,7 +345,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261204wa1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261204ul1"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
@@ -597,7 +597,7 @@ async function viewInviteFriends() {
 // Notifications: the app's push choices (api.push_preferences / save_push_preferences) and restaurant messages (api.message_prefs).
 async function viewNotifications() {
   setTitle("Notifications");
-  const [pp, mp] = await Promise.all([rpc("push_preferences", {}), rpc("message_prefs", {}).catch(() => null)]);
+  const [pp, mp] = [await rpc("push_preferences", {}), null];   // unsub-live-01: live has no api.message_prefs, so no restaurant-messages part
   const SW = [["bookings", "p_bookings", "Booking confirmed, changed or canceled", "So you always know where you stand."], ["reminders", "p_reminders", "Before you go", "A nudge before your table."],
     ["credit", "p_credit", `${CREDIT} added`, "When credit lands in your account."], ["restaurant", "p_restaurant", "Messages from restaurants", "Replies and notes about your visit."],
     ["offers", "p_offers", "Offers", "Deals from places you've been."], ["deals_saved", "p_deals_saved", "Deals at places you saved", "When a saved place has a deal."], ["friends", "p_friends", "Friends", "When friends join or invite you."]];

@@ -137,7 +137,7 @@
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
         "<" + H + ' class="wlb-h" id="' + id + '-h">Be first on Main Street</' + H + ">" +
-        '<p class="wlb-sub">Early Bird deals are coming to Santa Monica, first on Main Street. Limited tables, for a limited time.</p>' +
+        '<p class="wlb-sub">Limited tables. Up to half off the food. At the places you want to go, starting on Main Street, Santa Monica.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
@@ -151,6 +151,7 @@
         "</div>" + more +
         '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me launch news and deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
+        '<p class="wlb-fine">Deals are on food. Drinks full price. Booking fee applies.</p>' +
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
@@ -169,6 +170,7 @@
     var box = el.querySelector(".wlbox"), f = box.querySelector(".wlb-form"), q = function (s) { return box.querySelector(s); };
     var utm = function (k) { return (location.search.match(new RegExp("[?&]utm_" + k + "=([A-Za-z0-9_.-]{1,40})")) || [])[1]; };   // speed-01: ?utm_source=instagram counts too
     var src = (location.search.match(/[?&]src=([A-Za-z0-9_.-]{1,60})/) || [])[1] || (utm("source") ? (utm("source") + (utm("medium") ? "-" + utm("medium") : "")).slice(0, 60) : null) || o.src;
+    if (!src || /^(home|find|waitlist|share_tap)$/.test(src)) src = (window.ebFirstSrc && window.ebFirstSrc(src)) || src;   // funnel-utm-01: first touch beats our own page tags
     var cityEl = q('select[name="city"]');
 
     if (o.more) {

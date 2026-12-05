@@ -8,8 +8,8 @@
 // account adds its number with a code to the SAME account (phone_change), never a second one.
 // Safety: the SMS hook's caps (2 codes a number a day on the web), Supabase's per-address limits and 10-minute codes, a
 // 30-second resend timer, the waitlist's own throttle for email, a hidden field and a minimum fill time. Nothing goes in a URL.
-import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261204pt1";
-import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261204pt1";
+import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261205fn1";
+import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261205fn1";
 // PHONE_ON: the phone-code path (switch; apply.py sets it). Off = the email sign-up only.
 const PHONE_ON = true;
 
@@ -88,7 +88,7 @@ export function mountWaitlist(root, city) {
   }
 
   async function join() {
-    const r = await rpc("waitlist_join_me", { p_city: city, p_marketing: false, p_sms: false, p_device: deviceId, p_src: "find" });
+    const r = await rpc("waitlist_join_me", { p_city: city, p_marketing: false, p_sms: false, p_device: deviceId, p_src: (window.ebFirstSrc && window.ebFirstSrc("find")) || "find" });
     drawDone(r, true);
   }
 
@@ -122,7 +122,7 @@ export function mountWaitlist(root, city) {
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(st.email)) return drawEmail(ERRS.invalid_email);
       busy("wl-go", "Joining…");
       try {
-        const r = await rpc("waitlist_join", { p_first_name: st.first, p_email: st.email, p_city: city, p_marketing: st.mkt, p_sms: false, p_show_name: false, p_device: deviceId, p_src: "find" });
+        const r = await rpc("waitlist_join", { p_first_name: st.first, p_email: st.email, p_city: city, p_marketing: st.mkt, p_sms: false, p_show_name: false, p_device: deviceId, p_src: (window.ebFirstSrc && window.ebFirstSrc("find")) || "find" });
         drawDone(r, false);
       } catch (x) { st.busy = false; drawEmail(say(x)); }
     };

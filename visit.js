@@ -6,6 +6,30 @@
 // The landing page with its query (0316): the server keeps only src, utm_*, l, meal and diners from it. A link tagged
 // ?src=… (a story or post) always counts, even within the 30 minutes; the server counts the same tag once per 30 minutes.
 (function () {
+  // funnel-utm-01: first touch. A visit tagged from outside (?src= that isn't one of our own page tags, or ?utm_source=)
+  // is kept in this browser (eb.web.first, 30 days; eb.web.last = newest), so a sign-up on a later page can say where the
+  // visitor first came from (window.ebFirstSrc). Runs on test hosts too; nothing is sent from here.
+  try {
+    var q0 = new URLSearchParams((sessionStorage.getItem("eb.web.landing") || location.pathname + location.search).split("?")[1] || "");
+    var cl = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40); };
+    var tag = { src: cl(q0.get("src")), utm_source: cl(q0.get("utm_source")), utm_medium: cl(q0.get("utm_medium")),
+                utm_campaign: cl(q0.get("utm_campaign")), utm_content: cl(q0.get("utm_content")) };
+    var internal = /^(home|find|waitlist|share_tap|direct)$/;
+    if ((tag.src && !internal.test(tag.src)) || tag.utm_source) {
+      tag.landing = location.pathname.slice(0, 80); tag.at = Date.now();
+      var f0 = JSON.parse(localStorage.getItem("eb.web.first") || "null");
+      if (!f0 || Date.now() - f0.at > 30 * 864e5) localStorage.setItem("eb.web.first", JSON.stringify(tag));
+      localStorage.setItem("eb.web.last", JSON.stringify(tag));
+    }
+  } catch (e) { /* private mode: no first touch */ }
+  window.ebFirstSrc = function (fallback) {   // the source to send with a sign-up
+    try {
+      var f = JSON.parse(localStorage.getItem("eb.web.first") || "null");
+      if (f) return (f.src && !/^(home|find|waitlist|share_tap|direct)$/.test(f.src) ? f.src
+                     : (f.utm_source + (f.utm_medium ? "-" + f.utm_medium : ""))).slice(0, 60) || fallback || null;
+    } catch (e) {}
+    return fallback || null;
+  };
   try {
     if (!/(^|\.)eatearlybird\.com$/.test(location.hostname)) return;            // live site only, not local tests
     // The home page forwards to /book/ at once and leaves the original referrer here (index.html).

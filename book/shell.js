@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261204fl1";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261204pt1";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
@@ -68,7 +68,7 @@ export function footerCitiesHtml(cities = []) {
   if (!cities.length) return "";
   const areas = (c) => (c.areas || []).filter((a) => Number(a.venues) > 0).sort((x, y) => y.venues - x.venues || String(x.name).localeCompare(y.name)).slice(0, AREAS_PER_CITY);
   const find = (c, a) => `/book/#/?${new URLSearchParams({ city: c.slug, ...(a ? { a: a.name } : {}) }).toString()}`;
-  return `<div class="sec-head" style="margin-bottom:0"><h3>Early tables near you</h3></div>
+  return `<div class="sec-head" style="margin-bottom:0"><h3>Limited tables near you</h3></div>
   <div class="tabs" role="tablist" style="margin-top:14px">${cities.map((c, i) => `<button class="chip${i ? "" : " on"}" type="button" role="tab" aria-selected="${!i}" data-shell-city="${escHtml(c.slug)}">${escHtml(c.name)}</button>`).join("")}</div>
   ${cities.map((c, i) => `<div class="foot-grid foot-city" data-city="${escHtml(c.slug)}"${i ? " hidden" : ""}>
     ${areas(c).map((a) => `<div><a href="${escHtml(find(c, a))}"><b>${escHtml(a.name)}</b></a></div>`).join("")}

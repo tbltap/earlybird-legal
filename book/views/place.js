@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261204fl1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261204fl1";
-import { loadLeaflet } from "./find.js?v=20261204fl1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261204fl1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261204pt1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261204pt1";
+import { loadLeaflet } from "./find.js?v=20261204pt1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261204pt1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -72,7 +72,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261204fl1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261204pt1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -158,7 +158,7 @@ export async function viewVenue(slug, q) {
       : preview ? `<div class="v-offer"><div class="o-txt"><b>Tell me when they add an offer</b><span>No offer here yet.</span></div>${notifyBtn(v).replace('class="pvlink"', 'class="btn"')}</div>
         <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="${cityHref}">See places with a deal</a></div>`
       : joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div>`
-      : `<div class="v-offer nj"><span class="notyet">No deal right now</span><div class="o-txt"><b>No early tables listed</b><span>Check back soon.</span></div></div>`}
+      : `<div class="v-offer nj"><span class="notyet">No deal right now</span><div class="o-txt"><b>No tables listed</b><span>Check back soon.</span></div></div>`}
     </div>
   </div>
   <div class="vrow" id="pl-overview"><h2>Overview</h2><div><p class="lead">${esc(v.overview || v.description || `${v.name}${cuisine ? ` serves ${cuisine}` : " is a restaurant"}${v.area ? ` in ${v.area}` : ""}.`)}</p></div></div>

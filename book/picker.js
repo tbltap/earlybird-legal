@@ -6,7 +6,7 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var open = null; // { pop, backdrop, label }
   var KIND = { "f-meal": "meal", "f-date": "date", "f-diners": "party", "f-off": "discount" };
-  var MEAL_HINT = { breakfast: "Morning tables", lunch: "Midday tables", dinner: "Early evening tables" };
+  var MEAL_HINT = { breakfast: "Morning tables", lunch: "Midday tables", dinner: "Evening tables" };
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 

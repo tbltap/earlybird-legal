@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261205ds2";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261205ds2";
-import { loadLeaflet } from "./find.js?v=20261205ds2";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261205ds2";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261205ds3";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261205ds3";
+import { loadLeaflet } from "./find.js?v=20261205ds3";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261205ds3";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -72,7 +72,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261205ds2";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261205ds3";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -104,7 +104,7 @@ export async function viewVenue(slug, q) {
   const cityHref = city?.slug ? `#/?city=${encodeURIComponent(city.slug)}` : "#/";
   const pct = joined ? deal.max_discount || deal.discount : 0;
   // deal-scope-01: the deal is off the whole bill unless it has a rule (dealRule, from off_types/off_items).
-  const rule = joined ? dealRule(deal) : null, offT = (deal?.off_types || []).map((t) => String(t).toLowerCase()), offIt = new Set((deal?.off_items || []).map((x) => String(x).toLowerCase()));
+  const rule = joined ? dealRule(deal) : null, offT = (Array.isArray(deal?.off_types) ? deal.off_types : ["drinks"]).map((t) => String(t).toLowerCase()), offIt = new Set((deal?.off_items || []).map((x) => String(x).toLowerCase()));
   const offSec = (t) => (offT.includes("drinks") && DRINKS.test(t)) || (offT.includes("alcohol") && ALCOHOL.test(t)) || (offT.includes("desserts") && /dessert|sweet/i.test(t)) || (offT.includes("sides") && /\bsides?\b/i.test(t)) || (offT.includes("starters") && /starter|appeti[sz]er|small plate/i.test(t));
   const offTag = (p) => `${p}% ${offWord(deal)}`;   // the short chip; the rule shows in the line next to it
   const meals = deal?.meals?.length ? deal.meals : ["dinner"];

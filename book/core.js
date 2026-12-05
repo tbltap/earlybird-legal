@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261205ds2";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261205ds3";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -318,10 +318,12 @@ export const isPreview = (v) => !!(v && v.preview && v.can_book === false);
 // its own page. Bookable ones come first; the count line says how many are listed and how many have a deal.
 // deal-scope-01 (owner, 30 Nov 2026: "the deals are off the whole bill unless a rule is added please"). Same rule as the
 // app's DealCover: the percent is off the whole bill; a rule shows only when the deal's own fields add one (off_types:
-// "drinks", "alcohol", "desserts", "sides", "starters"; off_items: single dishes). No fields = no rule = the whole bill.
+// "drinks", "alcohol", "desserts", "sides", "starters"; off_items: single dishes). Empty off_types = the whole bill.
+// deal-scope-03 (5 Dec 2026): off_types is NOT NULL on the server, default {drinks} (food only); a deal object without it
+// is read as that default, never as the whole bill.
 const RULE_NAMES = [["drinks", "Drinks"], ["alcohol", "Alcoholic drinks"], ["desserts", "Desserts"], ["sides", "Sides"], ["starters", "Starters"]];
 export function dealRule(deal) {
-  const off = Array.isArray(deal?.off_types) ? deal.off_types.map((t) => String(t).toLowerCase()) : [];
+  const off = (Array.isArray(deal?.off_types) ? deal.off_types : ["drinks"]).map((t) => String(t).toLowerCase());
   const items = (deal?.off_items || []).length > 0;
   const parts = RULE_NAMES.filter(([k]) => off.includes(k) && !(k === "alcohol" && off.includes("drinks"))).map(([, n]) => n);
   if (items) parts.push(parts.length ? "the dishes without a deal price" : "The dishes without a deal price");
@@ -332,7 +334,7 @@ export function dealRule(deal) {
 // reverse-happy-hour (owner, 3 Dec 2026): new deals are food only (off_types "drinks"); a restaurant can pick the whole bill.
 // offWord: "off food" when drinks are the one thing left off, "off your bill" with no rule, plain "off" with any other rule
 // (the rule shows next to it). cardRule: the short line under a card's chip ("Drinks full price"), null with no rule.
-const offKinds = (deal) => (Array.isArray(deal?.off_types) ? deal.off_types.map((t) => String(t).toLowerCase()) : []);
+const offKinds = (deal) => (Array.isArray(deal?.off_types) ? deal.off_types : ["drinks"]).map((t) => String(t).toLowerCase());
 const foodOnly = (deal) => { const k = offKinds(deal).filter((t) => t !== "alcohol"); return k.length === 1 && k[0] === "drinks" && !(deal?.off_items || []).length; };
 export const offWord = (deal) => (!dealRule(deal) ? "off your bill" : foodOnly(deal) ? "off food" : "off");
 export const cardRule = (deal) => { const r = dealRule(deal); return !r ? null : foodOnly(deal) ? "Drinks full price" : r.replace(/\.$/, ""); };

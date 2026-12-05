@@ -167,7 +167,8 @@
     var o = { src: el.getAttribute("data-src") || null, city: city, more: el.hasAttribute("data-more"), h1: el.hasAttribute("data-h1") };
     el.innerHTML = html(o);
     var box = el.querySelector(".wlbox"), f = box.querySelector(".wlb-form"), q = function (s) { return box.querySelector(s); };
-    var src = (location.search.match(/[?&]src=([A-Za-z0-9_.-]{1,60})/) || [])[1] || o.src;
+    var utm = function (k) { return (location.search.match(new RegExp("[?&]utm_" + k + "=([A-Za-z0-9_.-]{1,40})")) || [])[1]; };   // speed-01: ?utm_source=instagram counts too
+    var src = (location.search.match(/[?&]src=([A-Za-z0-9_.-]{1,60})/) || [])[1] || (utm("source") ? (utm("source") + (utm("medium") ? "-" + utm("medium") : "")).slice(0, 60) : null) || o.src;
     var cityEl = q('select[name="city"]');
 
     if (o.more) {

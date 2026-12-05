@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261204gn1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261204sp1";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -240,6 +240,16 @@ export async function rpc(fn, params = {}) {
   }
   return res.status === 204 ? null : res.json();
 }
+// speed-01 (4 Dec 2026): Stripe.js used to be a blocking <script> on every booking, place and city page. It now loads
+// when a payment starts: pay() waits for it before returning anything with a publishable key, so every Stripe(...) call
+// (checkout, change booking, saved card) finds it ready.
+let stripeP = null;
+export const stripeReady = () => window.Stripe ? Promise.resolve() : (stripeP = stripeP || new Promise((ok, no) => {
+  const s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.async = true;
+  s.onload = () => (window.Stripe ? ok() : (stripeP = null, no(new ApiError("offline", "Payments couldn't load. Check your internet and try again."))));
+  s.onerror = () => { stripeP = null; s.remove(); no(new ApiError("offline", "Payments couldn't load. Check your internet and try again.")); };
+  document.head.appendChild(s);
+}));
 export async function pay(action, body = {}) {
   const token = await Auth.token();
   const res = await fetch(CFG.payUrl, {
@@ -249,6 +259,7 @@ export async function pay(action, body = {}) {
   }).catch(() => { throw new ApiError("offline", "No connection. Check your internet and try again."); });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(j.error || `http_${res.status}`, j.error, res.status);
+  if (j && j.publishable_key) await stripeReady();   // speed-01
   return j;
 }
 

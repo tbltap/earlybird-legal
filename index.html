@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Eat early, save 50% on your bill"><meta property="og:description" content="Book an early table and save 50% on your bill.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261204gn1">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261204gn1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261204sp1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261204sp1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -65,7 +65,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
     <div class="btnrow"><a class="btn lg" href="/book/#/">Find a table</a></div>
   </div>
   <div class="hero-art">
-    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:639px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends laughing over spritzes and small plates on a sunny sidewalk patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
+    <div class="ph" data-label="Hero photo"><picture><source media="(max-width:639px)" type="image/avif" srcset="/assets/img/generated/hero-home-phone-3-640.avif 640w, /assets/img/generated/hero-home-phone-3-828.avif 828w, /assets/img/generated/hero-home-phone-3-1170.avif 1170w" sizes="100vw"><source media="(max-width:639px)" type="image/webp" srcset="/assets/img/generated/hero-home-phone-3-640.webp 640w, /assets/img/generated/hero-home-phone-3-828.webp 828w, /assets/img/generated/hero-home-phone-3-1170.webp 1170w" sizes="100vw"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><source type="image/avif" srcset="/assets/img/generated/hero-home-3-1280.avif 1280w, /assets/img/generated/hero-home-3-1920.avif 1920w, /assets/img/generated/hero-home-3-2400.avif 2400w" sizes="100vw"><source type="image/webp" srcset="/assets/img/generated/hero-home-3-1280.webp 1280w, /assets/img/generated/hero-home-3-1920.webp 1920w, /assets/img/generated/hero-home-3-2400.webp 2400w" sizes="100vw"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends laughing over spritzes and small plates on a sunny sidewalk patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
     <div class="ticket" id="ticket" hidden></div>
   </div>
 </div></section>
@@ -99,7 +99,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   <h2 class="indent">Book a table, check in, and the saving comes off your bill</h2>
 </div>
   <!-- Owner, 30 Nov 2026: "those how it works images need to stretch to be horizontally full bleed": edge to edge, no panel. -->
-  <figure class="hiw-bleed"><picture><source media="(min-width:1024px)" srcset="/assets/img/generated/howitworks-phone-app-wide.jpg" width="2400" height="1000"><img src="/assets/img/generated/howitworks-phone-app-daylight.jpg" width="1200" height="1320" loading="lazy" alt="A hand holding a phone at a restaurant table, showing the Early Bird booking step: 50% off at Juniper Kitchen, a $6.00 booking fee and Confirm booking"></picture></figure>
+  <figure class="hiw-bleed"><picture><source media="(min-width:1024px)" type="image/webp" srcset="/assets/img/generated/howitworks-phone-app-wide-1200.webp 1200w, /assets/img/generated/howitworks-phone-app-wide-2400.webp 2400w" sizes="100vw" width="2400" height="1000"><source media="(min-width:1024px)" srcset="/assets/img/generated/howitworks-phone-app-wide.jpg" width="2400" height="1000"><img src="/assets/img/generated/howitworks-phone-app-daylight-1200.webp" srcset="/assets/img/generated/howitworks-phone-app-daylight-600.webp 600w, /assets/img/generated/howitworks-phone-app-daylight-1200.webp 1200w" sizes="100vw" width="1200" height="1320" loading="lazy" decoding="async" alt="A hand holding a phone at a restaurant table, showing the Early Bird booking step: 50% off at Juniper Kitchen, a $6.00 booking fee and Confirm booking"></picture></figure>
   <div class="wrap">
     <ol class="nsteps nsteps-row">
       <li class="on"><span class="n">01</span><p>Find a place with an early table. Each time shows its deal, like 50% off the bill at 5:30.</p></li>
@@ -118,14 +118,14 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </div></section>
 
 <section class="pair-sec"><div class="wrap pair2">
-  <div class="ph" data-label="A table set for an early dinner"><img src="/assets/img/generated/pair-left-table.jpg" alt="A table set for an early dinner" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
-  <div class="ph" data-label="The Venuu puck on a table"><img src="/assets/img/generated/pair-puck-table.jpg" alt="A Venuu puck on a restaurant table" loading="lazy" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+  <div class="ph" data-label="A table set for an early dinner"><img src="/assets/img/generated/pair-left-table-1200.webp" srcset="/assets/img/generated/pair-left-table-600.webp 600w, /assets/img/generated/pair-left-table-1200.webp 1200w" sizes="(max-width:639px) 100vw, 50vw" loading="lazy" decoding="async" alt="A table set for an early dinner" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+  <div class="ph" data-label="The Venuu puck on a table"><img src="/assets/img/generated/pair-puck-table-1200.webp" srcset="/assets/img/generated/pair-puck-table-600.webp 600w, /assets/img/generated/pair-puck-table-1200.webp 1200w" sizes="(max-width:639px) 100vw, 50vw" decoding="async" alt="A Venuu puck on a restaurant table" loading="lazy" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
 </div></section>
 
 <section class="band-a"><div class="wrap">
   <h2 class="indent">Good for you, good for the restaurant. You save on your bill and the room fills up early.</h2>
   <div class="win">
-    <div class="ph" data-label="Photo to come: a server bringing a shared dish"><img src="/assets/img/generated/winwin-server-3.jpg" alt="A server bringing a shared dish to a table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+    <div class="ph" data-label="Photo to come: a server bringing a shared dish"><img src="/assets/img/generated/winwin-server-3-1600.webp" srcset="/assets/img/generated/winwin-server-3-800.webp 800w, /assets/img/generated/winwin-server-3-1600.webp 1600w" sizes="(max-width:639px) 100vw, 50vw" loading="lazy" decoding="async" alt="A server bringing a shared dish to a table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
     <div class="win-text">
       <p>Every restaurant has quiet times, often early in the evening. A table that sits empty earns nothing. So the restaurant takes a percent off the bill at those times, and you book one of them. You eat well for less and the restaurant gets a fuller room.</p>
       <dl class="facts">
@@ -140,7 +140,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 
 <section class="band-b"><div class="wrap">
   <div class="why">
-    <div class="ph" data-label="Photo to come: the check-in puck on a table"><img src="/assets/img/generated/puck-table-black-v3.jpg" alt="A phone tapping a black Venuu puck on a wooden restaurant table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
+    <div class="ph" data-label="Photo to come: the check-in puck on a table"><img src="/assets/img/generated/puck-table-black-v3-1600.webp" srcset="/assets/img/generated/puck-table-black-v3-800.webp 800w, /assets/img/generated/puck-table-black-v3-1600.webp 1600w" sizes="(max-width:639px) 100vw, 50vw" loading="lazy" decoding="async" alt="A phone tapping a black Venuu puck on a wooden restaurant table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
     <div class="why-text"><p class="big">An empty table earns nothing. A quiet hour is the best time to book it, and the restaurant is glad to see you.</p>
       <p class="muted">Why Early Bird works for both sides</p></div>
   </div>
@@ -167,11 +167,11 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261204gn1"></script>
-<script src="/book/links.js?v=20261204gn1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261204gn1" data-active=""></script>
+<script src="/book/config.js?v=20261204sp1"></script>
+<script src="/book/links.js?v=20261204sp1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261204sp1" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261204gn1";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261204sp1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };

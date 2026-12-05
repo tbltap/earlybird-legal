@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261204sp1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261204fl1";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -278,10 +278,10 @@ export async function membershipCall(action, body = {}) {
 
 /* ───────────────────────────── shared state and chrome ───────────────────────────── */
 export const S = { config: null, cities: null, city: null };
-export async function loadConfig() { if (!S.config) S.config = await rpc("config"); return S.config; }
+export async function loadConfig() { if (!S.config) S.config = (window.EB_EARLY && await window.EB_EARLY.config) || await rpc("config"); return S.config; }   // find-lazy-01: the page may have started it
 export async function loadCities() {
   if (!S.cities) {
-    S.cities = await rpc("cities");
+    S.cities = (window.EB_EARLY && await window.EB_EARLY.cities) || await rpc("cities");   // find-lazy-01: the page may have started it
     const saved = store.get("eb.web.city");
     // No guessed city (owner, 21 Nov: "the website auto goes to nyc but i need it to be asking for location or select where
     // you are looking for"): the saved choice, else none, and Home asks.

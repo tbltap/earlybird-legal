@@ -158,7 +158,7 @@
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
       '<div class="wlb-places" hidden><h3 class="wlb-ph">First up in Santa Monica</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="First up in Santa Monica"></div></div>' +
-      '<p class="wlb-app">The app comes to the App Store on 14 December, pending Apple\'s approval.</p>' +
+      '<p class="wlb-app">The app is coming soon to the App Store. The date depends on Apple\'s approval.</p>' +
       "</div>";
   }
 

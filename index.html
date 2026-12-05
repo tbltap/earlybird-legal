@@ -53,7 +53,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 }
 </style>
 <meta name="eb-page" content="home">
-<style>/* live-fix-01: the home rail photo fills its card (find.css .ov .ph relative collapsed it) */ .home-rail .ov .ph{position:absolute;inset:0}</style>
+<style>/* live-fix-01: the home rail photo fills its card (find.css .ov .ph relative collapsed it) */ .home-rail .ov .ph{position:absolute;inset:0}.home-rail .ov .ph::after{display:none}</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>

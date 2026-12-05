@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Limited tables. Up to half off the food."><meta property="og:description" content="The places you want to go. Up to half off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205bf1">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261205bf1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261205ds2">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261205ds2">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -168,13 +168,13 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261205bf1"></script>
-<script src="/book/links.js?v=20261205bf1"></script>
+<script src="/book/config.js?v=20261205ds2"></script>
+<script src="/book/links.js?v=20261205ds2"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261205bf1"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261205bf1" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261205ds2"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261205ds2" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261205bf1";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261205ds2";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -198,19 +198,22 @@ async function cityRows(c) {
   } catch (e) { rows = []; }
   return (cache[c.slug] = rows);
 }
+// deal-scope-02: the chip says what the deal covers (same rule as book/core.js offWord; off_types from deals.deal_json)
+const offW = (d) => { const k = (Array.isArray(d?.off_types) ? d.off_types : []).map((t) => String(t).toLowerCase()).filter((t) => t !== "alcohol"), items = (d?.off_items || []).length;
+  return !k.length && !items ? "off the bill" : k.length === 1 && k[0] === "drinks" && !items ? "off food" : "off"; };
 function draw(c, rows) {
   const rail = $("#rail");
   rail.innerHTML = rows.length ? rows.map((v) => `<a class="card ov" href="/book/#/r/${esc(v.slug)}?meal=dinner&diners=2&date=${v._next.date}">
     <div class="ph" data-label="">${(v.mosaic || []).find((m) => m && m.url)?.url || v.photo ? `<img src="${esc((v.mosaic || []).find((m) => m && m.url)?.url || v.photo)}" alt="" onerror="this.remove()">` : ""}</div>
     <div class="tp"><span class="nm">${esc(v.name)}</span><span class="wh">${esc(v.area || c.name)}${v.rating != null ? ` · <span class="stars">★ <b>${(v.rating * 2).toFixed(1)}</b> (${v.review_count ?? 0})</span>` : ""}</span><span class="wh nx">${word(v._next.date, v.timezone)} ${tm(v._next.time)}</span></div>
-    <span class="deal">${v._next.discount || v.deal.max_discount || v.deal.discount}% off the bill</span></a>`).join("")
+    <span class="deal">${v._next.discount || v.deal.max_discount || v.deal.discount}% ${offW(v.deal)}</span></a>`).join("")
     : `<p class="muted rail-empty">No tables are listed in ${esc(c.name)} right now. <a class="link" href="/book/#/?city=${esc(c.slug)}">See all places</a>.</p>`;
   rail.scrollLeft = 0;
   const t = rows[0], tk = $("#ticket");
   if (t && !tk.dataset.set) {
     tk.dataset.set = "1";
     const save = t.deal.saving_per_diner_cents ? `<div class="t1">You save about $${(t.deal.saving_per_diner_cents * 2 / 100).toFixed(2).replace(/\.00$/, "")} for two</div>` : "";
-    tk.innerHTML = `<div class="t1">${word(t._next.date, t.timezone)} · ${esc(t.name)}</div><div class="t2">${tm(t._next.time)} · 2 people</div><div class="t3"><span class="deal">${t._next.discount || t.deal.max_discount || t.deal.discount}% off the bill</span></div>${save}`;
+    tk.innerHTML = `<div class="t1">${word(t._next.date, t.timezone)} · ${esc(t.name)}</div><div class="t2">${tm(t._next.time)} · 2 people</div><div class="t3"><span class="deal">${t._next.discount || t.deal.max_discount || t.deal.discount}% ${offW(t.deal)}</span></div>${save}`;
     tk.hidden = false;
   }
 }
@@ -227,6 +230,6 @@ function draw(c, rows) {
   show(0);
 })();
 </script>
-<script src="/assets/js/ev.js?v=20261205bf1" defer></script>
+<script src="/assets/js/ev.js?v=20261205ds2" defer></script>
 </body>
 </html>

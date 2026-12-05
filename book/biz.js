@@ -25,7 +25,7 @@ const ERRS = {
   venue_not_found: "We couldn't find that restaurant.",
   claim_not_pending: "This claim was already decided.",
   owners_only: "Only the owner can accept the terms.",
-  discount_below_minimum: "Early Bird deals are at least 50% off food. Choose 50% or more.",
+  discount_below_minimum: "Incentivized tables are 25% to 50% off. Choose 25% or more.",
   not_in_offer: "That isn't part of the Early Bird offer: 50% off food, up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
   terms_required: "Accept the Restaurant Terms first.",
   location_needed: "We couldn't place your address on the map, so it can't go live yet. Early Bird will fix the location and tell you.",

@@ -199,36 +199,8 @@ async function cityRows(c) {
   } catch (e) { rows = []; }
   return (cache[c.slug] = rows);
 }
-// live-fix-01: before any place takes bookings, show the pre-listed Santa Monica places (same rule as waitlist-box.js)
+// live-fix-01/03: Los Angeles (Santa Monica) first; only joined, bookable places are shown (go-live 5 Dec: none yet)
 const SOON_LA = /los angeles|santa monica/i, SOON_SM = /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i, SOON_MAIN = /\bmain\s+st(reet)?\b/i, SOON_DEMO = /\b(proof|demo|test|sample)\b/i;
-let soonP = null;
-function soonRows() {
-  if (soonP) return soonP;
-  const q = (off) => publicRpc("search_venues", { p_lat: 34.0005, p_lng: -118.481, p_radius_km: 4, p_limit: 50, p_offset: off, p_sort: "featured" }).catch(() => []);
-  soonP = Promise.all([q(0), q(50)]).then(([a, b]) => {
-    const seen = {}, main = [], rest = [];
-    [].concat(a || [], b || []).forEach((v) => {
-      if (!v || !v.slug || seen[v.slug] || v.slug === "crudoenudo" || SOON_DEMO.test(v.name || "")) return;
-      seen[v.slug] = 1;
-      if (v.preview !== true || v.can_book) return;
-      if (!(String(v.area || "") === "Santa Monica" || SOON_SM.test(String(v.address || "")))) return;
-      const m = (v.mosaic || []).find((x) => x && x.url && x.kind !== "food"), f = (v.mosaic || []).find((x) => x && x.url && x.kind === "food");
-      const ph = (m && m.url) || v.photo || (f && f.url) || (v.dish_photos || [])[0] || "";
-      if (!/^https:\/\//.test(ph)) return;
-      const onMain = SOON_MAIN.test(String(v.address || ""));
-      (onMain ? main : rest).push({ slug: v.slug, name: v.name, photo: ph, where: [onMain ? "Main Street" : "Santa Monica", (v.cuisines || [])[0]].filter(Boolean).join(" · ") });
-    });
-    return main.concat(rest).slice(0, 10);
-  }).catch(() => []);
-  return soonP;
-}
-function drawSoon(list) {
-  const rail = $("#rail");
-  rail.innerHTML = list.map((p) => `<a class="card ov" href="/book/#/r/${esc(p.slug)}">
-    <div class="ph" data-label=""><img src="${esc(p.photo)}" alt="" onerror="this.remove()"></div>
-    <div class="tp"><span class="nm">${esc(p.name)}</span><span class="wh">${esc(p.where)}</span><span class="wh nx">Coming soon</span></div></a>`).join("");
-  rail.scrollLeft = 0;
-}
 // deal-scope-02: the chip says what the deal covers (same rule as book/core.js offWord; off_types from deals.deal_json)
 const offW = (d) => { const k = (Array.isArray(d?.off_types) ? d.off_types : ["drinks"]).map((t) => String(t).toLowerCase()).filter((t) => t !== "alcohol"), items = (d?.off_items || []).length;
   return !k.length && !items ? "off the bill" : k.length === 1 && k[0] === "drinks" && !items ? "off food" : "off"; };
@@ -257,7 +229,6 @@ function draw(c, rows) {
   const reg = $("#regions");
   reg.innerHTML = cities.map((c, i) => `<button type="button" class="${i ? "" : "on"}" data-i="${i}">${esc(c.name)}</button>`).join("");
   const show = async (i) => { reg.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i)); $("#rail").innerHTML = '<p class="muted rail-empty">Finding tables…</p>'; const rows = await cityRows(cities[i]);
-    if (!rows.length && SOON_LA.test(cities[i].name || "")) { const s = await soonRows(); if (s.length) return drawSoon(s); }
     draw(cities[i], rows); };
   reg.onclick = (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); };
   document.querySelectorAll(".arrows button").forEach((b) => (b.onclick = () => { const r = $("#rail"); r.scrollBy({ left: +b.dataset.dir * r.clientWidth * 0.8, behavior: "smooth" }); }));

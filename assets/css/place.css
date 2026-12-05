@@ -225,6 +225,9 @@
 }
 /* prelisted-web-01: the place page before launch */
 .v-offer.pre .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.v-offer.pre .btn .i{width:16px;height:16px}
+.v-offer.pre .btn .i{width:16px;height:16px;flex:none}
+/* notify-launch-01: the label names the place, so long names wrap inside the button (balanced, never cut) */
+.v-offer.pre .btn span{min-width:0;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;text-align:center}
+@media (max-width:639px){.v-offer.pre .btn{padding:13px 16px;line-height:1.25}.v-offer.pre .btn.nl-m{font-size:15px}.v-offer.pre .btn.nl-l{font-size:14px}}
 /* prelisted-web-02: outside Santa Monica the sign-up alone */
 .v-offer.pre.nd .btn{margin-left:0}

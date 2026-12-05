@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261204ul1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261204ul1";
-import { loadLeaflet } from "./find.js?v=20261204ul1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261204ul1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261204gn1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261204gn1";
+import { loadLeaflet } from "./find.js?v=20261204gn1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261204gn1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -12,7 +12,10 @@ export const preOpen = () => Date.now() < Date.UTC(2027, 0, 13, 8);
 export const OPENS_DAY = "";   // no-date-01: no booking date shown to guests
 // prelisted-web-02 (coordinator, 3 Dec 2026): Santa Monica test kept; no-date-01: every place shows the sign-up alone
 export const inSM = (v) => String(v?.area || "") === "Santa Monica" || /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i.test(String(v?.address || ""));
-export const notifyOpen = (v, cls) => `<button type="button" class="${cls}" data-notify="${esc(v.id)}" data-pre="${esc(String(v.slug || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 50))}" aria-pressed="${!!v.notify_subscribed}">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Get notified when it opens"}</span></button>`;
+// notify-launch-01 (owner, 4 Dec 2026): the place is already open; what opens is Early Bird, so the button names the place.
+export const launchLabel = (v) => `Get notified when Early\u00a0Bird launches ${String(v?.name || "").trim() || "this place"}`;
+export const launchFit = (v) => { const n = (String(v?.name || "").trim() || "this place").length; return n > 26 ? " nl-l" : n > 14 ? " nl-m" : ""; };   // long names: smaller text, still 2 lines
+export const notifyOpen = (v, cls) => `<button type="button" class="${cls}${launchFit(v)}" data-notify="${esc(v.id)}" data-pre="${esc(String(v.slug || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 50))}" data-label="${esc(launchLabel(v))}" aria-pressed="${!!v.notify_subscribed}">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : esc(launchLabel(v))}</span></button>`;
 export const previewHtml = (v) => `<p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span>${notifyBtn(v)}</p>`;
 // The list card's photo for a restaurant with no deal: its best food shot (mosaic food first, 0250), like the app's
 // cards, with the grey line under the name (owner's pick, 23 Nov 2026: no tag on the photo).
@@ -47,8 +50,8 @@ document.addEventListener("click", async (e) => {
     const r = await rpc("notify_when_bookable", { p_venue: b.dataset.notify, p_on: on });
     if (r?.bookable) { toast("Good news: you can book this restaurant now."); return route(); }
     const now = !!r?.notify_subscribed;
-    document.querySelectorAll(`[data-notify="${CSS.escape(b.dataset.notify)}"]`).forEach((x) => { x.setAttribute("aria-pressed", String(now)); x.querySelector("span").textContent = now ? "We'll tell you" : x.dataset.pre != null ? "Get notified when it opens" : "Notify me"; });
-    toast(now ? (b.dataset.pre != null ? "We'll tell you when booking opens." : "We'll tell you in the app when it has a deal.") : "Notifications off for this restaurant.");
+    document.querySelectorAll(`[data-notify="${CSS.escape(b.dataset.notify)}"]`).forEach((x) => { x.setAttribute("aria-pressed", String(now)); x.querySelector("span").textContent = now ? "We'll tell you" : x.dataset.pre != null ? (x.dataset.label || "Get notified when Early\u00a0Bird launches") : "Notify me"; });
+    toast(now ? (b.dataset.pre != null ? `We'll tell you when ${(b.dataset.label || "Get notified when Early Bird launches this place").replace(/^Get notified when /, "")}.` : "We'll tell you in the app when it has a deal.") : "Notifications off for this restaurant.");
   } catch (err) { toast(friendly(err)); } finally { b.disabled = false; }
 });
 
@@ -69,7 +72,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261204ul1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261204gn1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });

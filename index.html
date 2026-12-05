@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Limited tables. Up to half off the food."><meta property="og:description" content="The places you want to go. Up to half off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205ds3">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261205ds3">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261205lf4">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261205lf4">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -169,13 +169,13 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261205ds3"></script>
-<script src="/book/links.js?v=20261205ds3"></script>
+<script src="/book/config.js?v=20261205lf4"></script>
+<script src="/book/links.js?v=20261205lf4"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261205ds3"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261205ds3" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261205lf4"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261205lf4" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261205ds3";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261205lf4";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -199,8 +199,39 @@ async function cityRows(c) {
   } catch (e) { rows = []; }
   return (cache[c.slug] = rows);
 }
-// live-fix-01/03: Los Angeles (Santa Monica) first; only joined, bookable places are shown (go-live 5 Dec: none yet)
+// live-fix-01/03/04: Los Angeles (Santa Monica) first; bookable (joined) places get the cards with deals
 const SOON_LA = /los angeles|santa monica/i, SOON_SM = /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i, SOON_MAIN = /\bmain\s+st(reet)?\b/i, SOON_DEMO = /\b(proof|demo|test|sample)\b/i;
+const exH = document.querySelector(".ex-head h2"), exT = exH ? exH.textContent : "";
+let mainP = null;
+// live-fix-04: Main Street places that haven't joined, shown like every other place (notify, no claim they have joined)
+function mainRows() {
+  if (mainP) return mainP;
+  const q = (off) => publicRpc("search_venues", { p_lat: 34.0005, p_lng: -118.481, p_radius_km: 4, p_limit: 50, p_offset: off, p_sort: "featured" }).catch(() => []);
+  mainP = Promise.all([q(0), q(50)]).then(([a, b]) => {
+    const seen = {}, out = [];
+    [].concat(a || [], b || []).forEach((v) => {
+      if (!v || !v.slug || seen[v.slug] || v.slug === "crudoenudo" || SOON_DEMO.test(v.name || "")) return;
+      seen[v.slug] = 1;
+      if (v.preview !== true || v.can_book) return;
+      if (!SOON_MAIN.test(String(v.address || ""))) return;
+      if (!(String(v.area || "") === "Santa Monica" || SOON_SM.test(String(v.address || "")))) return;
+      const m = (v.mosaic || []).find((x) => x && x.url && x.kind !== "food"), f = (v.mosaic || []).find((x) => x && x.url && x.kind === "food");
+      const ph = (m && m.url) || v.photo || (f && f.url) || (v.dish_photos || [])[0] || "";
+      if (!/^https:\/\//.test(ph)) return;
+      out.push({ slug: v.slug, name: v.name, photo: ph, where: ["Main Street", (v.cuisines || [])[0]].filter(Boolean).join(" · ") });
+    });
+    return out.slice(0, 10);
+  }).catch(() => []);
+  return mainP;
+}
+function drawMain(list) {
+  if (exH) exH.textContent = "On Main Street, Santa Monica";
+  const rail = $("#rail");
+  rail.innerHTML = list.map((p) => `<a class="card ov" href="/book/#/r/${esc(p.slug)}">
+    <div class="ph" data-label=""><img src="${esc(p.photo)}" alt="" onerror="this.remove()"></div>
+    <div class="tp"><span class="nm">${esc(p.name)}</span><span class="wh">${esc(p.where)}</span><span class="wh nx">Get notified when Early Bird launches ${esc(p.name)}</span></div></a>`).join("");
+  rail.scrollLeft = 0;
+}
 // deal-scope-02: the chip says what the deal covers (same rule as book/core.js offWord; off_types from deals.deal_json)
 const offW = (d) => { const k = (Array.isArray(d?.off_types) ? d.off_types : ["drinks"]).map((t) => String(t).toLowerCase()).filter((t) => t !== "alcohol"), items = (d?.off_items || []).length;
   return !k.length && !items ? "off the bill" : k.length === 1 && k[0] === "drinks" && !items ? "off food" : "off"; };
@@ -229,12 +260,14 @@ function draw(c, rows) {
   const reg = $("#regions");
   reg.innerHTML = cities.map((c, i) => `<button type="button" class="${i ? "" : "on"}" data-i="${i}">${esc(c.name)}</button>`).join("");
   const show = async (i) => { reg.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i)); $("#rail").innerHTML = '<p class="muted rail-empty">Finding tables…</p>'; const rows = await cityRows(cities[i]);
+    if (exH) exH.textContent = exT;
+    if (!rows.length && SOON_LA.test(cities[i].name || "")) { const s = await mainRows(); if (s.length) return drawMain(s); }
     draw(cities[i], rows); };
   reg.onclick = (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); };
   document.querySelectorAll(".arrows button").forEach((b) => (b.onclick = () => { const r = $("#rail"); r.scrollBy({ left: +b.dataset.dir * r.clientWidth * 0.8, behavior: "smooth" }); }));
   show(0);
 })();
 </script>
-<script src="/assets/js/ev.js?v=20261205ds3" defer></script>
+<script src="/assets/js/ev.js?v=20261205lf4" defer></script>
 </body>
 </html>

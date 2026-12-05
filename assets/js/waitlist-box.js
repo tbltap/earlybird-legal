@@ -6,7 +6,8 @@
    - "Be first on Main Street" (no-date-01, 4 Dec 2026: no countdown chip and no date shown to guests);
    - first name + email + Join inline, the same waitlist_join call and opt-in rules as /waitlist/ (the server needs a
      first name; nothing pre-ticked; the legal line as before). Signed in on this site: name and email filled in;
-   - "First up in Santa Monica": 4 to 6 real pre-listed Santa Monica places (Main Street first), the same card as Find.
+   - "On Main Street, Santa Monica" (live-fix-04: was "First up in Santa Monica", which read as if they had joined):
+     up to 6 real Main Street places that haven't joined, the same card as Find.
      Never Crudo, never a test or demo place. Hidden when fewer than 4 come back;
    - the brand gradient edge, the bird and 3 perks. No animation; smooth scrolling only without reduced motion.
    Any element with [data-wlbox] becomes a box (also ones Find draws later). Options on the element:
@@ -112,7 +113,7 @@
         var ph = photoOf(v); if (!ph) return;
         (MAIN_ST.test(String(v.address || "")) ? main : rest).push({ slug: v.slug, name: v.name, photo: ph, main: MAIN_ST.test(String(v.address || "")), cuisine: (v.cuisines || [])[0] || "" });
       });
-      return main.concat(rest).slice(0, 6);
+      return main.slice(0, 6);   // live-fix-04: Main Street only, to match the heading
     });
     return placesP;
   }
@@ -157,7 +158,7 @@
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
-      '<div class="wlb-places" hidden><h3 class="wlb-ph">First up in Santa Monica</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="First up in Santa Monica"></div></div>' +
+      '<div class="wlb-places" hidden><h3 class="wlb-ph">On Main Street, Santa Monica</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="On Main Street, Santa Monica"></div></div>' +
       '<p class="wlb-app">The app is coming soon to the App Store. The date depends on Apple\'s approval.</p>' +
       "</div>";
   }

@@ -8,8 +8,8 @@
 // account adds its number with a code to the SAME account (phone_change), never a second one.
 // Safety: the SMS hook's caps (2 codes a number a day on the web), Supabase's per-address limits and 10-minute codes, a
 // 30-second resend timer, the waitlist's own throttle for email, a hidden field and a minimum fill time. Nothing goes in a URL.
-import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261205cp1";
-import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261205cp1";
+import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261205ev1";
+import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261205ev1";
 // PHONE_ON: the phone-code path (switch; apply.py sets it). Off = the email sign-up only.
 const PHONE_ON = true;
 
@@ -30,6 +30,9 @@ const MIN_MS = 2500;   // a person needs longer than this to type a number; a fo
 export function mountWaitlist(root, city) {
   if (!root) return;
   const body = root.querySelector(".exwl-body"); if (!body) return;
+  // web-events-01: assets/js/ev.js counts this form as wl_find (field names and codes only, never what was typed)
+  body.setAttribute("data-ev-form", "wl_find");
+  const evt = (type, d) => { try { body.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d || {} })); } catch (e) {} };
   const st = { mode: "phone", phone: "", e164: "", first: "", email: "", mkt: true, shownAt: Date.now(), resendAt: 0, busy: false, tick: 0, adding: false, me: null };
   const trap = '<input class="exwl-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">';
   const err = (m) => (m ? `<p class="msg err exwl-err" role="alert">${esc(m)}</p>` : "");
@@ -49,14 +52,14 @@ export function mountWaitlist(root, city) {
       st.phone = val("wl-phone");
       if (bot()) return drawDone(null);   // looks like a robot: say nothing useful, send nothing
       const num = e164("+1", st.phone);
-      if (!num || !/^\+1[2-9]\d{9}$/.test(num)) return drawPhone("Enter a 10-digit US phone number.");
+      if (!num || !/^\+1[2-9]\d{9}$/.test(num)) { evt("ev:form-error", { error: "phone_digits", field: "wl-phone" }); return drawPhone("Enter a 10-digit US phone number."); }
       busy("wl-go", "Sending your code…");
       try {
         // signed in with an email account (no number yet): add the number to THIS account; otherwise a normal phone code
         st.adding = !!(st.me && !st.me.is_anonymous && !st.me.phone);
         if (st.adding) await Auth.addPhone(num); else await Auth.sendPhoneCode(num);
         st.e164 = num; st.resendAt = Date.now() + 30000; drawCode();
-      } catch (x) { st.busy = false; drawPhone(say(x)); }
+      } catch (x) { st.busy = false; evt("ev:form-error", { error: x?.code || "request_failed" }); drawPhone(say(x)); }
     };
   }
 
@@ -72,7 +75,7 @@ export function mountWaitlist(root, city) {
         if (st.adding) await Auth.confirmPhoneChange(st.e164, code); else await Auth.verifyPhoneCode(st.e164, code);
         rpc("link_device", { p_device: deviceId }).catch(() => {});
         await join();
-      } catch (x) { st.busy = false; drawCode(x?.code === "otp_expired" || /code/i.test(x?.message || "") ? "That code is wrong or has expired. Try again or send a new code." : say(x)); }
+      } catch (x) { st.busy = false; evt("ev:form-error", { error: "code", field: "code-in" }); drawCode(x?.code === "otp_expired" || /code/i.test(x?.message || "") ? "That code is wrong or has expired. Try again or send a new code." : say(x)); }
     };
     const ctl = bindCodeBoxes((c) => { body.querySelector("#wl-verify").disabled = false; verify(c); });
     body.querySelector("#code-in").addEventListener("input", (e) => { body.querySelector("#wl-verify").disabled = e.target.value.length !== 6; });
@@ -118,18 +121,19 @@ export function mountWaitlist(root, city) {
       e.preventDefault(); if (st.busy) return;
       st.first = val("wl-first"); st.email = val("wl-mail"); st.mkt = chk("wl-mkt");
       if (bot()) return drawDone(null);
-      if (!/^[A-Za-z][A-Za-z' .-]{0,29}$/.test(st.first)) return drawEmail(ERRS.invalid_name);
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(st.email)) return drawEmail(ERRS.invalid_email);
+      if (!/^[A-Za-z][A-Za-z' .-]{0,29}$/.test(st.first)) { evt("ev:form-error", { error: "invalid_name", field: "wl-first" }); return drawEmail(ERRS.invalid_name); }
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(st.email)) { evt("ev:form-error", { error: "invalid_email", field: "wl-mail" }); return drawEmail(ERRS.invalid_email); }
       busy("wl-go", "Joining…");
       try {
         const r = await rpc("waitlist_join", { p_first_name: st.first, p_email: st.email, p_city: city, p_marketing: st.mkt, p_sms: false, p_show_name: false, p_device: deviceId, p_src: (window.ebFirstSrc && window.ebFirstSrc("find")) || "find" });
         drawDone(r, false);
-      } catch (x) { st.busy = false; drawEmail(say(x)); }
+      } catch (x) { st.busy = false; evt("ev:form-error", { error: x?.code || "request_failed" }); drawEmail(say(x)); }
     };
   }
 
   function drawDone(r, viaPhone) {
     st.busy = false;
+    if (r) evt("ev:form-submit");   // the server said ok (r is null only for a form a robot filled)
     const pos = r && Number.isFinite(r.position) && r.position > 0 && !r.test ? r.position : null;
     const already = r && r.state === "already";
     const line = viaPhone ? "When Early Bird opens, sign in to the app with this number. It's already your account."

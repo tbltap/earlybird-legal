@@ -299,6 +299,8 @@
     }
 
     function focusProblem(problem, allErrors) {
+      // web-events-01: the field that failed a check, for assets/js/ev.js (its name only)
+      try { form.dispatchEvent(new window.CustomEvent("ev:form-error", { bubbles: true, detail: { error: "check", field: problem.field } })); } catch (e) {}
       if (allErrors) Object.keys(allErrors).forEach(function (f) { if ((STEP_FIELDS[currentStep] || []).indexOf(f) >= 0) markInline(f, allErrors[f]); });
       var inline = markInline(problem.field, problem.message);
       if (inline) {
@@ -472,8 +474,10 @@
         form.hidden = true;
         var success = document.getElementById("success");
         success.hidden = false; success.focus();
+        try { form.dispatchEvent(new window.CustomEvent("ev:form-submit", { bubbles: true })); } catch (e) {}   // web-events-01: server said ok
       }).catch(function (error) {
         if (timer) window.clearTimeout(timer);
+        try { form.dispatchEvent(new window.CustomEvent("ev:form-error", { bubbles: true, detail: { error: (error && error.message) || "request_failed" } })); } catch (e) {}
         if (error && error.message === "captcha") { tsShowHelp("The security check ran out. Tap Try again and we'll send it."); tsRetry.focus(); return; }
         status.className = "status error";
         status.textContent = error && (error.message === "rate_limited" || error.status === 429)

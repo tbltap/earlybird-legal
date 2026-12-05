@@ -44,6 +44,8 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var reduced = function () { return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); };
   var cfg = function () { return window.EB_CONFIG || {}; };
+  // web-events-01: tells assets/js/ev.js how the form went (codes and field names only; ev.js is on some pages only)
+  var evt = function (el, type, d) { try { el.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d || {} })); } catch (e) {} };
 
   function rpc(fn, args) {
     var C = cfg();
@@ -143,7 +145,7 @@
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
       "</div></div>" +
       '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Best tables first</li></ul>" +
-      '<div class="wlb-body"><form class="wlb-form" novalidate>' +
+      '<div class="wlb-body"><form class="wlb-form" novalidate data-ev-form="waitlist">' +
         '<div class="wlb-row">' +
           '<label class="wlb-in" for="' + id + '-name"><span class="wlb-vh">First name</span><input type="text" id="' + id + '-name" name="first_name" autocomplete="given-name" maxlength="30" required placeholder="First name" value="' + esc(who.name || "") + '"></label>' +
           '<label class="wlb-in" for="' + id + '-email"><span class="wlb-vh">Email</span><input type="email" id="' + id + '-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="Email" value="' + esc(who.email || "") + '"></label>' +
@@ -196,14 +198,15 @@
       var phoneEl = q('input[name="phone"]'), otherEl = q('input[name="city_other"]'), showEl = q('input[name="show_name"]');
       var name = nameEl.value.trim(), email = emailEl.value.trim(), c = cityEl ? cityEl.value : city;
       msg.innerHTML = "";
-      if (!name) { msg.innerHTML = '<p class="wlb-err">' + ERR.invalid_name + "</p>"; nameEl.focus(); return; }
-      if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) { msg.innerHTML = '<p class="wlb-err">' + ERR.invalid_email + "</p>"; emailEl.focus(); return; }
+      if (!name) { msg.innerHTML = '<p class="wlb-err">' + ERR.invalid_name + "</p>"; evt(f, "ev:form-error", { error: "invalid_name", field: "first_name" }); nameEl.focus(); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) { msg.innerHTML = '<p class="wlb-err">' + ERR.invalid_email + "</p>"; evt(f, "ev:form-error", { error: "invalid_email", field: "email" }); emailEl.focus(); return; }
       go.disabled = true; go.textContent = "Joining…";
       rpc("waitlist_join", {
         p_first_name: name, p_email: email, p_city: c, p_phone: (phoneEl && phoneEl.value.trim()) || null,
         p_marketing: q('input[name="marketing"]').checked, p_sms: false, p_show_name: !!(showEl && showEl.checked),
         p_city_other: c === "other" && otherEl ? (otherEl.value.trim() || null) : null, p_device: device(), p_src: src
-      }).then(function (r) { done(box, r, !!(phoneEl && phoneEl.value.trim())); }).catch(function (err) {
+      }).then(function (r) { evt(f, "ev:form-submit"); done(box, r, !!(phoneEl && phoneEl.value.trim())); }).catch(function (err) {
+        evt(f, "ev:form-error", { error: err.code || "request_failed" });
         msg.innerHTML = '<p class="wlb-err">' + (ERR[err.code] || "Something went wrong. Please try again.") + "</p>";
         go.disabled = false; go.textContent = "Join";
       });
@@ -227,7 +230,7 @@
             ", when deals start on Main Street in Santa Monica. Use it by " + esc(dayFull(r.credit_until)) + ". It's for booking fees and has no cash value."
           : "The " + money + " credit is for the first " + cap + " people, and those places are taken. You keep your place in line.") + "</p>" +
         '<p class="wlb-lead">We\'ve emailed you a confirmation from hello@eatearlybird.com.</p>' +
-        '<div class="wlb-acts"><button class="btn line" type="button" data-wlb-share>Tell a friend</button><a class="wlb-terms" href="/terms.html#waitlist-credit">Waitlist credit terms</a></div>';
+        '<div class="wlb-acts"><button class="btn line" type="button" data-wlb-share data-ev="share">Tell a friend</button><a class="wlb-terms" href="/terms.html#waitlist-credit">Waitlist credit terms</a></div>';
     }
     d.innerHTML = h;
     var sh = d.querySelector("[data-wlb-share]");

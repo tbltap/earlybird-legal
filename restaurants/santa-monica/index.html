@@ -11,13 +11,13 @@
 <meta property="og:description" content="Fill your slow hours. Keep your busy ones. Incentivized tables start on Main Street, Santa Monica, on 13 January 2027.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
 <meta property="og:url" content="https://eatearlybird.com/restaurants/santa-monica/">
-<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261205cp1">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261205cp1">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261205cp1">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261205ev1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261205ev1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261205ev1">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205cp1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261205cp1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261205cp1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261205ev1">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261205ev1">
+<link rel="stylesheet" href="/assets/css/static.css?v=20261205ev1">
 <style>
 /* Santa Monica launch page (sm-launch, 3 Dec 2026). Everything here is scoped to .sm. */
 body.rh{--grad:var(--deal);--pink:var(--muted)}  /* v2 (owner, 3 Dec): site gold, no pink gradients */
@@ -283,10 +283,11 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 .home .lf .deals-video{margin-bottom:clamp(18px,2.5vw,28px)}
 .sm-guests .deals-video{margin-top:18px}
 </style>
+<meta name="eb-page" content="sm">
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
-  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261205cp1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261205ev1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
   <nav class="nav" aria-label="For restaurants"><a href="/restaurants/">Overview</a><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/book/#/biz">Log in</a><a class="btn line sm hide-sm" href="/">For guests</a><a class="btn navy sm" href="/book/#/biz/start">List your restaurant</a><button class="burger" type="button" aria-label="Menu" aria-controls="rdrawer" aria-expanded="false" data-rburger><span></span></button></div>
 </div></header>
@@ -300,7 +301,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   <p class="sm-place">We're launching on Main Street in Santa Monica</p>
   <p class="sub">Early Bird brings people back to dine in and try new places. You incentivize your first few tables to bring customers through the doors earlier and during slow times, so empty seats turn into extra income. Your busy times stay full price.</p>
   <p class="sm-rhh" data-set="restaurant-messages-01"><b>A reverse happy hour:</b> 25–50% off food for a limited number of tables, in a time window you choose. Drinks stay full price, so you keep your best margin.</p>
-  <div class="acts"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" href="#how">See how it works ↓</a></div>
+  <div class="acts"><a class="btn grad lg" href="#join" data-join data-ev="join">Join the Santa Monica launch</a><a class="link" href="#how">See how it works ↓</a></div>
   <div class="sm-dates">
     <div class="now"><b>Now</b><span>Early access: try the app</span></div>
     <div><b>14 December</b><span>Demo on Main Street</span></div>
@@ -353,7 +354,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 
 <section class="sm-guests" data-set="deals-video-01"><div class="wrap">
   <span class="kick">What guests see</span>
-  <figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261205cp1" poster="/assets/video/deals-board-poster.webp?v=20261205cp1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>
+  <figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261205ev1" poster="/assets/video/deals-board-poster.webp?v=20261205ev1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables, up to 50% off at restaurants near you"></video></figure>
 </div></section>
 
 <section id="how" style="background:var(--well)"><div class="wrap">
@@ -439,9 +440,9 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     </div>
     <p class="fine" id="sm-places" hidden></p>
     <p class="fine" data-set="founding-start-wording">Your founding place is yours when you join. A party of 5 is $10, so you only pay when we bring them in. The 3 free months start when your first incentivized table goes live and are rounded up to the end of the month. Nothing is charged before then.</p>
-    <p class="fine" data-set="cafe-feedback-01">Cafés: <a href="#join" data-join>ask us</a> about a lower rate for small parties.</p>
+    <p class="fine" data-set="cafe-feedback-01">Cafés: <a href="#join" data-join data-ev="join">ask us</a> about a lower rate for small parties.</p>
     <p class="fine">You see every term before you agree, when you set up your first incentivized table. <a href="/restaurant-terms.html#founding-offer">Restaurant Terms</a></p>
-    <div style="display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px"><a class="btn grad lg" href="#join" data-join>Join the Santa Monica launch</a><a class="link" style="color:var(--deal)" href="/book/#/biz/start">Or list your restaurant now</a></div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:28px"><a class="btn grad lg" href="#join" data-join data-ev="join">Join the Santa Monica launch</a><a class="link" style="color:var(--deal)" href="/book/#/biz/start">Or list your restaurant now</a></div>
   </div>
 </div></section>
 
@@ -474,7 +475,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
       </ol>
       <p class="fine">Your spot counts once your restaurant account is made. If there's no live incentivized table by the end of 13 January 2027 (or 30 days after you join, if you join later), it goes to the next restaurant.</p>
     </details>
-    <form class="sm-join" id="sm-join" novalidate>
+    <form class="sm-join" id="sm-join" novalidate data-ev-form="sm_join">
       <label><span>Restaurant</span><input id="sj-rest" name="restaurant" autocomplete="organization" maxlength="120" required></label>
       <label><span>Your name</span><input id="sj-name" name="name" autocomplete="name" maxlength="80" required></label>
       <label><span>Email</span><input id="sj-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required></label>
@@ -513,7 +514,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 <div class="wrap sm-share">
   <h3 style="font-family:var(--sans);font-size:22px;font-weight:700">Know a restaurant on Main Street?</h3>
   <p>Send them this page. We'd love the whole street to be part of it.</p>
-  <button class="btn line" type="button" data-share>Share this page</button>
+  <button class="btn line" type="button" data-share data-ev="share">Share this page</button>
   <p class="sm-cookie">This page uses its own cookies to count visits and shares. No ads and no other companies' trackers. <a href="/privacy.html#cookies-on-our-launch-pages">About these cookies</a></p>
 </div></section>
 
@@ -522,8 +523,8 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
 
 <div class="sm-bar" id="smbar" role="region" aria-label="Join the Santa Monica launch">
   <div class="txt"><b><span id="smclock">Santa Monica launch · 13 January 2027</span> <small id="smclockto"></small></b><span class="stats" id="smstats"></span></div>
-  <button class="share" type="button" aria-label="Share this page" data-share><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
-  <a class="btn grad" href="#join" data-join><span>Join<span class="sm-lng"> the launch</span></span></a>
+  <button class="share" type="button" aria-label="Share this page" data-share data-ev="share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+  <a class="btn grad" href="#join" data-join data-ev="join"><span>Join<span class="sm-lng"> the launch</span></span></a>
 </div>
 <div class="sm-toast" id="smtoast" role="status" aria-live="polite"></div>
 
@@ -631,15 +632,17 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
     e.preventDefault();
     var C = window.EB_CONFIG || {}, msg = document.getElementById("sj-msg"), go = document.getElementById("sj-go");
     function v(id) { return (document.getElementById(id).value || "").replace(/\s+/g, " ").trim(); }
-    function show(t, id) { msg.textContent = t; msg.hidden = false; if (id) document.getElementById(id).focus(); }
+    function show(t, id, code) { msg.textContent = t; msg.hidden = false; if (id) document.getElementById(id).focus();
+      // web-events-01: the check that failed, for assets/js/ev.js (a code and the field name, never what was typed)
+      try { form.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: code || "check", field: id ? document.getElementById(id).name : "" } })); } catch (e) {} }
     var d = { restaurant: v("sj-rest"), name: v("sj-name"), email: v("sj-email").toLowerCase(), phone: v("sj-phone") };
     var fb = (document.getElementById("sj-fb").value || "").trim().slice(0, 2000), cafe = document.getElementById("sj-cafe").checked;   // cafe-feedback-01
     if (v("sj-hp")) return;
-    if (d.restaurant.length < 2) return show("Add your restaurant's name.", "sj-rest");
-    if (!d.name) return show("Add your name.", "sj-name");
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(d.email)) return show("Check your email address.", "sj-email");
+    if (d.restaurant.length < 2) return show("Add your restaurant's name.", "sj-rest", "missing");
+    if (!d.name) return show("Add your name.", "sj-name", "missing");
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(d.email)) return show("Check your email address.", "sj-email", "invalid_email");
     var digits = d.phone.replace(/\D/g, "");
-    if (digits.length < 10 || digits.length > 15) return show("Check your mobile number.", "sj-phone");
+    if (digits.length < 10 || digits.length > 15) return show("Check your mobile number.", "sj-phone", "phone_digits");
     if (!C.url) return show("This didn't load. Refresh the page and try again.");
     msg.hidden = true; go.disabled = true; go.textContent = "One moment…";
     var firstSrc = (get("src") && get("src") !== "direct") ? get("src") : src, via1 = get("via") || via;
@@ -655,6 +658,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
       document.getElementById("sj-done-h").textContent = "You're in, " + d.name.split(" ")[0] + ".";
       if (j.emailed) { var m2 = document.getElementById("sj-mailed"); m2.textContent = "We also emailed this to " + d.email + "."; m2.hidden = false; }
       document.getElementById("sj-body").hidden = true; document.getElementById("sj-done").hidden = false;
+      try { form.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (e) {}   // web-events-01: server said ok
       toForm(false);
       try { document.getElementById("sj-next").focus({ preventScroll: true }); } catch (e) {}
     })
@@ -665,7 +669,7 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
          : /invalid_phone/.test(m) ? "Check your mobile number."
          : /invalid_email/.test(m) ? "Check your email address."
          : /join_closed/.test(m) ? "Joining is paused for a moment. Email us below and we'll set you up."
-         : "That didn't go through. Check your connection and try again, or email us below.");
+         : "That didn't go through. Check your connection and try again, or email us below.", null, (m.match(/too_many|invalid_phone|invalid_email|join_closed/) || ["request_failed"])[0]);
     });
   });
 
@@ -737,11 +741,12 @@ body.rh{--eg:linear-gradient(120deg,#FF2E88 0%,#FF4F5E 55%,#FF932F 100%);--epink
   }
 })();
 </script>
-<script src="/book/config.js?v=20261205cp1"></script>
-<script src="/book/links.js?v=20261205cp1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261205cp1" data-active="restaurants"></script>
-<script type="module" src="/assets/js/static.js?v=20261205cp1"></script>
-<script src="/visit.js?v=20261205cp1" defer></script>
-<script src="/assets/js/deals-video.js?v=20261205cp1" defer></script>
+<script src="/book/config.js?v=20261205ev1"></script>
+<script src="/book/links.js?v=20261205ev1"></script>
+<script type="module" src="/assets/js/shell.js?v=20261205ev1" data-active="restaurants"></script>
+<script type="module" src="/assets/js/static.js?v=20261205ev1"></script>
+<script src="/visit.js?v=20261205ev1" defer></script>
+<script src="/assets/js/deals-video.js?v=20261205ev1" defer></script>
+<script src="/assets/js/ev.js?v=20261205ev1" defer></script>
 </body>
 </html>

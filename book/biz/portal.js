@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261205fn1";
-import { showRaw } from "../app.js?v=20261205fn1";
-import { termsGate, withTerms } from "./onboarding.js?v=20261205fn1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261205cp1";
+import { showRaw } from "../app.js?v=20261205cp1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261205cp1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261205fn1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261205cp1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -74,7 +74,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261205fn1" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261205cp1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
@@ -427,7 +427,7 @@ export async function viewBillingTab(vid, q) {
     const action = p.current ? `<span class="pt-st ok">${card ? "Card on file" : "Your price"}</span>`
       : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Add a card" : "Choose annual"}</button>`;
     return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${fnd ? "Founding 100" : payg ? "Pay only for diners who come" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
-      <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && f.free_puck ? `<p class="small"><a class="link" href="#/biz/v/${vid}?tab=codes">Order your free table puck</a>. Founding partners get their first one free.</p>` : ""}${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of founding restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
+      <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && f.free_puck ? `<p class="small"><a class="link" href="#/biz/v/${vid}?tab=codes">Order your free check-in puck</a>. Founding partners get their first one free.</p>` : ""}${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of founding restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
   const items = [["Current price", "card", current ? esc(current.name) : "Not set up yet", "", "", ""]];
@@ -697,4 +697,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261205fn1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261205cp1")).default(vid, q); }

@@ -148,7 +148,7 @@
   var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = false, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
 
   function load() {
-    if (!RM && !PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the table puck.</p></div>'; return; }
+    if (!RM && !PUCK && !SLUG) { APP.innerHTML = '<div class="pk-unset"><h1>Scan the puck again</h1><p class="muted">This link is missing the puck’s code. Point your camera at the QR code on the check-in puck.</p></div>'; return; }
     if (!RM) countScan();
     reload().catch(function (e) {
       APP.innerHTML = '<div class="pk-unset"><p class="muted">' + esc(e.message === "error" ? (RM ? "We couldn't load your rewards. Try again in a moment." : "We couldn't load the menu. Try again in a moment.") : e.message) + '</p><button class="btn light" onclick="location.reload()">Try again</button></div>';

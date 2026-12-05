@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261205fn1";
-import { rate10 } from "../core.js?v=20261205fn1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261205fn1";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261205cp1";
+import { rate10 } from "../core.js?v=20261205cp1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261205cp1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -225,7 +225,7 @@ async function viewReviews(vid, q) {
 }
 
 /* ───────────────────────────── QR codes and pucks ───────────────────────────── */
-const CODE_KIND = { puck: "Table puck · checks guests in", menu: "Menu sticker from Early Bird · checks guests in", sticker: "Your own code · menu and rewards only" };
+const CODE_KIND = { puck: "Check-in puck · checks guests in", menu: "Menu sticker from Early Bird · checks guests in", sticker: "Your own code · menu and rewards only" };
 const ORDER_ST = { requested: "Requested", awaiting_payment: "Waiting for payment", paid: "Paid", sent: "Sent", cancelled: "Cancelled" };
 const usd = (c) => (c == null ? "–" : `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`);
 async function viewCodes(vid, q) {
@@ -252,15 +252,15 @@ async function viewCodes(vid, q) {
       ["Check guests in", "cal", num(codes.filter((c) => c.can_check_in).length), "", "puck and menu sticker", ""]])}
     ${lineChart({ title: "Scans by code, last 30 days", vals: codes.map((c) => c.scans_30d || 0), labels: codes.map((c) => c.label), right: `<span class="pt-period">Last 30 days</span>`,
       foot: "Guests scan to see your photo menu and join your rewards", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=guests">Your guests</a>`,
-      empty: codes.length ? "No scans in the last 30 days." : "No codes yet. Make one below, or order a table puck." })}
-    ${darkCard("Your QR codes", `<p class="pt-sum">Guests scan to see your photo menu and join your rewards, straight from the menu. Table pucks and menu stickers we send you also check guests in for their booking.</p>
+      empty: codes.length ? "No scans in the last 30 days." : "No codes yet. Make one below, or order a check-in puck." })}
+    ${darkCard("Your QR codes", `<p class="pt-sum">Guests scan to see your photo menu and join your rewards, straight from the menu. Check-in pucks and menu stickers we send you also check guests in for their booking.</p>
       ${rows || `<p class="pt-none">No codes yet.</p>`}
       <form class="pt-make" id="qm" novalidate><label class="field"><span>Make a QR code</span><input id="qm-label" maxlength="40" placeholder="Name it, like “Front window”"></label><button class="btn" type="submit">${pic("plus")}Make a QR code</button></form><div id="qm-msg"></div>`,
       { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}
     <section class="pt-card"><h3 id="so-h">${prices ? "Order pucks and menu stickers · Step 1 of 2" : "Order pucks and menu stickers"}</h3>
       ${prices ? `<form id="so" novalidate><div id="so-p1">
         <p class="small muted so-lead">One puck per table, or one at the host stand. Clear stickers go on the menus you already have.</p>
-        ${prodPhoto("/img/puck-pair.jpg", "/img/puck-pair.jpg", "A black and a white table puck: photo menu, tap or scan")}
+        ${prodPhoto("/img/puck-pair.jpg", "/img/puck-pair.jpg", "A black and a white check-in puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each. Guests scan or tap them to see your menu, join your rewards and check in.</p>
@@ -280,7 +280,7 @@ async function viewCodes(vid, q) {
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
         <div id="so-sum" class="so-sum"></div>
         <div id="so-q">${kv("Items", "–")}${kv("Shipping", "Add your ZIP")}${kv("<b>Total</b>", "–")}</div>
-        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit" id="so-go" disabled>Pay</button></div></div></form>` : `<form id="so" novalidate><div class="pt-two"><label class="field"><span>Table pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
+        <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit" id="so-go" disabled>Pay</button></div></div></form>` : `<form id="so" novalidate><div class="pt-two"><label class="field"><span>Check-in pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
         <label class="field"><span>Menu stickers</span><input id="so-s" type="number" min="0" max="200" value="0" inputmode="numeric"><small class="hint">For your menus: menu, rewards and check-in</small></label></div>
         <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea></label>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>

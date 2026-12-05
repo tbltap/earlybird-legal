@@ -1,5 +1,5 @@
 // Static pages: small helpers (no server writes). Pictures that arrive later, app badges, the live cancel policy, story filter.
-import { badgesHtml, publicRpc } from "/book/shell.js?v=20261205ev1";
+import { badgesHtml, publicRpc } from "/book/shell.js?v=20261205ev2";
 
 // A .ph with data-src shows the picture as soon as the file exists; until then it keeps its label.
 document.querySelectorAll(".ph[data-src]").forEach((el) => {

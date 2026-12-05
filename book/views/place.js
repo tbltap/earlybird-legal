@@ -1,11 +1,11 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261205ev1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261205ev1";
-import { loadLeaflet } from "./find.js?v=20261205ev1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261205ev1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261205ev2";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261205ev2";
+import { loadLeaflet } from "./find.js?v=20261205ev2";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261205ev2";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
-export const notifyBtn = (v) => `<button type="button" class="pvlink" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
+export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
 // prelisted-web-01 (owner via the coordinator, 3 Dec 2026): before launch a listed place that can't be booked yet says
 // a sign-up, no date (no-date-01). Signed in = notify_when_bookable; signed out = the waitlist (data-pre).
 export const preOpen = () => Date.now() < Date.UTC(2027, 0, 13, 8);
@@ -15,7 +15,7 @@ export const inSM = (v) => String(v?.area || "") === "Santa Monica" || /(^|,)\s*
 // notify-launch-01 (owner, 4 Dec 2026): the place is already open; what opens is Early Bird, so the button names the place.
 export const launchLabel = (v) => `Get notified when Early\u00a0Bird launches ${String(v?.name || "").trim() || "this place"}`;
 export const launchFit = (v) => { const n = (String(v?.name || "").trim() || "this place").length; return n > 26 ? " nl-l" : n > 14 ? " nl-m" : ""; };   // long names: smaller text, still 2 lines
-export const notifyOpen = (v, cls) => `<button type="button" class="${cls}${launchFit(v)}" data-notify="${esc(v.id)}" data-pre="${esc(String(v.slug || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 50))}" data-label="${esc(launchLabel(v))}" aria-pressed="${!!v.notify_subscribed}">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : esc(launchLabel(v))}</span></button>`;
+export const notifyOpen = (v, cls) => `<button type="button" class="${cls}${launchFit(v)}" data-ev="notify" data-notify="${esc(v.id)}" data-pre="${esc(String(v.slug || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 50))}" data-label="${esc(launchLabel(v))}" aria-pressed="${!!v.notify_subscribed}">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : esc(launchLabel(v))}</span></button>`;
 export const previewHtml = (v) => `<p class="pvline"><span>No active deals right now</span><span aria-hidden="true">·</span>${notifyBtn(v)}</p>`;
 // The list card's photo for a restaurant with no deal: its best food shot (mosaic food first, 0250), like the app's
 // cards, with the grey line under the name (owner's pick, 23 Nov 2026: no tag on the photo).
@@ -72,7 +72,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261205ev1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261205ev2";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -151,7 +151,7 @@ export async function viewVenue(slug, q) {
         ${photos.length ? `<button type="button" class="pl-gbig" id="pl-gbtn" aria-label="Open photos"><img id="pl-gimg" src="${esc(photos[0])}" alt="" onerror="this.remove()"></button>
           ${photos.length > 1 ? `<button type="button" class="gal-arrow prev" data-gal="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="gal-arrow next" data-gal="1" aria-label="Next photo">&#8250;</button>${pageDotsHtml(photos.length, "pl-dots")}` : ""}`
           : `<div class="np"><img src="${NOT_JOINED_ART}" alt=""><b>No photos yet</b><span>${esc(v.name)} has not added photos. Check back soon.</span></div>`}
-        <button type="button" class="pl-heart" id="pl-heart" aria-label="Save this place" aria-pressed="false">&#9825;</button>
+        <button type="button" class="pl-heart" id="pl-heart" data-ev="save" aria-label="Save this place" aria-pressed="false">&#9825;</button>
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
       </div>
       ${!joined && preOpen() ? `<div class="v-offer pre nd" data-set="prelisted-web-01">${notifyOpen(v, "btn")}</div>`
@@ -167,7 +167,7 @@ export async function viewVenue(slug, q) {
     <div class="menu-tabs pl-mtabs" id="pl-mtabs">${tabs(0, "data-sec")}</div>
     <div id="pl-menu"></div>
     <p class="fine" style="margin-top:10px">"Online" is the price when you order online, shown only where it is different from eating in.</p>
-    <div class="menu-more"><button type="button" class="btn line sm" id="pl-fullbtn">View full menu</button></div></div></div>` : ""}
+    <div class="menu-more"><button type="button" class="btn line sm" id="pl-fullbtn" data-ev="menu">View full menu</button></div></div></div>` : ""}
   ${joined ? `<div class="vrow" id="pl-forecast"><div><h2>Deal by time</h2><p class="muted small">Percent off at each time. Tap a bar to pick that time.</p></div><div id="pl-fc"><p class="loading">Checking tables…</p></div></div>` : ""}
   <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
     ${v.rating != null ? `<p class="r-head"><span class="stars">${rate10(v.rating)} (${v.review_count})</span></p><p class="muted small">Out of 10, from Early Bird guests.</p>` : reviews.length ? "" : `<p class="muted">No reviews yet. Diners can review after their visit.</p>`}
@@ -176,7 +176,7 @@ export async function viewVenue(slug, q) {
     <p class="small pl-rvlinks">${reviews.length > 2 ? `<button type="button" class="link" id="pl-allrv">See all ${reviews.length} review${reviews.length === 1 ? "" : "s"}</button> · ` : ""}<button type="button" class="link" id="pl-writerv">${v.my_review ? "Edit your review" : "Write a review"}</button></p>
   </div></div>
   <div class="vrow" id="pl-about"><h2>About</h2><div>
-    ${v.address ? `<div class="addr-row"><span>${ic("pin")} ${esc(v.address)}</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}">Get directions</a></div>` : ""}
+    ${v.address ? `<div class="addr-row"><span>${ic("pin")} ${esc(v.address)}</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}" data-ev="directions">Get directions</a></div>` : ""}
     ${v.lat && v.lng ? `<div class="pl-map" id="pl-map"></div>` : ""}
     ${openHours(v.hours).length ? hoursCards() : ""}
     ${v.phone || v.website || v.instagram ? `<dl class="pl-kv">${v.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(v.phone)}">${esc(phoneText(v.phone))}</a></dd>` : ""}${v.website ? `<dt>Website</dt><dd><a href="${esc(v.website)}" target="_blank" rel="noopener">${esc(v.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd>` : ""}${v.instagram ? `<dt>Instagram</dt><dd>${esc(v.instagram)}</dd>` : ""}</dl>` : ""}
@@ -300,11 +300,11 @@ export async function viewVenue(slug, q) {
     const days = F.days || [], td = days.find((d) => d.date === today), fr = td ? freeOf(td) : [], nx = nextDay();
     if (tag) tag.hidden = !fr.length;
     if (fr.length) { const f = fr[0];
-      el.innerHTML = `<div class="v-offer"><span class="deal">${offTag(f.discount)}</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)}${rule ? " · " + esc(rule.replace(/\.$/, "")) : ""}</span></div><a class="btn" href="${href(today, f)}">Book</a></div>
-        ${fr.length > 1 ? `<div class="v-more"><span>+${fr.length - 1} more time${fr.length > 2 ? "s" : ""} with a deal today</span><button type="button" class="btn line sm" data-to="pl-forecast">View times</button></div>` : ""}`;
+      el.innerHTML = `<div class="v-offer"><span class="deal">${offTag(f.discount)}</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)}${rule ? " · " + esc(rule.replace(/\.$/, "")) : ""}</span></div><a class="btn" href="${href(today, f)}" data-ev="book">Book</a></div>
+        ${fr.length > 1 ? `<div class="v-more"><span>+${fr.length - 1} more time${fr.length > 2 ? "s" : ""} with a deal today</span><button type="button" class="btn line sm" data-to="pl-forecast" data-ev="times">View times</button></div>` : ""}`;
     } else if (nx) {
       el.innerHTML = `<div class="v-offer"><span class="notyet">No deal today</span><div class="o-txt"><b>No deal times today</b><span>The next day with a deal is ${esc(dayWord(nx.date))}.</span></div><button type="button" class="btn line" data-day="${nx.date}">See ${esc(dayWord(nx.date))}</button></div>
-        <div class="v-more"><span>Next day with a deal: ${esc(dayWord(nx.date))}, ${esc(dealLine(deal, pctOf(nx)))}</span><button type="button" class="btn line sm" data-to="pl-forecast">View times</button></div>`;
+        <div class="v-more"><span>Next day with a deal: ${esc(dayWord(nx.date))}, ${esc(dealLine(deal, pctOf(nx)))}</span><button type="button" class="btn line sm" data-to="pl-forecast" data-ev="times">View times</button></div>`;
     } else el.innerHTML = `<div class="v-offer"><span class="notyet">No deal times</span><div class="o-txt"><b>No deal times in the next ${days.length || 8} days</b><span>Try another meal.</span></div></div>`;
     el.querySelectorAll("[data-to]").forEach((a) => (a.onclick = () => scrollTo(a.dataset.to)));
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => { F.di = Math.max(0, days.findIndex((d) => d.date === b.dataset.day)); F.sel = null; drawFc(); scrollTo("pl-forecast"); }));
@@ -313,7 +313,7 @@ export async function viewVenue(slug, q) {
     const bar = $("#pl-bar"), s = selSlot(), d = (F.days || [])[F.di];
     if (!bar) return; if (F.loading || !s) { bar.hidden = true; return; }
     bar.hidden = false;
-    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${offTag(s.discount)}</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${esc(dealLine(deal, s.discount))} · ${left(s.left)}</b><span>${esc(v.name)}</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast">View all</button><a class="btn" href="${href(d.date, s)}">Book</a></div>`;
+    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${offTag(s.discount)}</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${esc(dealLine(deal, s.discount))} · ${left(s.left)}</b><span>${esc(v.name)}</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast" data-ev="times">View all</button><a class="btn" href="${href(d.date, s)}" data-ev="book">Book</a></div>`;
     bar.querySelector("[data-to]").onclick = () => scrollTo("pl-forecast");
   }
 
@@ -340,7 +340,7 @@ export async function viewVenue(slug, q) {
       : `<div class="pnote"><b>No deal times ${day.date === today ? "today" : "on " + esc(dayWord(day.date))}.</b>${nx ? ` The next one is <b>${esc(dayWord(nx.date))} ${esc(time12(freeOf(nx)[0].time))}</b>.` : ""}</div>`)
       + `<div class="pl-days">${days.map((d, i) => { const p = pctOf(d); return `<button type="button" class="${i === F.di ? "on" : ""}" data-di="${i}">${esc(dayWord(d.date))}<span>${p ? p + "%" : "—"}</span></button>`; }).join("")}</div>
       ${fr.length ? `<div class="pl-slots">${all.map((s) => s.left > 0
-        ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${offTag(s.discount)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}</span></span><a class="btn line sm" href="${href(day.date, s)}">Book</a></div>`
+        ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${offTag(s.discount)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}</span></span><a class="btn line sm" href="${href(day.date, s)}" data-ev="book_time">Book</a></div>`
         : `<div class="pl-slot full"><span class="notyet">Full</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· no tables left</span></span><span></span></div>`).join("")}</div>` : ""}
       <p class="fine" style="margin-top:12px">${rule ? `The percent is ${esc(offWord(deal))}. ${esc(rule)}` : "The percent is off your whole bill."} Tables for 1 to ${maxD}. A small booking fee per guest holds your table; you see it before you pay.</p>`;
     bind();

@@ -1,4 +1,4 @@
-/* web-events-01 (od-120, 5 Dec 2026; Privacy v2.21.0 covers it). Early Bird's own page and form counts.
+/* web-events-01 (od-120, 5 Dec 2026; Privacy v2.21.0 covers it); web-events-02 (5 Dec 2026): Find marks, leave fix. Early Bird's own page and form counts.
    Sends a few small events to our own server (api.web_event, backend 0680) so we can see which pages and forms work.
    What is sent: the browser's random Early Bird id (eb.web.device, the same one visit.js and the booking use), the event
    name and a few fixed facts: the page name, the part of the site, where the visitor first came from (window.ebFirstSrc),
@@ -53,7 +53,8 @@
     }
   } catch (e) { return; }   // private mode: nothing
 
-  var MAX = 10, sent = 0;   // about 6 to 10 events a page; the server also keeps 30 per browser per 10 minutes
+  // about 6 to 10 events a page (Find, one page for the whole visit: 16); the server also keeps 30 per browser per 10 minutes
+  var MAX = /^\/book(\/|$)/.test(location.pathname) ? 16 : 10, sent = 0;
   var clean = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40); };
   function send(kind, props, last) {
     if (sent >= MAX && !last) return;
@@ -96,7 +97,7 @@
         if (e.isIntersecting && e.intersectionRatio >= 0.5 && !timers.has(el)) timers.set(el, setTimeout(function () {
           timers.delete(el); io.unobserve(el);
           var id = clean(cta);
-          if (!id || ctaSeen[id] || ctaSeenN >= 3) return;
+          if (!id || ctaSeen[id] || ctaSeenN >= 5) return;
           ctaSeen[id] = 1; ctaSeenN++;
           send("web.cta_seen", { page: page, cta: id });
         }, 1000));
@@ -120,13 +121,13 @@
     for (var i = 0; i < els.length; i++) if (!watched.has(els[i])) { watched.add(els[i]); (els[i].hasAttribute("data-ev") ? io : sio).observe(els[i]); }
   }
 
-  // taps on marked buttons (at most 3 a page)
-  var taps = 0;
+  // taps on marked buttons (at most 6 a page, 2 of each)
+  var taps = 0, tapsBy = {};
   document.addEventListener("click", function (e) {
     var el = e.target && e.target.closest && e.target.closest("[data-ev]");
-    if (!el || taps >= 3) return;
-    var id = clean(el.getAttribute("data-ev")); if (!id) return;
-    taps++;
+    if (!el || taps >= 6) return;
+    var id = clean(el.getAttribute("data-ev")); if (!id || (tapsBy[id] || 0) >= 2) return;
+    taps++; tapsBy[id] = (tapsBy[id] || 0) + 1;
     send("web.cta", { page: page, cta: id });
   }, true);
 
@@ -177,9 +178,12 @@
 
   // leaving (the page is hidden or closed): web.page_leave once per page; and each form started and not sent, once,
   // says which fields were filled (yes or no only)
+  // web-events-02: a page hidden within 2 s of being shown (a tab opened behind, a pane hidden at load) has not been
+  // left yet: wait for the next hide or the close (go-live, 5 Dec: page_leave came 37 ms after load)
   var left = false;
-  function leave() {
+  function leave(e) {
     if (shownAt) { shownMs += Date.now() - shownAt; shownAt = 0; }
+    if (!left && shownMs < 2000 && !(e && e.type === "pagehide")) return;
     if (!left) {
       left = true;
       scrolled();
@@ -206,7 +210,7 @@
     });
   }
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") leave();
+    if (document.visibilityState === "hidden") leave(null);
     else if (!shownAt) shownAt = Date.now();
   });
   addEventListener("pagehide", leave);

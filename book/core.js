@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261205bp1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261205pm2";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -444,6 +444,8 @@ export async function settleBooking(id, d) {
 export function cancelPreview(b) {
   const cfg = S.config, minutes = (Date.now() - new Date(b.confirmed_at || b.created_at)) / 60000, today = todayAt(b.venue?.timezone);
   let pct = 0, why = `Canceling on the day of your booking doesn't earn any ${CREDIT}.`;
+  if (b.starts_at && Date.now() >= new Date(b.starts_at).getTime())   // proof-matrix-02 / 0702: table time passed, nothing back
+    return { pct: 0, cents: 0, why: `Your table time has passed, so canceling now doesn't earn any ${CREDIT}.` };
   if (minutes <= cfg.cancel_full_credit_minutes) { pct = 100; why = `You're within ${cfg.cancel_full_credit_minutes} minutes of booking, so you get the whole fee back.`; }
   else if (today < b.date) { pct = cfg.cancel_before_day_percent; why = `You're canceling before the day of the booking, so you get ${pct}% of the fee back.`; }
   return { pct, cents: Math.round((b.fee_cents * pct) / 100), why };

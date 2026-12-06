@@ -483,6 +483,9 @@ input[type=radio],input[type=checkbox]{accent-color:var(--ink)}
 .badge{display:inline-flex;text-decoration:none}
 .badge-slot{display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--ink);color:var(--paper);border-radius:9px;font:600 10px/1.2 var(--sans);padding:4px 8px}
 .badge-note{font-size:13px;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
+/* live-walk-02: our own beta button (no store badge until the app is in the store); reads on light and dark */
+.badges a.badge-beta{display:inline-flex;text-decoration:none;align-items:center;height:40px;padding:0 16px;border-radius:9px;background:#000;color:#fff;font:600 14px/1 var(--sans);border:1px solid rgba(255,255,255,.3)}
+.badges a.badge-beta:hover,.badges a.badge-beta:active{background:#222;color:#fff}
 .beta{background:var(--pale);color:var(--ink);font-size:10px;letter-spacing:.1em;text-transform:uppercase;border-radius:5px;padding:3px 6px}
 .foot-apps{display:flex;justify-content:flex-end;padding-top:18px}
 @media (max-width:767px){.foot-apps{justify-content:flex-start}}

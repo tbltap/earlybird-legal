@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261205pm1";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261205lw2";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
@@ -14,6 +14,7 @@ export const NAV = [
 ];
 export const DRAWER = [
   { key: "find", href: "/book/#/", label: "Find a table" },
+  { key: "waitlist", href: "/waitlist/?src=menu", label: "Join the waitlist" },   // live-walk-02 (G3)
   { key: "bookings", href: "/book/#/bookings", label: "My bookings" },
   { key: "account", href: "/book/#/account", label: "Your account" },
   { key: "faq", href: "/faq/", label: "FAQ" },
@@ -58,9 +59,10 @@ export function badgesHtml(links = (typeof window !== "undefined" && window.EB_L
   const one = (href, img, w, label, slot, h = 40) => `<a class="badge" href="${escHtml(linkHref(href))}" aria-label="${escHtml(label)} (beta)"${/^https?:/.test(href || "") ? ' rel="noopener"' : ""}>`
     + (img ? `<img src="${img}" alt="${escHtml(label)}" height="${h}" style="height:${h}px;width:auto;${h > 40 ? `margin:-${(h - 40) / 2}px 0` : ""}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : "")
     + `<span class="badge-slot" style="width:${w}px;height:40px"${img ? " hidden" : ""}>${escHtml(slot)}</span></a>`;
-  return `<div class="badges">${one(links.testflight, BADGE_FILES.appStore && "/assets/img/badges/app-store.svg", 120, "Download on the App Store", "App Store badge")}`
+  // live-walk-02 (G4): the iPhone app is in beta on TestFlight, so no App Store badge until it is on the App Store
+  return `<div class="badges"><a class="badge-beta" href="${escHtml(linkHref(links.testflight))}"${/^https?:/.test(links.testflight || "") ? ' rel="noopener"' : ""}>Try the iPhone beta</a>`
     + `${/^https?:\/\//.test(links.android || "") ? one(links.android, BADGE_FILES.googlePlay && "/assets/img/badges/google-play.png", 135, "Get it on Google Play", "Google Play badge", 58) : ""}`
-    + `<span class="badge-note"><b class="beta">Beta</b> In beta: join the test version.</span></div>`;
+    + `<span class="badge-note">Free on TestFlight. The App Store app is coming soon.</span></div>`;
 }
 
 // Footer city tabs: each city from `cities`, its areas that have restaurants (most first), each opening Find filtered to it.

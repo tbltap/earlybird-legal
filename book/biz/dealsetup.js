@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261205ow2";
+import { termsGate, withTerms } from "./onboarding.js?v=20261205uf1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,7 +82,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261205ow2";
+const CSS_HREF = "/assets/css/listing.css?v=20261205uf1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -185,7 +185,7 @@ export default async function dealSetup(venueId, q, h) {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
       case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
-        <div class="crd"><ol class="three"><li><b>Guests get 25% to 50% off food</b><small>A reverse happy hour: only at the tables and times you pick. Drinks stay full price, so you keep your best margin. You can choose the whole bill instead. For example, at 50% off food one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
+        <div class="crd"><ol class="three"><li><b>Guests get up to 50% off</b><small>A reverse happy hour: only at the tables and times you pick. Drinks stay full price, so you keep your best margin. You can choose the whole bill instead. For example, at 50% off food one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
         <li><b>No setup fee</b><small>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. Pause or change your incentive any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest an incentive. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
@@ -398,7 +398,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261205ow2" alt="">Set your incentive</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261205uf1" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your incentive, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Your incentive · ${S.step + 1} of ${STEPS}</div>

@@ -47,12 +47,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--espresso);background:
 
 /* buttons: espresso pills */
 .btn{border-radius:999px;font-weight:500;letter-spacing:0}
-.btn:hover{filter:none;background:#000}
+/* owner 30 Nov + 1 Dec: when a button goes black (hover or press), its text and icons turn white. Every hover rule
+   sets its background and its text colour together, so no button ends up dark-on-dark or white-on-yellow. */
+.btn:hover,.btn:active{filter:none;background:#000;color:#fff}
 .btn.pale{background:#E5E8EE;color:var(--espresso)}
-.btn.pale:hover,.btn.grey:hover{background:#D8DCE4}
+.btn.pale:hover,.btn.pale:active,.btn.grey:hover,.btn.grey:active{background:#D8DCE4;color:var(--espresso)}
+/* outline (line) buttons stay see-through on hover (site.css), so their text stays dark */
+.btn.line:hover,.btn.line:active{background:transparent;color:var(--ink)}
 .btn.outline,.btn.danger{border-radius:999px}
-.btn.outline:hover{background:var(--espresso);color:var(--paper)}
-.btn.danger:hover{background:var(--red);color:#fff}
+.btn.outline:hover,.btn.outline:active{background:var(--espresso);color:var(--paper)}
+.btn.danger:hover,.btn.danger:active{background:var(--red);color:#fff}
 
 /* time slots: espresso, with the discount tag in ember-soft */
 .slot{color:#fff;font-weight:500}

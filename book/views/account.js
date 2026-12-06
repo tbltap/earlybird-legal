@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261205ot1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261205ot1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261205ot1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261205pm1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261205pm1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261205pm1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -345,7 +345,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261205ot1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261205pm1"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
@@ -573,7 +573,7 @@ async function viewCreditHistory() {
   const cr = await rpc("my_credit", { p_device: deviceId });
   const act = cr.activity || [];
   acPage("credit", `<h1>${esc(CREDIT)}</h1><p class="bk-bal">${money(cr.balance_cents)}</p>${cr.pending_cents ? `<p class="muted small">${money(cr.pending_cents)} pending (available after your visit)</p>` : ""}
-    <p class="muted">Pays booking fees only. It comes from cancellations, invites and offers. It's separate from Venuu cash. <a class="link" href="../credit-terms.html">${esc(CREDIT)} terms</a></p>
+    <p class="muted">Pays booking fees only. It comes from cancellations, invites and offers. <a class="link" href="../credit-terms.html">${esc(CREDIT)} terms</a></p>
     <div class="notice ac-gap">You can use it at checkout when you pay the booking fee.</div>
     ${(cr.credits || []).length ? `<section class="ac-sec"><h2>Use soonest</h2><div class="ac-list">${cr.credits.map((c) => `<div><div class="ac-rowtop"><b>${esc(c.title)}</b><b>${money(c.cents)}</b></div><span class="muted small">${c.pending ? "Pending" : c.expires_at ? "Use by " + esc(fmtStamp(c.expires_at)) : ""}</span></div>`).join("")}</div></section>` : ""}
     <section class="ac-sec"><h2>History</h2>${act.length ? `<div class="ac-list">${act.map((a) => { const c = a.cents ?? a.amount_cents ?? (a.amount != null ? Math.round(a.amount * 100) : 0); return `<div><div class="ac-rowtop"><b>${esc(a.title || a.label || a.kind || "")}</b><b class="${c < 0 ? "" : "tag-ok"}">${c < 0 ? "−" : "+"}${money(Math.abs(c))}</b></div><span class="muted small">${a.at || a.created_at || a.date ? esc(fmtDay(a.at || a.created_at || a.date)) : ""}</span></div>`; }).join("")}</div>` : '<p class="muted">Nothing yet.</p>'}</section>`);
@@ -682,7 +682,7 @@ async function viewChangeEmail(q, { au }) {
 async function viewDeleteAccount() {
   setTitle("Delete your account");
   acPage("", `<h1>Delete your account</h1><div class="panel ac-form ac-gap"><p>This closes your Early Bird account.</p>
-    <ul class="ac-how"><li>Your bookings, saved places, credit and Venuu cash go with it.</li><li>Upcoming bookings are canceled first. The usual cancellation rules apply to any fee.</li><li>It can't be undone.</li></ul>
+    <ul class="ac-how"><li>Your bookings, saved places and credit go with it.</li><li>Upcoming bookings are canceled first. The usual cancellation rules apply to any fee.</li><li>It can't be undone.</li></ul>
     <div id="del-msg"></div><label class="check"><input type="checkbox" id="del-ok"><span>I understand and want to delete my account.</span></label>
     <div class="btnrow ac-gap"><button class="btn navy" id="del-go" type="button" disabled>Delete my account</button><a class="btn line" href="#/account">Keep my account</a></div></div>`, true);
   const ok = document.getElementById("del-ok"), go = document.getElementById("del-go");

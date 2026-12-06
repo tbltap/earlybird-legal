@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261205ot1";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261205ot1";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261205ot1";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261205pm1";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261205pm1";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261205pm1";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -41,7 +41,7 @@ export async function viewGuestBooking(q) {
       <button class="btn line" id="g-send" type="button">Text me a code</button><p class="fine" style="margin-top:10px">${SMS_LINE}</p></div></div>`;
   };
   const draw = () => {
-    bkPage(`<div class="bk-row bk-first"><div><h1>${q.new ? "You're booked" : "Your booking"}</h1><p class="muted bk-addr">${statusPill(b)}</p></div>
+    bkPage(`<div class="bk-row bk-first"><div><h1>${b.status === "cancelled" ? "Booking canceled" : q.new ? "You're booked" : "Your booking"}</h1><p class="muted bk-addr">${statusPill(b)}</p></div>
       <div class="bk-ticket">${photoHtml(v)}<p class="muted small">Your table</p><h2>${esc(v.name || "")}</h2><p class="bk-big">${when} · ${partyTxt(b.diners)}</p>
         ${b.status === "confirmed" ? '<p class="muted">When you arrive, scan the Venuu puck at the host stand to check in.</p>' : ""}
         ${b.status === "confirmed" ? `<div class="btnrow"><button class="btn line" id="g-share" type="button">${ic("share")}&nbsp; Share with your guests</button></div><p class="fine">Sends the restaurant, time, party, address, a map and the restaurant page. It doesn't include your manage link.</p>` : ""}</div></div>
@@ -75,9 +75,14 @@ export async function viewGuestBooking(q) {
     };
     const c = document.getElementById("g-cancel");
     if (c) c.onclick = async () => {
-      if (!confirm("Cancel this booking?")) return;
+      await loadConfig(); const p = cancelPreview(b);   // proof-matrix-01: same dialog and credit line as the signed-in page
+      const ok = await confirmDialog({ title: "Cancel this booking?", ok: "Cancel booking", cancel: "Keep it",
+        body: `<p>${esc(p.why)}</p><p>${p.cents ? `You'll get <b>${money(p.cents)}</b> as ${esc(CREDIT)}, valid for ${S.config.credit_valid_days} days.` : `You won't get any ${CREDIT} back.`}</p>` });
+      if (!ok) return;
       c.disabled = true;
-      try { await rpc("guest_cancel", { p_manage_token: t }); toast("Booking canceled."); b = await rpc("guest_booking", { p_manage_token: t }); draw(); }
+      try { const r = await rpc("guest_cancel", { p_manage_token: t });
+        toast(r?.credited_cents > 0 ? `Booking canceled. ${money(r.credited_cents)} ${CREDIT} added${r.credit_expires_at ? ", use it by " + fmtStamp(r.credit_expires_at) : ""}.` : "Booking canceled.");
+        b = await rpc("guest_booking", { p_manage_token: t }); draw(); }
       catch (e) { c.disabled = false; toast(friendly(e)); }
     };
     const s = document.getElementById("g-send");

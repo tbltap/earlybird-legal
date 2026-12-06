@@ -54,6 +54,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </style>
 <meta name="eb-page" content="home">
 <style>/* live-fix-01: the home rail photo fills its card (find.css .ov .ph relative collapsed it) */ .home-rail .ov .ph{position:absolute;inset:0}.home-rail .ov .ph::after{display:none}</style>
+<style>/* voucher-01: the hero voucher */ .voucher .vr{display:flex;justify-content:space-between;align-items:baseline;gap:18px;font-size:16px;line-height:1.25;padding:5px 0}.voucher .vr b{font-weight:600;font-variant-numeric:tabular-nums}.voucher .vt{border-top:1.5px dashed var(--line);margin-top:6px;padding-top:11px;font-size:19px;font-weight:600}.voucher .vt b{background:var(--deal);color:var(--deal-ink);border-radius:8px;padding:2px 8px}@media (max-width:639px){.voucher .vr{font-size:14px;gap:12px;padding:4px 0}.voucher .vt{font-size:16px}.hero-art .ticket.voucher{width:176px}}</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -68,7 +69,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   </div>
   <div class="hero-art">
     <div class="ph" data-label="Hero photo"><picture><source media="(max-width:639px)" type="image/avif" srcset="/assets/img/generated/hero-home-phone-3-640.avif 640w, /assets/img/generated/hero-home-phone-3-828.avif 828w, /assets/img/generated/hero-home-phone-3-1170.avif 1170w" sizes="100vw"><source media="(max-width:639px)" type="image/webp" srcset="/assets/img/generated/hero-home-phone-3-640.webp 640w, /assets/img/generated/hero-home-phone-3-828.webp 828w, /assets/img/generated/hero-home-phone-3-1170.webp 1170w" sizes="100vw"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><source type="image/avif" srcset="/assets/img/generated/hero-home-3-1280.avif 1280w, /assets/img/generated/hero-home-3-1920.avif 1920w, /assets/img/generated/hero-home-3-2400.avif 2400w" sizes="100vw"><source type="image/webp" srcset="/assets/img/generated/hero-home-3-1280.webp 1280w, /assets/img/generated/hero-home-3-1920.webp 1920w, /assets/img/generated/hero-home-3-2400.webp 2400w" sizes="100vw"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends laughing over spritzes and small plates on a sunny sidewalk patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
-    <div class="ticket" id="ticket" hidden></div>
+    <div class="ticket voucher" id="ticket" data-set="voucher" role="img" aria-label="Bill $140, Early Bird minus $70, you save $70"><div class="vr"><span>Bill</span><b>$140</b></div><div class="vr"><span>Early Bird</span><b>&minus;$70</b></div><div class="vr vt"><span>You save</span><b>$70</b></div></div>
   </div>
 </div></section>
 

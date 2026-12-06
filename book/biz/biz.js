@@ -51,8 +51,8 @@ export const ERRS = {
   listing_not_approved: "Early Bird hasn't approved your listing yet. Set up your incentivized tables and send them for review first.",
   not_submitted: "This listing isn't waiting for review any more.",
   listing_not_found: "This restaurant hasn't set up its listing yet.",
-  pledge_required: "Check the fair-deal promise first.",
-  bad_pledge: "The fair-deal promise has changed. Read it again and check the box.",
+  pledge_required: "Check our promise to guests first.",
+  bad_pledge: "Our promise to guests has changed. Read it again and check the box.",
   photo_not_found: "That photo is no longer there.",
   bad_setup: "Something in your incentivized tables didn't look right. Check it and try again.",
   not_allowed: "Only the restaurant's owner or manager can do this.",
@@ -118,9 +118,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261205lf4");
-const listing = () => import("./listing.js?v=20261205lf4");
-const portal = () => import("./portal.js?v=20261205lf4");
+const onboarding = () => import("./onboarding.js?v=20261205ot1");
+const listing = () => import("./listing.js?v=20261205ot1");
+const portal = () => import("./portal.js?v=20261205ot1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

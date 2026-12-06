@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261205lf4";
+import { termsGate, withTerms } from "./onboarding.js?v=20261205ot1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,12 +82,12 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261205lf4";
+const CSS_HREF = "/assets/css/listing.css?v=20261205ot1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
   if (!document.getElementById("css-listing")) { const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = CSS_HREF; document.head.appendChild(l); }
-  setTitle("Set your deal");
+  setTitle("Set your incentive");
   const show = (inner) => EB.showPage(`<div class="biz"><div class="dsw">${inner}</div></div>`, { wash: false, size: "bizwide ds-owner" });
   show(`<p class="busy">Loading…</p>`);
   let data, ls;
@@ -119,7 +119,18 @@ export default async function dealSetup(venueId, q, h) {
   const signed = (v) => `<span class="nw">${v < 0 ? "−" : "+"}${usd(Math.abs(v))}</span>`;
   const fits = (c, d) => { const [o, cl] = hoursOf(d); return mins(c.start) >= o && mins(c.end) <= cl - 30; };
 
-  const save = async () => { S.plan.step = S.step; try { data = await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }); } catch (e) { S.msg = errText(e); } };
+  // od-137 (0694): hours changed on "Which days are you open?" also become the restaurant's opening hours (the guest page).
+  // Only the days whose times the owner changed here are rewritten; the others keep their saved hours (a break included). Older server: the setup keeps its own hours, as before.
+  const saveHours = async () => {
+    if (!S.hoursDirty) return;
+    try {
+      const cur = (await rpc("owner_hours", { p_venue: venueId }))?.hours || {}, out = {};
+      open().forEach((d) => { const mine = S.hoursDays?.has(+d) ? (S.plan.hours || {})[d] : null; out[d] = mine ? [[mine[0], mine[1]]] : cur[d]?.length ? cur[d] : data.hours?.[d] ? [[data.hours[d][0], data.hours[d][1]]] : [["11:00", "22:00"]]; });
+      if (Object.keys(out).length) await rpc("owner_set_hours", { p_venue: venueId, p_hours: out });
+      S.hoursDirty = false;
+    } catch (e) { /* older server */ }
+  };
+  const save = async () => { S.plan.step = S.step; try { data = await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }); } catch (e) { S.msg = errText(e); } await saveHours(); };
   // deal_items is sent only as an array: a null ("no list, the 50% covers the whole menu") is refused by save_deal_setup (bad_plan: deal_items), so it is left out.
   const clean = ({ deal_items, ...p }) => ({ ...p, ...(Array.isArray(deal_items) ? { deal_items } : {}), windows: p.windows?.map(({ share, ...w }) => w) });
   const loadRec = async () => {
@@ -178,7 +189,7 @@ export default async function dealSetup(venueId, q, h) {
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
         <li><b>No setup fee</b><small>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. Pause or change your incentive any time.</small></li></ol></div>
         <p class="sub">We'll ask a few quick questions and suggest an incentive. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
-      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
+      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong. Guests see these hours too." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>
         <div class="crd hrs">${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? `<select class="hr" data-day="${k}" data-w="0" aria-label="${d} opens">${opts(o, 300, 840)}</select>–<select class="hr" data-day="${k}" data-w="1" aria-label="${d} closes">${opts(c, o + 60, 1410)}</select>` : `<span class="closed">Closed</span>`}</span></div>`; }).join("")}</div>
         ${foot("Next", null, open().length > 0)}`;
@@ -362,7 +373,7 @@ export default async function dealSetup(venueId, q, h) {
   const wordingChanged = () => approved && JSON.stringify((ls.setup?.requirements || []).map((r) => r.label)) !== JSON.stringify(reqs().map((r) => r.label));
   function reviewBody() {
     const pl = ls.pledge || {};
-    return `<h1 class="q">Your deal</h1><p class="sub">This is what diners will see.</p>
+    return `<h1 class="q">Your incentive</h1><p class="sub">This is what diners will see.</p>
       <div class="crd"><div class="kv"><span>Days</span><span>${dayList(open().filter((d) => !(S.leave || []).includes(d)))}</span></div>
         <div class="kv"><span>When</span><span>${windows().map((w) => `${winLabel(w)} ${dayList(w.weekdays)}`).join("<br>") || "—"}</span></div>
         <div class="kv"><span>Tables each time</span><span><label class="field"><input type="number" id="ds-tables" min="1" max="5" value="${tables()}" inputmode="numeric" aria-label="Tables each time"></label></span></div>
@@ -370,9 +381,9 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span>${scopeSelect("ds-scope", scope(), "")}</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no incentivized tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
-      ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-deal promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
+      ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our promise to guests")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
       <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
-      ${foot(approved ? "Save: diners see it now" : "Save my deal", null, windows().length > 0)}`;
+      ${foot(approved ? "Save: diners see it now" : "Save my incentive", null, windows().length > 0)}`;
   }
   function meals() {
     const used = new Set(), out = [], days = open().filter((d) => !(S.leave || []).includes(d));
@@ -387,10 +398,10 @@ export default async function dealSetup(venueId, q, h) {
 
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261205lf4" alt="">Set your deal</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261205ot1" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
-      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your deal, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
-      <div class="dsstep">Your deal · ${S.step + 1} of ${STEPS}</div>
+      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your incentive, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
+      <div class="dsstep">Your incentive · ${S.step + 1} of ${STEPS}</div>
       ${body()}`);
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
@@ -402,8 +413,8 @@ export default async function dealSetup(venueId, q, h) {
     const go = $("ds-go"), later = $("ds-later");
     if (S.step === 0) go.onclick = next;
     if (S.step === 1) {
-      all(".dchip").forEach((b) => (b.onclick = () => { const d = +b.dataset.day, s = new Set(open()); s.has(d) ? s.delete(d) : s.add(d); S.plan.open_days = [...s].sort(); draw(); }));
-      all(".hr").forEach((sel) => (sel.onchange = () => { const d = sel.dataset.day, [o, c] = hoursOf(+d), v = +sel.value; S.plan.hours = { ...(S.plan.hours || data.hours || {}), [d]: sel.dataset.w === "0" ? [hhmm(v), hhmm(Math.max(c, v + 60))] : [hhmm(o), hhmm(v)] }; draw(); }));
+      all(".dchip").forEach((b) => (b.onclick = () => { const d = +b.dataset.day, s = new Set(open()); s.has(d) ? s.delete(d) : s.add(d); S.plan.open_days = [...s].sort(); S.hoursDirty = true; draw(); }));
+      all(".hr").forEach((sel) => (sel.onchange = () => { const d = sel.dataset.day, [o, c] = hoursOf(+d), v = +sel.value; S.plan.hours = { ...(S.plan.hours || data.hours || {}), [d]: sel.dataset.w === "0" ? [hhmm(v), hhmm(Math.max(c, v + 60))] : [hhmm(o), hhmm(v)] }; S.hoursDirty = true; (S.hoursDays ||= new Set()).add(+d); draw(); }));
       go.onclick = next;
     }
     if (S.step === 2) {
@@ -516,8 +527,8 @@ export default async function dealSetup(venueId, q, h) {
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {
         if (uncovered().length) { S.msg = `Add a table on ${uncovered().map((d) => DAYS[d]).join(" and ")}, or leave ${uncovered().length > 1 ? "those days" : "it"} out.`; return draw(); }
-        if (wordingChanged() && !$("ds-pl")?.checked) { S.msg = "Check the fair-deal promise first."; return draw(); }
-        busy("Saving your deal…", async () => {
+        if (wordingChanged() && !$("ds-pl")?.checked) { S.msg = "Check our promise to guests first."; return draw(); }
+        busy("Saving your incentive…", async () => {
           const days = open().filter((d) => !(S.leave || []).includes(d));
           const setup = { meals: meals(), closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !days.includes(d)), requirements: reqs(),
             conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
@@ -527,7 +538,7 @@ export default async function dealSetup(venueId, q, h) {
           S.plan.step = 6; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) });
           await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: setup }));
           if (approved && ls.scope && scope() !== ls.scope) await saveScope(venueId, scope());
-          toast(approved ? "Saved. Diners see it now." : "Deal saved.");
+          toast(approved ? "Saved. Diners see it now." : "Incentive saved.");
           navigate(`#/biz/v/${venueId}`);
         });
       };

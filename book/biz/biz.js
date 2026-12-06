@@ -45,6 +45,9 @@ export const ERRS = {
   description_too_long: "Shorten the description a little.",
   file_not_found: "The photo didn't upload. Try again.",
   bad_meals: "Check the times: each meal needs at least one day, and the last booking can't be before the first.",
+  overlapping_windows: "Two of your incentive times overlap on the same day. They can touch, like 5:00–6:00 and 6:00–7:00, but not overlap.",
+  overlap: "That time overlaps other incentivized tables that day. Pick another time.",
+  bad_time: "Pick times on the quarter-hour, like 5:00, 5:15, 5:30 or 5:45, with the end after the start.",
   bad_closed_days: "A day marked closed can't also have tables.",
   no_open_days: "Open at least one day.",
   page_needed: "Add a photo and a short description on your page first.",
@@ -118,9 +121,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261205pm2");
-const listing = () => import("./listing.js?v=20261205pm2");
-const portal = () => import("./portal.js?v=20261205pm2");
+const onboarding = () => import("./onboarding.js?v=20261205ow1");
+const listing = () => import("./listing.js?v=20261205ow1");
+const portal = () => import("./portal.js?v=20261205ow1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

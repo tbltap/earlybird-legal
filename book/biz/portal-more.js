@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261205pm2";
-import { rate10 } from "../core.js?v=20261205pm2";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261205pm2";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261205ow1";
+import { rate10 } from "../core.js?v=20261205ow1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261205ow1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 

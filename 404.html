@@ -50,6 +50,18 @@
   // opens them on the area's deals with a Follow button; without the app, the same page in the web booking site.
   var a = location.pathname.match(/^\/a\/([a-z0-9-]+(?:\/[a-z0-9-]+)?(?:\/follow)?)\/?$/i);
   if (a) location.replace("/book/#/a/" + a[1].toLowerCase() + location.search);
+  // Email buttons (0718 + restaurant-inquiry v33, eb-email-style 5 Dec): https://eatearlybird.com/e/<where>. The app opens
+  // them once its build handles /e/ and apple-app-site-association lists "/e/*"; without the app, the same screen here.
+  var e = location.pathname.match(/^\/e\/(booking|today|billing)\/([0-9a-f-]{36})\/?$/i);
+  var en = location.pathname.match(/^\/e\/(find|bookings|join)\/?$/i);
+  if (e) {
+    var id = e[2].toLowerCase(), w = e[1].toLowerCase();
+    location.replace(w === "booking" ? "/book/#/booking/" + id : "/book/#/biz/v/" + id + (w === "billing" ? "?tab=billing" : ""));
+  } else if (en) {
+    var w2 = en[1].toLowerCase(), q = new URLSearchParams(location.search).get("q") || "";
+    location.replace(w2 === "bookings" ? "/book/#/bookings" : w2 === "join"
+      ? "/book/#/biz/start?join=1" + (q ? "&q=" + encodeURIComponent(q) : "") : "/book/#/");
+  } else if (/^\/e(\/|$)/.test(location.pathname)) location.replace("/book/#/");
 })();
 </script>
 <script src="/book/config.js?v=20261205uf1"></script>

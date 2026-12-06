@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261205rw1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261205ow2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,7 +82,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261205rw1";
+const CSS_HREF = "/assets/css/listing.css?v=20261205ow2";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -343,7 +343,7 @@ export default async function dealSetup(venueId, q, h) {
     // Only 0492's exact wording (0491: "…at your deal price, like the rest of the bill." / "Drinks are full price at this deal." /
     // "Guests don't have to order anything extra."):
     // an older server's "…at full price" line would contradict the whole-bill rule, so then the web's own sentence shows.
-    const reqLine = (r.assumptions?.lines || []).find((l) => /^Each guest orders one |^Guests don't have to order anything/.test(l) && (/at your deal price, like the rest of the bill|Drinks are full price at this deal|have to order anything extra/.test(l)));
+    const reqLine = (r.assumptions?.lines || []).find((l) => /^Each guest orders one |^Guests don't have to order anything/.test(l) && (/at your (?:deal|incentive) price, like the rest of the bill|Drinks are full price at this (?:deal|incentive)|have to order anything extra/.test(l)));
     // rec-plain-01 r2 (eb-deal-editor): "How we worked this out" shows based_on, then only the assumption lines it doesn't
     // already say (party size and fill are in both). Gap 3 (coordinator): no red staff line on this screen at all.
     // Party size and fill can come in both lists (and in 0504's plain words): keep the first line of each kind.
@@ -381,7 +381,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span>${scopeSelect("ds-scope", scope(), "")}</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no incentivized tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
-      ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our promise to guests")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
+      ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-incentive promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
       <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
       ${foot(approved ? "Save: diners see it now" : "Save my incentive", null, windows().length > 0)}`;
   }
@@ -398,7 +398,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261205rw1" alt="">Set your incentive</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261205ow2" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your incentive, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Your incentive · ${S.step + 1} of ${STEPS}</div>
@@ -527,7 +527,7 @@ export default async function dealSetup(venueId, q, h) {
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {
         if (uncovered().length) { S.msg = `Add a table on ${uncovered().map((d) => DAYS[d]).join(" and ")}, or leave ${uncovered().length > 1 ? "those days" : "it"} out.`; return draw(); }
-        if (wordingChanged() && !$("ds-pl")?.checked) { S.msg = "Check our promise to guests first."; return draw(); }
+        if (wordingChanged() && !$("ds-pl")?.checked) { S.msg = "Check the fair-incentive promise first."; return draw(); }
         busy("Saving your incentive…", async () => {
           const days = open().filter((d) => !(S.leave || []).includes(d));
           const setup = { meals: meals(), closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !days.includes(d)), requirements: reqs(),

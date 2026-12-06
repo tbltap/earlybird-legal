@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261205rw1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261205ow2";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261205rw1";
-import * as Portal from "./portal.js?v=20261205rw1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261205ow2";
+import * as Portal from "./portal.js?v=20261205ow2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261205rw1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261205ow2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -610,20 +610,20 @@ function sendHtml(ls, venueId) {
   const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => (b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b)).filter(Boolean);
   // selfserve-golive-01 (owner "Yes, go live automatically", 0485): the only thing left can be the card for billing.
   if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? `<p class="small">Your listing also needs a card on file before it can go live.</p>` : ""}`;
-  if (ls.live || ls.status === "approved") return `<p class="small">Sent and approved. ${pl.agreed ? "Our promise to guests covers your incentive as it is." : "If you change what each diner orders or the conditions, check the box again when you save."}</p>${pledgeBox(pl, ls.venue_name)}`;
+  if (ls.live || ls.status === "approved") return `<p class="small">Sent and approved. ${pl.agreed ? "The fair-incentive promise covers your incentive as it is." : "If you change what each diner orders or the conditions, check the box again when you save."}</p>${pledgeBox(pl, ls.venue_name)}`;
   return `${pledgeBox(pl, ls.venue_name)}
     ${blockers.length ? `<div class="msg info"><b>Before you send it:</b><ul class="bizblock">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>${(ls.blockers || []).includes("location_needed") ? `<div class="btnrow"><button class="btn line sm" type="button" id="p-pin">Put the pin on the map</button></div>` : ""}</div>` : ""}
     <div id="p-msg"></div><button class="btn" type="button" id="p-go" ${blockers.length ? "disabled" : ""}>Send it</button>
     <p class="small muted">When you send it, we check it automatically. It goes live by itself as soon as every step is done, card on file included.</p>`;
 }
-const pledgeBox = (pl, name) => (pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our promise to guests")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+const pledgeBox = (pl, name) => (pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-incentive promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
   <label class="check" for="p-ok"><input type="checkbox" id="p-ok" name="p-ok" required aria-labelledby="p-ok-l"><span id="p-ok-l">${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, name || "our restaurant"))}</span></label>
   <p class="small"><a href="${esc(termsHref(pl.terms_url))}" target="_blank" rel="noopener">Read it in the Restaurant Terms</a></p></div>` : "");
 function wireSend(venueId, S, ls, after) {
   const b = document.getElementById("p-go"); if (!b) return;
   b.onclick = async () => {
     const msg = document.getElementById("p-msg");
-    if (!document.getElementById("p-ok")?.checked) { msg.innerHTML = note("Check our promise to guests first."); return; }
+    if (!document.getElementById("p-ok")?.checked) { msg.innerHTML = note("Check the fair-incentive promise first."); return; }
     const s = document.getElementById("d-meals") ? readDeal(S) : S.setup, p = dealProblem(s);
     if (p) { msg.innerHTML = note(p); document.getElementById("s-deal").open = true; return; }
     b.disabled = true;

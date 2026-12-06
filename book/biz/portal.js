@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261205rw1";
-import { showRaw } from "../app.js?v=20261205rw1";
-import { termsGate, withTerms } from "./onboarding.js?v=20261205rw1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261205ow2";
+import { showRaw } from "../app.js?v=20261205ow2";
+import { termsGate, withTerms } from "./onboarding.js?v=20261205ow2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261205rw1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261205ow2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -74,7 +74,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261205rw1" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261205ow2" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
@@ -366,8 +366,8 @@ export async function viewBookingsTab(vid, q) {
 
 // "Your listing isn't live yet: <the next step>" for a restaurant that isn't live, from listing_status (the setup page's call).
 const NEXT_STEP = { verified: "add a photo of your ownership document", document: "add a photo of your ownership document",
-  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to our promise to guests and send it",
-  review: "agree to our promise to guests and send it", card: "add a card for billing" };
+  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-incentive promise and send it",
+  review: "agree to the fair-incentive promise and send it", card: "add a card for billing" };
 async function nextStepLine(vid) {
   const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null);
   if (!ls || ls.live) return "";
@@ -708,4 +708,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261205rw1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261205ow2")).default(vid, q); }

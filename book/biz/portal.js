@@ -7,9 +7,9 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261205lw2";
-import { showRaw } from "../app.js?v=20261205lw2";
-import { termsGate, withTerms } from "./onboarding.js?v=20261205lw2";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261205bp1";
+import { showRaw } from "../app.js?v=20261205bp1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261205bp1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +20,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261205lw2"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261205bp1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -74,7 +74,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261205lw2" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261205bp1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
@@ -396,13 +396,15 @@ export async function viewBillingTab(vid, q) {
   billingOff?.(); billingOff = null;
   setTitle("Restaurant billing");
   loadingFrame(vid, "billing", "Billing");
-  let r, venue, card;
+  let r, venue, card, plan = null;
   // H2-4: the card on file, from the billing function's own "card" answer ({ card: {brand,last4,exp_month,exp_year} | null },
   // owners only). Any error or no card: nothing is shown for it.
   try { [r, venue, card] = await Promise.all([rpc("restaurant_pricing", { p_venue: vid }), venueInfo(vid),
     billingCall({ action: "card", venue_id: vid }).then((x) => x?.card || null).catch(() => null)]); }
   catch (e) { return failFrame(vid, "billing", "Billing", e); }
   if (!location.hash.includes("tab=billing")) return;   // left while it loaded
+  // od-140: the $20 a month for incentivized tables (api.incentives_plan); nothing shown if the call fails
+  plan = await rpc("incentives_plan", { p_venue: vid }).catch(() => null);
   const money = (c) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
   const date = (v) => v ? new Date(v).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
   // No "plan" / "subscription" words for restaurants (owner, 30 Nov 2026: "no language about a plan for restraunts
@@ -436,6 +438,15 @@ export async function viewBillingTab(vid, q) {
   if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} still being checked` : "", ""]);
   if (r.renews_at) items.push(["Renews", "cal", esc(date(r.renews_at)), "", "", ""]);
   if (r.ends_at) items.push(["Ends", "cal", esc(date(r.ends_at)), "", "", ""]);
+  if (plan && plan.status) {     // od-140
+    const pday = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+    const pm = money(plan.cents || 2000);
+    const t = plan.status === "free" ? [`Free until ${pday(plan.free_until)}`, plan.first_charge_label ? `Then ${pm} a month, from ${plan.first_charge_label}` : `Then ${pm} a month`]
+      : plan.status === "waiting_first_live" ? ["Free for now", "Your free months start when your first incentive goes live"]
+      : plan.status === "on" ? [`${pm} a month`, "Billed after each month, on your statement"]
+      : plan.status === "ending" ? [`Ends ${pday(plan.ends_on)}`, `${pm} for that last month`] : null;
+    if (t) items.push(["Incentivized tables", "cal", esc(t[0]), esc(t[1]), "", ""]);
+  }
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
   showPortal(venue, "billing", "Billing", `${checkoutNote}
     ${tiles(items)}
@@ -697,4 +708,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261205lw2")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261205bp1")).default(vid, q); }

@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261205uf1";
-import { rate10 } from "../core.js?v=20261205uf1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261205uf1";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261206pm3";
+import { rate10 } from "../core.js?v=20261206pm3";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261206pm3";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -70,7 +70,7 @@ async function viewResults(vid, q) {
       kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
     <section class="pt-card"><h3>Last ${rows.length} ${period}s</h3>
       ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Incentive given", dollars(T.discount))}</section>
-    ${receiptsCard(ins?.receipts)}
+    ${"" /* proof-matrix-03 (M-CASH-2): Venuu cash hidden (owner 1 Dec), as in the app: no receipts card */}
     <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the incentive; the estimate of extras uses your menu price.</p>`;
   showPortal(venue, "results", "Results", body, { toggle });
 }

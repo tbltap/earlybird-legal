@@ -103,6 +103,10 @@
 .ac-ai{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-decoration:none;margin-top:12px}
 @media (max-width:1279px){.ac-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1023px){.bk-row{grid-template-columns:1fr;gap:16px}}
+/* proof-matrix-03 (W-7): the host-stand check-in card keeps its own heading size; in the narrow left column (wide screens)
+   the photo sits above the text */
+.bk-row .bk-hostpuck h2{font-size:17px;line-height:1.25}
+@media (min-width:1024px){.bk-row .bk-hostpuck{flex-direction:column;align-items:flex-start}.bk-row .bk-hostpuck img{width:100%;max-width:240px}}
 @media (max-width:1023px){
   .ac-page{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px}
   .ac-nav{position:static;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:16px}

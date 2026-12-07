@@ -215,7 +215,8 @@
         p_city_other: c === "other" && otherEl ? (otherEl.value.trim() || null) : null, p_device: device(), p_src: src
       }).then(function (r) { evt(f, "ev:form-submit"); done(box, r, !!(phoneEl && phoneEl.value.trim())); }).catch(function (err) {
         evt(f, "ev:form-error", { error: err.code || "request_failed" });
-        msg.innerHTML = '<p class="wlb-err">' + (ERR[err.code] || "Something went wrong. Please try again.") + "</p>";
+        // errfirst-web-03: no "Something went wrong": a request that never left (no code) vs a server answer with no words
+        msg.innerHTML = '<p class="wlb-err">' + (ERR[err.code] || (err.code ? "That didn't go through. Press Join again in a minute." : "No connection. Check your internet, then press Join again.")) + "</p>";
         go.disabled = false; go.textContent = "Join";
       });
     });

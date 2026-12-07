@@ -19,8 +19,8 @@ button{font:700 16px/1 inherit;font-family:inherit;background:#265682;color:#fff
 button[disabled]{opacity:.5;cursor:default}
 a{color:#265682}
 </style>
-<script src="/book/config.js?v=20261207ef2"></script>
-<script src="/book/links.js?v=20261207ef2"></script>
+<script src="/book/config.js?v=20261207ef3"></script>
+<script src="/book/links.js?v=20261207ef3"></script>
 </head>
 <body>
 <main>
@@ -46,6 +46,9 @@ a{color:#265682}
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* old browser */ }
     var bad = function () { show("This link doesn't work", "It may be old or incomplete. Write to support@eatearlybird.com and we'll take you off the list."); };
     if (!/^[0-9a-f-]{32,40}$/.test(news) || !CFG.url) { bad(); return; }
+    var retry = null;
+    var go = function () {   // errfirst-web-03: Try again sends the same request again (the token is no longer in the address bar)
+    show("Unsubscribing…", "One moment."); if (retry) retry.hidden = true;
     fetch(CFG.url + "/rest/v1/rpc/email_news_unsubscribe", {
       method: "POST",
       headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json",
@@ -56,7 +59,13 @@ a{color:#265682}
     }).then(function (r) {
       if (r && r.ok) show("You're unsubscribed", "You won't get Early Bird news and offers by email any more. Emails about your bookings still come as usual.");
       else bad();
-    }).catch(function () { show("Something went wrong", "We couldn't unsubscribe you just now. Try the link again in a minute."); });
+    }).catch(function () {
+      show("You're not unsubscribed yet", "Early Bird didn't answer just now. Tap Try again, or write to support@eatearlybird.com and we'll take you off the list.");
+      if (!retry) { retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Try again"; retry.onclick = go; all.parentNode.appendChild(retry); }
+      retry.hidden = false;
+    });
+    };
+    go();
     return;
   }
 })();

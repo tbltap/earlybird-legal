@@ -10,16 +10,16 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261122d">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261207ef2">
-<link rel="stylesheet" href="/assets/css/onboard.css?v=20261207ef2">
-<script src="/book/config.js?v=20261207ef2"></script>
-<script src="/book/links.js?v=20261207ef2"></script>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261207ef3">
+<link rel="stylesheet" href="/assets/css/onboard.css?v=20261207ef3">
+<script src="/book/config.js?v=20261207ef3"></script>
+<script src="/book/links.js?v=20261207ef3"></script>
 </head>
 <body class="ob-h">
 <!-- W6 (29 Nov 2026): new look from the approved mock-ups sign-off.html / sign-off-wrong.html / sign-off-done.html.
      The script at the bottom is unchanged; every id it uses is kept. The price is shown before the boxes that accept the Terms. -->
 <header class="ls-min ob-top"><div class="wrap">
-  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261207ef2" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261207ef3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>
   <a class="btn line sm" href="/restaurants/contact/">Need help?</a>
 </div></header>
 <main class="ob ls-login">
@@ -28,6 +28,7 @@
   <section id="bad" class="ls-card ls-one" hidden>
     <h1>This link doesn't work</h1>
     <p id="badText" class="muted">It may be old, already used, or incomplete. Ask Early Bird for a new link.</p>
+    <button class="btn lg block" type="button" id="badAgain" hidden>Try again</button>
     <a class="btn line lg block" href="/restaurants/contact/">Talk to us</a>
   </section>
 
@@ -110,7 +111,7 @@
   </section>
 </main>
 <footer class="ob-foot"><div class="wrap foot-low">
-  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261207ef2" alt="" width="34" height="28">Early Bird</a>
+  <a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261207ef3" alt="" width="34" height="28">Early Bird</a>
   <a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">Restaurant FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="/restaurant-terms.html">Restaurant Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
 </div></footer>
 <script>
@@ -171,7 +172,7 @@
               weak_password: "Use a longer password: 8 or more letters and numbers.",
               email_not_confirmed: "Open the email we sent you and tap the link first, then sign in here.",
               note_needed: "Tell us what to fix.",
-              otp_expired: "That code is wrong or has expired." })[code] || "Something went wrong. Try again in a minute.";
+              otp_expired: "That code is wrong or has expired." })[code] || "That didn't go through. Try again in a minute.";   // errfirst-web-03
   }
 
   var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -220,7 +221,11 @@
   function load() {
     if (!/^[A-Za-z0-9-]{6,20}$/.test(code) || !CFG.url) { show("bad"); return; }
     rpc("handover_view", { p_code: code }, false).then(render).catch(function (e) {
-      $("badText").textContent = words(e.message); show("bad");
+      // errfirst-web-03: the server didn't answer (no words for its reply): say so, with Try again; a bad link keeps its words
+      var w = words(e.message), failed = w === words("");
+      $("bad").querySelector("h1").textContent = failed ? "This page didn't load" : "This link doesn't work";
+      $("badText").textContent = w; $("badAgain").hidden = !failed; $("badAgain").onclick = function () { $("badAgain").hidden = true; load(); };
+      show("bad");
     });
   }
 

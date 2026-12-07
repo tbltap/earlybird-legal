@@ -8,8 +8,8 @@
 // account adds its number with a code to the SAME account (phone_change), never a second one.
 // Safety: the SMS hook's caps (2 codes a number a day on the web), Supabase's per-address limits and 10-minute codes, a
 // 30-second resend timer, the waitlist's own throttle for email, a hidden field and a minimum fill time. Nothing goes in a URL.
-import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261207ef2";
-import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261207ef2";
+import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261207ef3";
+import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261207ef3";
 // PHONE_ON: the phone-code path (switch; apply.py sets it). Off = the email sign-up only.
 const PHONE_ON = true;
 
@@ -24,7 +24,7 @@ const ERRS = {
   waitlist_closed: "The waitlist is closed for now.", invalid_city: "Please try again.", too_many_tries: "Too many tries from here. Please try again in an hour.",
   invalid_name: "Please enter your first name, using letters only.", invalid_email: "Please check your email address.",
 };
-const say = (e) => ERRS[e?.code] || ERRS[e?.message] || friendly(e) || e?.message || "Something went wrong. Please try again.";
+const say = (e) => ERRS[e?.code] || ERRS[e?.message] || friendly(e) || e?.message || "That didn't go through. Please try again.";   // errfirst-web-03
 const MIN_MS = 2500;   // a person needs longer than this to type a number; a form filled faster is ignored
 
 export function mountWaitlist(root, city) {

@@ -1089,3 +1089,49 @@ body.desk .col.bizwide{max-width:980px}
 .exwl-done b{font-size:18px}
 .exwl-done p{margin:4px 0 0}
 @media (min-width:700px){.exwl-two{grid-template-columns:1fr 1.4fr}}
+
+/* restaurant-signin-02 (owner, 6 Dec 2026: "the restaurant sign in … make it look professional"). Only the restaurant sign-in
+   (.ac-owner, account.js frame). Quiet ink buttons, hairline fields, more room; on a computer a photo panel on the left.
+   Same ids, same states, same words. */
+.ac-owner{background:#F3EEE5}
+.ac-owner>.owner-brand{height:68px;margin:0 0 40px;border-bottom-color:#E2D9CA;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.ac-owner>.owner-brand img{width:30px}
+.ac-owner>.owner-brand span::after{content:"for restaurants";margin-left:12px;padding-left:12px;border-left:1px solid #D8CDBA;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#6B645A;vertical-align:3px}
+.ac-owner .owner-content{max-width:420px}
+.ac-owner .owner-content h1{font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.03em;color:#1C1A17}
+.ac-owner .ac-lead{margin:12px 0 28px;font-size:16px;line-height:1.55;color:#6B645A}
+.ac-owner .ac-form{padding:28px 24px 24px;border:1px solid #E2D9CA;border-radius:16px;background:#FFFDF8;box-shadow:0 1px 0 rgba(28,26,23,.03),0 18px 40px -24px rgba(28,26,23,.18)}
+.ac-owner .ac-form .field{margin:0 0 18px}
+.ac-owner .ac-form .field span{font-size:13px;font-weight:600;letter-spacing:.01em;color:#1C1A17;margin:0 0 8px}
+.ac-owner .ac-form .field input{height:52px;padding:0 16px;font-size:16px;border:1px solid #D8CDBA;border-radius:10px;background:#fff;color:#1C1A17;box-shadow:none;transition:border-color .15s,box-shadow .15s}
+.ac-owner .ac-form .field input::placeholder{color:#A39A8C}
+.ac-owner .ac-form .field input:focus{outline:none;border-color:#1C1A17;box-shadow:0 0 0 3px rgba(28,26,23,.08)}
+.ac-owner .ac-form .btn.lg,.ac-owner .ac-form #v-go{min-height:52px;padding:14px 20px;border:0;border-radius:10px;background:#1C1A17;color:#F3EEE5;font-size:16px;font-weight:600;letter-spacing:.005em;box-shadow:none;transition:background .15s}
+.ac-owner .ac-form .btn.lg:hover:not(:disabled){background:#34302A}
+.ac-owner .ac-form .btn.lg:disabled{background:#1C1A17;color:#F3EEE5;opacity:.32}
+.ac-owner .ac-form .btnrow .btn,.ac-owner .ac-pk .btn{min-height:46px;border:1px solid #D8CDBA;border-radius:10px;background:transparent;color:#1C1A17;font-weight:500;box-shadow:none}
+.ac-owner .ac-pk .btn{min-height:52px;font-size:16px}
+.ac-owner .ac-form .btnrow .btn:hover:not(:disabled),.ac-owner .ac-pk .btn:hover{border-color:#1C1A17}
+.ac-owner .ac-form .btnrow .btn:disabled{color:#A39A8C;border-color:#E2D9CA;opacity:1}
+.ac-owner .ac-form .fine{font-size:12.5px;line-height:1.6;color:#6B645A}
+.ac-owner .ac-form .fine a{color:#6B645A;text-underline-offset:2px}
+.ac-owner .ac-form .small .linklike{font-size:14px;color:#6B645A;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#CFC4B2}
+.ac-owner .ac-note{margin:28px 0 0;font-size:14.5px;line-height:1.7;color:#6B645A}
+.ac-owner .ac-note .linklike{font-weight:500;text-decoration-thickness:1px;text-decoration-color:#B5AA98;text-underline-offset:4px}
+.ac-owner .ac-msg{margin:0 0 16px;padding:12px 14px;border-radius:10px;border-left:3px solid #6E8B5E;background:#EEF0E6;color:#1C1A17;font-size:14.5px;line-height:1.5}
+.ac-owner .ac-msg.gold{border-left-color:#A8401C;background:#F6E9E1;color:#4A2312}
+.ac-owner .boxes{gap:8px}
+.ac-owner .boxes span{height:56px;border-radius:10px;background:#fff;border:1px solid #D8CDBA;color:#1C1A17;font-weight:500}
+.ac-owner .boxes span.cur{border-color:#1C1A17;box-shadow:0 0 0 3px rgba(28,26,23,.08)}
+.ac-owner .codebox.bad .boxes span{border-color:#A8401C}
+.ac-owner>.legal a{color:#8A8174}
+.ac-side{display:none}
+body.desk main>.owner-shell.ac-owner{max-width:none;width:100%;margin:0;padding:0;min-height:100dvh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr auto}
+body.desk .ac-owner>.ac-side{display:flex;grid-column:1;grid-row:1/4;position:sticky;top:0;height:100dvh;align-items:flex-end;padding:56px;color:#F3EEE5;background:linear-gradient(180deg,rgba(28,26,23,.10) 0%,rgba(28,26,23,.28) 50%,rgba(28,26,23,.86) 100%),#1C1A17 url(../assets/img/generated/hero-restaurants-5.jpg) center/cover no-repeat}
+body.desk .ac-side-in{max-width:420px}
+body.desk .ac-side-eb{margin:0 0 14px;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(243,238,229,.72)}
+body.desk .ac-side-h{margin:0;font-size:30px;line-height:1.18;font-weight:500;letter-spacing:-.025em;color:#F3EEE5}
+body.desk .ac-owner>.owner-brand{grid-column:2;margin:0 64px;height:84px}
+body.desk .ac-owner>.owner-content{grid-column:2;align-self:center;width:100%;max-width:420px;margin:0 auto;padding:56px 0}
+body.desk .ac-owner>.legal{grid-column:2;padding:0 0 28px}
+body.desk .ac-owner .owner-content h1{font-size:34px}

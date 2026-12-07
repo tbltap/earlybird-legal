@@ -218,3 +218,22 @@ a.ls-rrow:hover,button.ls-rrow:not([disabled]):hover{border-color:var(--ink)}
 .ob-acts .btn{white-space:normal;text-align:center}
 /* cafe-feedback-01: the sign-up café thanks line */
 .ob-cafe-ok{margin:-2px 0 10px;padding:10px 14px;border-radius:12px;background:var(--well,#F3EEE5);color:var(--ink,#1C1A17);font-size:15px}
+/* restaurant-signin-02 (owner, 6 Dec 2026): the restaurant entry ("Add, claim or manage your restaurant") looks like the new
+   sign-in: a photo panel with the heading, quiet ink buttons. Words and links unchanged. */
+.ls-card.ls-gate{max-width:1040px;padding:0;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:24px;grid-template-columns:minmax(0,5fr) minmax(0,6fr);box-shadow:0 24px 60px -36px rgba(28,26,23,.28)}
+.ls-gate .ls-head{display:flex;flex-direction:column;justify-content:flex-end;min-height:540px;padding:48px;color:#F3EEE5;background:linear-gradient(180deg,rgba(28,26,23,.08) 0%,rgba(28,26,23,.3) 50%,rgba(28,26,23,.88) 100%),#1C1A17 url(../img/generated/hero-restaurants-5.jpg) center/cover no-repeat}
+.ls-gate .ls-head .eyebrow{color:rgba(243,238,229,.72);margin:0 0 14px}
+.ls-gate .ls-head h1{color:#F3EEE5;font-size:clamp(32px,3vw,42px);line-height:1.1;font-weight:500;letter-spacing:-.03em}
+.ls-gate .ob-acts{align-content:center;gap:12px;padding:56px}
+.ls-gate .ls-lead{margin:0;font-size:15.5px;line-height:1.6;color:var(--muted)}
+.ls-gate .ls-lead b{color:var(--ink);font-weight:600}
+.ls-gate .ls-lead+.btn{margin-top:14px}
+.ls-gate .ob-acts .btn{min-height:52px;border-radius:10px;font-size:16px;font-weight:600;box-shadow:none}
+.ls-gate .ob-acts .btn:not(.line){background:#1C1A17;color:#F3EEE5;border:0}
+.ls-gate .ob-acts .btn:not(.line):hover{background:#34302A}
+.ls-gate .ob-acts .btn.line{background:transparent;border:1px solid #D8CDBA;color:#1C1A17;font-weight:500}
+.ls-gate .ob-acts .btn.line:hover{border-color:#1C1A17}
+.ls-gate .ls-alt{margin-top:16px;font-size:14px}
+body:has(.ls-gate){background:#F3EEE5}
+body:has(.ls-gate) .ls-min{border-bottom-color:var(--line)}
+@media (max-width:767px){.ls-card.ls-gate{grid-template-columns:1fr}.ls-gate .ls-head{min-height:260px;padding:28px}.ls-gate .ob-acts{padding:28px 24px}}

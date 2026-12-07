@@ -1,9 +1,10 @@
+// errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261207is1";
-import { showRaw } from "../app.js?v=20261207is1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261207ef1";
+import { showRaw } from "../app.js?v=20261207ef1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,10 +14,10 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261207is1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261207ef1"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261207is1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
+const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261207ef1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
 const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
   <nav class="nav" aria-label="For restaurants"><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;
@@ -235,7 +236,7 @@ export async function viewFind(q, onboarding = false) {
         cafeNote("bc", c.venue_id || r.id, j0);
         clearJoin();
         go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
-      } catch (err) { msg.innerHTML = note(errText(err)); e.target.querySelector('button[type="submit"]').disabled = false; }
+      } catch (err) { msg.innerHTML = errNote(err); e.target.querySelector('button[type="submit"]').disabled = false; }
     };
   }
 }
@@ -286,7 +287,7 @@ export async function viewNew(q = {}) {
       // "Is the pin on your door?", api.set_venue_location), instead of finding out at Send.
       if (!pos && c.venue_id) return pinPanel(c.venue_id, v("bn-a"), () => go(next));
       go(next);
-    } catch (err) { msg.innerHTML = note(errText(err)); btn.disabled = false; }
+    } catch (err) { msg.innerHTML = errNote(err); btn.disabled = false; }
   };
 }
 
@@ -303,7 +304,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261207is1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261207ef1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -333,7 +334,7 @@ export async function wirePin(venueId, address, after) {
     const ll = pin.getLatLng();
     b.disabled = true; msg.innerHTML = note("Saving the pin…", "info");
     try { await rpc("set_venue_location", { p_venue: venueId, p_lat: ll.lat, p_lng: ll.lng }); toast("Pin saved."); after(); }
-    catch (err) { msg.innerHTML = note(errText(err)); b.disabled = false; }
+    catch (err) { msg.innerHTML = errNote(err); b.disabled = false; }
   };
 }
 // Right after "Add the restaurant": the pin question in the same panel. "Do it later" goes on; the listing asks again.
@@ -575,6 +576,6 @@ export function wireTerms(venueId, c, after) {
       if (document.getElementById("t-show")?.checked) await rpc("set_founding_show", { p_venue: venueId, p_show: true }).catch(() => {});   // waitlist set (0608)
       after();
     }
-    catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
+    catch (e) { msg.innerHTML = errNote(e); b.disabled = false; }
   };
 }

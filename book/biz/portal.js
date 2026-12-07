@@ -1,3 +1,4 @@
+// errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the owner portal after going live.
 // Split verbatim out of biz.js (29 Nov 2026, W6), then re-skinned by W7 to the approved portal mock-ups
 // (review/2026-11-29-web-mockups: portal-today, -billing, -guests, -offers, -loading, the -empty pages), which follow
@@ -7,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261207is1";
-import { showRaw } from "../app.js?v=20261207is1";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207is1";
-import { stripeReady } from "../core.js?v=20261207is1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207ef1";
+import { showRaw } from "../app.js?v=20261207ef1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207ef1";
+import { stripeReady } from "../core.js?v=20261207ef1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -21,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207is1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207ef1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -76,7 +77,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207is1" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207ef1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
@@ -160,7 +161,7 @@ export const skeleton = () => `<div class="pt-sk" aria-busy="true" aria-label="L
   <div class="pt-skc"><i class="a w"></i><i class="plot"></i></div><div class="pt-skc"><i class="a"></i>${'<div class="pt-skr"><i></i><i></i><i></i><i></i></div>'.repeat(5)}</div></div>`;
 // Draw the frame with the loading skeleton while the calls run.
 export const loadingFrame = (vid, active, title, opts) => showPortal(cachedVenue(vid), active, title, skeleton(), opts);
-export const failFrame = (vid, active, title, e) => showPortal(cachedVenue(vid), active, title, `${note(errText(e))}<p><a class="btn line sm" href="#/biz">Your restaurants</a></p>`);
+export const failFrame = (vid, active, title, e) => showPortal(cachedVenue(vid), active, title, `${errNote(e)}<p><a class="btn line sm" href="#/biz">Your restaurants</a></p>`);
 
 /* ── "Add photos" card (owner 30 Nov 2026; the app's OwnerPhotosCard): top of Today and the page/photos screen, only while
    it applies. (A) no place photos, (B) place photos but some dishes without one. Words: eb-copy (final, 30 Nov), all here. ── */
@@ -353,7 +354,7 @@ export async function viewBookingsTab(vid, q) {
       if (!x.ok) { msgEl.innerHTML = note(x.message || "That code didn't work."); return; }
       toast(x.created ? `${x.booking?.guest || "Guest"} checked in.` : "Already checked in.");
       viewBookingsTab(vid, { ...q, date: x.booking?.date || d });
-    } catch (e) { msgEl.innerHTML = note(errText(e)); }
+    } catch (e) { msgEl.innerHTML = errNote(e); }
   };
   // owner (fraud): restaurants never type a seated count; check-in counts the booking's party size
   document.querySelectorAll(".bk-in").forEach((b) => { b.onclick = () => redeem(b.dataset.code, b.dataset.diners, document.getElementById("ci-msg")); });
@@ -536,7 +537,7 @@ export async function viewBillingTab(vid, q) {
       const x = await withTerms(vid, () => billingCall({ action, venue_id: vid, ...(plan ? { plan } : {}) }));
       if (!x.url || !/^https:\/\/[^/]*stripe\.com\//i.test(x.url)) throw new Error("We couldn't open the payment page. Please try again.");
       location.assign(x.url);
-    } catch (e) { msg.innerHTML = note(errText(e)); }
+    } catch (e) { msg.innerHTML = errNote(e); }
   };
   // card-check-01: the $2 price starts from the card form above (billing v28 sends Checkout for it back as use_card_form)
   document.querySelectorAll(".price-choose").forEach((b) => { b.onclick = () => {
@@ -783,4 +784,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207is1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207ef1")).default(vid, q); }

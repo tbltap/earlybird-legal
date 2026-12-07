@@ -1,20 +1,21 @@
+// errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the listing setup (deal, page, photos, menu, the fair-deal promise and sending), and the portal
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS } from "./biz.js?v=20261207is1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207ef1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207is1";
-import * as Portal from "./portal.js?v=20261207is1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207ef1";
+import * as Portal from "./portal.js?v=20261207ef1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207is1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207ef1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -37,7 +38,7 @@ function frame(venue, active, title, body, opts = {}) {
 // 2026: no blank page between screens). Otherwise the plain loading page, as before.
 const loadingPage = (venueId, text) => { if (document.querySelector("#app > .pt-app")?.dataset.vid !== String(venueId)) page(`<div class="lp"><p class="loading">${esc(text)}</p></div>`); };
 const bar = (left, right) => `<div class="lp-fh">${left || "<span></span>"}<div class="btnrow" style="margin:0">${right || ""}</div></div>`;
-const fail = (venueId, e) => page(`${back("#/biz", "Your restaurants")}<div class="lp">${note(errText(e))}</div>`);
+const fail = (venueId, e) => page(`${back("#/biz", "Your restaurants")}<div class="lp">${errNote(e)}</div>`);
 const tile = (k, v, d) => `<div class="lp-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${d ? `<div class="d">${esc(d)}</div>` : ""}</div>`;
 const dayLabel = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const isoDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -57,7 +58,7 @@ export async function viewSetup(venueId, q) {
   loadingPage(venueId, "Loading your restaurant…");
   let ls, prof, claims;
   try { [ls, prof, claims] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId }), myClaims()]); }
-  catch (e) { return page(`${back("#/biz", "Your restaurants")}<div class="lp">${note(errText(e))}</div>`); }
+  catch (e) { return page(`${back("#/biz", "Your restaurants")}<div class="lp">${errNote(e)}</div>`); }
   const claim = claimFor(claims, venueId) || {};
   // terms-at-deal-01: the listing never asks for the Terms (they come with the deal: Send, Save and the deal setup).
   ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms");
@@ -126,6 +127,10 @@ export async function viewSetup(venueId, q) {
     li.onclick = go;
     li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
   });
+  if (q.open) {   // errfirst-web-01: a "do this first" button lands here with the step open
+    const d = document.getElementById(`s-${q.open}`);
+    if (d) { d.open = true; d.style.scrollMarginTop = "72px"; requestAnimationFrame(() => d.scrollIntoView({ block: "start" })); }
+  }
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
   // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.
   const pinB = document.getElementById("p-pin");
@@ -291,7 +296,7 @@ function wireDeal(venueId, S, ls) {
     try { await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, ...(sc && !isLive ? { scope: sc } : {}), ...(pledge ? { pledge } : {}) } }));
       if (sc && isLive && ls.scope && sc !== ls.scope) { await saveScope(venueId, sc); ls.scope = sc; }
       msg.innerHTML = note(ls.live ? "Saved. Diners see the change now." : "Saved.", "ok"); toast("Tables saved."); }
-    catch (err) { msg.innerHTML = note(errText(err) + (/pledge/.test(err.code || "") ? " It's under “Agree and send”." : "")); }
+    catch (err) { msg.innerHTML = errNote(err); }
     e.target.disabled = false;
   };
 }
@@ -343,7 +348,7 @@ function wirePage(venueId, p, after) {
       await rpc("save_venue_profile", { p_venue: venueId, p_description: v("pg-desc") ?? null, p_phone: v("pg-phone") ?? null, p_website: v("pg-web") ?? null, p_instagram: v("pg-ig") ?? null,
         ...(document.getElementById("pg-order") ? { p_ordering_url: v("pg-order") } : {}), ...(document.getElementById("pg-resv") ? { p_reservation_url: v("pg-resv"), p_reservation_system: v("pg-rsys") } : {}) });
       msg.innerHTML = note("Saved.", "ok"); toast("Page saved.");
-    } catch (e) { msg.innerHTML = note(errText(e)); }
+    } catch (e) { msg.innerHTML = errNote(e); }
     save.disabled = false;
   };
   document.querySelectorAll(".ph-cover").forEach((b) => { b.onclick = async () => { try { await rpc("set_venue_cover", { p_venue: venueId, p_media: b.dataset.id }); after(); } catch (e) { toast(errText(e)); } }; });
@@ -503,7 +508,7 @@ function menuFromCsv(text) {
 async function wireMenu(venueId, opts = {}) {
   const body = document.getElementById("mn-body"); if (!body) return;
   let menu;
-  try { menu = await withDrinks(venueId, await rpc("venue_menu", { p_venue: venueId })); } catch (e) { body.innerHTML = note(errText(e)); return; }
+  try { menu = await withDrinks(venueId, await rpc("venue_menu", { p_venue: venueId })); } catch (e) { body.innerHTML = errNote(e); return; }
   const count = (m) => (m.sections || []).reduce((a, s) => a + (s.items || []).length, 0);
   // H12: the setup page's "5" turns into a tick once a menu is saved (typed, from a photo or from a file), like the other cards.
   const markSaved = () => {
@@ -577,7 +582,7 @@ async function wireMenu(venueId, opts = {}) {
       const msg = document.getElementById("mn-msg"), link = document.getElementById("mn-link").value.trim();
       e.target.disabled = true;
       try { await rpc("save_venue_profile", { p_venue: venueId, p_ordering_url: link }); menu.ordering_url = link; msg.innerHTML = note(link ? "Saved." : "Link removed.", "ok"); }
-      catch (err) { msg.innerHTML = note(errText(err)); }
+      catch (err) { msg.innerHTML = errNote(err); }
       e.target.disabled = false;
     };
     document.getElementById("mn-add")?.addEventListener("click", () => editor(null));
@@ -616,18 +621,21 @@ async function viewMenuTab(venueId, q) {
 
 /* ── the fair-deal promise and sending ── */
 const BLOCK = { setup_needed: "Set your days, times and tables.", menu_needed: "Add and confirm your menu with prices.", page_needed: "Add a photo and a short description on your page.",
-  location_needed: "Put a pin on your door on the map, so guests can find you.", document_needed: "Add a photo of your ownership document.", verified_needed: "Show that you run the restaurant." };
+  location_needed: "Put a pin on your door on the map, so guests can find you.", document_needed: "Add a photo of your ownership document.", verified_needed: "Show that you run the restaurant.",
+  card_needed: "Add a card for billing." };
+// errfirst-web-01: each "Before you send it" line links to the step where it gets done.
+const BSTEP = { setup_needed: "deal", day_without_tables: "deal", menu_needed: "menu", page_needed: "page", document_needed: "document", verified_needed: "document", card_needed: "card" };
 // H3-1: the card is still to do (the server's 'card' row, or its card_needed reason), whatever the wait line says.
 const cardOpen = (ls) => ls.checking?.reason === "card_needed" || (ls.checklist || []).some((c) => c.key === "card" && !c.done);
 function sendHtml(ls, venueId) {
   const pl = ls.pledge || {};
   // terms_required isn't a blocker here: Send asks for the Terms itself, in the pop-up (terms-at-deal-01)
-  const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => (b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b)).filter(Boolean);
+  const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => ({ t: b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b, s: BSTEP[b] })).filter((b) => b.t);
   // selfserve-golive-01 (owner "Yes, go live automatically", 0485): the only thing left can be the card for billing.
   if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? `<p class="small">Your listing also needs a card on file before it can go live.</p>` : ""}`;
   if (ls.live || ls.status === "approved") return `<p class="small">Sent and approved. ${pl.agreed ? "The fair-incentive promise covers your incentive as it is." : "If you change what each diner orders or the conditions, check the box again when you save."}</p>${pledgeBox(pl, ls.venue_name)}`;
   return `${pledgeBox(pl, ls.venue_name)}
-    ${blockers.length ? `<div class="msg info"><b>Before you send it:</b><ul class="bizblock">${blockers.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>${(ls.blockers || []).includes("location_needed") ? `<div class="btnrow"><button class="btn line sm" type="button" id="p-pin">Put the pin on the map</button></div>` : ""}</div>` : ""}
+    ${blockers.length ? `<div class="msg info"><b>Before you send it:</b><ul class="bizblock">${blockers.map((b) => `<li>${b.s ? `<a class="link" href="#/biz/v/${esc(venueId)}?open=${b.s}" data-errstep="${b.s}">${esc(b.t)}</a>` : esc(b.t)}</li>`).join("")}</ul>${(ls.blockers || []).includes("location_needed") ? `<div class="btnrow"><button class="btn line sm" type="button" id="p-pin">Put the pin on the map</button></div>` : ""}</div>` : ""}
     <div id="p-msg"></div><button class="btn" type="button" id="p-go" ${blockers.length ? "disabled" : ""}>Send it</button>
     <p class="small muted">When you send it, we check it automatically. It goes live by itself as soon as every step is done, card on file included.</p>`;
 }
@@ -645,7 +653,7 @@ function wireSend(venueId, S, ls, after) {
     if (!(await termsGate(venueId))) { msg.innerHTML = note("Accept the Restaurant Terms to send your incentivized tables. Only the restaurant's owner can accept them."); b.disabled = false; return; }
     msg.innerHTML = note("Sending…", "info");
     try { await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, publish: true, pledge: ls.pledge.version } })); toast("Sent to Early Bird."); after(); }
-    catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
+    catch (e) { msg.innerHTML = errNote(e); b.disabled = false; }
   };
 }
 
@@ -781,14 +789,14 @@ function wireCoverage(venueId, vd) {
         const r = await rpc("save_deal_coverage", { p_venue: venueId, p_off_types: t.sort(), p_off_items: [...items] });
         types = r?.off_types || []; items = r?.off_items || [];
         close(); redraw(); toast("Saved.");
-      } catch (err) { wbMsg.innerHTML = note(errText(err)); }
+      } catch (err) { wbMsg.innerHTML = errNote(err); }
     });
   };
   edit.onclick = async () => {
     msg.innerHTML = "";
     edit.disabled = true;
     let menu;
-    try { menu = await rpc("venue_menu", { p_venue: venueId }); } catch (e) { msg.innerHTML = note(errText(e)); edit.disabled = false; return; }
+    try { menu = await rpc("venue_menu", { p_venue: venueId }); } catch (e) { msg.innerHTML = errNote(e); edit.disabled = false; return; }
     edit.disabled = false;
     const sections = (menu?.sections || []).filter((s) => (s.items || []).length);
     if (!sections.length) { msg.innerHTML = note("Your menu isn't on Early Bird yet. Add it first, then tick what's in your incentive."); return; }
@@ -821,7 +829,7 @@ function wireCoverage(venueId, vd) {
           const r = await rpc("save_deal_coverage", { p_venue: venueId, p_off_types: [...t].sort(), p_off_items: ids });
           types = r?.off_types || []; items = r?.off_items || [];
           close(); redraw(); toast("Saved. Guests get the incentive only on what's in it.");
-        } catch (err) { document.getElementById("dc-pmsg").innerHTML = note(errText(err)); }
+        } catch (err) { document.getElementById("dc-pmsg").innerHTML = errNote(err); }
       });
     };
   };
@@ -856,9 +864,9 @@ async function viewDealTab(venueId, q) {
         <div>${w.discount ? `<span class="deal">${w.discount}% ${(vd?.off_types || []).includes("drinks") ? "off food" : "off the bill"}</span>` : ""}</div><div><small>Tables</small>${w.tables}</div><span></span>
         <div class="lp-act">${w.one_day ? `<button class="btn sm line od-rm" type="button" data-start="${esc(w.start)}">Remove</button>` : ""}</div></div>`).join("") : `<p class="lp-note">No incentivized tables on this day.</p>`;
       list.querySelectorAll(".od-rm").forEach((b) => { b.onclick = async () => {
-        try { await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "remove", p_start: b.dataset.start }); toast("Removed."); loadDay(); } catch (e) { msg.innerHTML = note(errText(e)); }
+        try { await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "remove", p_start: b.dataset.start }); toast("Removed."); loadDay(); } catch (e) { msg.innerHTML = errNote(e); }
       }; });
-    } catch (e) { list.innerHTML = note(errText(e)); }
+    } catch (e) { list.innerHTML = errNote(e); }
   };
   dayEl.onchange = loadDay; loadDay();
   document.getElementById("od-add").onclick = async (e) => {
@@ -868,7 +876,7 @@ async function viewDealTab(venueId, q) {
       await withTerms(venueId, () => rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "add", p_start: document.getElementById("od-from").value, p_end: document.getElementById("od-to").value,
         p_tables: +document.getElementById("od-tables").value, ...(pct ? { p_discount: +pct } : {}) }));
       msg.innerHTML = note("Added. Diners see it now.", "ok"); toast("Incentivized tables added."); loadDay();
-    } catch (err) { msg.innerHTML = note(errText(err)); }
+    } catch (err) { msg.innerHTML = errNote(err); }
     e.target.disabled = false;
   };
 }
@@ -897,14 +905,14 @@ async function viewScheduleTab(venueId, q) {
   document.querySelectorAll(".sc-day").forEach((b) => { b.onclick = async () => {
     b.disabled = true;
     try { await rpc("deal_day", { p_venue: venueId, p_date: b.dataset.date, p_action: b.dataset.act }); toast(b.dataset.act === "pause" ? "Day paused." : "Day resumed."); viewScheduleTab(venueId, q); }
-    catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
+    catch (e) { msg.innerHTML = errNote(e); b.disabled = false; }
   }; });
   document.querySelectorAll(".sc-tsave").forEach((b) => { b.onclick = async () => {
     const i = b.closest(".lp-row").querySelector(".sc-t"), n = Math.round(Number(i.value));
     if (!(n >= 1 && n <= 5)) { msg.innerHTML = note("Use 1 to 5 tables."); return; }
     b.disabled = true;
     try { await rpc("deal_day", { p_venue: venueId, p_date: i.dataset.date, p_action: "tables", p_meal: i.dataset.meal, p_start: i.dataset.start, p_tables: n }); toast("Tables saved."); viewScheduleTab(venueId, q); }
-    catch (e) { msg.innerHTML = note(errText(e)); b.disabled = false; }
+    catch (e) { msg.innerHTML = errNote(e); b.disabled = false; }
   }; });
 }
 
@@ -933,7 +941,7 @@ async function viewPauseTab(venueId, q) {
   document.getElementById("pz-all").onclick = async (e) => {
     e.target.disabled = true;
     try { await rpc("set_deal_status", { p_venue: venueId, p_status: paused ? "live" : "paused" }); toast(paused ? "Incentive resumed." : "Incentive paused."); viewPauseTab(venueId, q); }
-    catch (err) { if (/hidden_by_early_bird/.test(`${err?.code || ""} ${err?.message || ""}`)) return heldCard(); msg.innerHTML = note(errText(err)); e.target.disabled = false; }
+    catch (err) { if (/hidden_by_early_bird/.test(`${err?.code || ""} ${err?.message || ""}`)) return heldCard(); msg.innerHTML = errNote(err); e.target.disabled = false; }
   };
   // pause-web-01: Early Bird has paused this place (0603 hold / 0740 lock): no Resume here, plain words instead of an error.
   function heldCard() {
@@ -951,12 +959,12 @@ async function viewPauseTab(venueId, q) {
       if (!ws.length) { st.textContent = "No incentivized tables on this day."; dbtn.disabled = true; return; }
       mode = ws.every((w) => w.paused) ? "resume" : "pause"; dbtn.disabled = false; dbtn.textContent = mode === "pause" ? "Pause this day" : "Resume this day";
       st.textContent = mode === "pause" ? `Guests can't book ${dayLabel(dayEl.value)} until you resume it. Bookings already made stay.` : `${dayLabel(dayEl.value)} is paused.`;
-    } catch (e) { st.textContent = ""; dmsg.innerHTML = note(errText(e)); }
+    } catch (e) { st.textContent = ""; dmsg.innerHTML = errNote(e); }
   };
   dayEl.onchange = refresh; refresh();
   dbtn.onclick = async () => {
     dbtn.disabled = true;
     try { await rpc("deal_day", { p_venue: venueId, p_date: dayEl.value, p_action: mode }); toast(mode === "pause" ? "Day paused." : "Day resumed."); dmsg.innerHTML = ""; refresh(); }
-    catch (e) { dmsg.innerHTML = note(errText(e)); dbtn.disabled = false; }
+    catch (e) { dmsg.innerHTML = errNote(e); dbtn.disabled = false; }
   };
 }

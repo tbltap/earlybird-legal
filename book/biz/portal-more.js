@@ -1,12 +1,13 @@
+// errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the newer owner portal screens (W7, 29 Nov 2026), drawn in the shared portal frame from portal.js.
 // Results (api.venue_results), What guests like (api.guest_likes + api.guest_insights), one guest (api.guest_profile,
 // api.add_guest_note, api.delete_guest_note, with the row from api.customers), Reviews (api.venue_reviews, api.reply_review),
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261207is1";
-import { rate10 } from "../core.js?v=20261207is1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207is1";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261207ef1";
+import { rate10 } from "../core.js?v=20261207ef1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207ef1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -170,7 +171,7 @@ async function viewGuest(vid, q) {
     const t = document.getElementById("gn-body").value.trim(), msg = document.getElementById("gn-msg");
     if (!t) { msg.innerHTML = note("Type a note first."); return; }
     try { const x = await rpc("add_guest_note", { p_venue: vid, p_guest: q.g, p_body: t }); if (!x.ok) { msg.innerHTML = note(x.reason || "That note couldn't be saved."); return; } toast("Note saved."); viewGuest(vid, q); }
-    catch (err) { msg.innerHTML = note(errText(err)); }
+    catch (err) { msg.innerHTML = errNote(err); }
   };
   document.querySelectorAll(".gn-del").forEach((b) => { b.onclick = async () => {
     if (!confirmInline(b.id, "Tap again to delete")) return;

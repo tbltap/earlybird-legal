@@ -30,7 +30,7 @@ export const ERRS = {
   bad_discount: "Choose 25%, 30%, 35%, 40%, 45% or 50% off.",
   not_in_offer: "That isn't part of the Early Bird offer: 25% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
   terms_required: "Accept the Restaurant Terms first.",
-  location_needed: "We couldn't place your address on the map, so it can't go live yet. Early Bird will fix the location and tell you.",
+  location_needed: "Put a pin on your door on the map first, so guests can find you.",   // errfirst-web-01: the owner can do it (H5)
   too_many_documents: "That's the most documents you can send for one claim.",
   claim_not_found: "This claim is no longer open.",
   document_not_found: "That document is no longer there.",
@@ -66,7 +66,53 @@ export const ERRS = {
   not_allowed: "Only the restaurant's owner or manager can do this.",
   too_many_checks: "That's a lot of documents in a short time. Try again later.",
   menu_needed: "Add and confirm your menu with prices before you send the listing.",
+  // errfirst-web-01: refusals that had no words yet
+  no_rules: "Set up your incentive first: the days, times and tables.",
+  setup_needed: "Set your days, times and tables first.",
+  document_needed: "Add a photo of your ownership document first.",
+  card_needed: "Add a card for billing first.",
+  deal_not_live: "Your listing needs to be live first.",
+  terms_update_required: "The Restaurant Terms changed. Read and accept them first.",
 };
+// errfirst-web-01 (owner 7 Dec 2026): a refusal that needs another step first gets a button to that step.
+// [button words, where]: a section of Set up your listing (deal, page, menu, card, document, pledge), "billing", "terms"
+// (the Restaurant Terms box) or "contact" (Early Bird's contact page, for a hold only Early Bird can lift).
+export const ERR_STEP = {
+  hidden_by_early_bird: ["Contact Early Bird", "contact"], not_available: ["Contact Early Bird", "contact"],
+  listing_not_approved: ["Set up your incentive", "deal"], no_rules: ["Set up your incentive", "deal"],
+  setup_needed: ["Set your days and times", "deal"], day_without_tables: ["Set your days and times", "deal"],
+  deal_not_live: ["Go to Set up your listing", "pledge"],
+  page_needed: ["Add a photo and description", "page"], menu_needed: ["Add your menu", "menu"],
+  pledge_required: ["Go to Agree and send", "pledge"], bad_pledge: ["Go to Agree and send", "pledge"],
+  location_needed: ["Put the pin on the map", "pledge"],
+  document_needed: ["Add your ownership document", "document"],
+  card_required: ["Add a card", "billing"], card_needed: ["Add a card", "billing"],
+  terms_required: ["Read and accept the Terms", "terms"], terms_update_required: ["Read and accept the Terms", "terms"],
+};
+const vidNow = () => (/^#\/biz\/(?:v|deal)\/([^/?#]+)/.exec(location.hash) || [])[1] || "";
+export function errNote(e, vid = vidNow()) {
+  const raw = `${e?.code || ""} ${e?.message || ""}`, n = note(errText(e));
+  const k = Object.keys(ERR_STEP).find((c) => raw.includes(c)); if (!k) return n;
+  const [label, where] = ERR_STEP[k];
+  if (where !== "contact" && !vid) return n;
+  if (where === "billing" && !window.EB_FEATURES?.billing) return n;   // no Billing tab on this site: the words alone
+  const b = where === "terms" ? `<button class="btn line sm" type="button" data-errterms="${esc(vid)}">${esc(label)}</button>`
+    : where === "contact" ? `<a class="btn line sm" href="/restaurants/contact/">${esc(label)}</a>`
+    : where === "billing" ? `<a class="btn line sm" href="#/biz/v/${esc(vid)}?tab=billing">${esc(label)}</a>`
+    : `<a class="btn line sm" href="#/biz/v/${esc(vid)}?open=${where}" data-errstep="${where}">${esc(label)}</a>`;
+  return n.replace(/<\/div>$/, `<div class="btnrow">${b}</div></div>`);
+}
+// A step button on the page that has that step opens it in place; the Terms button opens the Terms box, then reloads.
+document.addEventListener("click", async (ev) => {
+  const a = ev.target?.closest?.("[data-errstep],[data-errterms]"); if (!a) return;
+  if (a.dataset.errterms) {
+    ev.preventDefault(); a.disabled = true;
+    try { if (await (await onboarding()).termsGate(a.dataset.errterms, { force: true })) navigate(location.hash); } finally { a.disabled = false; }
+    return;
+  }
+  const d = document.getElementById(`s-${a.dataset.errstep}`); if (!d) return;
+  ev.preventDefault(); d.open = true; d.style.scrollMarginTop = "72px"; d.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 /** settings-qa (30 Nov 2026): one tap = one save. Greys the form's buttons while `fn` runs, so a double tap can't
  *  make two offers, codes, dishes or requests. Returns false (does nothing) if the form is already saving. */
 export async function busyForm(form, fn) {
@@ -81,7 +127,9 @@ export function errText(e) {
   const m = /day_without_tables: ([A-Za-z, ]+)/.exec(raw);
   if (m) { const d = m[1].trim(); return `Add at least one table on ${d}, or mark ${d.includes(",") ? "those days" : "it"} closed.`; }
   const k = Object.keys(ERRS).find((c) => raw.includes(c));
-  return k ? ERRS[k] : friendly(e);
+  if (k) return ERRS[k];
+  const f = friendly(e);   // errfirst-web-01: never "Something went wrong"; a failure we can't name gets a short retry line
+  return /^Something went wrong/.test(f) ? "Early Bird didn't answer just now. Try again in a minute." : f;
 }
 export const note = (m, k = "err") => (m ? `<div class="msg ${k}" role="${k === "err" ? "alert" : "status"}">${esc(m)}</div>` : "");
 export const uid = () => Auth.session()?.user?.id;
@@ -126,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261207is1");
-const listing = () => import("./listing.js?v=20261207is1");
-const portal = () => import("./portal.js?v=20261207is1");
+const onboarding = () => import("./onboarding.js?v=20261207ef1");
+const listing = () => import("./listing.js?v=20261207ef1");
+const portal = () => import("./portal.js?v=20261207ef1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

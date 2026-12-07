@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261206rs2";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261206rs2";
-import { loadLeaflet } from "./find.js?v=20261206rs2";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261206rs2";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261207wl1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261207wl1";
+import { loadLeaflet } from "./find.js?v=20261207wl1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261207wl1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -11,7 +11,13 @@ export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="n
 export const preOpen = () => Date.now() < Date.UTC(2027, 0, 13, 8);
 export const OPENS_DAY = "";   // no-date-01: no booking date shown to guests
 // prelisted-web-02 (coordinator, 3 Dec 2026): Santa Monica test kept; no-date-01: every place shows the sign-up alone
-export const inSM = (v) => String(v?.area || "") === "Santa Monica" || /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i.test(String(v?.address || ""));
+// west-la-01 (7 Dec 2026): the launch area is West LA, the app's pm42 rule (areas, address city, West LA ZIPs)
+const WEST_AREAS = new Set(["santa monica", "venice", "mar vista", "culver city", "westwood", "brentwood", "west la", "west los angeles", "sawtelle", "palms", "playa vista", "marina del rey"]);
+const WEST_ZIPS = new Set(["90401", "90402", "90403", "90404", "90405", "90291", "90292", "90094", "90066", "90034", "90230", "90232", "90024", "90049", "90025", "90064", "90073"]);
+export const inWestLA = (v) => { if (WEST_AREAS.has(String(v?.area || "").trim().toLowerCase())) return true; const a = String(v?.address || "");
+  if (/(^|,)\s*(santa monica|venice|culver city|marina del rey|playa vista)(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i.test(a)) return true;
+  const z = a.match(/\bCA\s*,?\s*\d{5}/gi); return !!z && WEST_ZIPS.has(z[z.length - 1].slice(-5)); };
+export const inSM = inWestLA;   // the old name, kept for find.js
 // notify-launch-01 (owner, 4 Dec 2026): the place is already open; what opens is Early Bird, so the button names the place.
 export const launchLabel = (v) => `Get notified when Early\u00a0Bird launches ${String(v?.name || "").trim() || "this place"}`;
 export const launchFit = (v) => { const n = (String(v?.name || "").trim() || "this place").length; return n > 26 ? " nl-l" : n > 14 ? " nl-m" : ""; };   // long names: smaller text, still 2 lines
@@ -72,7 +78,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261206rs2";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261207wl1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });

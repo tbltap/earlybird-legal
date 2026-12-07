@@ -3,11 +3,11 @@
    One waitlist box for Find before launch, the home page and /waitlist/. It replaces the flat yellow box:
    - the reward as a gradient ticket ($10 Early Bird credit, first 1,000). No "credits left" line: the server gives no
      total (waitlist_stats only shows a city's count from 50 people), and we never show a made-up number;
-   - "Be first on Main Street" (no-date-01, 4 Dec 2026: no countdown chip and no date shown to guests);
+   - "Be first in West LA" (west-la-01, 7 Dec 2026; no-date-01, 4 Dec 2026: no countdown chip and no date shown to guests);
    - first name + email + Join inline, the same waitlist_join call and opt-in rules as /waitlist/ (the server needs a
      first name; nothing pre-ticked; the legal line as before). Signed in on this site: name and email filled in;
-   - "On Main Street, Santa Monica" (live-fix-04: was "First up in Santa Monica", which read as if they had joined):
-     up to 6 real Main Street places that haven't joined, the same card as Find.
+   - "In West LA" (live-fix-04: was "First up in Santa Monica", which read as if they had joined):
+     up to 6 real launch-street places that haven't joined, the same card as Find.
      Never Crudo, never a test or demo place. Hidden when fewer than 4 come back;
    - the brand gradient edge, the bird and 3 perks. No animation; smooth scrolling only without reduced motion.
    Any element with [data-wlbox] becomes a box (also ones Find draws later). Options on the element:
@@ -19,8 +19,15 @@
 
   var LAUNCH = [2027, 1, 13];   // deals start (Los Angeles date)
   var CITIES = { "santa-monica": "Santa Monica", "los-angeles": "Los Angeles", "new-york": "New York", "other": "Other" };
-  var SM = /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i;   // the same Santa Monica test as Find (prelisted-web-02)
-  var MAIN_ST = /\bmain\s+st(reet)?\b/i;
+  var WEST_AREAS = { "santa monica": 1, "venice": 1, "mar vista": 1, "culver city": 1, "westwood": 1, "brentwood": 1, "west la": 1, "west los angeles": 1, "sawtelle": 1, "palms": 1, "playa vista": 1, "marina del rey": 1 };
+  var WEST_ZIPS = { "90401": 1, "90402": 1, "90403": 1, "90404": 1, "90405": 1, "90291": 1, "90292": 1, "90094": 1, "90066": 1, "90034": 1, "90230": 1, "90232": 1, "90024": 1, "90049": 1, "90025": 1, "90064": 1, "90073": 1 };
+  var WEST_CITY = /(^|,)\s*(santa monica|venice|culver city|marina del rey|playa vista)(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i;
+  function westLA(v) {   // west-la-01: the app's pm42 rule (areas, address city, West LA ZIPs)
+    if (WEST_AREAS[String((v && v.area) || "").trim().toLowerCase()]) return true;
+    var a = String((v && v.address) || ""); if (WEST_CITY.test(a)) return true;
+    var z = a.match(/\bCA\s*,?\s*\d{5}/gi); if (!z) return false;
+    return !!WEST_ZIPS[z[z.length - 1].slice(-5)];
+  }
   var NEVER = { crudoenudo: 1 };
   var DEMO = /\b(proof|demo|test|sample)\b/i;
   var BIRD = "/assets/img/bird-mark-gradient-192.png";
@@ -102,23 +109,23 @@
   }
   function places() {
     if (placesP) return placesP;
-    var q = function (off) { return rpc("search_venues", { p_lat: 34.0005, p_lng: -118.481, p_radius_km: 4, p_limit: 50, p_offset: off, p_sort: "featured" }).catch(function () { return []; }); };
+    var q = function (off) { return rpc("search_venues", { p_lat: 34.018, p_lng: -118.445, p_radius_km: 9, p_limit: 50, p_offset: off, p_sort: "featured" }).catch(function () { return []; }); };
     placesP = Promise.all([q(0), q(50)]).then(function (pages) {
       var seen = {}, main = [], rest = [];
       [].concat(pages[0] || [], pages[1] || []).forEach(function (v) {
         if (!v || !v.slug || seen[v.slug] || NEVER[v.slug] || DEMO.test(v.name || "")) return;
         seen[v.slug] = 1;
         if (v.preview !== true || v.can_book) return;   // pre-listed only (not joined yet)
-        if (!(String(v.area || "") === "Santa Monica" || SM.test(String(v.address || "")))) return;
+        if (!westLA(v)) return;
         var ph = photoOf(v); if (!ph) return;
-        (MAIN_ST.test(String(v.address || "")) ? main : rest).push({ slug: v.slug, name: v.name, photo: ph, main: MAIN_ST.test(String(v.address || "")), cuisine: (v.cuisines || [])[0] || "" });
+        main.push({ slug: v.slug, name: v.name, photo: ph, area: String(v.area || ""), cuisine: (v.cuisines || [])[0] || "" });
       });
-      return main.slice(0, 6);   // live-fix-04: Main Street only, to match the heading
+      return main.slice(0, 6);   // west-la-01: West LA places that haven't joined
     });
     return placesP;
   }
   var card = function (p) {
-    var where = [p.main ? "Main Street" : "Santa Monica", p.cuisine].filter(Boolean).map(esc).join(" · ");
+    var where = [p.area || "West LA", p.cuisine].filter(Boolean).map(esc).join(" · ");
     return '<div class="card fcard pre" role="listitem"><a class="pre-a" href="/book/#/r/' + esc(p.slug) + '"><div class="ph"><img src="' + esc(p.photo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>' +
       '<div class="row"><div class="name">' + esc(p.name) + '</div></div><div class="row sub"><div class="where">' + where + "</div></div></a>" +
       '</div>';
@@ -139,8 +146,8 @@
     return '<div class="wlbox" role="region" data-set="waitlist-box-01" aria-labelledby="' + id + '-h">' +
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
-        "<" + H + ' class="wlb-h" id="' + id + '-h">Be first on Main Street</' + H + ">" +
-        '<p class="wlb-sub">Limited tables. Up to 50% off. At the places you want to go, starting on Main Street, Santa Monica.</p>' +
+        "<" + H + ' class="wlb-h" id="' + id + '-h">Be first in West LA</' + H + ">" +
+        '<p class="wlb-sub">Limited tables. Up to 50% off. At the places you want to go, starting in West LA.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
@@ -158,7 +165,7 @@
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
-      '<div class="wlb-places" hidden><h3 class="wlb-ph">On Main Street, Santa Monica</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="On Main Street, Santa Monica"></div></div>' +
+      '<div class="wlb-places" hidden><h3 class="wlb-ph">In West LA</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="In West LA"></div></div>' +
       '<p class="wlb-app">The app is coming soon to the App Store. The date depends on Apple\'s approval.</p>' +
       "</div>";
   }
@@ -228,7 +235,7 @@
         (r.test ? '<span class="wlb-test">Test entry: not counted</span>' : "") +
         '<p class="wlb-fine">' + (r.in_first
           ? "You're one of the first " + cap + ". The credit goes into the Early Bird account that uses this email" + (phone ? " or phone number" : "") +
-            ", when deals start on Main Street in Santa Monica. Use it by " + esc(dayFull(r.credit_until)) + ". It's for booking fees and has no cash value."
+            ", when deals start in West LA. Use it by " + esc(dayFull(r.credit_until)) + ". It's for booking fees and has no cash value."
           : "The " + money + " credit is for the first " + cap + " people, and those places are taken. You keep your place in line.") + "</p>" +
         '<p class="wlb-lead">We\'ve emailed you a confirmation from hello@eatearlybird.com.</p>' +
         '<div class="wlb-acts"><button class="btn line" type="button" data-wlb-share data-ev="share">Tell a friend</button><a class="wlb-terms" href="/terms.html#waitlist-credit">Waitlist credit terms</a></div>';
@@ -236,7 +243,7 @@
     d.innerHTML = h;
     var sh = d.querySelector("[data-wlb-share]");
     if (sh) sh.onclick = function () {
-      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals are coming to Santa Monica. Join the waitlist:";
+      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals are coming to West LA. Join the waitlist:";
       if (navigator.share) navigator.share({ title: "Early Bird waitlist", text: text, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { sh.textContent = "Link copied"; }).catch(function () {});
     };

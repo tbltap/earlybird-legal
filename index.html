@@ -12,7 +12,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   location.replace("/book/");
 }
 </script>
-<meta name="description" content="Limited tables. Up to 50% off, at the places you want to go. Starting on Main Street, Santa Monica.">
+<meta name="description" content="Limited tables. Up to 50% off, at the places you want to go. Starting in West LA.">
 <link rel="canonical" href="https://eatearlybird.com/">
 <meta name="theme-color" content="#F3EEE5">
 <link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261122e">
@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Limited tables. Up to 50% off."><meta property="og:description" content="The places you want to go. Up to 50% off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261206rs2">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261206rs2">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261207wl1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261207wl1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -76,7 +76,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <section class="lf" id="launch" data-set="site-launch-founding" aria-labelledby="lf-h"><div class="wrap">
   <!-- no-date-01: back to the launch card from before 3 Dec 13:00, without a deals-start date -->
   <div class="lf-card">
-    <div><span class="lf-kick">Launching in Santa Monica</span>
+    <div><span class="lf-kick">Launching in West LA</span>
       <h2 id="lf-h">Limited tables, for a limited time</h2></div>
     <ul class="lf-dates">
       <li><b>Coming soon</b><span>to the App Store</span></li>
@@ -170,13 +170,13 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261206rs2"></script>
-<script src="/book/links.js?v=20261206rs2"></script>
+<script src="/book/config.js?v=20261207wl1"></script>
+<script src="/book/links.js?v=20261207wl1"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261206rs2"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261206rs2" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261207wl1"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261207wl1" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261206rs2";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261207wl1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -201,32 +201,34 @@ async function cityRows(c) {
   return (cache[c.slug] = rows);
 }
 // live-fix-01/03/04: Los Angeles (Santa Monica) first; bookable (joined) places get the cards with deals
-const SOON_LA = /los angeles|santa monica/i, SOON_SM = /(^|,)\s*santa monica(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i, SOON_MAIN = /\bmain\s+st(reet)?\b/i, SOON_DEMO = /\b(proof|demo|test|sample)\b/i;
+const SOON_LA = /los angeles|santa monica/i, WEST_AREAS = new Set(["santa monica", "venice", "mar vista", "culver city", "westwood", "brentwood", "west la", "west los angeles", "sawtelle", "palms", "playa vista", "marina del rey"]), WEST_ZIPS = new Set(["90401", "90402", "90403", "90404", "90405", "90291", "90292", "90094", "90066", "90034", "90230", "90232", "90024", "90049", "90025", "90064", "90073"]), WEST_CITY = /(^|,)\s*(santa monica|venice|culver city|marina del rey|playa vista)(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i, SOON_DEMO = /\b(proof|demo|test|sample)\b/i;
 const exH = document.querySelector(".ex-head h2"), exT = exH ? exH.textContent : "";
 let mainP = null;
-// live-fix-04: Main Street places that haven't joined, shown like every other place (notify, no claim they have joined)
+// west-la-01: the app's pm42 West LA rule (areas, address city, West LA ZIPs); West Hollywood, Beverly Hills, Downtown don't count
+const westLA = (v) => { if (WEST_AREAS.has(String(v?.area || "").trim().toLowerCase())) return true; const a = String(v?.address || ""); if (WEST_CITY.test(a)) return true;
+  const z = a.match(/\bCA\s*,?\s*\d{5}/gi); return !!z && WEST_ZIPS.has(z[z.length - 1].slice(-5)); };
+// live-fix-04: launch-area places that haven't joined, shown like every other place (notify, no claim they have joined)
 function mainRows() {
   if (mainP) return mainP;
-  const q = (off) => publicRpc("search_venues", { p_lat: 34.0005, p_lng: -118.481, p_radius_km: 4, p_limit: 50, p_offset: off, p_sort: "featured" }).catch(() => []);
+  const q = (off) => publicRpc("search_venues", { p_lat: 34.018, p_lng: -118.445, p_radius_km: 9, p_limit: 50, p_offset: off, p_sort: "featured" }).catch(() => []);
   mainP = Promise.all([q(0), q(50)]).then(([a, b]) => {
     const seen = {}, out = [];
     [].concat(a || [], b || []).forEach((v) => {
       if (!v || !v.slug || seen[v.slug] || v.slug === "crudoenudo" || SOON_DEMO.test(v.name || "")) return;
       seen[v.slug] = 1;
       if (v.preview !== true || v.can_book) return;
-      if (!SOON_MAIN.test(String(v.address || ""))) return;
-      if (!(String(v.area || "") === "Santa Monica" || SOON_SM.test(String(v.address || "")))) return;
+      if (!westLA(v)) return;
       const m = (v.mosaic || []).find((x) => x && x.url && x.kind !== "food"), f = (v.mosaic || []).find((x) => x && x.url && x.kind === "food");
       const ph = (m && m.url) || v.photo || (f && f.url) || (v.dish_photos || [])[0] || "";
       if (!/^https:\/\//.test(ph)) return;
-      out.push({ slug: v.slug, name: v.name, photo: ph, where: ["Main Street", (v.cuisines || [])[0]].filter(Boolean).join(" · ") });
+      out.push({ slug: v.slug, name: v.name, photo: ph, where: [v.area || "West LA", (v.cuisines || [])[0]].filter(Boolean).join(" · ") });
     });
     return out.slice(0, 10);
   }).catch(() => []);
   return mainP;
 }
 function drawMain(list) {
-  if (exH) exH.textContent = "On Main Street, Santa Monica";
+  if (exH) exH.textContent = "In West LA";
   const rail = $("#rail");
   rail.innerHTML = list.map((p) => `<a class="card ov" href="/book/#/r/${esc(p.slug)}">
     <div class="ph" data-label=""><img src="${esc(p.photo)}" alt="" onerror="this.remove()"></div>
@@ -242,7 +244,7 @@ function draw(c, rows) {
     <div class="ph" data-label="">${(v.mosaic || []).find((m) => m && m.url)?.url || v.photo ? `<img src="${esc((v.mosaic || []).find((m) => m && m.url)?.url || v.photo)}" alt="" onerror="this.remove()">` : ""}</div>
     <div class="tp"><span class="nm">${esc(v.name)}</span><span class="wh">${esc(v.area || c.name)}${v.rating != null ? ` · <span class="stars">★ <b>${(v.rating * 2).toFixed(1)}</b> (${v.review_count ?? 0})</span>` : ""}</span><span class="wh nx">${word(v._next.date, v.timezone)} ${tm(v._next.time)}</span></div>
     <span class="deal">${v._next.discount || v.deal.max_discount || v.deal.discount}% ${offW(v.deal)}</span></a>`).join("")
-    : `<p class="muted rail-empty">No tables in ${esc(c.name)} yet. We start on Main Street in Santa Monica. <a class="link" href="/waitlist/?src=home_rail">Join the waitlist</a>.</p>`;
+    : `<p class="muted rail-empty">No tables in ${esc(c.name)} yet. We start in West LA. <a class="link" href="/waitlist/?src=home_rail">Join the waitlist</a>.</p>`;
   rail.scrollLeft = 0;
   const t = rows[0], tk = $("#ticket");
   if (t && !tk.dataset.set) {
@@ -269,6 +271,6 @@ function draw(c, rows) {
   show(0);
 })();
 </script>
-<script src="/assets/js/ev.js?v=20261206rs2" defer></script>
+<script src="/assets/js/ev.js?v=20261207wl1" defer></script>
 </body>
 </html>

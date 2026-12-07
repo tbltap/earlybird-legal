@@ -4,9 +4,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261206rs2";
-import { rate10 } from "../core.js?v=20261206rs2";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261206rs2";
+import { errText, note, confirmInline, billingCall, busyForm } from "./biz.js?v=20261207wl1";
+import { rate10 } from "../core.js?v=20261207wl1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207wl1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -428,7 +428,7 @@ function bindShipTo(vid, changed) {
   $("so-change").onclick = startEdit;
   $("so-keep").onclick = () => toCard(onFile);
   $("so-type").onclick = () => toManual("", false);
-  $("so-use").onclick = () => { const v = a.value.trim(); if (!SHIP_OK.test(v)) { $("so-msg").innerHTML = note("Write it as street, city, state ZIP, like 123 Main St, Santa Monica, CA 90401."); return; } $("so-msg").innerHTML = ""; toCard(v); };
+  $("so-use").onclick = () => { const v = a.value.trim(); if (!SHIP_OK.test(v)) { $("so-msg").innerHTML = note("Write it as street, city, state ZIP, like 123 Ocean Ave, Santa Monica, CA 90401."); return; } $("so-msg").innerHTML = ""; toCard(v); };
   find.oninput = () => { clearTimeout(t); const q = find.value.trim(); if (q.length < 3) { sugs.hidden = true; $("so-google").hidden = true; return; }
     t = setTimeout(async () => { const my = ++seq;
       try { const j = await placesCall({ action: "address_suggest", q, session }); if (my !== seq) return;
@@ -504,7 +504,7 @@ function bindPaidOrder(vid, q, prices, freePuck = false) {
   $("so").onsubmit = async (e) => {
     e.preventDefault(); if (!step2()) { nx.click(); return; }   // Enter on step 1 = Next
     if (!quote || quote.total_cents == null) return;
-    if (!SHIP_OK.test($("so-a").value.trim())) { msg.innerHTML = note("Write it as street, city, state ZIP, like 123 Main St, Santa Monica, CA 90401."); return; }
+    if (!SHIP_OK.test($("so-a").value.trim())) { msg.innerHTML = note("Write it as street, city, state ZIP, like 123 Ocean Ave, Santa Monica, CA 90401."); return; }
     go.disabled = true;
     try {
       const args = { p_venue: vid, p_black: n("so-b"), p_white: n("so-w"), p_sheets: n("so-r"), p_address: $("so-a").value.trim(), p_note: $("so-n").value.trim() || null };

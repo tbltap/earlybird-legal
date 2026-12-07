@@ -87,7 +87,7 @@
     else if (code === "otp_disabled" || code === "user_not_found" || m.indexOf("signups not allowed") >= 0) e = new Error("We couldn't find Venuu rewards with that email. Use your mobile number instead.");
     else if (code === "email_exists" || m.indexOf("email_in_use") >= 0 || m.indexOf("already been registered") >= 0) e = new Error("That email is already on another account.");
     else if (code === "validation_failed" && m.indexOf("email") >= 0) e = new Error("Check your email and try again.");
-    else e = new Error("Something went wrong. Please try again.");
+    else e = new Error("That didn't go through. Try again in a minute.");   // errfirst-puck-01
     e.status = status; return e;
   }
   // 0411 (owner, 29 Nov 2026: "2 web 2 app"): say this is the WEB surface just before asking for a text code, the same call
@@ -721,7 +721,7 @@
         if (!j.access_token) throw new Error("That code is wrong or has expired.");
         Auth.save(j); step = "start";
         return reload();
-      }).catch(function (e) { msg = e.message === "error" ? "Something went wrong. Please try again." : e.message; render(); });
+      }).catch(function (e) { msg = e.message === "error" ? "That didn't go through. Try again in a minute." /* errfirst-puck-01 */ : e.message; render(); });
     };
     if (q("savename")) q("savename").onclick = function () {
       var nm = splitName(name);

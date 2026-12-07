@@ -2,8 +2,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261206wb1";
-import { showRaw } from "../app.js?v=20261206wb1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline } from "./biz.js?v=20261206nq1";
+import { showRaw } from "../app.js?v=20261206nq1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -13,10 +13,10 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261206wb1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261206nq1"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261206wb1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
+const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261206nq1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
 const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
   <nav class="nav" aria-label="For restaurants"><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;
@@ -35,7 +35,7 @@ const setStep = (n) => {
 function panel(body, { step = 0, backHref = "", label = "List your restaurant", compact = "" } = {}) {
   ensureCss();
   showRaw(`${topBar()}<main class="ob ls-scene">
-    <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Fill your quiet tables.</p>
+    <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Fill your empty tables.</p>
       <p class="lead">You set the incentive, the times and how many tables.</p>
       <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
     <div class="ls-dim"></div>
@@ -92,7 +92,7 @@ export async function viewBizHome() {
     return `<li><a class="ls-rrow" href="${href}"><div><b>${esc(c.venue_name || "Your restaurant")}</b><br><span class="muted small">${esc(c.venue_address || "")}</span></div><span class="ls-st ${k}">${esc(st)}</span><span class="btn line sm" aria-hidden="true">Open</span></a></li>`;
   };
   cardPage(`<p class="eyebrow">For restaurants</p><h1>Your restaurants</h1>
-    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the quiet times and the rules for your incentivized tables. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new">New to Early Bird? Add your restaurant</a></div>`}
+    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your incentivized tables. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new">New to Early Bird? Add your restaurant</a></div>`}
     ${claims.length ? `<a class="btn line lg block" href="#/biz/start">Add another restaurant</a>` : ""}
     <p class="fine">Free to list. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
 }
@@ -300,7 +300,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261206wb1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261206nq1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

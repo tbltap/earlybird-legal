@@ -124,9 +124,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261206wb1");
-const listing = () => import("./listing.js?v=20261206wb1");
-const portal = () => import("./portal.js?v=20261206wb1");
+const onboarding = () => import("./onboarding.js?v=20261206nq1");
+const listing = () => import("./listing.js?v=20261206nq1");
+const portal = () => import("./portal.js?v=20261206nq1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -208,7 +208,7 @@ function pitchHtml() {
   return `<div class="pitch">
   <section class="p-hero">
     <span class="p-eyebrow">Early Bird for restaurants</span>
-    <h1>Fill your quiet tables.</h1>
+    <h1>Fill your empty tables.</h1>
     <p class="p-lede">See what two tables could bring in.</p>
     <p class="p-sub">There is no setup fee.</p>
     <div class="p-ctas"><a class="btn" href="${setupContactHref}">We'll set it up</a><button class="btn pale" type="button" id="to-calc">Work out yours</button></div>
@@ -216,7 +216,7 @@ function pitchHtml() {
 
   <section class="p-pillars">
     <div>${ic("tag")}<b>Restaurant pricing</b><span>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. No setup fee.</span></div>
-    <div>${ic("card")}<b>Extra revenue</b><span>Money from your quiet hours, served by staff you're already paying.</span></div>
+    <div>${ic("card")}<b>Extra revenue</b><span>Money from tables that would sit empty, served by staff you're already paying.</span></div>
     <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
   </section>
 
@@ -255,7 +255,7 @@ function pitchHtml() {
   </section>
 
   <section class="p-sec">
-    <h2 class="p-h2">You choose the quiet hours</h2>
+    <h2 class="p-h2">You choose the times</h2>
     <p class="p-p">Pick the days, the early window and how many tables. Your busy hours stay full price. We market your tables in the Early Bird app and on eatearlybird.com.</p>
     <div class="etimeline" aria-label="An evening at your restaurant">
       ${[["5:00", "Early Bird", "eb"], ["5:30", "Early Bird", "eb"], ["6:00", "Early Bird", "eb"], ["6:30", "Filling up", "mid"], ["7:00", "Full price", "full"], ["8:00", "Full price", "full"]].map(([t, l, k]) => `<div><span class="elabel">${t}</span>${slot(l, k)}</div>`).join("")}</div>

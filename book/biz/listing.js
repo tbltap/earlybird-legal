@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261206wb1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261206nq1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261206wb1";
-import * as Portal from "./portal.js?v=20261206wb1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261206nq1";
+import * as Portal from "./portal.js?v=20261206nq1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261206wb1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261206nq1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -209,7 +209,7 @@ function dealEditorHtml(s, ls) {
 }
 function dealHtml(s, ls) {
   return `<a class="btn" href="#/biz/deal/${esc(ls?.venue_id || "")}">${s.meals.length ? "Change your incentive, step by step" : "Set your incentive in 3 minutes"}</a>
-    <p class="small muted">We ask a few quick questions (your quiet times, your menu, your food cost), suggest an incentive and estimate what you'd keep.</p>
+    <p class="small muted">We ask a few quick questions (the times you want to fill, your menu, your food cost), suggest an incentive and estimate what you'd keep.</p>
     <details class="dealmanual"><summary class="small"><b>Or set the details yourself</b></summary>${dealEditorHtml(s, ls)}</details>`;
 }
 function readDeal(S) {
@@ -670,7 +670,7 @@ async function viewDealsTab(venueId, q) {
     list = meals.length ? meals.map((m) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[m.meal] || "Incentive")}</b><span>${esc(dayNames(m.weekdays))} · ${esc(time12(m.start))} to ${esc(time12(m.end))}</span></div>
         <div>${pct ? `<span class="deal">${esc(pct)}</span>` : ""}</div><div><small>Tables each time</small>${m.tables}</div>${statusCell(paused, live)}
         <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "deal")}">Change</a>${live ? `<a class="btn sm line" href="${hv(venueId, "pause")}">${paused ? "Resume" : "Pause"}</a>` : ""}</div></div>`).join("")
-      : `<div class="center" style="padding:24px 0"><h3>No incentivized tables yet</h3><p class="muted">Pick the quiet times you want to fill. Guests get up to 50% off at the tables you pick. Drinks stay full price, or you can choose the whole bill.</p><div class="btnrow" style="justify-content:center"><a class="btn" href="#/biz/deal/${esc(venueId)}">Set your incentive in 3 minutes</a><a class="btn line" href="${hv(venueId, "deal")}">Set the details yourself</a></div></div>`;
+      : `<div class="center" style="padding:24px 0"><h3>No incentivized tables yet</h3><p class="muted">Pick the times you want to fill. Guests get up to 50% off at the tables you pick. Drinks stay full price, or you can choose the whole bill.</p><div class="btnrow" style="justify-content:center"><a class="btn" href="#/biz/deal/${esc(venueId)}">Set your incentive in 3 minutes</a><a class="btn line" href="${hv(venueId, "deal")}">Set the details yourself</a></div></div>`;
   }
   const daysWith = new Set(meals.flatMap((m) => m.weekdays)).size;
   page(frame(venueOf(venueId, ls, prof), "deals", "Incentives", `

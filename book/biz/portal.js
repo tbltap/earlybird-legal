@@ -7,10 +7,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261206wb1";
-import { showRaw } from "../app.js?v=20261206wb1";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261206wb1";
-import { stripeReady } from "../core.js?v=20261206wb1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261206nq1";
+import { showRaw } from "../app.js?v=20261206nq1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261206nq1";
+import { stripeReady } from "../core.js?v=20261206nq1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -21,7 +21,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261206wb1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261206nq1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -75,7 +75,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261206wb1" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261206nq1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
@@ -218,7 +218,7 @@ const fnSeg = (name, items, on) => `<div class="pt-seg fn-seg" role="group" data
 const fnRow = (label, html) => `<div style="margin:14px 0 0"><div class="small" style="font-weight:600;margin-bottom:6px">${esc(label)}</div>${html}</div>`;
 const fillNowHtml = (venue) => `<section class="pt-card" id="fn-card" style="margin-bottom:16px;border:2px solid var(--gold,#e9c46a)">
     <h3 style="margin-bottom:4px">Fill tables now</h3>
-    <p class="small muted" style="margin:0">Quiet right now? Turn on incentivized tables that start now. Guests near you see them right away.</p>
+    <p class="small muted" style="margin:0">Empty tables right now? Turn on incentivized tables that start now. Guests near you see them right away.</p>
     <div id="fn-body"><p class="small muted">Loading…</p></div></section>`;
 async function wireFillNow(vid, venue) {
   const body = document.getElementById("fn-body");
@@ -782,4 +782,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261206wb1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261206nq1")).default(vid, q); }

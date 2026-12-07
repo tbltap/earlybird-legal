@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261206wb1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261206nq1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,7 +82,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261206wb1";
+const CSS_HREF = "/assets/css/listing.css?v=20261206nq1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -184,7 +184,7 @@ export default async function dealSetup(venueId, q, h) {
   function body() {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
-      case 0: return `<h1 class="q">Fill your quiet hours</h1><p class="sub">Here's the whole idea, in three lines.</p>
+      case 0: return `<h1 class="q">Fill your empty tables</h1><p class="sub">Here's the whole idea, in three lines.</p>
         <div class="crd"><ol class="three"><li><b>Guests get up to 50% off</b><small>A reverse happy hour: only at the tables and times you pick. Drinks stay full price, so you keep your best margin. You can choose the whole bill instead. For example, at 50% off food one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
         <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
         <li><b>No setup fee</b><small>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. Pause or change your incentive any time.</small></li></ol></div>
@@ -205,7 +205,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function quietBody() {
     const mode = S.plan.busy_mode;
-    if (!mode) return `<h1 class="q">Are your quiet times the same every day?</h1><p class="sub">Incentivized tables only run when you'd have empty tables anyway.</p>
+    if (!mode) return `<h1 class="q">Are the times you want to fill the same every day?</h1><p class="sub">Incentivized tables only run when you'd have empty tables anyway.</p>
       ${big("same", "same", "Yes, about the same", "Pick them once")}${big("per_day", "per_day", "No, it changes by day", "Pick them for each day")}
       ${big("pos", "pos", "Work it out from my sales", "Upload a report from Toast, Square, Clover, Lightspeed…")}${foot(null, "I'm not sure: suggest something")}`;
     if (mode === "pos") {
@@ -213,17 +213,17 @@ export default async function dealSetup(venueId, q, h) {
       if (!sp) return `<h1 class="q">Upload a sales report</h1><p class="sub">Any export with sales by hour or by order time: CSV or Excel. Four weeks or more is best.</p>
         <div class="crd"><b>Where to find it</b>${POS_HELP.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
         <label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>CSV, Excel (.xlsx) or PDF</small></span><input type="file" id="ds-pos" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden></label>
-        <p class="sub small">We only use it to find your quiet hours. It stays private to your restaurant.</p>${foot(null, "Pick times myself instead")}`;
+        <p class="sub small">We only use it to find when your tables sit empty. It stays private to your restaurant.</p>${foot(null, "Pick times myself instead")}`;
       const sug = S.rec?.windows_source === "sales" ? S.rec.windows : [];
-      return `<h1 class="q">Here's when you're quiet</h1><p class="sub">From ${sp.weeks ? `${sp.weeks} week${sp.weeks === 1 ? "" : "s"} of ` : ""}your sales. Outlined: quiet enough for incentivized tables.</p>
+      return `<h1 class="q">Here's when your tables sit empty</h1><p class="sub">From ${sp.weeks ? `${sp.weeks} week${sp.weeks === 1 ? "" : "s"} of ` : ""}your sales. Outlined: good times for incentivized tables.</p>
         ${heat(sp.hourly)}
         <div class="crd"><b>Suggested times</b>${sug.length ? sug.map((w, i) => `<label class="dish"><input type="checkbox" class="sugw" data-i="${i}" ${windows().some((x) => x.meal === w.meal && x.start === w.start && x.end === w.end) ? "checked" : ""}><span class="nm">${winLabel(w)}<small>${dayList(w.weekdays)}</small></span></label>`).join("")
-          : `<p class="sub">We couldn't find a quiet stretch of 2 hours or more. Pick times yourself instead.</p>`}</div>
+          : `<p class="sub">We couldn't find 2 hours or more with empty tables. Pick times yourself instead.</p>`}</div>
         <p class="sub small">Your busy hours stay full price.</p>${foot("Use these times", "Pick times myself", windows().length > 0)}`;
     }
     const perDay = mode === "per_day", day = S.sub ?? open()[0];
     const days = perDay ? [day] : open();
-    return `<h1 class="q">When is it quiet?</h1><p class="sub">${perDay ? `Pick a day, then ${TAP.toLowerCase()} its quiet times.` : `${TAP} all that apply, for every day you're open.`}</p>
+    return `<h1 class="q">When do tables sit empty?</h1><p class="sub">${perDay ? `Pick a day, then ${TAP.toLowerCase()} the times you want to fill.` : `${TAP} all that apply, for every day you're open.`}</p>
       ${perDay ? `<div class="days">${open().map((d) => `<button type="button" class="dchip pd" data-day="${d}" aria-pressed="${d === day}">${SHORT[d]}</button>`).join("")}</div>` : ""}
       ${CHIPS.filter((c) => days.some((d) => fits(c, d))).map((c) => big("chip:" + c.id, "clock", `${c.title}, ${time12(c.start)}–${time12(c.end)}`, `First booking ${time12(c.start)}, last ${time12(c.end)}`, chipOn(c, days))).join("")}
       ${perDay ? `<div class="crd">${open().map((d) => { const ws = windows().filter((w) => w.weekdays.includes(d)).map(winLabel); return `<div class="kv"><span>${DAYS[d]}</span><span>${ws.length ? ws.join(", ") : "None yet"}</span></div>`; }).join("")}</div>` : ""}
@@ -304,7 +304,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function staffBody() {
     const n = staffN();
-    return `<h1 class="q">Who works your quiet hours?</h1><p class="sub">The people on shift while your incentivized tables run.</p>
+    return `<h1 class="q">Who is on shift at those times?</h1><p class="sub">The people on shift while your incentivized tables run.</p>
       <div class="crd"><div class="kv"><span><b>People on shift</b><br><small>A cook, a server and a dishwasher is typical</small></span><span><label class="field"><input type="number" id="ds-staff" min="1" max="30" value="${n}" inputmode="numeric" aria-label="People on shift"></label></span></div>
         <div class="kv"><span><b>Pay an hour, each</b><br><small>Average pay, with payroll taxes if you like</small></span><span><label class="field"><i>$</i><input type="number" id="ds-wage" min="10" max="80" step="1" value="${wage()}" inputmode="numeric" aria-label="Pay an hour"></label></span></div></div>
       ${foot("Next", "Skip: use 3 people at $20")}`;
@@ -398,7 +398,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261206wb1" alt="">Set your incentive</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261206nq1" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your incentive, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Your incentive · ${S.step + 1} of ${STEPS}</div>

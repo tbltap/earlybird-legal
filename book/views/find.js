@@ -1,10 +1,10 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261207sz1";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261207sz1";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261207sb2";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261207sb2";
 // prelisted-web-02: inSM = the date label only for Santa Monica places
-import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261207sz1";
+import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261207sb2";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile-480.webp", "new-york": "/assets/img/generated/city-new-york-tile-480.webp" };   // speed-01
@@ -15,10 +15,10 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261207sz1");
+ensureCss("/assets/css/find.css?v=20261207sb2");
 // waitlist-box-01: the shared waitlist box (Find before launch, home, /waitlist/): its CSS, and its script once
-ensureCss("/assets/css/waitlist-box.css?v=20261207sz1");
-if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261207sz1"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
+ensureCss("/assets/css/waitlist-box.css?v=20261207sb2");
+if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261207sb2"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -185,13 +185,7 @@ export async function viewHome(q) {
       <div class="sheet-bg fp" id="filters"><div class="sheet" role="dialog" aria-label="Filters">
         <div class="head"><h3>Filters</h3><button class="close" type="button" data-close>Close</button></div>
         <div class="fcols">
-          <div class="fcol"><h4>Day and time</h4>
-            <div class="fgroup"><span class="fl">Day</span><div class="opts two" data-k="date"><button type="button" class="opt ${H.date ? "" : "on"}" data-v="">Any day</button>${days.map((d, i) => `<button type="button" class="opt ${H.date === d ? "on" : ""}" data-v="${d}">${esc(dayLbl(d, i))}</button>`).join("")}</div></div>
-            <div class="fgroup"><span class="fl">Meal</span><div class="opts two" data-k="meal">${MEALS.map((m) => `<button type="button" class="opt ${H.meal === m ? "on" : ""}" data-v="${m}">${cap(m)}</button>`).join("")}</div></div>
-            <div class="fgroup"><span class="fl">Around a time</span><div class="opts"><select id="f-time" aria-label="Around a time"><option value="">Any time</option>${times.map((t) => `<option value="${t}" ${H.time === t ? "selected" : ""}>${tm(t)}</option>`).join("")}</select></div></div>
-            <div class="fgroup"><span class="fl">People</span><div class="opts row8" data-k="diners">${Array.from({ length: maxD }, (_, i) => i + 1).map((n) => `<button type="button" class="opt ${H.diners === n ? "on" : ""}" data-v="${n}">${n}</button>`).join("")}</div></div>
-            <div class="fgroup"${preOpen() ? ' style="display:none"' : ""}><span class="fl">Deal</span><div class="opts two" data-k="off"><button type="button" class="opt ${H.disc ? "" : "on"}" data-v="">Any deal</button>${DISCOUNTS.filter(([n]) => n !== 20).reverse().map(([n, t]) => `<button type="button" class="opt ${H.disc === n ? "on" : ""}" data-v="${n}">${esc(t)}</button>`).join("")}</div></div>
-          </div>
+          ${"" /* simp-web-book-02 (simp-33): filters are Area and Food only */}
           <div class="fcol"><h4>Area</h4>
             <label class="asearch">${I_SEARCH}<input id="area-q" placeholder="Search areas" aria-label="Search areas"></label>
             <div class="opts" id="fl-area" data-k="a" data-many>${(city.areas || []).filter((a) => Number(a.venues) > 0 || H.areas.includes(a.name)).sort((x, y) => y.venues - x.venues).map((a, i) => `<button type="button" class="opt ${H.areas.includes(a.name) ? "on" : ""}" data-v="${esc(a.name)}" ${i >= 8 && !H.areas.includes(a.name) ? "data-extra hidden" : ""}>${esc(a.name)}</button>`).join("") || '<p class="muted small" style="padding:10px 12px">No areas yet.</p>'}</div>
@@ -208,18 +202,7 @@ export async function viewHome(q) {
     ${H.time ? `<div class="chosen"><span class="tg2">${H.date ? esc(dayWord(H.date, city.timezone)) : "Any day"}</span><span class="tg2">${tm(H.time)}</span><span class="tg2">${H.diners} ${H.diners === 1 ? "person" : "people"}</span><a href="#" id="chg-time">Change</a></div>` : ""}
     <div id="listview"${H.map ? " hidden" : ""}><div id="results">${skeleton()}</div><div class="more"><button class="btn line" id="more" type="button" hidden data-ev="more">Show more</button></div></div>
     <div class="mapview g11map${H.map ? " on" : ""}" id="mapview"><div class="list" id="maplist"></div><div class="selwrap" style="position:relative;min-width:0"><div class="map" id="map" style="height:100%"></div><div id="selcard"></div></div></div>
-    <div class="band fband"><div><h2>Book a table tonight</h2><p>Pick a time, hold your table, and check in when you arrive.</p></div><a class="btn navy lg" href="${findHref({ now: 1, c: "", a: "", q: "", t: "", date: "" })}" data-ev="soon">Deals starting soon</a></div>
-    <div class="explore"><h3 class="el">Explore by</h3><div class="exwrap"><button class="ar" type="button" data-rail="#ex" data-dir="l" aria-label="Back">${SVG('<circle cx="12" cy="12" r="10"/><path d="M17 12H7M11 8l-4 4 4 4"/>')}</button>
-      <div class="rail exrail" id="ex">${MEALS.map((m) => `<a class="chip" href="${findHref({ meal: m, c: "", now: "" })}" data-ev="meal">${cap(m)}</a>`).join("")}</div>
-      <button class="ar" type="button" data-rail="#ex" data-dir="r" aria-label="Next">${I_GO}</button></div></div>
-  </div>
-  <section class="fdark"><div class="wrap"><h2>${esc(city.name)}</h2><details class="ftext" open><summary class="btn line sm"><span class="lo">Show less</span><span class="lm">Show more</span></summary>
-    <div class="cols"><div><p>Restaurants in ${esc(city.name)} ${preOpen() ? "will put a limited number of tables on Early Bird, with up to 50% off." : "put a limited number of tables on Early Bird, with up to 50% off."} Book one here, pick 1 to ${maxD} people, and pay a small booking fee to hold the table.</p>
-      <p>Early Bird is new, so the list grows as more places join. A place with no deal shown can't be booked yet; tap it and ask to hear when it adds an offer.</p></div>
-      <div><p>When you arrive, check in yourself: tap the check-in puck at the host stand, or tap Check in on your booking. The deal comes off the food on your bill. Drinks stay full price unless the restaurant switches them.</p>
-      <p>Plans change. Cancel within ${S.config.cancel_full_credit_minutes ?? 60} minutes of booking and the whole fee comes back as ${esc(CREDIT)}. Cancel before the day and ${S.config.cancel_before_day_percent ?? 50}% comes back. On the day, nothing does.</p></div></div>
-    <a class="btn lg fgo" href="#/">Find a table</a></details></div></section>
-  <section class="fusp"><div class="wrap"><div class="usp">${preOpen() ? "" : "<div><i>%</i><span>Up to<br>50% off</span></div>"}<div><i>1–${maxD}</i><span>Tables for<br>1 to ${maxD} people</span></div><div><i>✓</i><span>Check in yourself,<br>no codes</span></div></div></div></section></main>
+  </div>${"" /* simp-web-book-02 (simp-15): no bottom bands */}</main>
   <div class="sheet-bg" id="cities"><div class="sheet wide" role="dialog" aria-label="Select a city"><div class="head"><h3>Select a city</h3><button class="x" type="button" data-close aria-label="Close">✕</button></div>${citiesHtml(city)}</div></div>`);
   wireFind(city);
   if (preOpen()) mountExploreWaitlist();
@@ -258,7 +241,7 @@ function wireFind(city) {
   };
   $("area-q").oninput = (e) => { const t = e.target.value.toLowerCase(); document.querySelectorAll("#fl-area .opt").forEach((l) => { l.hidden = !!t && !l.textContent.toLowerCase().includes(t) ? true : (l.hasAttribute("data-extra") && !t); }); };
   document.querySelector("[data-reset]").onclick = () => go("/", { city: city.slug, meal: H.meal, diners: H.diners });
-  $("f-save").onclick = () => go("/", homeParams({ date: draft.date, meal: draft.meal, diners: draft.diners, off: draft.off, a: draft.a.join("|"), c: draft.c.join("|"), t: $("f-time").value, now: "" }));
+  $("f-save").onclick = () => go("/", homeParams({ date: draft.date, meal: draft.meal, diners: draft.diners, off: draft.off, a: draft.a.join("|"), c: draft.c.join("|"), t: H.time, now: "" }));   // simp-web-book-02 (simp-33): no time box; same parameters as before
   document.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { const k = b.dataset.rm, v = b.dataset.v; const cur = k === "c" ? H.cuisines : k === "a" ? H.areas : k === "p" ? H.prices : []; go("/", homeParams({ [k]: k === "off" ? "" : cur.filter((x) => String(x) !== v).join("|") })); }));
   const ct = $("chg-time"); if (ct) ct.onclick = (e) => { e.preventDefault(); $("filters").classList.add("open"); };
   $("nearme").onclick = useNearMe;
@@ -322,12 +305,12 @@ export async function loadResults(append) {
 const EXPLORE_WL = `<section class="exwl" id="exwl" data-set="waitlist-account-01"><div class="exwl-h"><h2>Explore places near you</h2><p>Early Bird is getting ready to launch. Join the waitlist with your phone number: it's also your Early Bird account when we open.</p></div><div class="exwl-body"><a class="btn" href="/waitlist/?src=find" data-ev="join">Join the waitlist</a></div></section>`;
 // waitlist-account-01: the inline sign-up (phone code = their real account; email = the waitlist only), loaded only before launch
 const mountExploreWaitlist = () => { const el = document.getElementById("exwl"); if (!el) return;
-  import("./wljoin.js?v=20261207sz1").then((m) => m.mountWaitlist(el, S.city && S.city.slug === "new-york" ? "new-york" : "santa-monica")).catch(() => {}); };
+  import("./wljoin.js?v=20261207sb2").then((m) => m.mountWaitlist(el, S.city && S.city.slug === "new-york" ? "new-york" : "santa-monica")).catch(() => {}); };
 // launch-waitlist-01 (owner, 3 Dec 2026): before launch, no deals yet = say the launch is coming and ask for the waitlist
 const launchSoon = () => Date.now() < Date.UTC(2027, 1, 1, 8);
 // deals-video-01 (owner, 3 Dec 2026): the App Store search video above it; loads when near, pauses off screen, poster only
 // with reduced motion
-const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261207sz1" poster="/assets/video/deals-board-poster.webp?v=20261207sz1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables at restaurants near you"></video></figure>`;
+const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261207sb2" poster="/assets/video/deals-board-poster.webp?v=20261207sb2" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: limited-time tables at restaurants near you"></video></figure>`;
 const wireDealsVideo = (root) => { const v = root?.querySelector("video[data-deals-video]"); if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const go = () => { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); };
   if (!("IntersectionObserver" in window)) return go();

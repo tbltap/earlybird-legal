@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261207sz1";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261207sz1";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261207sz1";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261207sb2";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261207sb2";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261207sb2";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -162,6 +162,8 @@ export async function viewBooking(id, q) {
   const canChange = !!b.change?.can_change;
   const credited = q.cancelled || null;
   const cfg = S.config || {};
+  // simp-web-book-02 (simp-03): the start-time rule only for bookings made on or after cancel_start_rule_from (null = never)
+  const cancelNew = !!cfg.cancel_start_rule_from && !!b.created_at && new Date(b.created_at) >= new Date(cfg.cancel_start_rule_from);
   const feeLine = `${money(b.fee_cents)}${b.promo_cents > 0 ? ` (${money(b.promo_cents)} free booking fee)` : ""}${b.credit_used_cents - (b.promo_cents || 0) > 0 ? ` (${money(b.credit_used_cents - (b.promo_cents || 0))} from your ${esc(CREDIT)})` : ""}${b.amount_paid_cents ? ` · ${money(b.amount_paid_cents)} paid by card` : ""}`;
   // The heading follows the booking's own phase (server): today, checked in, missed, canceled.
   let h1 = "Your booking", sub = "";
@@ -195,10 +197,11 @@ export async function viewBooking(id, q) {
       <p class="muted">Nothing to show staff. ${esc(dealRule(v.deal) ? `The deal comes off your bill. ${dealRule(v.deal)}` : "The deal comes off your whole bill.")}</p></div></div>` : ""}
     ${pending ? `<div class="bk-row"><h2>A change is waiting</h2><div><p>A change to ${esc(time12(pending.time))} for ${partyTxt(pending.party)} needs ${money(pending.amount_cents)}.</p><div class="btnrow"><a class="btn" href="#/booking/${esc(b.id)}/change">Finish the change</a></div></div></div>` : ""}
     ${cancellable ? `<div class="bk-row"><h2>Change or cancel</h2><div>
-      <p>${esc(cfg.cancel_full_credit_minutes ?? 60)} minutes after booking the whole fee comes back as ${esc(CREDIT)}. Before the day, ${esc(cfg.cancel_before_day_percent ?? 50)}%. On the day, nothing. ${esc(CREDIT)} pays booking fees only.</p>
+      ${cancelNew ? `<p>${esc(`Cancel within ${cfg.cancel_full_credit_minutes ?? 60} minutes of booking: the whole fee back as ${CREDIT}. Up to an hour before your time: ${(cfg.cancel_before_day_percent ?? 50) == 50 ? "half" : `${cfg.cancel_before_day_percent}%`} back. After that: nothing. ${CREDIT} pays booking fees only.`)}</p>`
+        : `<p>${esc(cfg.cancel_full_credit_minutes ?? 60)} minutes after booking the whole fee comes back as ${esc(CREDIT)}. Before the day, ${esc(cfg.cancel_before_day_percent ?? 50)}%. On the day, nothing. ${esc(CREDIT)} pays booking fees only.</p>`}
       <div class="bk-rules"><div ${cp.pct === 100 ? 'class="on"' : ""}><b>Within ${esc(cfg.cancel_full_credit_minutes ?? 60)} minutes of booking</b><span>100% back as ${esc(CREDIT)}</span><span class="muted small">${money(b.fee_cents)}</span></div>
-        <div ${cp.pct > 0 && cp.pct < 100 ? 'class="on"' : ""}><b>Before the day</b><span>${esc(cfg.cancel_before_day_percent ?? 50)}% back as ${esc(CREDIT)}</span><span class="muted small">${money(Math.round((b.fee_cents * (cfg.cancel_before_day_percent ?? 50)) / 100))}</span></div>
-        <div ${cp.pct === 0 ? 'class="on"' : ""}><b>On the day</b><span>Nothing back</span><span class="muted small">$0.00</span></div></div>
+        <div ${cp.pct > 0 && cp.pct < 100 ? 'class="on"' : ""}><b>${cancelNew ? "Up to an hour before" : "Before the day"}</b><span>${esc(cfg.cancel_before_day_percent ?? 50)}% back as ${esc(CREDIT)}</span><span class="muted small">${money(Math.round((b.fee_cents * (cfg.cancel_before_day_percent ?? 50)) / 100))}</span></div>
+        <div ${cp.pct === 0 ? 'class="on"' : ""}><b>${cancelNew ? "After that" : "On the day"}</b><span>Nothing back</span><span class="muted small">$0.00</span></div></div>
       <div class="notice gold ac-gap">${esc(cp.why)} ${cp.cents ? `Cancel now and <b>${money(cp.cents)}</b> goes into your ${esc(CREDIT)}.` : ""}</div>
       <div class="btnrow ac-gap">${canChange ? `<a class="btn line" href="#/booking/${esc(b.id)}/change">Change time or people</a>` : ""}<button class="btn line" id="cancel" type="button">Cancel booking</button><a class="btn line" href="#/bookings">My bookings</a></div>
       ${canChange ? `<p class="fine" style="margin-top:8px">You can change a booking once, until ${esc(timeNote(b.change.until))} on the day.</p>` : b.change?.reason === "change_used" ? '<p class="fine" style="margin-top:8px">This booking was already changed once.</p>' : ""}</div></div>` : ""}

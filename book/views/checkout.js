@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261207sz1";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261207sz1";
-import { previewHtml } from "./place.js?v=20261207sz1";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261207sz1";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261207sb2";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261207sb2";
+import { previewHtml } from "./place.js?v=20261207sb2";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261207sb2";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261207sz1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261207sb2"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -182,8 +182,8 @@ export async function viewCheckout(q) {
   const summaryHtml = () => {
     const h = hd();
     return sideHtml(v, `${esc(dayWord(v, h.date))} · ${time12(h.time)} · ${dinersWord(h.diners)}`, linesHtml(),
-      `<p class="fine">${esc(dealRule(v.deal) ? `The deal is a percent ${offWord(v.deal)}. ${dealRule(v.deal)}` : "The deal is a percent off your whole bill.")} You pay the restaurant for your meal as normal.</p>
-      <div class="ck-assure"><span>${ic("check")}Guaranteed booking</span><span>${ic("cancel")}Flexible cancellation</span></div>`);
+      // simp-web-book-02 (simp-04, simp-03): no promise line; a place's own rule still shows; the cancel rule a booking made now gets
+      `<p class="fine">Up to 50% off.${dealRule(v.deal) ? esc(` ${dealRule(v.deal)}`) : ""} ${esc(`Cancel ${cfg.cancel_start_rule_from && new Date(cfg.cancel_start_rule_from) <= new Date() ? "up to an hour before" : "before the day"} for ${(cfg.cancel_before_day_percent ?? 50) == 50 ? "half the fee" : `${cfg.cancel_before_day_percent}% of the fee`} back.`)} You pay the restaurant for your meal as normal.</p>`);
   };
   // Every number here is a field of the hold (or the intent's amount, via due()); nothing is worked out in the client.
   const linesHtml = () => {
@@ -222,18 +222,11 @@ export async function viewCheckout(q) {
           + field("c-email", "Email", `<input id="c-email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="you@example.com" value="${esc(d.email || "")}">`, "For this booking.")
           : guest ? field("c-phone", "Your phone number", `<input id="c-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="(310) 555-0101" value="${esc(d.phone)}" ${C.si.phase === "code" ? "readonly" : ""}>`, SMS_LINE)
           : field("c-phone", "Mobile", `<input id="c-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="(310) 555-0101" value="${esc(d.phone)}">`, "Only for this booking, if the restaurant needs to reach you.")}
-        <fieldset class="ck-chips"><legend>Would you like the restaurant to make any special considerations for your booking, so you're treated like a regular? <em class="muted">Optional</em></legend>
-          ${DIETS.map(([k, l]) => `<label class="chip"><input type="checkbox" name="c-diet" value="${k}" ${d.dietary.includes(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
-        ${field("c-all", "Allergies", `<input id="c-all" type="text" maxlength="120" value="${esc(d.allergies)}" placeholder="e.g. peanuts, shellfish">`, "We'll save this to your account so every restaurant you book knows. Edit or clear it any time in Profile.")}
-        ${d.healthOk ? "" : `<div class="ck-f" id="w-c-hc"><label class="check small"><input type="checkbox" id="c-hc" ${d.healthTick ? "checked" : ""}><span>${esc(HEALTH_TICK)} <a class="link" href="../consumer-health-data.html" target="_blank" rel="noopener">Consumer Health Data Privacy Policy</a></span></label><div class="ferr ck-err" id="e-c-hc" role="alert" hidden></div></div>`}
+        <p class="small muted">Diet or allergies? Add them in <a class="link" href="#/account">Profile</a>.</p>${"" /* simp-web-book-02 (simp-16) */}
         ${field("c-req", "A note for the restaurant", `<input id="c-req" type="text" maxlength="120" value="${esc(d.request)}" placeholder="A high chair, a window seat, a birthday…">`)}
       </div>
       ${payNeeded() && guest && !C.guestPay ? `<div class="ck-grp"><h4>Payment</h4><p class="small muted">After the code, pay ${money(due())} with Apple Pay, Google Pay or a card. Your table stays held.</p></div>`
         : payNeeded() ? `<div class="ck-grp"><h4>Pay the booking fee</h4>${guest && C.guestPay ? '<p class="small">Your card is only held now. We charge it once your booking is confirmed; if it can\'t be, the hold is released and you\'re not charged.</p>' : ""}<div id="express-element" class="ck-express"></div><div id="pay-element" class="ck-card"></div><div class="ferr ck-err notice gold ck-alert" id="e-card" role="alert" hidden></div></div>` : ""}
-      <details class="ck-disc"><summary><b>Early Bird conditions</b><span class="muted small">${esc(rules().slice(0, 2).join(" · "))}</span></summary><ul class="ck-rules">${rules().map((c) => `<li>${ic("check")}<span>${esc(c)}</span></li>`).join("")}</ul></details>
-      <details class="ck-disc"><summary><b>Cancellation policy</b><span class="muted small">All of the fee back as ${esc(CREDIT)} within ${cfg.cancel_full_credit_minutes} minutes</span></summary>
-        <div class="ck-policy small">Cancellations come back as ${esc(CREDIT)} for booking fees on other Early Bird bookings, used first on your next one, for ${cfg.credit_valid_days} days.
-        <table><tr><td>Within ${cfg.cancel_full_credit_minutes} minutes of booking</td><td>The whole fee</td></tr><tr><td>Later, before the day</td><td>${cfg.cancel_before_day_percent}% of the fee</td></tr><tr><td>On the day, or no-show</td><td>Nothing</td></tr></table></div></details>
       <div class="ck-f" id="w-c-ok"><label class="check"><input type="checkbox" id="c-ok" ${d.accepted ? "checked" : ""}><span>I agree to the <a class="link" href="../terms.html" target="_blank" rel="noopener">Terms</a>, <a class="link" href="../terms.html#6-the-discount-and-the-rules-for-it" target="_blank" rel="noopener">deal rules</a> and <a class="link" href="../terms.html#7-cancelling" target="_blank" rel="noopener">cancellation policy</a>, including <a class="link" href="../terms.html#19-disputes-and-arbitration" target="_blank" rel="noopener">binding individual arbitration</a>. If I arrive more than 15 minutes late or break the deal rules, I lose the deal and any booking fee I paid.</span></label><div class="ferr ck-err" id="e-c-ok" role="alert" hidden></div></div>
       <fieldset class="ck-chips"><legend>Been to ${esc(v.name)} before? <em class="muted">Optional</em></legend>
         <label class="chip"><input type="radio" name="c-fv" value="true" ${d.firstVisit === true ? "checked" : ""}><span>First time here</span></label>
@@ -257,8 +250,9 @@ export async function viewCheckout(q) {
   }
   const capture = () => {
     const d = C.details;
-    d.name = val("c-name"); d.phone = val("c-phone"); if (document.getElementById("c-email")) d.email = val("c-email"); d.request = val("c-req"); d.allergies = val("c-all");
-    d.dietary = [...document.querySelectorAll('input[name="c-diet"]:checked')].map((x) => x.value);
+    d.name = val("c-name"); d.phone = val("c-phone"); if (document.getElementById("c-email")) d.email = val("c-email"); d.request = val("c-req");
+    // simp-web-book-02 (simp-16): diet and allergies come from Profile only, and go to the restaurant only with the health-data OK
+    if (!d.healthOk) { d.dietary = []; d.allergies = ""; }
     if (document.getElementById("c-hc")) d.healthTick = document.getElementById("c-hc").checked;
     d.share = !!document.getElementById("c-sh")?.checked; d.marketing = !!document.getElementById("c-mk")?.checked; d.accepted = !!document.getElementById("c-ok")?.checked;
     if (document.getElementById("c-nw")) d.news = document.getElementById("c-nw").checked;

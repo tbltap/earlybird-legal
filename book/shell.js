@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261207pp1";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261207bb1";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },

@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261207pp1";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261207pp1";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261207pp1";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261207bb1";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261207bb1";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261207bb1";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -180,7 +180,7 @@ export async function viewBooking(id, q) {
   const pending = b.change?.pending;
   // od172-web-02 (owner 7 Dec 2026, od-172): host-stand puck photo is puck-plain.jpg (no "VENUU REWARDS PARTNER" print)
   bkPage(`${b.is_test ? '<div class="notice gold ac-msg"><b>Test booking: no real charge.</b> This restaurant isn\'t on Early Bird yet, so this booking is for testing only.</div>' : ""}
-    <div class="bk-row bk-first"><div><p class="small"><a class="link" href="#/bookings">← My bookings</a></p><h1>${h1}</h1>${sub ? `<p class="muted bk-addr">${sub}</p>` : ""}${b.status === "confirmed" ? `<div class="bk-hostpuck" role="note"><img src="/img/puck-plain.jpg?v=20261207pp1" alt="The Venuu puck: a round coaster with a QR code" width="132" height="99"><div><h2>Check in at the host stand</h2><p>When you arrive, scan the Venuu puck at the host stand to check in.</p><p class="muted small">Point your phone camera at its QR code.</p></div></div>` : ""}</div>
+    <div class="bk-row bk-first"><div><p class="small"><a class="link" href="#/bookings">← My bookings</a></p><h1>${h1}</h1>${sub ? `<p class="muted bk-addr">${sub}</p>` : ""}${b.status === "confirmed" ? `<div class="bk-hostpuck" role="note"><img src="/img/puck-plain.jpg?v=20261207bb1" alt="The Venuu puck: a round coaster with a QR code" width="132" height="99"><div><h2>Check in at the host stand</h2><p>When you arrive, scan the Venuu puck at the host stand to check in.</p><p class="muted small">Point your phone camera at its QR code.</p></div></div>` : ""}</div>
       <div class="bk-ticket">${photoHtml(v)}<p class="muted small">${walkIn ? "Walk-in deal" : "Your table"}</p><h2>${esc(v.name || "Restaurant")}</h2>
         <p class="bk-big">${esc(dayTxt(b))}</p>${b.discount && b.status !== "no_show" ? `<span class="deal">${esc(dealLine(v.deal, b.discount))}</span>` : ""}${state}${creditBox}
         <dl class="kv">${v.address ? `<dt>Where</dt><dd>${esc(v.address)}</dd>` : ""}${b.status === "confirmed" && b.arrive_by ? `<dt>Arrive by</dt><dd>${esc(b.arrive_by)}</dd>` : ""}

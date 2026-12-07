@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261207pp1");
-const listing = () => import("./listing.js?v=20261207pp1");
-const portal = () => import("./portal.js?v=20261207pp1");
+const onboarding = () => import("./onboarding.js?v=20261207bb1");
+const listing = () => import("./listing.js?v=20261207bb1");
+const portal = () => import("./portal.js?v=20261207bb1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -234,7 +234,7 @@ export function itemPickHtml(it, pre) {
 export const readPick = (pre) => ({ drink: !!document.getElementById(pre + "-drink")?.checked, extra: document.getElementById(pre + "-extra")?.value || "" });
 function billHtml(x, it) {
   const g = guestMaths(x, it);
-  return `<div class="ebill-h"><span class="badge">50% off the bill</span><span class="small muted">Example, per guest</span></div>
+  return `<div class="ebill-h"><span class="badge">50% off the food</span>${"" /* biz-badge-01: the example halves the food only */}<span class="small muted">Example, per guest</span></div>
       ${it.drink ? `<div><span>Drink, at full price</span><span>${usd(x.drink)}</span></div>` : ""}
       ${it.extra ? `<div><span>${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}, at full price</span><span>${usd(x.side)}</span></div>` : ""}
       <div><span>Food</span><span><s>${usd(x.main)}</s> ${usd(x.main / 2)}</span></div>

@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261206ht1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261206wb1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261206ht1";
-import * as Portal from "./portal.js?v=20261206ht1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261206wb1";
+import * as Portal from "./portal.js?v=20261206wb1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261206ht1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261206wb1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -80,6 +80,8 @@ export async function viewSetup(venueId, q) {
   const statusLine = ls.status === "submitted" ? hero("", "clock", "We're checking your listing", ls.checking?.message || "We're checking your listing now.")
       + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">${/\bcard\b/i.test(ls.checking?.message || "") ? "" : "It also needs a card on file to go live. "}<a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>` : "")
     : ls.status === "sent_back" ? hero("back", "info", "Early Bird asked for a change", `Early Bird asked for a change: ${ls.note || "see below."}`)
+    : live && cardOpen(ls) && window.EB_FEATURES?.billing ? hero("back", "info", "Add a card to take bookings", "Your page is live, but guests can't book until there's a card on file for billing.")   // w-biz-15
+      + `<p class="small"><a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>`
     : live ? hero("live", "check", "Your listing is live", "Your listing is live for diners. Changes to days, times and tables apply at once.") : "";
   const secHtml = (key, n, title, body, open) => `<details class="lp-sec" id="s-${key}" ${open ? "open" : ""}><summary><span class="n ${done[key] ? "ok" : ""}">${done[key] ? ic("check") : n}</span><b>${title}</b></summary><div class="body">${body}</div></details>`;
   const firstOpen = (ls.checklist || []).find((c) => !c.done)?.key;

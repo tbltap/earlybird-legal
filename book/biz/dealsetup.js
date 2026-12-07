@@ -5,7 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261207sb1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261207fi2";
+import { errNote } from "./biz.js?v=20261207fi2";   // first-incentive-web-02
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -50,6 +51,16 @@ const CHIPS = [
   { id: "early-dinner", title: "Early dinner", meal: "dinner", start: "17:00", end: "18:30" },
   { id: "late", title: "Late", meal: "dinner", start: "21:00", end: "22:00" },
 ];
+// first-incentive-web-02 (owner 7 Dec 2026): "When do you usually have empty tables?" days null = every day the place is open.
+const PRESETS = [
+  { id: "wk-lunch", title: "Weekday lunch", meal: "lunch", start: "11:30", end: "13:30", days: [1, 2, 3, 4, 5] },
+  { id: "wk-aft", title: "Weekday afternoon", meal: "lunch", start: "14:30", end: "16:30", days: [1, 2, 3, 4, 5] },
+  { id: "early-eve", title: "Early evening", meal: "dinner", start: "17:00", end: "18:30", days: null },
+  { id: "late-eve", title: "Late evening", meal: "dinner", start: "21:00", end: "22:00", days: null },
+];
+const mealAt = (start) => (mins(start) < 660 ? "breakfast" : mins(start) < 960 ? "lunch" : "dinner");
+// the server takes two times of one meal on a day when they don't overlap or touch (0249)
+const meet = (a, b) => a.meal === b.meal && mins(a.start) <= mins(b.end) && mins(b.start) <= mins(a.end);
 const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = {
   same: SVG('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
@@ -62,6 +73,7 @@ const IC = {
   type: SVG('<path d="M5 6h14M12 6v13M9 19h6"/>'),
   back: SVG('<path d="M15 5 8 12l7 7"/>'),
   close: SVG('<path d="M6 6l12 12M18 6 6 18"/>'),
+  plus: SVG('<path d="M12 5v14M5 12h14"/>'),   // first-incentive-web-02
   tick: SVG('<path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.4"/>'),
 };
 const POS_HELP = [["Toast", "Reports › Sales › Sales by time of day, or Orders › Export"], ["Square", "Reports › Sales trends › by hour, or Transactions › Export"],
@@ -87,9 +99,9 @@ function dayList(days) {
 const dsHeldShown = (vd) => !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd);
 const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check" for="ds-th-on"><input type="checkbox" id="ds-th-on" ${on ? "checked" : ""}><span><b>I keep my Early Bird tables free</b></span></label>
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
-    <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p><div id="ds-th-msg"></div></div>`;
+    <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261207sb1";
+const CSS_HREF = "/assets/css/listing.css?v=20261207fi2";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -99,12 +111,17 @@ export default async function dealSetup(venueId, q, h) {
   show(`<p class="busy">Loading…</p>`);
   let data, ls;
   let thVd = null;   // od170-web-tick-02: venue_deal for the tick; a failed call = no tick
-  try { [data, ls, thVd] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null)]); }
+  let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
+  try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
+  if (!document.querySelector('link[href^="/assets/css/find.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261207fi2"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
   if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
+  const hoursKnown = Object.keys(data.hours || {}).length > 0;   // first-incentive-web-02: the question first; days only with no hours
+  if (S.step < 2) S.step = hoursKnown ? 2 : 1;
+  if (!approved && !(S.plan.windows || []).length && !Array.isArray(S.plan.required_items)) S.plan.required_items = [];   // nothing extra to order to start, as on iPhone
   // reverse-happy-hour: the percent and what it comes off (saved in the plan; the server's own values first)
   const pct = () => S.plan.discount ?? (pctChoices(ls).includes(ls.discount) ? ls.discount : 50);
   const scope = () => S.plan.scope ?? ls.scope ?? "food";
@@ -162,7 +179,7 @@ export default async function dealSetup(venueId, q, h) {
     await upload("deal-setup", path, new Blob([file], { type }));
     return (await rpc("add_setup_file", { p_venue: venueId, p_kind: kind, p_path: path, p_file_name: file.name.slice(0, 120), p_mime: type })).id;
   };
-  const busy = async (text, work) => { S.busy = text; draw(); try { await work(); } catch (e) { S.msg = e instanceof EB.ApiError ? errText(e) : e.message; } S.busy = ""; draw(); };
+  const busy = async (text, work) => { S.busy = text; draw(); try { await work(); } catch (e) { S.msg = e instanceof EB.ApiError ? errText(e) : e.message; S.err = e instanceof EB.ApiError ? e : null; } S.busy = ""; draw(); };   // first-incentive-web-02: S.err for the step button
   // H-B-web-10: a menu read (photo or link). Any failure leaves a plain line and a "Type it instead" button; a network or
   // server failure ("Failed to fetch", a 5xx, an upload that didn't go) becomes READ_FAIL, never the raw browser text.
   // The server's own refusals (aiErr, "not a menu"…) and the 15 MB check keep their words.
@@ -187,7 +204,7 @@ export default async function dealSetup(venueId, q, h) {
   const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" aria-label="Allow: read it with AI" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
   const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? "Tick “Allow” first, so we can read it with AI." : r.reason === "human_or_on_device_only" ? "Reading files and links isn't available right now. Type your menu here, or use the Early Bird app." : fallback;
   const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" aria-label="${esc(title)}${detail ? `. ${esc(detail)}` : ""}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
-  const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg && !S.readFail ? note(S.msg) : ""}
+  const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg && !S.readFail ? (S.err && S.msg === errText(S.err) ? errNote(S.err, venueId) : note(S.msg)) : ""}
     ${primary ? `<button class="btn" type="button" id="ds-go" ${enabled ? "" : "disabled"}>${esc(primary)}</button>` : ""}${later ? `<button class="later" type="button" id="ds-later">${esc(later)}</button>` : ""}</div>`;
 
   function body() {
@@ -217,8 +234,54 @@ export default async function dealSetup(venueId, q, h) {
       <p class="sub small">${esc(scopeHint(scope()))}</p>
       ${foot("Next")}`;
   }
+  // first-incentive-web-02: the question first; the incentive is filled in from the answer on the next screen.
+  const fitDays = (c) => (c.days || open()).filter((d) => open().includes(d) && fits(c, d));
+  const same = (w, c) => w.meal === c.meal && w.start === c.start && w.end === c.end;
+  const presetOn = (c) => { const ds = fitDays(c); return ds.length > 0 && (S.plan.windows || []).some((w) => same(w, c) && ds.every((d) => w.weekdays.includes(d))); };
+  const clash = (w, ws) => ws.some((x) => meet(x, w) && x.weekdays.some((d) => w.weekdays.includes(d)));
+  // "The first tables of each shift": the first 45 minutes after opening, plus 5:00-5:45 PM for dinner when it opens before 3 PM
+  const shiftDay = (d) => { const [o, c] = hoursOf(d), out = [], add = (s) => { if (s + 45 <= c - 30) out.push({ meal: mealAt(hhmm(s)), start: hhmm(s), end: hhmm(s + 45) }); }; add(o); if (o < 900) add(1020); return out; };
+  const dayRanges = (id, d) => { if (id === "shift") return shiftDay(d); const c = PRESETS.find((x) => x.id === id); return c && fitDays(c).includes(d) ? [{ meal: c.meal, start: c.start, end: c.end }] : []; };
+  const group = (per) => { const g = new Map(); open().forEach((d) => (per[d] || []).forEach((r) => { const k = `${r.meal}|${r.start}|${r.end}`; if (!g.has(k)) g.set(k, { ...r, weekdays: [] }); g.get(k).weekdays.push(d); })); return [...g.values()]; };
+  const shiftWs = () => group(Object.fromEntries(open().map((d) => [d, shiftDay(d)])));
+  // picked rows -> windows: per day, times of one meal that overlap or touch join into one (0249 takes the rest)
+  const rebuild = () => {
+    const per = {};
+    open().forEach((d) => { const m = []; S.picks.flatMap((id) => dayRanges(id, d)).sort((a, b) => mins(a.start) - mins(b.start)).forEach((r) => { const x = m.find((o) => meet(o, r)); if (x) { x.start = hhmm(Math.min(mins(x.start), mins(r.start))); x.end = hhmm(Math.max(mins(x.end), mins(r.end))); } else m.push({ ...r }); }); per[d] = m; });
+    const ws = group(per);
+    S.plan.windows = [...ws, ...S.own.filter((w) => !clash(w, ws))];
+  };
+  const initPicks = () => {
+    if (S.picks) return;
+    const ws = S.plan.windows || [], sw = shiftWs(), has = (c) => ws.some((w) => same(w, c) && c.weekdays.every((d) => w.weekdays.includes(d)));
+    const shiftIn = sw.length > 0 && sw.every(has);
+    S.picks = [...(shiftIn ? ["shift"] : []), ...PRESETS.filter((c) => presetOn(c)).map((c) => c.id)];
+    S.own = ws.filter((w) => !PRESETS.some((c) => same(w, c)) && !(shiftIn && sw.some((c) => same(w, c))));
+    if (!ws.length && !approved && sw.length) { S.picks = ["shift"]; rebuild(); }   // a new incentive starts on the suggested row
+  };
+  const togglePick = (id) => { S.picks = S.picks.includes(id) ? S.picks.filter((x) => x !== id) : [...S.picks, id]; S.msg = ""; rebuild(); };
+  function askBody() {
+    initPicks();
+    const oc = S.other || (S.other = { days: [], start: 900, end: 1020 });
+    const shown = PRESETS.filter((c) => fitDays(c).length), mine = S.own, sw = shiftWs();
+    const when = (c) => (c.days || fitDays(c).length < open().length ? dayList(fitDays(c)) : "Every day you're open");
+    const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
+    const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
+        <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat these guests by the window. A full window makes your place look inviting.</small></span><span class="dtk">${IC.tick}</span>
+        <img src="/assets/img/generated/first-tables-window.jpg?v=20261207fi2" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 45%;margin:-16px -16px 2px;display:block"></button>` : "";
+    return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first incentive runs at these times. You can change it any time.</p>
+      ${shiftRow}
+      ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
+      ${S.otherOpen ? `<div class="crd fi-other" style="padding:16px 20px"><b>Other times</b>
+        <div class="days" role="group" aria-label="Days" style="margin:10px 0">${SHORT.map((d, k) => (open().includes(k) ? `<button type="button" class="dchip fo" data-day="${k}" aria-pressed="${oc.days.includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>` : "")).join("")}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="field"><span>From</span><select id="fi-start" aria-label="From">${opts(oc.start, 300, 1380)}</select></label><label class="field"><span>To</span><select id="fi-end" aria-label="To">${opts(oc.end, 330, 1410)}</select></label><button type="button" class="btn sm" id="fi-add" style="width:auto">Add these times</button></div>
+        ${mine.map((w, i) => `<div class="kv"><span>${dayList(w.weekdays)}, ${winLabel(w)}</span><button type="button" class="later fi-rm" data-i="${i}" style="width:auto">Remove</button></div>`).join("")}</div>`
+        : big("other", "plus", "Other times", mine.length ? mine.map((w) => `${dayList(w.weekdays)}, ${winLabel(w)}`).join(" · ") : "Pick your own days and times", mine.length > 0)}
+      ${foot("Next", null, windows().length > 0)}`;
+  }
   function quietBody() {
     const mode = S.plan.busy_mode || "same";   // incentive-simple-01: straight to the times
+    if (mode === "same") return askBody();   // first-incentive-web-02
     if (!mode) return `<h1 class="q">Are the times you want to fill the same every day?</h1><p class="sub">Incentivized tables only run when you'd have empty tables anyway.</p>
       ${big("same", "same", "Yes, about the same", "Pick them once")}${big("per_day", "per_day", "No, it changes by day", "Pick them for each day")}
       ${big("pos", "pos", "Work it out from my sales", "Upload a report from Toast, Square, Clover, Lightspeed…")}${foot(null, "I'm not sure: suggest something")}`;
@@ -388,6 +451,7 @@ export default async function dealSetup(venueId, q, h) {
   // od170-web-tick-02: the tick saves at once (save_tables_held), apart from "Save my incentive"
   const wireDsHeld = () => {
     const box = document.getElementById("ds-th-on"); if (!box || !thVd) return;
+    const turn = document.getElementById("ds-th-turn"); if (turn) turn.onclick = () => { box.checked = true; box.onchange(); };   // first-incentive-web-02
     box.onchange = async () => {
       const on = box.checked; box.disabled = true;
       try { const r = await rpc("save_tables_held", { p_venue: venueId, p_on: on }); thVd.tables_held = r && "tables_held" in r ? !!r.tables_held : on;
@@ -395,39 +459,50 @@ export default async function dealSetup(venueId, q, h) {
       catch (e) { box.checked = !on; box.disabled = false; document.getElementById("ds-th-msg").innerHTML = note(errText(e)); }
     };
   };
+  // first-incentive-web-02: "Your first incentive", filled in from the answer; one tap for each choice; what guests see.
+  function guestCard() {
+    const w = windows()[0], name = ls.venue_name || prof?.name || "";
+    const photo = (prof?.photos || []).map((x) => (typeof x === "string" ? x : x?.url)).find(Boolean) || "";
+    return `<div class="fi-card" style="max-width:320px;margin:0 0 14px"><div class="card fcard" aria-label="What guests see">
+      <div class="ph">${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove()">` : `<span class="initial">${esc(name.charAt(0) || "?")}</span>`}</div>
+      <div class="row"><div class="name">${esc(name)}</div><span class="deal">${pct()}% ${scope() === "bill" ? "off your bill" : "off food"}</span></div>
+      ${scope() === "bill" ? "" : `<div class="row sub"><div class="where drk">Drinks full price</div></div>`}
+      ${w ? `<div class="next">${SHORT[w.weekdays[0]]} ${time12(w.start)} · <span class="left">${tables()} table${tables() === 1 ? "" : "s"} left</span></div>` : ""}</div></div>`;
+  }
   function reviewBody() {
-    const pl = ls.pledge || {};
-    return `<h1 class="q">Your incentive</h1><p class="sub">This is what diners will see.</p>
-      <div class="crd"><div class="kv"><span>Days</span><span>${dayList(open().filter((d) => !(S.leave || []).includes(d)))}</span></div>
-        <div class="kv"><span>When</span><span>${windows().map((w) => `${winLabel(w)} ${dayList(w.weekdays)}`).join("<br>") || "—"}</span></div>
-        <div class="kv"><span>Tables each time</span><span><label class="field"><input type="number" id="ds-tables" min="1" max="5" value="${tables()}" inputmode="numeric" aria-label="Tables each time"></label></span></div>
-        <div class="kv"><span>Percent off</span><span>${pctSelect("ds-pct", pct(), pctChoices(ls), "", "")}</span></div>
-        <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span>${scopeSelect("ds-scope", scope(), "")}</span></div>
+    const pl = ls.pledge || {}, first = !approved;
+    const pill = (cls, k, v, on, l) => `<button type="button" class="pill ${cls}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+    return `<h1 class="q">${first ? "Your first incentive" : "Your incentive"}</h1><p class="sub">${first ? "We filled this in from your answer. Tap anything to change it." : "This is what diners will see."}</p>
+      <div class="crd"><div class="kv"><span>When</span><span style="text-align:right">${windows().map((w) => `${dayList(w.weekdays)} ${winLabel(w)}`).join("<br>") || "—"}<br><button type="button" class="later" id="fi-times" style="width:auto;padding:4px 0">Change times</button></span></div>
+        <div class="kv"><span>Percent off</span><span class="pills" role="group" aria-label="Percent off" style="justify-content:flex-end">${pctChoices(ls).map((n) => pill("pk", "p", n, pct() === n, `${n}%`)).join("")}</span></div>
+        <div class="kv"><span>Tables each time<small class="sub small" style="display:block">Up to 5</small></span><span class="pills" role="group" aria-label="Tables each time" style="align-items:center"><button type="button" class="pill fi-t" data-d="-1" aria-label="One table less" ${tables() <= 1 ? "disabled" : ""}>−</button><b id="ds-tables" style="min-width:2em;text-align:center">${tables()}</b><button type="button" class="pill fi-t" data-d="1" aria-label="One table more" ${tables() >= 5 ? "disabled" : ""}>+</button></span></div>
+        <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span class="pills" role="group" aria-label="What it comes off" style="justify-content:flex-end">${[["food", "Food only"], ["bill", "The whole bill"]].map(([k, l]) => pill("sk", "s", k, scope() === k, l)).join("")}</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
-      ${dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : "" /* od170-web-tick-02 */}
+      <p class="sub small" style="margin:14px 0 6px"><b>What guests see</b></p>${guestCard()}
+      ${approved && dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : "" /* od170-web-tick-02; first-incentive-web-02: approved only */}
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no incentivized tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
       ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-incentive promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
-      <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
+      <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to guests yet. Next you'll agree to honor it and send it, from your listing page."}</p>
       ${foot(approved ? "Save: diners see it now" : "Save my incentive", null, windows().length > 0)}`;
   }
   function meals() {
     const used = new Set(), out = [], days = open().filter((d) => !(S.leave || []).includes(d));
     for (const w of [...windows()].sort((a, b) => (a.share ?? 1) - (b.share ?? 1))) {
-      const wd = w.weekdays.filter((d) => days.includes(d) && !used.has(`${w.meal}-${d}`));
+      const wd = w.weekdays.filter((d) => days.includes(d) && !out.some((o) => o.weekdays.includes(d) && meet(o, w)));   // first-incentive-web-02
       if (!wd.length) continue;
-      wd.forEach((d) => used.add(`${w.meal}-${d}`));
       out.push({ meal: w.meal, start: w.start, end: w.end, weekdays: wd.sort(), tables: tables() });
     }
     return out;
   }
 
-  const part = () => (S.step >= 3 ? 4 : S.step + 1);   // incentive-simple-01: 4 screens
+  const total = () => (hoursKnown ? 2 : 3);   // first-incentive-web-02: the question, then the incentive (days first with no hours)
+  const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
-    show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207sb1" alt="">Set your incentive</span></div>
+    show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}>${IC.back}</button>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207fi2" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
-      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${part()}" aria-label="Your incentive, part ${part()} of 4">${Array.from({ length: 4 }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
-      <div class="dsstep">Your incentive · ${part()} of 4</div>
+      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total()}" aria-valuenow="${part()}" aria-label="Your incentive, part ${part()} of ${total()}">${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
+      <div class="dsstep">Your incentive · ${part()} of ${total()}</div>
       ${body()}`);
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
@@ -450,11 +525,27 @@ export default async function dealSetup(venueId, q, h) {
     if (S.step === 2) {
       all(".big[data-a]").forEach((b) => (b.onclick = () => {
         const a = b.dataset.a;
+        if (a.startsWith("pick:")) { togglePick(a.slice(5)); return draw(); }   // first-incentive-web-02
+        if (a === "other") { S.otherOpen = true; S.msg = ""; return draw(); }
         if (a.startsWith("chip:")) { const c = CHIPS.find((x) => x.id === a.slice(5)), days = S.plan.busy_mode === "per_day" ? [S.sub ?? open()[0]] : open(); setChip(c, !chipOn(c, days), days); }
         else { S.plan.busy_mode = a; if (a === "pos" && data.sales_profile) loadRec().then(draw); }
         draw();
       }));
       all(".pd").forEach((b) => (b.onclick = () => { S.sub = +b.dataset.day; draw(); }));
+      // first-incentive-web-02: Other times (days, from, to, Add; Remove)
+      all(".fo").forEach((b) => (b.onclick = () => { const d = +b.dataset.day, s = new Set(S.other.days); s.has(d) ? s.delete(d) : s.add(d); S.other.days = [...s].sort(); draw(); }));
+      const fs = $("fi-start"), fe = $("fi-end");
+      if (fs) fs.onchange = () => { S.other.start = +fs.value; draw(); };
+      if (fe) fe.onchange = () => { S.other.end = +fe.value; draw(); };
+      on("fi-add", () => {
+        const oc = S.other;
+        if (!oc.days.length) { S.msg = "Tap the days first."; return draw(); }
+        if (oc.end <= oc.start) { S.msg = "Pick an end time after the start time."; return draw(); }
+        const w = { meal: mealAt(hhmm(oc.start)), start: hhmm(oc.start), end: hhmm(oc.end), weekdays: [...oc.days].sort() };
+        if (clash(w, S.plan.windows || [])) { S.msg = "That overlaps a time you already picked. Remove the other time first."; return draw(); }
+        S.own = [...S.own, w]; rebuild(); S.other = { days: [], start: oc.start, end: oc.end }; S.msg = ""; draw();
+      });
+      all(".fi-rm").forEach((b) => (b.onclick = () => { S.own = S.own.filter((_, i) => i !== +b.dataset.i); rebuild(); S.msg = ""; draw(); }));
       all(".sugw").forEach((b) => (b.onchange = () => { const w = S.rec.windows[+b.dataset.i]; let ws = (S.plan.windows || []).filter((x) => !(x.meal === w.meal && x.start === w.start && x.end === w.end)); if (b.checked) ws.push(w); S.plan.windows = ws; draw(); }));
       const pf = $("ds-pos");
       if (pf) pf.onchange = () => { const f = pf.files?.[0]; if (!f) return; busy("Reading your report…", async () => {
@@ -554,6 +645,10 @@ export default async function dealSetup(venueId, q, h) {
       const pe = $("ds-pct"); if (pe) pe.onchange = () => { S.plan.discount = +pe.value; draw(); };
       const se = $("ds-scope"); if (se) se.onchange = () => { S.plan.scope = se.value; draw(); };
       wireDsHeld();   // od170-web-tick-02
+      all(".pk").forEach((b) => (b.onclick = () => { S.plan.discount = +b.dataset.p; draw(); }));   // first-incentive-web-02
+      all(".sk").forEach((b) => (b.onclick = () => { S.plan.scope = b.dataset.s; draw(); }));
+      all(".fi-t").forEach((b) => (b.onclick = () => { S.plan.tables = Math.min(5, Math.max(1, tables() + +b.dataset.d)); draw(); }));
+      on("fi-times", () => { S.step = 2; S.msg = ""; draw(); });
       all(".fix").forEach((b) => (b.onclick = () => { S.plan.windows = [...(S.plan.windows || []), { meal: "dinner", start: "17:00", end: "18:30", weekdays: [+b.dataset.day] }]; draw(); }));
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {
@@ -570,7 +665,7 @@ export default async function dealSetup(venueId, q, h) {
           await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: setup }));
           if (approved && ls.scope && scope() !== ls.scope) await saveScope(venueId, scope());
           toast(approved ? "Saved. Diners see it now." : "Incentive saved.");
-          navigate(`#/biz/v/${venueId}`);
+          navigate(`#/biz/v/${venueId}${approved ? "" : "?saved=1"}`);   // first-incentive-web-02
         });
       };
     }

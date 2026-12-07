@@ -7,9 +7,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261206pm3";
-import { showRaw } from "../app.js?v=20261206pm3";
-import { termsGate, withTerms } from "./onboarding.js?v=20261206pm3";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261206cc1";
+import { showRaw } from "../app.js?v=20261206cc1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261206cc1";
+import { stripeReady } from "../core.js?v=20261206cc1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -20,7 +21,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261206pm3"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261206cc1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -74,7 +75,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261206pm3" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261206cc1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
@@ -449,14 +450,81 @@ export async function viewBillingTab(vid, q) {
     if (t) items.push(["Incentivized tables", "cal", esc(t[0]), esc(t[1]), "", ""]);
   }
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
-  showPortal(venue, "billing", "Billing", `${checkoutNote}
+  // card-check-01 (owner 6 Dec: "when they join get the payment method and authorize it for 5 dollars dont charge to make
+  // sure itll work then make sure we always have a method on file"): the card is added and replaced here with Stripe's card
+  // form (billing card_setup, confirmSetup, card_save), never Stripe Checkout, so billing v28 checks every new card with a
+  // $5 hold it releases at once. A place whose card failed, expired or is missing gets a plain "Update card" prompt.
+  const paygPlan = (r.plans || []).find((p) => p.key === "per_seated_diner");
+  const showBox = r.can_manage && (card || current || paygPlan?.available);
+  const goWords = card ? "Replace card" : "Add a card";
+  const now = new Date();
+  const expired = card?.exp_year && card?.exp_month && (card.exp_year < now.getFullYear() || (card.exp_year === now.getFullYear() && card.exp_month < now.getMonth() + 1));
+  const fix = !r.can_manage ? "" : r.status === "past_due" ? "Your last bill didn't go through. Update your card and we'll try again."
+    : expired ? "Your card has expired. Update your card so we can send your monthly bill."
+    : current && !card ? "There's no card on file. Add a card so guests can keep booking." : "";
+  const fixBox = fix ? `<div class="msg err" role="alert">${esc(fix)} <button class="btn" type="button" id="fix-card">${card ? "Update card" : "Add a card"}</button></div>` : "";
+  const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a> and ${money(paygPlan?.seat_cents || 200)} for each guest who ${r.founding?.gets_founding ? "sits at an incentivized table" : "sits down"}, billed monthly.</p>`;
+  showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
     ${tiles(items)}
     <div class="pt-two">${(r.plans || []).filter((p) => p.key === "per_seated_diner" || p.current).map(planCard).join("")}</div>
     <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">Every guest at an incentivized table who checks in, by the booked party size. Guests check in themselves with your Venuu puck or their location. A booking nobody checks in counts 48 hours after its time, unless you report a no-show before then. Cancelled bookings aren't charged.</p></div></div>
     <div id="billing-msg"></div>
-    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">Change your card or see bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
+    ${showBox ? `<div class="pt-card pt-replace" id="card-replace"><h3>${card ? "Your card" : "Add a card"}</h3><p class="small">${card ? `${esc(cardName)}. Your new card replaces this one.` : "Your card pays your monthly bill."}</p>
+      <p class="small muted">We check a new card with a $5 hold and release it right away. You aren't charged.</p>
+      ${!card ? consent : ""}<div id="cr-msg"></div><div id="cr-el" class="cr-el" hidden></div>
+      <div class="pt-btns"><button class="btn" type="button" id="cr-go">${goWords}</button><button class="btn line" type="button" id="cr-cancel" hidden>${card ? "Keep this card" : "Not now"}</button></div></div>` : ""}
+    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">See your bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
     <p class="small muted">You pay ${money((r.plans || []).find((p) => p.key === "per_seated_diner")?.seat_cents || 200)} for each guest who ${r.founding?.gets_founding ? "sits at an incentivized table" : "sits down"}. We bill your card once a month. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
   const msg = document.getElementById("billing-msg");
+  // No Remove anywhere: a place always keeps a card (billing card_remove answers card_required). Add or replace =
+  // card_setup, Stripe's card form (confirmSetup), card_save. card_save checks the new card with a $5 hold (v28); if the
+  // bank wants the owner to confirm (3-D Secure), Stripe shows its check here (confirmCardPayment on that hold) and the
+  // save goes again with the hold's id. A first card accepts the Terms in the same step (the consent line above).
+  const crGo = document.getElementById("cr-go");
+  if (crGo) {
+    const crEl = document.getElementById("cr-el"), crMsg = document.getElementById("cr-msg"), crCancel = document.getElementById("cr-cancel");
+    let cr = null;   // { stripe, elements, setup_intent, el }
+    const reset = () => { try { cr?.el?.destroy(); } catch { /* gone */ } cr = null; crEl.hidden = true; crCancel.hidden = true; crGo.disabled = false; crGo.textContent = goWords; };
+    crCancel.onclick = () => { crMsg.innerHTML = ""; reset(); };
+    const FAILED = "This card didn't work. Try another card.";
+    const save = async (extra = {}) => billingCall({ action: "card_save", venue_id: vid, setup_intent: cr.setup_intent,
+      accept_terms: !current, terms_version: r.terms_version || TERMS_VERSION, can_confirm: true, ...extra });
+    let keepMsg = false;
+    crGo.onclick = async () => {
+      if (!keepMsg) crMsg.innerHTML = ""; keepMsg = false; crGo.disabled = true;
+      try {
+        if (!cr) {
+          crGo.textContent = "Opening the card form…";
+          const x = await billingCall({ action: "card_setup", venue_id: vid });
+          if (x?.client_secret) await stripeReady();
+          if (!x?.client_secret || !window.Stripe) throw new Error("We couldn't open the card form. Please try again.");
+          const stripe = Stripe(x.publishable_key), elements = stripe.elements({ clientSecret: x.client_secret, appearance: { theme: "stripe", variables: { borderRadius: "12px" } } });
+          cr = { stripe, elements, setup_intent: x.setup_intent || String(x.client_secret).split("_secret_")[0] };
+          cr.el = elements.create("payment", { layout: "tabs" }); crEl.hidden = false; cr.el.mount(crEl);
+          crCancel.hidden = false; crGo.disabled = false; crGo.textContent = "Save card"; return;
+        }
+        crGo.textContent = "Checking your card…";
+        const { error, setupIntent } = await cr.stripe.confirmSetup({ elements: cr.elements, redirect: "if_required", confirmParams: { return_url: location.href } });
+        if (error) throw new Error(error.type === "validation_error" && error.message ? error.message : FAILED);
+        cr.setup_intent = setupIntent?.id || cr.setup_intent;
+        let out = await save();
+        if (out?.card_check === "action" && out.check_client_secret) {
+          const c = await cr.stripe.confirmCardPayment(out.check_client_secret, { payment_method: out.payment_method });
+          if (c.error || c.paymentIntent?.status !== "requires_capture") throw new Error(FAILED);
+          out = await save({ check_intent: out.check_intent });
+        }
+        toast(out?.started ? "Card saved. Billing has started." : card ? "Card replaced." : "Card saved."); reset(); viewBillingTab(vid, q);
+      } catch (e) {
+        // our own lines (plain Errors, no code) show as they are; server answers go through errText
+        crMsg.innerHTML = note(!e?.code && e?.message ? e.message : errText(e));
+        // a card that didn't work can't be used again: a fresh form for the next card, the message stays
+        if (e?.code === "card_check_failed" || e?.message === FAILED) { reset(); keepMsg = true; crGo.click(); return; }
+        crGo.disabled = false; crGo.textContent = cr ? "Save card" : goWords;
+      }
+    };
+    const fixBtn = document.getElementById("fix-card");
+    if (fixBtn) fixBtn.onclick = () => { document.getElementById("card-replace")?.scrollIntoView({ behavior: "smooth", block: "center" }); if (!cr) crGo.click(); };
+  }
   const openBilling = async (action, plan) => {
     // Choosing a price needs the CURRENT Restaurant Terms, with the price (terms-at-deal-01, billing-terms-01 option A)
     if (action === "restaurant_checkout" && !(await termsGate(vid))) { msg.innerHTML = note("Accept the Restaurant Terms to choose a price. Only the restaurant's owner can accept them."); return; }
@@ -467,7 +535,10 @@ export async function viewBillingTab(vid, q) {
       location.assign(x.url);
     } catch (e) { msg.innerHTML = note(errText(e)); }
   };
-  document.querySelectorAll(".price-choose").forEach((b) => { b.onclick = () => openBilling("restaurant_checkout", b.dataset.plan); });
+  // card-check-01: the $2 price starts from the card form above (billing v28 sends Checkout for it back as use_card_form)
+  document.querySelectorAll(".price-choose").forEach((b) => { b.onclick = () => {
+    if (b.dataset.plan === "per_seated_diner" && crGo) { document.getElementById("card-replace")?.scrollIntoView({ behavior: "smooth", block: "center" }); if (crGo.textContent === goWords) crGo.click(); return; }
+    openBilling("restaurant_checkout", b.dataset.plan); }; });
   // waitlist set (0608): "Show my place" on the public founding list, off unless the owner turns it on
   const fshow = document.getElementById("fshow");
   if (fshow) {
@@ -709,4 +780,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261206pm3")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261206cc1")).default(vid, q); }

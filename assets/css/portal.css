@@ -281,3 +281,6 @@
 .pt-photos-act .btn{display:inline-flex;align-items:center;gap:6px;width:auto}
 .pt-photos-act .pt-ic{width:16px;height:16px}
 .so-past-h{margin:28px 0 4px;padding-top:20px;border-top:1px solid rgba(28,26,23,.12)}
+
+/* card-check-01: the Add / Replace card form on Billing */
+.pt-replace .cr-el{margin:14px 0 4px}

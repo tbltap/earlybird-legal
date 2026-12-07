@@ -20,6 +20,9 @@ export const ERRS = {
   venue_not_found: "We couldn't find that restaurant.",
   claim_not_pending: "This claim was already decided.",
   owners_only: "Only the owner can accept the terms.",
+  card_required: "Add a new card first. Your new card replaces this one.",
+  card_check_failed: "This card didn't work. Try another card.",
+  use_card_form: "Add your card in the card form on this page.",
   discount_below_minimum: "Incentivized tables on Early Bird are 25% to 50% off. Choose a percent in that range.",
   discount_above_maximum: "Incentivized tables on Early Bird are 25% to 50% off. Choose a percent in that range.",
   bad_discount: "Choose 25%, 30%, 35%, 40%, 45% or 50% off.",
@@ -121,9 +124,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261206pm3");
-const listing = () => import("./listing.js?v=20261206pm3");
-const portal = () => import("./portal.js?v=20261206pm3");
+const onboarding = () => import("./onboarding.js?v=20261206cc1");
+const listing = () => import("./listing.js?v=20261206cc1");
+const portal = () => import("./portal.js?v=20261206cc1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

@@ -7,10 +7,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261207pl1";
-import { showRaw } from "../app.js?v=20261207pl1";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207pl1";
-import { stripeReady } from "../core.js?v=20261207pl1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm } from "./biz.js?v=20261207lv1";
+import { showRaw } from "../app.js?v=20261207lv1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207lv1";
+import { stripeReady } from "../core.js?v=20261207lv1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -21,7 +21,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207pl1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207lv1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -70,19 +70,20 @@ export async function venueInfo(vid) {
   const photo = (prof?.photos || []).find((p) => p.is_cover) || (prof?.photos || [])[0];
   const v = { id: vid, name: prof?.name || here?.venue_name || "Your restaurant", photo: photo?.url || "",
     live: prof ? prof.status === "live" : here?.venue_status === "live" && here?.listing_status === "approved", // canonical-places: never "Live" when closed
+    paused: here?.listing_status === "approved" && here?.venue_status !== "live",   // live-web-01: same rule as "Your restaurants"
     others: mine.filter((c) => c.venue_id !== vid).map((c) => ({ id: c.venue_id, name: c.venue_name || "Your restaurant" })) };
   VC.set(vid, v);
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207pl1" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207lv1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
     ${g === "Incentives" ? `<a class="btn line sm pt-create" href="#/biz/deal/${vid}">Set your incentive</a>` : ""}
     ${items.map(([k, i, l, h]) => `<a href="${h}"${k === active ? ' class="on" aria-current="page"' : ""}>${pic(i)}<span>${esc(l)}</span></a>`).join("")}</div>`).join("");
   const others = venue.others || [];
-  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? "<em>Live</em>" : ""}`;
+  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? "<em>Live</em>" : venue.paused ? `<em style="background:var(--pale);color:inherit">Paused</em>` : ""}`;   // live-web-01
   const switcher = others.length
     ? `<details class="pt-venue"><summary>${vcard}${pic("down")}</summary><div class="pt-vlist"><span class="small muted">Switch restaurant</span>${others.map((o) => `<a href="#/biz/v/${esc(o.id)}?tab=${esc(active === "setup" ? "bookings" : active)}">${esc(o.name)}</a>`).join("")}<a href="#/biz">All your restaurants</a></div></details>`
     : `<div class="pt-venue">${vcard}</div>`;
@@ -782,4 +783,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207pl1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207lv1")).default(vid, q); }

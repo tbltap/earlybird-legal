@@ -426,7 +426,7 @@ export default async function dealSetup(venueId, q, h) {
 
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207pl1" alt="">Set your deal</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207lv1" alt="">Set your deal</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Step ${S.step + 1} of ${STEPS}</div>

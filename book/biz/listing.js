@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261207pl1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261207lv1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207pl1";
-import * as Portal from "./portal.js?v=20261207pl1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207lv1";
+import * as Portal from "./portal.js?v=20261207lv1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207pl1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207lv1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -41,7 +41,8 @@ const fail = (venueId, e) => page(`${back("#/biz", "Your restaurants")}<div clas
 const tile = (k, v, d) => `<div class="lp-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${d ? `<div class="d">${esc(d)}</div>` : ""}</div>`;
 const dayLabel = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const isoDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const venueOf = (venueId, ls, prof) => ({ id: venueId, name: ls?.venue_name || prof?.name || "", live: !!(ls?.live || ls?.status === "approved") });
+// live-web-01: the badge trusts the server's live (approved + live incentive + live restaurant); approved but not live = Paused.
+const venueOf = (venueId, ls, prof) => ({ id: venueId, name: ls?.venue_name || prof?.name || "", live: !!ls?.live, paused: !ls?.live && ls?.status === "approved" });
 
 /* ───────────────────────────── the restaurant's set-up (and the portal screens) ───────────────────────────── */
 export async function viewSetup(venueId, q) {
@@ -80,6 +81,8 @@ export async function viewSetup(venueId, q) {
   const statusLine = ls.status === "submitted" ? hero("", "clock", "We're checking your listing", ls.checking?.message || "We're checking your listing now.")
       + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">${/\bcard\b/i.test(ls.checking?.message || "") ? "" : "It also needs a card on file to go live. "}<a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>` : "")
     : ls.status === "sent_back" ? hero("back", "info", "Early Bird asked for a change", `Early Bird asked for a change: ${ls.note || "see below."}`)
+    : live && !ls.live ? hero("back", "info", "Your listing is paused", "Guests can't see or book your tables right now.")   // live-web-01
+      + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">Guests also need a card on file before they can book. <a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>` : "")
     : live && cardOpen(ls) && window.EB_FEATURES?.billing ? hero("back", "info", "Add a card to take bookings", "Your page is live, but guests can't book until there's a card on file for billing.")   // w-biz-15
       + `<p class="small"><a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>`
     : live ? hero("live", "check", "Your listing is live", "Your listing is live for diners. Changes to days, times and tables apply at once.") : "";
@@ -371,7 +374,7 @@ async function viewPageTab(venueId, q) {
   page(frame(venueOf(venueId, ls, prof), "page", "Your page and menu", `
     ${bar(`<div class="lp-seg"><a class="on" href="${hv(venueId, "page")}">Page</a><a href="${hv(venueId, "menu")}">Menu</a></div>`, `<a class="btn line sm" href="#/r/id:${esc(venueId)}">View as a guest</a>`)}
     <div id="pt-photos-slot"></div>
-    <div class="lp-tiles">${tile("Photos", `${photos.length}`, `up to ${prof.max_photos || 12}`)}${tile("Dishes", dishes == null ? "–" : String(dishes), "on your menu")}${tile("Page", live ? "Live" : "Not live yet", live ? "diners can see it" : "finish setup to go live")}${tile("Cover photo", cover ? "Set" : "None yet", cover ? "shown first to diners" : "add a photo")}</div>
+    <div class="lp-tiles">${tile("Photos", `${photos.length}`, `up to ${prof.max_photos || 12}`)}${tile("Dishes", dishes == null ? "–" : String(dishes), "on your menu")}${tile("Page", ls.live ? "Live" : live ? "Paused" : "Not live yet", ls.live ? "diners can see it" : live ? "guests can't book right now" : "finish setup to go live")}${tile("Cover photo", cover ? "Set" : "None yet", cover ? "shown first to diners" : "add a photo")}</div>
     <div class="lp-card"><div class="lp-fh"><h2>How guests see your page</h2></div>
       <div class="lp-pv">${cover ? `<img src="${esc(cover.url)}" alt="" loading="lazy">` : `<div class="ph r43" data-label="Add a photo"></div>`}
         <div class="col"><b>${esc(prof.name || "")}</b><span class="muted small">${esc(prof.address || "")}</span><p class="small">${esc((prof.description || "").slice(0, 220))}${(prof.description || "").length > 220 ? "…" : ""}</p></div></div>

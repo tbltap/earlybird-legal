@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261206cc1";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261206cc1";
-import { previewHtml } from "./place.js?v=20261206cc1";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261206cc1";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261206ht1";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261206ht1";
+import { previewHtml } from "./place.js?v=20261206ht1";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261206ht1";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261206cc1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261206ht1"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -115,7 +115,7 @@ export async function viewCheckout(q) {
   try { await makeHold(); await prepPayment(); } catch (e) { if (e.code === "not_signed_in") throw e; return out(friendly(e), e); }
   // contact-pretick-01 (owner, 4 Dec 2026: "pre tick the contact me dont pre tick the agreement to terms"): "Email me offers" starts
   // ticked; the terms box starts unticked on every booking and must be ticked to book.
-  C.details = { name: [profile.first_name, profile.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, ""), phone: profile.phone || "", request: "", dietary: [], allergies: "", share: false, marketing: true, accepted: false, venueRef: "", bookedWithVenue: false, firstVisit: null };
+  C.details = { name: [profile.first_name, profile.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, ""), phone: profile.phone || "", request: "", dietary: [], allergies: "", share: false, marketing: true, accepted: false, venueRef: "", bookedWithVenue: false, firstVisit: null, healthOk: profile.health_consent === true, healthTick: false };
   // Saved considerations, diet and allergies follow the diner (0299; owner + legal, 24 Nov 2026): the hold's details_prefill
   // fills the fields; the diner can edit or clear anything, and the restaurant gets only what's left on the sheet.
   { const pf = hd()?.details_prefill || {};
@@ -225,6 +225,7 @@ export async function viewCheckout(q) {
         <fieldset class="ck-chips"><legend>Would you like the restaurant to make any special considerations for your booking, so you're treated like a regular? <em class="muted">Optional</em></legend>
           ${DIETS.map(([k, l]) => `<label class="chip"><input type="checkbox" name="c-diet" value="${k}" ${d.dietary.includes(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
         ${field("c-all", "Allergies", `<input id="c-all" type="text" maxlength="120" value="${esc(d.allergies)}" placeholder="e.g. peanuts, shellfish">`, "We'll save this to your account so every restaurant you book knows. Edit or clear it any time in Profile.")}
+        ${d.healthOk ? "" : `<div class="ck-f" id="w-c-hc"><label class="check small"><input type="checkbox" id="c-hc" ${d.healthTick ? "checked" : ""}><span>${esc(HEALTH_TICK)} <a class="link" href="../consumer-health-data.html" target="_blank" rel="noopener">Consumer Health Data Privacy Policy</a></span></label><div class="ferr ck-err" id="e-c-hc" role="alert" hidden></div></div>`}
         ${field("c-req", "A note for the restaurant", `<input id="c-req" type="text" maxlength="120" value="${esc(d.request)}" placeholder="A high chair, a window seat, a birthday…">`)}
       </div>
       ${payNeeded() && guest && !C.guestPay ? `<div class="ck-grp"><h4>Payment</h4><p class="small muted">After the code, pay ${money(due())} with Apple Pay, Google Pay or a card. Your table stays held.</p></div>`
@@ -258,6 +259,7 @@ export async function viewCheckout(q) {
     const d = C.details;
     d.name = val("c-name"); d.phone = val("c-phone"); if (document.getElementById("c-email")) d.email = val("c-email"); d.request = val("c-req"); d.allergies = val("c-all");
     d.dietary = [...document.querySelectorAll('input[name="c-diet"]:checked')].map((x) => x.value);
+    if (document.getElementById("c-hc")) d.healthTick = document.getElementById("c-hc").checked;
     d.share = !!document.getElementById("c-sh")?.checked; d.marketing = !!document.getElementById("c-mk")?.checked; d.accepted = !!document.getElementById("c-ok")?.checked;
     if (document.getElementById("c-nw")) d.news = document.getElementById("c-nw").checked;
     const fv = document.querySelector('input[name="c-fv"]:checked'); d.firstVisit = fv ? fv.value === "true" : null; // optional; tells the restaurant (0200)
@@ -286,6 +288,7 @@ export async function viewCheckout(q) {
       if (!wallet && !normalisePhone(d.phone)) return ["c-phone", d.phone ? "That doesn't look like a mobile number. Use 10 digits, or + and your country code." : "Add your mobile number."];
       if (!wallet && !/^\S+@\S+\.\S+$/.test(d.email || "")) return ["c-email", "Add your email address."];
       if (!skipCard && !C.cardComplete) return ["card", "Add your card details, or use Apple Pay / Google Pay above."];
+      if (healthShared(d) && !d.healthOk && !d.healthTick) return ["c-hc", HEALTH_NEED];
       if (!d.accepted) return ["c-ok", "Check the box to agree to the conditions."];
       return null;
     }
@@ -293,6 +296,7 @@ export async function viewCheckout(q) {
     if (!normalisePhone(d.phone)) return ["c-phone", d.phone ? "That doesn't look like a mobile number. Use 10 digits, or + and your country code." : "Add your mobile number."];
     if (h.reservation_url && !d.bookedWithVenue) return ["c-bv", `Book with ${v.name} first, then check this box.`];
     if (!skipCard && payNeeded() && !C.cardComplete) return ["card", "Add your card details, or use Apple Pay / Google Pay above."];
+    if (healthShared(d) && !d.healthOk && !d.healthTick) return ["c-hc", HEALTH_NEED];
     if (!d.accepted) return ["c-ok", "Check the box to agree to the conditions."];
     return null;
   }
@@ -303,6 +307,7 @@ export async function viewCheckout(q) {
     document.querySelectorAll("[data-opt]").forEach((b) => (b.onclick = () => b.dataset.opt !== h.option && rehold({ option: b.dataset.opt })));
     ["c-name", "c-phone", "c-ref"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => clearErr(id)));
     document.getElementById("c-ok").addEventListener("change", () => clearErr("c-ok"));
+    document.getElementById("c-hc")?.addEventListener("change", () => clearErr("c-hc"));
     document.getElementById("c-bv")?.addEventListener("change", () => clearErr("c-bv"));
     document.getElementById("c-go").onclick = submit;
     if (guest) bindSignIn();

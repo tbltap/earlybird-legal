@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261206cc1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261206ht1";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -353,8 +353,13 @@ export const onlineNote = (it) => (it.online_price_cents > 0 && it.price_cents >
   ? `<div class="muted small">Online ${money(it.online_price_cents)}</div>` : "");
 
 /* ───────────────────────────── checkout: "Make a booking" ───────────────────────────── */
-// Diets and allergies: no separate consent prompt (owner, 23 Nov 2026: "Privacy Policy only"). The Privacy Policy and the
-// Consumer Health Data Privacy Policy cover a diet or allergy written in the request.
+// a43-health-tick (BUGS A-43; same words and version as the app's VisitDetails): diets and allergies need the diner's
+// consent (0528, live since 30 Nov); without it the server drops them (health_dropped). A diner who adds any ticks the box
+// once; set_health_consent records it before the details are saved. A guest paying first sends it with the details.
+export const HEALTH_TICK_VERSION = "2026-12-01-tick";
+export const HEALTH_TICK = "Share my diet and allergies with the restaurants I book. Early Bird uses them only for my bookings and to leave out places and dishes that don't suit me. We never use them for ads or sell them.";
+export const HEALTH_NEED = "Tick the box to add your diet and allergies.";
+export const healthShared = (d) => (d?.dietary || []).length > 0 || !!String(d?.allergies || "").trim();
 // The diet pills on the booking step: the same keys and labels as the iPhone and Android apps (VisitDetails.diets).
 export const DIETS = [["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescatarian", "Pescatarian"], ["gluten_free", "Gluten-free"],
   ["dairy_free", "Dairy-free"], ["nut_free", "Nut-free"], ["halal", "Halal"], ["kosher", "Kosher"], ["no_pork", "No pork"]];
@@ -363,8 +368,11 @@ export const DIETS = [["vegetarian", "Vegetarian"], ["vegan", "Vegan"], ["pescat
 export async function saveVisit(id, d) {
   if (!id || !d) return;
   const t = (x) => String(x || "").trim().slice(0, 120) || null;
+  if (d.healthTick && !d.healthOk && healthShared(d)) {
+    try { await rpc("set_health_consent", { p_device: deviceId, p_agree: true, p_version: HEALTH_TICK_VERSION }); d.healthOk = true; } catch { /* the details still go; the server keeps what it may */ }
+  }
   const send = () => rpc("set_booking_details", { p_device: deviceId, p_booking: id, p_details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) } });
-  try { await send(); } catch { try { await sleep(800); await send(); } catch { /* the booking goes ahead */ } }
+  try { return await send(); } catch { try { await sleep(800); return await send(); } catch { /* the booking goes ahead */ } }
 }
 export function normalisePhone(raw) {
   const t = String(raw || "").trim(), digits = t.replace(/\D/g, "");
@@ -396,7 +404,7 @@ export async function guestFinish(id, token, d, wallet) {
   const t = (x) => String(x || "").trim().slice(0, 120) || null;
   const body = { action: "guest_finish", booking_id: id, guest_token: token, rules_ack: true,
     contact: { name: (wallet?.name || d.name || "").trim() || undefined, phone: normalisePhone(wallet?.phone || d.phone) || undefined, email: (wallet?.email || d.email || "").trim() || undefined },
-    details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) },
+    details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request), health_consent: !!(d.healthOk || d.healthTick) },
     ...(d.news === undefined ? {} : { email_news: !!d.news }) };
   let j = {};
   try {

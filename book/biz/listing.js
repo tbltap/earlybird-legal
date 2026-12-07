@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261207cf2";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261207pl1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207cf2";
-import * as Portal from "./portal.js?v=20261207cf2";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207pl1";
+import * as Portal from "./portal.js?v=20261207pl1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207cf2"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207pl1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -101,8 +101,11 @@ export async function viewSetup(venueId, q) {
   ].sort((a, b) => a[0] - b[0]);
   const pricingCard = cardStep ? "" : `<div class="lp-card"><h3>Free to list</h3><p class="small">Founding 100: $2 per guest you seat. 3 months free, then $20 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn line" href="${hv(venueId, "billing")}">Choose or review pricing</a></div>` : ""}</div>`;
   if (pricingCard) { const first = steps[0][1]; steps[0][1] = (n) => first(n) + pricingCard; }
+  // pill-web-01 (owner 7 Dec 2026): each checklist pill opens the step where it gets done, open or done.
+  const pillStep = (k) => ({ verified: "document", document: "document", card: cardStep ? "card" : null, deal: "deal", page: "page",
+    menu: "menu", pledge: "pledge", review: "pledge", live: cardStep && !done.card ? "card" : "pledge" })[k] || null;
   const body = `${statusLine}
-    <ol class="lp-check">${(ls.checklist || []).map((c) => `<li class="${c.done ? "ok" : ""}">${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`).join("")}</ol>
+    <ol class="lp-check">${(ls.checklist || []).map((c) => { const g = pillStep(c.key); return `<li class="${c.done ? "ok" : ""}"${g ? ` role="button" tabindex="0" data-go="s-${g}" style="cursor:pointer"` : ""}>${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`; }).join("")}</ol>
     ${steps.map(([, html], i) => html(i + 1)).join("")}
     ${live ? `<p class="center" style="margin-top:20px"><a class="btn line" href="#/r/id:${esc(venueId)}">See your page as diners do</a></p>` : ""}`;
   if (live) page(frame(venueOf(venueId, ls, prof), "page", "Set up your listing", body));
@@ -113,6 +116,13 @@ export async function viewSetup(venueId, q) {
   wireMenu(venueId, { edit: true, photo: true });   // od-137: add and edit dishes here before going live
   wireHours(venueId);
   photosCard(venueId, null, "#s-menu");
+  document.querySelectorAll(".lp-check li[data-go]").forEach((li) => {   // pill-web-01
+    const d = document.getElementById(li.dataset.go);
+    if (!d) { li.removeAttribute("role"); li.removeAttribute("tabindex"); li.style.cursor = ""; return; }
+    const go = () => { d.open = true; d.style.scrollMarginTop = "72px"; d.scrollIntoView({ behavior: "smooth", block: "start" }); d.querySelector("summary")?.focus({ preventScroll: true }); };
+    li.onclick = go;
+    li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
   // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.
   const pinB = document.getElementById("p-pin");

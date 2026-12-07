@@ -2,19 +2,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue } from "./biz.js?v=20261207lv1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS } from "./biz.js?v=20261207pz1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207lv1";
-import * as Portal from "./portal.js?v=20261207lv1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207pz1";
+import * as Portal from "./portal.js?v=20261207pz1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207lv1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207pz1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -914,7 +914,7 @@ async function viewPauseTab(venueId, q) {
   loadingPage(venueId, "Loading…");
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
-  const { ls, prof, vd, live } = d, paused = vd?.status === "paused";
+  const { ls, prof, vd, live } = d, paused = vd?.status === "paused", held = !!ls?.held_by_early_bird;   // pause-web-01 (0741)
   const dayOpts = Array.from({ length: 14 }, (_, i) => `<option value="${isoDay(i)}">${esc(i === 0 ? "Today, " + dayLabel(isoDay(0)) : dayLabel(isoDay(i)))}</option>`).join("");
   page(frame(venueOf(venueId, ls, prof), "deals", "Pause", `
     ${bar("", `<a class="btn line sm" href="${hv(venueId, "deals")}">Back to incentives</a>`)}
@@ -933,8 +933,15 @@ async function viewPauseTab(venueId, q) {
   document.getElementById("pz-all").onclick = async (e) => {
     e.target.disabled = true;
     try { await rpc("set_deal_status", { p_venue: venueId, p_status: paused ? "live" : "paused" }); toast(paused ? "Incentive resumed." : "Incentive paused."); viewPauseTab(venueId, q); }
-    catch (err) { msg.innerHTML = note(errText(err)); e.target.disabled = false; }
+    catch (err) { if (/hidden_by_early_bird/.test(`${err?.code || ""} ${err?.message || ""}`)) return heldCard(); msg.innerHTML = note(errText(err)); e.target.disabled = false; }
   };
+  // pause-web-01: Early Bird has paused this place (0603 hold / 0740 lock): no Resume here, plain words instead of an error.
+  function heldCard() {
+    const b = document.getElementById("pz-all"); if (!b) return;
+    const keep = b.nextElementSibling; if (keep) keep.textContent = "Back to incentives";
+    b.remove(); msg.innerHTML = note(ERRS.hidden_by_early_bird, "info");
+  }
+  if (held && paused) heldCard();
   if (!(live && vd)) return;
   const dayEl = document.getElementById("pz-day"), dbtn = document.getElementById("pz-d"), st = document.getElementById("pz-state");
   let mode = "pause";

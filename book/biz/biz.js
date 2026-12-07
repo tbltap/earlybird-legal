@@ -9,6 +9,8 @@ const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friend
 
 // The app's wording for every error (Features/Admin/ListRestaurantView.swift, ListingError).
 export const ERRS = {
+  hidden_by_early_bird: "Early Bird has paused this restaurant, so its incentive can't be turned back on here. Contact Early Bird if you have questions.",   // pause-web-01
+  not_available: "This isn't available for this restaurant right now. Contact Early Bird if you have questions.",
   already_claimed: "This restaurant already has an owner on Early Bird. Ask them to add you.",
   already_yours: "You already manage this restaurant.",
   too_many_claims: "You have several claims waiting. Wait for those to be checked first.",
@@ -124,9 +126,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261207lv1");
-const listing = () => import("./listing.js?v=20261207lv1");
-const portal = () => import("./portal.js?v=20261207lv1");
+const onboarding = () => import("./onboarding.js?v=20261207pz1");
+const listing = () => import("./listing.js?v=20261207pz1");
+const portal = () => import("./portal.js?v=20261207pz1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {

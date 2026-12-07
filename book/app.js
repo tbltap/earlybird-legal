@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261207oa1";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261207oa1";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261207oa1";
-import { viewVenue } from "./views/place.js?v=20261207oa1";
+import { renderShell } from "./shell.js?v=20261207th1";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261207th1";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261207th1";
+import { viewVenue } from "./views/place.js?v=20261207th1";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261207oa1"), bookings: () => import("./views/bookings.js?v=20261207oa1"), account: () => import("./views/account.js?v=20261207oa1") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261207th1"), bookings: () => import("./views/bookings.js?v=20261207th1"), account: () => import("./views/account.js?v=20261207th1") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -151,7 +151,7 @@ export async function drawChrome(path) {
   const on = (k) => ((k === "home" && (path === "/" || path.startsWith("/r/"))) || (k === "bookings" && path.startsWith("/booking")) || (k === "account" && path.startsWith("/account")) ? ' class="on"' : "");
   const pill = (k, href, icon, label, cls = "") => `<a href="${href}" class="hpill ${cls}"${on(k)}>${ic(icon)}<span>${label}</span></a>`;
   head.innerHTML = `<div class="dh-in">
-    <a class="dlogo" href="../?about" aria-label="Early Bird home"><img src="../img/bird-mark-gradient.png?v=20261207oa1" alt="" width="29" height="24"><span>Early Bird</span></a>
+    <a class="dlogo" href="../?about" aria-label="Early Bird home"><img src="../img/bird-mark-gradient.png?v=20261207th1" alt="" width="29" height="24"><span>Early Bird</span></a>
     ${`<div class="hsearch" id="hsearch">${ic("search")}<input id="hs" type="search" placeholder="Search restaurants" autocomplete="off" aria-label="Search restaurants"><div id="hs-list" class="hs-list" role="listbox" hidden></div></div>
       <label class="hcity">${ic("pin")}<select id="hcity" aria-label="City"><option>City</option></select></label>`}
     <nav class="hnav" aria-label="Main">${pill("home", "#/", "home", "Home")}${pill("bookings", signedIn ? "#/bookings" : "#/signin", "cal", "Bookings")}${signedIn ? pill("account", "#/account", "person", "Profile") : pill("account", "#/signin", "person", "Sign in")}
@@ -196,7 +196,7 @@ export async function drawChrome(path) {
 export const SUPPORT = "support@eatearlybird.com";
 export const isPartner = (v) => v?.is_partner === true;
 export const legalLinks = `<div class="legal"><a href="../legal.html">Legal</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>`;
-export const ownerBrand = `<a class="owner-brand" href="#/biz" aria-label="Early Bird for restaurants"><img src="../img/bird-mark-gradient.png?v=20261207oa1" alt="" width="38" height="32"><span>Early Bird</span></a>`;
+export const ownerBrand = `<a class="owner-brand" href="#/biz" aria-label="Early Bird for restaurants"><img src="../img/bird-mark-gradient.png?v=20261207th1" alt="" width="38" height="32"><span>Early Bird</span></a>`;
 export const isOwnerFlow = () => { const { path, q } = parseHash(); return path.startsWith("/biz") || (path === "/signin" && String(q.next || "").startsWith("#/biz")); };
 export const topbar = (right = "") => `<div class="wash"><div class="col"><div class="topbar${right ? "" : " empty"}">${right}</div></div></div>`;
 export const showPage = (inner, { wash = true, right = "", size = "" } = {}) => {

@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207oa1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207th1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207oa1";
-import * as Portal from "./portal.js?v=20261207oa1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207th1";
+import * as Portal from "./portal.js?v=20261207th1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207oa1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207th1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -672,6 +672,21 @@ async function loadDeal(venueId) {
 const dealTabs = (venueId, on) => `<div class="lp-seg"><a class="${on === "week" ? "on" : ""}" href="${hv(venueId, "deals")}">Every week</a><a class="${on === "day" ? "on" : ""}" href="${hv(venueId, "deals", "&view=day")}">Day by day</a></div>`;
 const statusCell = (paused, live) => `<div class="st ${paused || !live ? "off" : ""}"><i></i>${!live ? "Not live yet" : paused ? "Paused" : "Live"}</div>`;
 
+// od170-web-tick-01 (owner 7 Dec 2026, od-170; server 0743): a deal with its own booking link needs one tick before guests
+// can book it in Early Bird. Shown only when venue_deal has the link AND the tables_held key (no key = older server, no tick).
+const heldShown = (vd) => !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd);
+const heldHtml = (on) => `<div class="lp-card" id="th-card"><label class="check" for="th-on"><input type="checkbox" id="th-on" ${on ? "checked" : ""}><span><b>I keep my Early Bird tables free</b></span></label>
+    ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
+    <p class="small muted">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p><div id="th-msg"></div></div>`;
+function wireHeld(venueId, vd) {   // od170-web-tick-01
+  const box = document.getElementById("th-on"); if (!box) return;
+  box.onchange = async () => {
+    const on = box.checked; box.disabled = true;
+    try { const r = await rpc("save_tables_held", { p_venue: venueId, p_on: on }); vd.tables_held = r && "tables_held" in r ? !!r.tables_held : on;
+      document.getElementById("th-card").outerHTML = heldHtml(vd.tables_held); wireHeld(venueId, vd); }
+    catch (e) { box.checked = !on; box.disabled = false; document.getElementById("th-msg").innerHTML = errNote(e); }
+  };
+}
 // simp-web-biz-01 (simp-06, simp-21; owner 7 Dec 2026 "yes to all the simplify cards"): one list of your times with Change
 // and Pause on each row, one "Add a time" button (the step-by-step setup), no number tiles, no Every week / Day by day
 // switch, and "This week" under the times with Pause / Resume on each day (the Schedule page's deal_day calls, unchanged).
@@ -707,6 +722,7 @@ async function viewDealsTab(venueId, q) {
     ${cm?.message ? `<div class="msg info">${esc(cm.message)}</div>` : ""}
     <div class="lp-card"><div class="lp-fh"><h2>Your times</h2>${meals.length || q.view === "day" ? addBtn : ""}</div><div class="lp-rows">${list}</div>
       <p class="lp-fine">Incentivized tables get a percent off the bill unless you add a rule.</p></div>
+    ${heldShown(vd) ? heldHtml(!!vd.tables_held) : "" /* od170-web-tick-01 */}
     ${week.length ? `<div class="lp-card"><div class="lp-fh"><h2>This week</h2></div><div id="wk-msg"></div><div class="lp-rows">${weekRows || `<p class="lp-note">No incentivized tables this week.</p>`}</div></div>` : ""}
     ${vd ? coverageHtml(vd) : ""}
     ${vd ? '<div id="gs-slot"></div>' : ""}`));
@@ -716,6 +732,7 @@ async function viewDealsTab(venueId, q) {
     catch (e) { document.getElementById("wk-msg").innerHTML = errNote(e); b.disabled = false; }
   }; });
   if (vd) wireCoverage(venueId, vd);
+  if (heldShown(vd)) wireHeld(venueId, vd);   // od170-web-tick-01
   wireGroup(venueId, vd);
 }
 

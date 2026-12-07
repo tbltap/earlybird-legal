@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261207ef1";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261207ef2";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -55,13 +55,13 @@ export const ERR = {
   code_busy: "Please try again in a moment.",
   payments_not_configured: "Card payments aren't switched on yet. Please try again later.",
   config_unavailable: "Payments are temporarily unavailable. Please try again.",
-  terms_required: "Something went wrong. Please try again.",   // 0382: the server no longer asks; no Terms prompt on the web
+  terms_required: "That didn't go through. Please try again.",   // 0382: the server no longer asks; no Terms prompt on the web (errfirst-web-02: no "Something went wrong")
   not_yet_bookable: "This restaurant has no active deals right now. Tap Notify me and we'll tell you in the app when it has one.",
   already_here: "You're already here. Book-now tables are for guests on their way. Ask your host about today's offer.",   // 0621
   location_needed: "Book-now needs your location once, to check you're on your way. Booking a later time doesn't.",   // 0621
 };
 export class ApiError extends Error { constructor(code, message, status) { super(message || code); this.code = code; this.status = status; } }
-export const friendly = (e) => (e?.code === "overlapping_booking" && e.details) || ERR[e?.code] || (e?.code && !/^http_|^\d+$|^PGRST|^\d{5}$/.test(e.code) && /\s/.test(e.message) ? e.message : null) || "Something went wrong. Please try again.";
+export const friendly = (e) => (e?.code === "overlapping_booking" && e.details) || ERR[e?.code] || (e?.code && !/^http_|^\d+$|^PGRST|^\d{5}$/.test(e.code) && /\s/.test(e.message) ? e.message : null) || "That didn't go through. Please try again.";   // errfirst-web-02: never "Something went wrong"
 
 /* ───────────────────────────── auth (Supabase Auth, same as the app) ───────────────────────────── */
 export const SKEY = "eb.web.session";
@@ -204,7 +204,7 @@ export function authMessage(j, status) {
   if (code === "validation_failed" && m.includes("phone")) return "Check your phone number and try again.";
   if (code.startsWith("over_") || status === 429 || m.includes("rate limit") || m.includes("security purposes")) return "Too many tries. Wait a minute and try again.";
   if (code === "validation_failed" || m.includes("valid email")) return "Check your email address and try again.";
-  return j.msg || j.error_description || j.message || `Something went wrong (${status}).`;
+  return j.msg || j.error_description || j.message || "That didn't go through. Please try again.";   // errfirst-web-02
 }
 
 /* ───────────────────────────── API (always with the diner's token) ───────────────────────────── */

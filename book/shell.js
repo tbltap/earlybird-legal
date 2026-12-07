@@ -5,20 +5,18 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261207sr1";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261207sg1";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
-  { key: "faq", href: "/faq/", label: "FAQ" },
-  { key: "stories", href: "/stories/", label: "Stories" },
+  { key: "faq", href: "/faq/", label: "FAQ" },   // simp-web-guest-01 (simp-13): no Stories link
 ];
 export const DRAWER = [
   { key: "find", href: "/book/#/", label: "Find a table" },
   { key: "waitlist", href: "/waitlist/?src=menu", label: "Join the waitlist" },   // live-walk-02 (G3)
   { key: "bookings", href: "/book/#/bookings", label: "My bookings" },
   { key: "account", href: "/book/#/account", label: "Your account" },
-  { key: "faq", href: "/faq/", label: "FAQ" },
-  { key: "stories", href: "/stories/", label: "Stories" },
+  { key: "faq", href: "/faq/", label: "FAQ" },   // simp-web-guest-01 (simp-13): no Stories link
   { key: "restaurants", href: "/restaurants/", label: "For restaurants" },
 ];
 export const FOOT_LINKS = [
@@ -60,9 +58,9 @@ export function badgesHtml(links = (typeof window !== "undefined" && window.EB_L
     + (img ? `<img src="${img}" alt="${escHtml(label)}" height="${h}" style="height:${h}px;width:auto;${h > 40 ? `margin:-${(h - 40) / 2}px 0` : ""}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : "")
     + `<span class="badge-slot" style="width:${w}px;height:40px"${img ? " hidden" : ""}>${escHtml(slot)}</span></a>`;
   // live-walk-02 (G4): the iPhone app is in beta on TestFlight, so no App Store badge until it is on the App Store
-  return `<div class="badges"><a class="badge-beta" href="${escHtml(linkHref(links.testflight))}"${/^https?:/.test(links.testflight || "") ? ' rel="noopener"' : ""}>Try the iPhone beta</a>`
+  return `<div class="badges"><a class="badge-beta" href="${escHtml(linkHref(links.testflight))}"${/^https?:/.test(links.testflight || "") ? ' rel="noopener"' : ""}>Get the app</a>`   // simp-web-guest-01 (simp-30)
     + `${/^https?:\/\//.test(links.android || "") ? one(links.android, BADGE_FILES.googlePlay && "/assets/img/badges/google-play.png", 135, "Get it on Google Play", "Google Play badge", 58) : ""}`
-    + `<span class="badge-note">Free on TestFlight. The App Store app is coming soon.</span></div>`;
+    + `</div>`;
 }
 
 // Footer city tabs: each city from `cities`, its areas that have restaurants (most first), each opening Find filtered to it.
@@ -81,7 +79,7 @@ export function footerCitiesHtml(cities = []) {
 const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 13, 8);
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
-  ? "Incentivized tables are 25% to 50% off food, and drinks stay full price. You can choose the whole bill instead."
+  ? "Incentivized tables are 25% to 50% off the whole bill, unless you add a rule."   // simp-web-guest-01 (simp-42)
   : PRE_LAUNCH() ? "Each place shows its deal before you book. If drinks are full price, it says so."
   : "Deals are up to 50% off. If drinks are full price, the deal shows it before you book.";
 export function footerHtml({ cities = [] } = {}) {
@@ -91,12 +89,12 @@ export function footerHtml({ cities = [] } = {}) {
   <div class="ft-top">
     <div class="ft-id">
       <a class="ft-mark" href="/"><img src="/img/bird-white.png?v=20261122" alt="" width="30" height="25"><span>Early Bird</span></a>
-      <p class="ft-tag">Live more for less. Limited tables, for a limited time${PRE_LAUNCH() ? "." : ", up to 50% off food."}</p>
+      <p class="ft-tag">Limited tables. Up to 50% off.</p>${"" /* simp-web-guest-01 (simp-46) */}
       <div class="foot-apps">${badgesHtml()}</div>
     </div>
     <nav class="ft-cols" aria-label="Footer">
-      ${col("Guests", [["/book/#/", "Find a table"], ["/book/#/bookings", "My bookings"], ["/book/#/account", "Your account"], ["/stories/", "Stories"]])}
-      ${col("Restaurants", [["/restaurants/", "For restaurants"], ["/restaurants/how-it-works/", "How it works"], ["/restaurants/faq/", "Restaurant FAQ"], ["/restaurants/contact/", "Contact us"]])}
+      ${col("Guests", [["/book/#/", "Find a table"], ["/book/#/bookings", "My bookings"], ["/book/#/account", "Your account"]])}
+      ${col("Restaurants", [["/restaurants/", "For restaurants"], ["/restaurants/", "How it works"], ["/restaurants/faq/", "Restaurant FAQ"], ["/restaurants/contact/", "Contact us"]])}
       ${col("Help", [["/faq/", "FAQ"], ["/support.html", "Support"], ["/terms.html", "Terms"], ["/privacy.html", "Privacy"]])}
     </nav>
   </div>

@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Limited tables. Up to 50% off."><meta property="og:description" content="The places you want to go. Up to 50% off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261207sr1">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261207sr1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261207sg1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261207sg1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -69,7 +69,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   </div>
   <div class="hero-art">
     <div class="ph" data-label="Hero photo"><picture><source media="(max-width:639px)" type="image/avif" srcset="/assets/img/generated/hero-home-phone-3-640.avif 640w, /assets/img/generated/hero-home-phone-3-828.avif 828w, /assets/img/generated/hero-home-phone-3-1170.avif 1170w" sizes="100vw"><source media="(max-width:639px)" type="image/webp" srcset="/assets/img/generated/hero-home-phone-3-640.webp 640w, /assets/img/generated/hero-home-phone-3-828.webp 828w, /assets/img/generated/hero-home-phone-3-1170.webp 1170w" sizes="100vw"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-home-phone-3.jpg"><source type="image/avif" srcset="/assets/img/generated/hero-home-3-1280.avif 1280w, /assets/img/generated/hero-home-3-1920.avif 1920w, /assets/img/generated/hero-home-3-2400.avif 2400w" sizes="100vw"><source type="image/webp" srcset="/assets/img/generated/hero-home-3-1280.webp 1280w, /assets/img/generated/hero-home-3-1920.webp 1920w, /assets/img/generated/hero-home-3-2400.webp 2400w" sizes="100vw"><img src="/assets/img/generated/hero-home-3.jpg" alt="Two friends laughing over spritzes and small plates on a sunny sidewalk patio" fetchpriority="high" onload="this.closest('.ph').classList.add('has-img')" onerror="this.remove()"></picture></div>
-    <div class="ticket voucher" id="ticket" data-set="voucher" role="img" aria-label="Bill $140, Early Bird minus $70, you save $70"><div class="vr"><span>Bill</span><b>$140</b></div><div class="vr"><span>Early Bird</span><b>&minus;$70</b></div><div class="vr vt"><span>You save</span><b>$70</b></div></div>
+    <!-- simp-02 (simp-web-guest-01): no bill ticket on the hero photo -->
   </div>
 </div></section>
 
@@ -82,7 +82,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
       <li><b>Coming soon</b><span>to the App Store</span></li>
     </ul>
     <p class="lf-cta" data-set="waitlist"><a class="btn lg" href="/waitlist/?src=home" data-ev="join">Join the waitlist</a><span>The first 1,000 people get $10 Early Bird credit toward booking fees.</span></p>
-    <p class="lf-fine">The App Store date depends on Apple's approval.</p>
+    <!-- simp-29 (simp-web-guest-01): one App Store line only -->
   </div>
 </div></section>
 
@@ -105,53 +105,29 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   <figure class="hiw-bleed"><picture><source media="(min-width:1024px)" type="image/webp" srcset="/assets/img/generated/howitworks-phone-app-wide-1200.webp 1200w, /assets/img/generated/howitworks-phone-app-wide-2400.webp 2400w" sizes="100vw" width="2400" height="1000"><source media="(min-width:1024px)" srcset="/assets/img/generated/howitworks-phone-app-wide.jpg" width="2400" height="1000"><img src="/assets/img/generated/howitworks-phone-app-daylight-1200.webp" srcset="/assets/img/generated/howitworks-phone-app-daylight-600.webp 600w, /assets/img/generated/howitworks-phone-app-daylight-1200.webp 1200w" sizes="100vw" width="1200" height="1320" loading="lazy" decoding="async" alt="A hand holding a phone at a restaurant table, showing the Early Bird booking step: the deal, the booking fee and Confirm booking"></picture></figure>
   <div class="wrap">
     <ol class="nsteps nsteps-row">
-      <li class="on"><span class="n">01</span><p>Find a place you want to go. Each time shows its deal, like 50% off.</p></li>
-      <li><span class="n">02</span><p>Pick 1 to 8 people and pay a small booking fee to hold the table. It is held for <span data-hold>7</span> minutes while you pay.</p></li>
-      <li><span class="n">03</span><p>Arrive within 15 minutes of your time. Scan the Venuu puck at the host stand, or tap Check in on your booking. The deal comes off the food. Drinks are full price.</p></li>
+      <li class="on"><span class="n">01</span><p>Find a place you want to go. Each time shows its deal.</p></li>
+      <li><span class="n">02</span><p>Pick a time and pay a small fee to hold your table.</p></li>
+      <li><span class="n">03</span><p>Check in when you arrive.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="tick-sec"><div class="wrap">
-  <div class="ticks3">
-    <div><h3><i class="tk">✓</i>A real booking</h3><p class="muted">Your table is kept for you. No walking in and hoping there's room.</p></div>
-    <div><h3><i class="tk">✓</i>Nothing to show staff</h3><p class="muted">You check in yourself, by scanning the puck or by being there. No codes.</p></div>
-    <div><h3><i class="tk">✓</i>Clear about money</h3><p class="muted">You see the booking fee and your saving before you pay.</p></div>
-  </div>
-</div></section>
+<!-- simp-12 (simp-web-guest-01): no "A real booking" ticks -->
 
 <section class="pair-sec"><div class="wrap pair2">
   <div class="ph" data-label="A table set for dinner"><img src="/assets/img/generated/pair-left-table-1200.webp" srcset="/assets/img/generated/pair-left-table-600.webp 600w, /assets/img/generated/pair-left-table-1200.webp 1200w" sizes="(max-width:639px) 100vw, 50vw" loading="lazy" decoding="async" alt="A table set for dinner" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
   <div class="ph" data-label="The Venuu puck on a table"><img src="/assets/img/generated/pair-puck-table-1200.webp" srcset="/assets/img/generated/pair-puck-table-600.webp 600w, /assets/img/generated/pair-puck-table-1200.webp 1200w" sizes="(max-width:639px) 100vw, 50vw" decoding="async" alt="A Venuu puck on a restaurant table" loading="lazy" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
 </div></section>
 
-<section class="band-a"><div class="wrap">
-  <h2 class="indent">The places you want to go. Up to 50% off.</h2>
-  <div class="win">
-    <div class="ph" data-label="Photo to come: a server bringing a shared dish"><img src="/assets/img/generated/winwin-server-3-1600.webp" srcset="/assets/img/generated/winwin-server-3-800.webp 800w, /assets/img/generated/winwin-server-3-1600.webp 1600w" sizes="(max-width:639px) 100vw, 50vw" loading="lazy" decoding="async" alt="A server bringing a shared dish to a table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
-    <div class="win-text">
-      <p>Restaurants you want to go to put a limited number of tables on Early Bird, with up to 50% off. You book one, check in when you arrive, and the saving comes off the food.</p>
-      <dl class="facts">
-        <dt class="cap">How it adds up</dt>
-        <div><dt>Off the food</dt><dd>Up to 50%</dd></div>
-        <div><dt>Booking fee per guest</dt><dd>$1–$15</dd></div>
-        <div><dt>Drinks</dt><dd>Full price</dd></div>
-      </dl>
-    </div>
-  </div>
-</div></section>
+<!-- simp-12 (simp-web-guest-01): no "How it adds up" band -->
 
 <section class="band-b"><div class="wrap">
-  <div class="why">
-    <div class="ph" data-label="Photo to come: the check-in puck on a table"><img src="/assets/img/generated/puck-table-black-v3-1600.webp" srcset="/assets/img/generated/puck-table-black-v3-800.webp 800w, /assets/img/generated/puck-table-black-v3-1600.webp 1600w" sizes="(max-width:639px) 100vw, 50vw" loading="lazy" decoding="async" alt="A phone tapping a black Venuu puck on a wooden restaurant table" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></div>
-    <div class="why-text"><p class="big">Limited tables. Up to 50% off.</p>
-      <p class="muted">Why Early Bird works for both sides</p></div>
-  </div>
+  <!-- simp-12 (simp-web-guest-01): no "Why Early Bird works for both sides" block -->
   <div class="faq home-faq" id="faq">
     <details><summary>How does the deal work?</summary><p>Restaurants put a limited number of tables on Early Bird, with up to 50% off. You book one, check in when you arrive, and the deal comes off the food. Deals are on food. Drinks are full price.</p></details>
-    <details><summary>What does it cost to book?</summary><p>A small booking fee per guest holds your table. It is a quarter of what each diner saves, never less than $1 or more than $15 a diner. You see it, and your saving, before you pay.</p></details>
+    <details><summary>What does it cost to book?</summary><p>A small fee per guest, from $1 to $15. You see it before you pay.</p></details>
     <details><summary>How do I check in?</summary><p>When you arrive, scan the Venuu puck at the host stand with your phone camera, or tap Check in on your booking. There are no codes and nothing to show staff.</p></details>
-    <details><summary>Can I cancel?</summary><p>Yes. Cancel within <span data-full>60</span> minutes of booking and you get the whole fee back as Early Bird credit. Before the day, <span data-half>half</span> back as credit. On the day, nothing back.</p></details>
+    <details><summary>Can I cancel?</summary><p>Yes. Cancel within <span data-full>60</span> minutes of booking: the whole fee back as credit. Up to an hour before your time: half back. After that: nothing.</p></details>
   </div>
 </div></section>
 
@@ -160,23 +136,17 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   <div class="gb-actions"><a class="btn navy lg" href="/book/#/" data-ev="book">Find a table</a><div id="gb-badges" data-ev="get-app"></div></div>
 </div></section>
 
-<section class="values"><div class="wrap">
-  <div class="v3">
-    <div><i class="vi">%</i><span>Up to 50% off</span></div>
-    <div><i class="vi">◎</i><span>Book and pay on the website</span></div>
-    <div><i class="vi">✓</i><span>Check in yourself, no codes</span></div>
-  </div>
-</div></section>
+<!-- simp-12 (simp-web-guest-01): no icon row -->
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261207sr1"></script>
-<script src="/book/links.js?v=20261207sr1"></script>
+<script src="/book/config.js?v=20261207sg1"></script>
+<script src="/book/links.js?v=20261207sg1"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261207sr1"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261207sr1" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261207sg1"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261207sg1" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261207sr1";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261207sg1";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -247,7 +217,7 @@ function draw(c, rows) {
     : `<p class="muted rail-empty">No tables in ${esc(c.name)} yet. We start in West LA. <a class="link" href="/waitlist/?src=home_rail">Join the waitlist</a>.</p>`;
   rail.scrollLeft = 0;
   const t = rows[0], tk = $("#ticket");
-  if (t && !tk.dataset.set) {
+  if (t && tk && !tk.dataset.set) {   // simp-web-guest-01: the hero ticket is gone (simp-02)
     tk.dataset.set = "1";
     const save = t.deal.saving_per_diner_cents ? `<div class="t1">You save about $${(t.deal.saving_per_diner_cents * 2 / 100).toFixed(2).replace(/\.00$/, "")} for two</div>` : "";
     tk.innerHTML = `<div class="t1">${word(t._next.date, t.timezone)} · ${esc(t.name)}</div><div class="t2">${tm(t._next.time)} · 2 people</div><div class="t3"><span class="deal">${t._next.discount || t.deal.max_discount || t.deal.discount}% ${offW(t.deal)}</span></div>${save}`;
@@ -255,7 +225,7 @@ function draw(c, rows) {
   }
 }
 (async () => {
-  try { const cfg = await publicRpc("config"); if (cfg) { $("[data-hold]").textContent = cfg.hold_minutes ?? 7; $("[data-full]").textContent = cfg.cancel_full_credit_minutes ?? 60; $("[data-half]").textContent = (cfg.cancel_before_day_percent ?? 50) + "%"; } } catch (e) {}
+  try { const cfg = await publicRpc("config"); if (cfg) { $("[data-full]").textContent = cfg.cancel_full_credit_minutes ?? 60; } } catch (e) {}   // simp-web-guest-01: no hold or half lines on Home (simp-28, simp-03)
   let cities = [];
   try { cities = (await publicRpc("cities")) || []; } catch (e) {}
   cities.sort((a, b) => (SOON_LA.test(b.name || "") ? 1 : 0) - (SOON_LA.test(a.name || "") ? 1 : 0));   // live-fix-01: Los Angeles (Santa Monica) first
@@ -271,6 +241,6 @@ function draw(c, rows) {
   show(0);
 })();
 </script>
-<script src="/assets/js/ev.js?v=20261207sr1" defer></script>
+<script src="/assets/js/ev.js?v=20261207sg1" defer></script>
 </body>
 </html>

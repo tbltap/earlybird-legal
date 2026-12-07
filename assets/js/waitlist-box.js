@@ -152,7 +152,7 @@
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
       "</div></div>" +
-      '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Best tables first</li></ul>" +
+      '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Early access</li></ul>" +   // simp-web-guest-01 (simp-14)
       '<div class="wlb-body"><form class="wlb-form" novalidate data-ev-form="waitlist">' +
         '<div class="wlb-row">' +
           '<label class="wlb-in" for="' + id + '-name"><span class="wlb-vh">First name</span><input type="text" id="' + id + '-name" name="first_name" autocomplete="given-name" maxlength="30" required placeholder="First name" value="' + esc(who.name || "") + '"></label>' +
@@ -166,7 +166,7 @@
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
       '<div class="wlb-places" hidden><h3 class="wlb-ph">In West LA</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="In West LA"></div></div>' +
-      '<p class="wlb-app">The app is coming soon to the App Store. The date depends on Apple\'s approval.</p>' +
+      // simp-web-guest-01 (simp-29): no App Store line here; the Home launch card keeps the only one
       "</div>";
   }
 

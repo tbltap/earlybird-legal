@@ -2,7 +2,7 @@
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261207th2";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=20261207sb1";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -437,7 +437,7 @@ export async function settleBooking(id, d) {
     return null;
   }
   try {
-    return await rpc("confirm", { p_device: deviceId, p_claim: id, p_name: d.name.trim(), p_phone: d.phone, p_request: null, p_external_ref: d.venueRef || null, p_share_contact: d.share ? true : null, p_marketing: d.marketing ? true : null, p_first_visit: d.firstVisit ?? null });
+    return await rpc("confirm", { p_device: deviceId, p_claim: id, p_name: d.name.trim(), p_phone: d.phone, p_request: null, p_external_ref: null /* simp34-web-01 */, p_share_contact: d.share ? true : null, p_marketing: d.marketing ? true : null, p_first_visit: d.firstVisit ?? null });
   } catch (e) {
     // Paid already: the payment path confirms the booking itself (verify/webhook → finalize), so a confirm error here
     // (e.g. overlapping_booking or payment_required while the webhook is a moment behind) means "check the booking".

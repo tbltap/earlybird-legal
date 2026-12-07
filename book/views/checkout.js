@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261207th2";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261207th2";
-import { previewHtml } from "./place.js?v=20261207th2";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261207th2";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261207sb1";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261207sb1";
+import { previewHtml } from "./place.js?v=20261207sb1";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261207sb1";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261207th2"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261207sb1"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -211,11 +211,7 @@ export async function viewCheckout(q) {
           <button type="button" role="radio" data-opt="nodrink" class="${h.option === "nodrink" ? "on" : ""}" aria-checked="${h.option === "nodrink"}"><b>${h.nodrink_discount}% off${dealRule(v.deal) ? "" : " your bill"}</b><small>No drinks needed</small></button></div>` : ""}
         <div class="notice ck-note">Arrive within 15 minutes of your time. After that the deal and any booking fee are lost.</div>
       </div>
-      ${h.reservation_url ? `<div class="ck-grp"><h4>Book with ${esc(v.name)} first</h4>
-        <p class="small muted">This restaurant takes reservations on its own site. Book ${time12(h.time)}, ${esc(fmtLong(h.date))} for ${h.diners}, then come back to add your ${h.discount}% off.</p>
-        <a class="btn line" href="${esc(h.reservation_url)}" target="_blank" rel="noopener">Open ${esc(v.name)} booking</a>
-        ${field("c-ref", "Reservation name or number <span class=\"muted\">optional</span>", `<input id="c-ref" type="text" maxlength="80" value="${esc(d.venueRef)}">`)}
-        <div class="ck-f" id="w-c-bv"><label class="check"><input type="checkbox" id="c-bv" ${d.bookedWithVenue ? "checked" : ""}><span>I've booked ${time12(h.time)} with ${esc(v.name)}</span></label><div class="ferr ck-err" id="e-c-bv" role="alert" hidden></div></div></div>` : ""}
+      ${"" /* simp34-web-01 (owner 7 Dec 2026, simp-34): no "Book with <place> first" step; server 0743 sends no outside booking link */}
       <div class="ck-grp"><h4>Your details</h4>
         ${field("c-name", "Name", `<input id="c-name" type="text" autocomplete="name" maxlength="80" value="${esc(d.name)}" placeholder="First and last name">`)}
         ${guest && C.guestPay ? field("c-phone", "Mobile", `<input id="c-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="(310) 555-0101" value="${esc(d.phone)}">`, "For this booking. Apple Pay or Google Pay can fill this in.")
@@ -257,7 +253,7 @@ export async function viewCheckout(q) {
     d.share = !!document.getElementById("c-sh")?.checked; d.marketing = !!document.getElementById("c-mk")?.checked; d.accepted = !!document.getElementById("c-ok")?.checked;
     if (document.getElementById("c-nw")) d.news = document.getElementById("c-nw").checked;
     const fv = document.querySelector('input[name="c-fv"]:checked'); d.firstVisit = fv ? fv.value === "true" : null; // optional; tells the restaurant (0200)
-    if (document.getElementById("c-ref")) { d.venueRef = val("c-ref"); d.bookedWithVenue = document.getElementById("c-bv").checked; }
+    // simp34-web-01: no reservation name field or "I've booked" tick to read
   };
   // Change party size or discount option: take a fresh hold with the new choice (a started card payment can't be re-priced).
   async function rehold(change) {
@@ -288,7 +284,7 @@ export async function viewCheckout(q) {
     }
     if (d.name.trim().length < 2) return ["c-name", "Add your name for the booking."];
     if (!normalisePhone(d.phone)) return ["c-phone", d.phone ? "That doesn't look like a mobile number. Use 10 digits, or + and your country code." : "Add your mobile number."];
-    if (h.reservation_url && !d.bookedWithVenue) return ["c-bv", `Book with ${v.name} first, then check this box.`];
+    // simp34-web-01: no "Book with <place> first" check
     if (!skipCard && payNeeded() && !C.cardComplete) return ["card", "Add your card details, or use Apple Pay / Google Pay above."];
     if (healthShared(d) && !d.healthOk && !d.healthTick) return ["c-hc", HEALTH_NEED];
     if (!d.accepted) return ["c-ok", "Check the box to agree to the conditions."];
@@ -299,10 +295,10 @@ export async function viewCheckout(q) {
     document.getElementById("d-minus").onclick = () => h.diners > BOOKING_PARTY_MIN && rehold({ diners: h.diners - 1 });
     document.getElementById("d-plus").onclick = () => h.diners < partyMax(h.max_diners) && rehold({ diners: h.diners + 1 });
     document.querySelectorAll("[data-opt]").forEach((b) => (b.onclick = () => b.dataset.opt !== h.option && rehold({ option: b.dataset.opt })));
-    ["c-name", "c-phone", "c-ref"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => clearErr(id)));
+    ["c-name", "c-phone"].forEach((id) => document.getElementById(id)?.addEventListener("input", () => clearErr(id)));   // simp34-web-01: no reservation name field
     document.getElementById("c-ok").addEventListener("change", () => clearErr("c-ok"));
     document.getElementById("c-hc")?.addEventListener("change", () => clearErr("c-hc"));
-    document.getElementById("c-bv")?.addEventListener("change", () => clearErr("c-bv"));
+    // simp34-web-01: no "I've booked" tick
     document.getElementById("c-go").onclick = submit;
     if (guest) bindSignIn();
   }
@@ -446,7 +442,7 @@ export async function viewCheckout(q) {
     pe.mount("#pay-element");
     pe.on("change", (e) => { C.cardComplete = !!e.complete; if (e.complete) clearErr("card"); });
   }
-  const confirmParams = (id) => ({ p_device: deviceId, p_claim: id, p_name: C.details.name.trim(), p_phone: C.details.phone, p_request: null, p_external_ref: C.details.venueRef || null, p_share_contact: C.details.share ? true : null, p_marketing: C.details.marketing ? true : null, p_first_visit: C.details.firstVisit ?? null });
+  const confirmParams = (id) => ({ p_device: deviceId, p_claim: id, p_name: C.details.name.trim(), p_phone: C.details.phone, p_request: null, p_external_ref: null /* simp34-web-01 */, p_share_contact: C.details.share ? true : null, p_marketing: C.details.marketing ? true : null, p_first_visit: C.details.firstVisit ?? null });
   function after(b) {
     if (C.guestPay) return;
     newsConsent(b?.id || hd().booking_id, C.details);

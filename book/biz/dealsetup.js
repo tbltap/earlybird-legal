@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261207pz1";
+import { termsGate, withTerms } from "./onboarding.js?v=20261207is1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,7 +82,7 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261207pz1";
+const CSS_HREF = "/assets/css/listing.css?v=20261207is1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -96,6 +96,7 @@ export default async function dealSetup(venueId, q, h) {
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
+  if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
   // reverse-happy-hour: the percent and what it comes off (saved in the plan; the server's own values first)
   const pct = () => S.plan.discount ?? (pctChoices(ls).includes(ls.discount) ? ls.discount : 50);
   const scope = () => S.plan.scope ?? ls.scope ?? "food";
@@ -184,11 +185,7 @@ export default async function dealSetup(venueId, q, h) {
   function body() {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
-      case 0: return `<h1 class="q">Fill your empty tables</h1><p class="sub">Here's the whole idea, in three lines.</p>
-        <div class="crd"><ol class="three"><li><b>Guests get up to 50% off</b><small>A reverse happy hour: only at the tables and times you pick. Drinks stay full price, so you keep your best margin. You can choose the whole bill instead. For example, at 50% off food one guest pays ${usd(PITCH.pays, true)} and you keep ${usd(PITCH.keep, true)} after ingredients.</small></li>
-        <li><b>They pay a separate booking fee</b><small>You pay only for diners who sit down, not for bookings that don't show.</small></li>
-        <li><b>No setup fee</b><small>Founding 100: $2 per guest you seat. 3 months free, then $20 a month. Pause or change your incentive any time.</small></li></ol></div>
-        <p class="sub">We'll ask a few quick questions and suggest an incentive. About 3 minutes. You can skip anything and come back.</p>${foot("Let's set it up")}`;
+      case 0: return pickBody();   // incentive-simple-01
       case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong. Guests see these hours too." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>
         <div class="crd hrs">${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? `<select class="hr" data-day="${k}" data-w="0" aria-label="${d} opens">${opts(o, 300, 840)}</select>–<select class="hr" data-day="${k}" data-w="1" aria-label="${d} closes">${opts(c, o + 60, 1410)}</select>` : `<span class="closed">Closed</span>`}</span></div>`; }).join("")}</div>
@@ -203,8 +200,17 @@ export default async function dealSetup(venueId, q, h) {
   }
   const opts = (sel, lo, hi) => { let s = ""; for (let m = lo; m <= hi; m += 30) s += `<option value="${m}" ${m === sel ? "selected" : ""}>${time12(hhmm(m))}</option>`; return s; };
 
+  // incentive-simple-01 (owner 7 Dec 2026: "CAN WE SIMPLIFY IT"): start with the incentive itself, no explainer screen.
+  function pickBody() {
+    return `<h1 class="q">How much off?</h1><p class="sub">Guests get this much off at the times you pick. You can change it any time.</p>
+      <div class="pills" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => `<button type="button" class="pill pk" data-p="${n}" aria-pressed="${pct() === n}">${n}% off</button>`).join("")}</div>
+      <p class="sub" style="margin-top:18px">What does it come off?</p>
+      <div class="pills" role="group" aria-label="What it comes off">${[["food", "Food only"], ["bill", "The whole bill"]].map(([k, l]) => `<button type="button" class="pill sk" data-s="${k}" aria-pressed="${scope() === k}">${l}</button>`).join("")}</div>
+      <p class="sub small">${esc(scopeHint(scope()))}</p>
+      ${foot("Next")}`;
+  }
   function quietBody() {
-    const mode = S.plan.busy_mode;
+    const mode = S.plan.busy_mode || "same";   // incentive-simple-01: straight to the times
     if (!mode) return `<h1 class="q">Are the times you want to fill the same every day?</h1><p class="sub">Incentivized tables only run when you'd have empty tables anyway.</p>
       ${big("same", "same", "Yes, about the same", "Pick them once")}${big("per_day", "per_day", "No, it changes by day", "Pick them for each day")}
       ${big("pos", "pos", "Work it out from my sales", "Upload a report from Toast, Square, Clover, Lightspeed…")}${foot(null, "I'm not sure: suggest something")}`;
@@ -223,11 +229,11 @@ export default async function dealSetup(venueId, q, h) {
     }
     const perDay = mode === "per_day", day = S.sub ?? open()[0];
     const days = perDay ? [day] : open();
-    return `<h1 class="q">When do tables sit empty?</h1><p class="sub">${perDay ? `Pick a day, then ${TAP.toLowerCase()} the times you want to fill.` : `${TAP} all that apply, for every day you're open.`}</p>
+    return `<h1 class="q">Which times do you want to fill?</h1><p class="sub">${perDay ? `Pick a day, then ${TAP.toLowerCase()} the times you want to fill.` : `${TAP} all that apply, for every day you're open.`}</p>
       ${perDay ? `<div class="days">${open().map((d) => `<button type="button" class="dchip pd" data-day="${d}" aria-pressed="${d === day}">${SHORT[d]}</button>`).join("")}</div>` : ""}
       ${CHIPS.filter((c) => days.some((d) => fits(c, d))).map((c) => big("chip:" + c.id, "clock", `${c.title}, ${time12(c.start)}–${time12(c.end)}`, `First booking ${time12(c.start)}, last ${time12(c.end)}`, chipOn(c, days))).join("")}
       ${perDay ? `<div class="crd">${open().map((d) => { const ws = windows().filter((w) => w.weekdays.includes(d)).map(winLabel); return `<div class="kv"><span>${DAYS[d]}</span><span>${ws.length ? ws.join(", ") : "None yet"}</span></div>`; }).join("")}</div>` : ""}
-      ${foot("Next", "Work it out from my sales instead", windows().length > 0)}`;
+      ${foot("Next", null, windows().length > 0)}`;
   }
   const chipOn = (c, days) => windows().some((w) => w.meal === c.meal && w.start === c.start && w.end === c.end && w.weekdays.some((d) => days.includes(d)));
   function setChip(c, on, days) {
@@ -396,12 +402,13 @@ export default async function dealSetup(venueId, q, h) {
     return out;
   }
 
+  const part = () => (S.step >= 3 ? 4 : S.step + 1);   // incentive-simple-01: 4 screens
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207pz1" alt="">Set your incentive</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207is1" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
-      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${STEPS}" aria-valuenow="${S.step + 1}" aria-label="Your incentive, part ${S.step + 1} of ${STEPS}">${Array.from({ length: STEPS }, (_, k) => `<i class="${k <= S.step ? "on" : ""}"></i>`).join("")}</div>
-      <div class="dsstep">Your incentive · ${S.step + 1} of ${STEPS}</div>
+      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${part()}" aria-label="Your incentive, part ${part()} of 4">${Array.from({ length: 4 }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
+      <div class="dsstep">Your incentive · ${part()} of 4</div>
       ${body()}`);
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
@@ -409,9 +416,13 @@ export default async function dealSetup(venueId, q, h) {
   function wire() {
     const $ = (id) => document.getElementById(id), all = (sel) => document.querySelectorAll(sel);
     const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
-    on("ds-back", () => { S.msg = ""; S.readFail = false; if (S.sub) { S.sub = null; } else if (S.step === 2 && S.plan.busy_mode) { S.plan.busy_mode = null; } else S.step--; draw(); });
+    on("ds-back", () => { S.msg = ""; S.readFail = false; if (S.sub) { S.sub = null; } else if (S.step === 2 && S.plan.busy_mode && S.plan.busy_mode !== "same") { S.plan.busy_mode = null; } else S.step = S.step === 7 ? 2 : S.step - 1; draw(); });
     const go = $("ds-go"), later = $("ds-later");
-    if (S.step === 0) go.onclick = next;
+    if (S.step === 0) {   // incentive-simple-01
+      all(".pk").forEach((b) => (b.onclick = () => { S.plan.discount = +b.dataset.p; draw(); }));
+      all(".sk").forEach((b) => (b.onclick = () => { S.plan.scope = b.dataset.s; draw(); }));
+      go.onclick = next;
+    }
     if (S.step === 1) {
       all(".dchip").forEach((b) => (b.onclick = () => { const d = +b.dataset.day, s = new Set(open()); s.has(d) ? s.delete(d) : s.add(d); S.plan.open_days = [...s].sort(); S.hoursDirty = true; draw(); }));
       all(".hr").forEach((sel) => (sel.onchange = () => { const d = sel.dataset.day, [o, c] = hoursOf(+d), v = +sel.value; S.plan.hours = { ...(S.plan.hours || data.hours || {}), [d]: sel.dataset.w === "0" ? [hhmm(v), hhmm(Math.max(c, v + 60))] : [hhmm(o), hhmm(v)] }; S.hoursDirty = true; (S.hoursDays ||= new Set()).add(+d); draw(); }));
@@ -438,7 +449,7 @@ export default async function dealSetup(venueId, q, h) {
         if (S.plan.busy_mode === "pos" && data.sales_profile) loadRec().then(draw);
         draw();
       };
-      if (go) go.onclick = next;
+      if (go) go.onclick = async () => { S.msg = ""; await save(); S.step = 7; S.sub = null; draw(); };   // incentive-simple-01: times → review
     }
     const ok = $("ds-aiok"); if (ok) ok.onchange = () => { S.aiOk = ok.checked; draw(); };
     if (S.step === 3) {

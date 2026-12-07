@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261207th1";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261207oc2";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
@@ -79,7 +79,7 @@ export function footerCitiesHtml(cities = []) {
 const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 13, 8);
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
-  ? "Incentivized tables are 25% to 50% off the whole bill, unless you add a rule."   // simp-web-guest-01 (simp-42)
+  ? "Up to 50% off, at the tables and times you pick."   // od165-web-02 (simp-42 approved text; restaurants pick Food only or The whole bill)
   : PRE_LAUNCH() ? "Each place shows its deal before you book. If drinks are full price, it says so."
   : "Deals are up to 50% off. If drinks are full price, the deal shows it before you book.";
 export function footerHtml({ cities = [] } = {}) {

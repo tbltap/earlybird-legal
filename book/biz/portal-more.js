@@ -5,9 +5,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261207th1";
-import { rate10 } from "../core.js?v=20261207th1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207th1";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261207oc2";
+import { rate10 } from "../core.js?v=20261207oc2";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207oc2";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -147,7 +147,7 @@ async function viewGuest(vid, q) {
           kv("Cancellations", num(c.cancellations)), kv("No-shows", num(c.no_shows)), kv("First seen", c.first_seen ? esc(short(c.first_seen)) : "—"),
           ...(c.receipt_visits ? [kv("Visits with a receipt", num(c.receipt_visits))] : []), ...(c.reviews ? [kv("Reviews", num(c.reviews))] : [])].join(""),
           { cls: "pt-kvs", right: `<span class="pt-note0">${[c.share_contact ? "Shared contact" : "", c.marketing ? "Hears your offers" : "", c.favourite ? "♥ Favorite" : "", c.following ? "Follows you" : ""].filter(Boolean).join(" · ")}</span>`,
-            foot: "Only this restaurant's visits. Incentivized tables get a percent off the bill unless you add a rule." })}
+            foot: /* od165-web-02 */ "Only this restaurant's visits. Up to 50% off, at the tables and times you pick." })}
         ${said ? `<section class="pt-card"><h3>What they've said</h3>${said}<p class="small muted">Their reviews of you and what they asked for when booking.</p></section>` : ""}
       </div>
       <div class="pt-col">

@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207th1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207oc2";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207th1";
-import * as Portal from "./portal.js?v=20261207th1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207oc2";
+import * as Portal from "./portal.js?v=20261207oc2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207th1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207oc2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -718,10 +718,11 @@ async function viewDealsTab(venueId, q) {
     return `<div class="lp-row"><div class="lp-m"><b>${esc(dayLabel(x.date))}</b><span>${x.windows.map((w) => `${esc(time12(w.start))} to ${esc(time12(w.end))}${w.one_day ? " (this day only)" : ""}`).join(", ")}</span></div>
       <div></div><div><small>Tables</small>${x.windows.map((w) => w.tables).join(", ")}</div>${statusCell(off, live)}
       <div class="lp-act">${live ? `<button class="btn sm line wk-day" type="button" data-date="${esc(x.date)}" data-act="${off ? "resume" : "pause"}">${off ? "Resume" : "Pause"}</button>` : ""}</div></div>`; }).join("");
+  // od165-web-02: Your times fine print is simp-42's text (restaurants pick Food only or The whole bill)
   page(frame(venueOf(venueId, ls, prof), "deals", "Incentive", `
     ${cm?.message ? `<div class="msg info">${esc(cm.message)}</div>` : ""}
     <div class="lp-card"><div class="lp-fh"><h2>Your times</h2>${meals.length || q.view === "day" ? addBtn : ""}</div><div class="lp-rows">${list}</div>
-      <p class="lp-fine">Incentivized tables get a percent off the bill unless you add a rule.</p></div>
+      <p class="lp-fine">Up to 50% off, at the tables and times you pick.</p></div>
     ${heldShown(vd) ? heldHtml(!!vd.tables_held) : "" /* od170-web-tick-01 */}
     ${week.length ? `<div class="lp-card"><div class="lp-fh"><h2>This week</h2></div><div id="wk-msg"></div><div class="lp-rows">${weekRows || `<p class="lp-note">No incentivized tables this week.</p>`}</div></div>` : ""}
     ${vd ? coverageHtml(vd) : ""}

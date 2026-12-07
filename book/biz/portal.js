@@ -442,7 +442,8 @@ export async function viewBillingTab(vid, q) {
     const pday = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
     const pm = money(plan.cents || 2000);
     const t = plan.status === "free" ? [`Free until ${pday(plan.free_until)}`, plan.first_charge_label ? `Then ${pm} a month, from ${plan.first_charge_label}` : `Then ${pm} a month`]
-      : plan.status === "waiting_first_live" ? ["Free for now", "Your free months start when your first incentive goes live"]
+      : plan.status === "waiting_first_live" ? (r.founding?.gets_founding ? ["Free for now", "Your free months start when your first incentive goes live"]
+        : ["Nothing to pay yet", `${pm} a month from the month your first incentive goes live`])   // plan-wording-01: since 0722 also non-founding
       : plan.status === "on" ? [`${pm} a month`, "Billed after each month, on your statement"]
       : plan.status === "ending" ? [`Ends ${pday(plan.ends_on)}`, `${pm} for that last month`] : null;
     if (t) items.push(["Incentivized tables", "cal", esc(t[0]), esc(t[1]), "", ""]);

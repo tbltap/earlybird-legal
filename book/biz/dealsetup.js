@@ -5,7 +5,7 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261207oc3";
+import { termsGate, withTerms } from "./onboarding.js?v=20261207th2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -82,7 +82,14 @@ function dayList(days) {
   return m.map((d) => SHORT[d % 7]).join(", ");
 }
 
-const CSS_HREF = "/assets/css/listing.css?v=20261207oc3";
+// od170-web-tick-02 (owner 7 Dec 2026, od-170; server 0743): the same tick as the Incentive tab (od170-web-tick-01), on the
+// review step. Shown only when venue_deal has the deal's own booking link AND the tables_held key.
+const dsHeldShown = (vd) => !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd);
+const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check" for="ds-th-on"><input type="checkbox" id="ds-th-on" ${on ? "checked" : ""}><span><b>I keep my Early Bird tables free</b></span></label>
+    ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
+    <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p><div id="ds-th-msg"></div></div>`;
+
+const CSS_HREF = "/assets/css/listing.css?v=20261207th2";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -91,7 +98,8 @@ export default async function dealSetup(venueId, q, h) {
   const show = (inner) => EB.showPage(`<div class="biz"><div class="dsw">${inner}</div></div>`, { wash: false, size: "bizwide ds-owner" });
   show(`<p class="busy">Loading…</p>`);
   let data, ls;
-  try { [data, ls] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId })]); }
+  let thVd = null;   // od170-web-tick-02: venue_deal for the tick; a failed call = no tick
+  try { [data, ls, thVd] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
@@ -377,6 +385,16 @@ export default async function dealSetup(venueId, q, h) {
   const reqs = () => (pct() < 50 ? [] : items2().map((k) => REQ[k]).filter(Boolean));   // the server keeps them only at 50%
   const uncovered = () => open().filter((d) => !(S.leave || []).includes(d) && !windows().some((w) => w.weekdays.includes(d)));
   const wordingChanged = () => approved && JSON.stringify((ls.setup?.requirements || []).map((r) => r.label)) !== JSON.stringify(reqs().map((r) => r.label));
+  // od170-web-tick-02: the tick saves at once (save_tables_held), apart from "Save my incentive"
+  const wireDsHeld = () => {
+    const box = document.getElementById("ds-th-on"); if (!box || !thVd) return;
+    box.onchange = async () => {
+      const on = box.checked; box.disabled = true;
+      try { const r = await rpc("save_tables_held", { p_venue: venueId, p_on: on }); thVd.tables_held = r && "tables_held" in r ? !!r.tables_held : on;
+        document.getElementById("ds-th-card").outerHTML = dsHeldHtml(thVd.tables_held); wireDsHeld(); }
+      catch (e) { box.checked = !on; box.disabled = false; document.getElementById("ds-th-msg").innerHTML = note(errText(e)); }
+    };
+  };
   function reviewBody() {
     const pl = ls.pledge || {};
     return `<h1 class="q">Your incentive</h1><p class="sub">This is what diners will see.</p>
@@ -386,6 +404,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv"><span>Percent off</span><span>${pctSelect("ds-pct", pct(), pctChoices(ls), "", "")}</span></div>
         <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span>${scopeSelect("ds-scope", scope(), "")}</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
+      ${dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : "" /* od170-web-tick-02 */}
       ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no incentivized tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
       ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-incentive promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
       <p class="sub small">${approved ? "Saving changes your live incentivized tables at once." : "Nothing goes to diners yet. Next you'll promise to honor it and send it, from your listing page."}</p>
@@ -405,7 +424,7 @@ export default async function dealSetup(venueId, q, h) {
   const part = () => (S.step >= 3 ? 4 : S.step + 1);   // incentive-simple-01: 4 screens
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step > 0 || S.sub || S.plan.busy_mode && S.step === 2 ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207oc3" alt="">Set your incentive</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261207th2" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${part()}" aria-label="Your incentive, part ${part()} of 4">${Array.from({ length: 4 }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Your incentive · ${part()} of 4</div>
@@ -534,6 +553,7 @@ export default async function dealSetup(venueId, q, h) {
       const t = $("ds-tables"); if (t) t.oninput = () => { S.plan.tables = Math.min(5, Math.max(1, +t.value || 1)); };
       const pe = $("ds-pct"); if (pe) pe.onchange = () => { S.plan.discount = +pe.value; draw(); };
       const se = $("ds-scope"); if (se) se.onchange = () => { S.plan.scope = se.value; draw(); };
+      wireDsHeld();   // od170-web-tick-02
       all(".fix").forEach((b) => (b.onclick = () => { S.plan.windows = [...(S.plan.windows || []), { meal: "dinner", start: "17:00", end: "18:30", weekdays: [+b.dataset.day] }]; draw(); }));
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {

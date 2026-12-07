@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207oc3";
-import { showRaw } from "../app.js?v=20261207oc3";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207oc3";
-import { stripeReady } from "../core.js?v=20261207oc3";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207th2";
+import { showRaw } from "../app.js?v=20261207th2";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207th2";
+import { stripeReady } from "../core.js?v=20261207th2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207oc3"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207th2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -78,7 +78,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207oc3" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207th2" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   // simp-web-biz-01 (simp-05, simp-06): no group titles, no "Set your incentive" button here; "Your listing" until live
@@ -286,6 +286,13 @@ async function wireFillNow(vid, venue) {
   if (nt?.now) showLive(nt.now, nt.date); else if (usual && !canMerge) showUsual(); else draw();
 }
 
+// od170-web-tick-02 (owner 7 Dec 2026, od-170; server 0743): a deal with its own booking link and the tick off can't take
+// Early Bird bookings. Today says so, with a button to the tick on the Incentive tab. No link, no tables_held key (older
+// server), the tick on, or a failed venue_deal call: no notice.
+const heldOffNotice = (vid, vd) => (vd && String(vd.reservation_url || "").trim() && "tables_held" in vd && !vd.tables_held
+  ? `<div class="msg info pt-notlive" role="status" id="th-home"><div><b>Guests can't book you in Early Bird yet</b><br>Tick "I keep my Early Bird tables free" to start taking bookings.
+    <div class="pt-btns" style="margin-top:10px"><a class="btn sm" href="#/biz/v/${esc(vid)}?tab=deals&tick=1">Go to the tick</a></div></div></div>` : "");
+
 /* ───────────────────────────── Today: bookings and check-in ───────────────────────────── */
 export async function viewBookingsTab(vid, q) {
   setTitle("Bookings");
@@ -329,7 +336,7 @@ export async function viewBookingsTab(vid, q) {
         <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}</div>
         <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${b.status === "redeemed" ? esc(inLabel(b)) : esc(st[b.status]?.[1] || b.status)}</span>
           ${b.status === "confirmed" ? `<button class="btn sm bk-in" type="button" data-code="${esc(b.code)}" data-diners="${b.diners}">Check in ${b.diners}</button><button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : b.can_mark_no_show ? `<button class="btn sm pt-ghost bk-ns" type="button" id="ns-${esc(b.id)}" data-id="${esc(b.id)}">No-show</button>` : ""}</div></div>`).join("");
-  showPortal(venue, "bookings", T, `${nowCard}<div id="pt-photos-slot"></div>${notLive}
+  showPortal(venue, "bookings", T, `<div id="th-home-slot" hidden></div>${nowCard}<div id="pt-photos-slot"></div>${notLive}
     ${tiles([[q.date ? "Booked" : "Booked today", "cal", num(list.length), pl(diners, "diner"), "booked", ""],
       ["Checked in", "users", num(inn.length), `${seated} seated`, "so far", ""],
       ["Late or missed", "pause", num(late), late ? pl(late, "booking") : "none", "late or no-show", ""],
@@ -343,6 +350,7 @@ export async function viewBookingsTab(vid, q) {
     { toggle, extra: dayNav });
   photosP.then((ps) => { const el = document.getElementById("pt-photos-slot"); if (el) el.outerHTML = photosCardHtml(ps, { place: `#/biz/v/${vid}?tab=page&photos=1`, dishes: `#/biz/v/${vid}?tab=menu` }); });
   if (nowCard) wireFillNow(vid, venue);   // fill-tables-now (0625)
+  rpc("venue_deal", { p_venue: vid }).then((vd) => { const el = document.getElementById("th-home-slot"); if (el) el.outerHTML = heldOffNotice(vid, vd); }).catch(() => {});   // od170-web-tick-02
   const redeem = async (code, seated, msgEl) => {
     seated = Math.round(Number(seated));
     if (!Number.isFinite(seated) || seated < 1 || seated > 8) { msgEl.innerHTML = note("Enter 1 to 8 seated diners."); return; }
@@ -786,4 +794,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207oc3")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207th2")).default(vid, q); }

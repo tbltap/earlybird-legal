@@ -1,7 +1,7 @@
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261207sb2";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261207sb2";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261207sb2";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=20261207cw1";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=20261207cw1";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=20261207cw1";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -75,9 +75,10 @@ export async function viewGuestBooking(q) {
     };
     const c = document.getElementById("g-cancel");
     if (c) c.onclick = async () => {
-      await loadConfig(); const p = cancelPreview(b);   // proof-matrix-01: same dialog and credit line as the signed-in page
+      await loadConfig(); const fresh = await rpc("guest_booking", { p_manage_token: t }).catch(() => null);   // cancel-web-01: the figure for now
+      const p = cancelPreview(fresh || b);   // proof-matrix-01: same dialog and credit line as the signed-in page
       const ok = await confirmDialog({ title: "Cancel this booking?", ok: "Cancel booking", cancel: "Keep it",
-        body: `<p>${esc(p.why)}</p><p>${p.cents ? `You'll get <b>${money(p.cents)}</b> as ${esc(CREDIT)}, valid for ${S.config.credit_valid_days} days.` : `You won't get any ${CREDIT} back.`}</p>` });
+        body: `<p>${esc(p.why)}</p><p>${p.cents ? `You'll get <b>${money(p.cents)}</b> as ${esc(CREDIT)}, valid for ${S.config.credit_valid_days} days.` : p.cents === 0 ? `You won't get any ${CREDIT} back.` : ""}</p>` });
       if (!ok) return;
       c.disabled = true;
       try { const r = await rpc("guest_cancel", { p_manage_token: t });
@@ -225,9 +226,10 @@ export async function viewBooking(id, q) {
   };
   const cb = document.getElementById("cancel");
   if (cb) cb.onclick = async () => {
-    const p = cancelPreview(b);
+    const fresh = await rpc("booking", { p_device: deviceId, p_booking: b.id }).catch(() => null);   // cancel-web-01: the figure for now
+    const p = cancelPreview(fresh || b);
     const ok = await confirmDialog({ title: "Cancel this booking?", ok: "Cancel booking", cancel: "Keep it",
-      body: `<p>${esc(p.why)}</p><p>${p.cents ? `You'll get <b>${money(p.cents)}</b> as ${esc(CREDIT)}, valid for ${S.config.credit_valid_days} days.` : `You won't get any ${CREDIT} back.`}</p>${b.reward_cents ? `<p class="small muted">The ${money(b.reward_cents)} ${esc(CREDIT)} reward for this booking is taken back.</p>` : ""}` });
+      body: `<p>${esc(p.why)}</p><p>${p.cents ? `You'll get <b>${money(p.cents)}</b> as ${esc(CREDIT)}, valid for ${S.config.credit_valid_days} days.` : p.cents === 0 ? `You won't get any ${CREDIT} back.` : ""}</p>${b.reward_cents ? `<p class="small muted">The ${money(b.reward_cents)} ${esc(CREDIT)} reward for this booking is taken back.</p>` : ""}` });
     if (!ok) return;
     cb.disabled = true; cb.textContent = "Canceling…";
     try {

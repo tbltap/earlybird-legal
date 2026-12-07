@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261206nq1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261206nq1";
-import { loadLeaflet } from "./find.js?v=20261206nq1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261206nq1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261206wc1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261206wc1";
+import { loadLeaflet } from "./find.js?v=20261206wc1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261206wc1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -72,7 +72,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261206nq1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261206wc1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -107,7 +107,7 @@ export async function viewVenue(slug, q) {
   const rule = joined ? dealRule(deal) : null, offT = (Array.isArray(deal?.off_types) ? deal.off_types : ["drinks"]).map((t) => String(t).toLowerCase()), offIt = new Set((deal?.off_items || []).map((x) => String(x).toLowerCase()));
   const offSec = (t) => (offT.includes("drinks") && DRINKS.test(t)) || (offT.includes("alcohol") && ALCOHOL.test(t)) || (offT.includes("desserts") && /dessert|sweet/i.test(t)) || (offT.includes("sides") && /\bsides?\b/i.test(t)) || (offT.includes("starters") && /starter|appeti[sz]er|small plate/i.test(t));
   const offTag = (p) => `${p}% ${offWord(deal)}`;   // the short chip; the rule shows in the line next to it
-  const meals = deal?.meals?.length ? deal.meals : ["dinner"];
+  const meals = [...(deal?.meals?.length ? deal.meals : ["dinner"])];   // A-59: one-day windows in other meals are added after the first load
   const maxD = partyMax(Math.min(deal?.max_diners || BOOKING_PARTY_MAX, S.config.max_party || BOOKING_PARTY_MAX));
   const F = { meal: meals.includes(q.meal) ? q.meal : meals.includes("dinner") ? "dinner" : meals[0], diners: clampParty(q.diners, 2, maxD), days: null, loading: joined, di: 0, sel: null };
   const photos = photoList(v), today = todayAt(v.timezone), dow = dateObj(today).getUTCDay();
@@ -291,6 +291,10 @@ export async function viewVenue(slug, q) {
   const left = (n) => `${n} table${n === 1 ? "" : "s"} left`;
   const pctOf = (d) => Math.max(0, ...freeOf(d).map((s) => s.discount));
   const nextDay = () => (F.days || []).find((d) => d.date >= today && freeOf(d).length);
+  // A-58 (M-CAP-1): a day whose times are all taken is fully booked, not "no deal"; next counts from the shown day
+  const fullOf = (d) => { const a = slotsOf(d); return a.length > 0 && !a.some((s) => s.left > 0); };
+  const nextAfter = (date) => (F.days || []).find((d) => d.date > date && freeOf(d).length);
+  const dayNum = (d) => (d === today ? "today" : fmtDate(d, { weekday: "short", day: "numeric" }));   // "Wed 9", as the app
   const pick = () => { const days = F.days || [], want = q.date && days.findIndex((d) => d.date === q.date); if (want >= 0 && freeOf(days[want]).length) return want; const t = days.findIndex((d) => d.date === today && freeOf(d).length); if (t >= 0) return t; const n = days.findIndex((d) => freeOf(d).length); return n >= 0 ? n : Math.max(0, days.findIndex((d) => d.date === today)); };
   const selSlot = () => { const d = (F.days || [])[F.di]; if (!d) return null; const fr = freeOf(d); return fr.find((s) => s.time === F.sel) || fr[0] || null; };
 
@@ -302,6 +306,8 @@ export async function viewVenue(slug, q) {
     if (fr.length) { const f = fr[0];
       el.innerHTML = `<div class="v-offer"><span class="deal">${offTag(f.discount)}</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)}${rule ? " · " + esc(rule.replace(/\.$/, "")) : ""}</span></div><a class="btn" href="${href(today, f)}" data-ev="book">Book</a></div>
         ${fr.length > 1 ? `<div class="v-more"><span>+${fr.length - 1} more time${fr.length > 2 ? "s" : ""} with a deal today</span><button type="button" class="btn line sm" data-to="pl-forecast" data-ev="times">View times</button></div>` : ""}`;
+    } else if (td && fullOf(td)) {   // A-58
+      el.innerHTML = `<div class="v-offer"><span class="notyet">Fully booked</span><div class="o-txt"><b>Fully booked today</b><span>${nx ? `Next: ${esc(dayNum(nx.date))}.` : `No free tables in the next ${days.length || 8} days.`}</span></div>${nx ? `<button type="button" class="btn line" data-day="${nx.date}">See ${esc(dayWord(nx.date))}</button>` : ""}</div>`;
     } else if (nx) {
       el.innerHTML = `<div class="v-offer"><span class="notyet">No deal today</span><div class="o-txt"><b>No deal times today</b><span>The next day with a deal is ${esc(dayWord(nx.date))}.</span></div><button type="button" class="btn line" data-day="${nx.date}">See ${esc(dayWord(nx.date))}</button></div>
         <div class="v-more"><span>Next day with a deal: ${esc(dayWord(nx.date))}, ${esc(dealLine(deal, pctOf(nx)))}</span><button type="button" class="btn line sm" data-to="pl-forecast" data-ev="times">View times</button></div>`;
@@ -332,13 +338,14 @@ export async function viewVenue(slug, q) {
     const bind = () => { const m = $("#pl-meal"); if (m) m.onchange = () => { F.meal = m.value; fetchAvail(); }; };
     if (F.loading) { el.innerHTML = ctrl + '<p class="loading">Checking tables…</p>'; bind(); return; }
     const days = F.days || [];
-    if (!days.some((d) => freeOf(d).length)) { el.innerHTML = ctrl + `<div class="pnote"><b>No ${esc(F.meal)} tables in the next ${days.length || 8} days.</b> Try another meal.</div>`; bind(); drawOffer(); drawBar(); return; }
-    const day = days[F.di], all = slotsOf(day), fr = freeOf(day), sel = selSlot(), nx = nextDay();
+    if (!days.some((d) => freeOf(d).length)) { el.innerHTML = ctrl + `<div class="pnote"><b>${days.some(fullOf) ? `Fully booked for ${esc(F.meal)} in the next ${days.length || 8} days.` : `No ${esc(F.meal)} tables in the next ${days.length || 8} days.`}</b> Try another meal.</div>`; bind(); drawOffer(); drawBar(); return; }
+    const day = days[F.di], all = slotsOf(day), fr = freeOf(day), sel = selSlot(), nx = nextAfter(day.date);   // A-58: from the shown day
     el.innerHTML = ctrl + (fr.length
       ? `<div class="bars">${all.map((s) => s.left > 0 ? `<button type="button" class="${sel && sel.time === s.time ? "on" : ""}" data-t="${s.time}" style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: ${s.discount}%" aria-label="${esc(time12(s.time))}, ${esc(dealLine(deal, s.discount))}"></button>` : `<button type="button" class="none" disabled style="height:${barH(s.discount)}%" title="${esc(time12(s.time))}: full" aria-label="${esc(time12(s.time))}, full"></button>`).join("")}</div>
          <div class="bar-x">${all.map((s) => `<span>${esc(time12(s.time).replace(/[AP]M$/, ""))}</span>`).join("")}</div>`
+      : fullOf(day) ? `<div class="pnote"><b>Fully booked ${esc(dayNum(day.date))}.</b>${nx ? ` Next: <b>${esc(dayNum(nx.date))}</b>.` : ""}</div>`   // A-58
       : `<div class="pnote"><b>No deal times ${day.date === today ? "today" : "on " + esc(dayWord(day.date))}.</b>${nx ? ` The next one is <b>${esc(dayWord(nx.date))} ${esc(time12(freeOf(nx)[0].time))}</b>.` : ""}</div>`)
-      + `<div class="pl-days">${days.map((d, i) => { const p = pctOf(d); return `<button type="button" class="${i === F.di ? "on" : ""}" data-di="${i}">${esc(dayWord(d.date))}<span>${p ? p + "%" : "—"}</span></button>`; }).join("")}</div>
+      + `<div class="pl-days">${days.map((d, i) => { const p = pctOf(d); return `<button type="button" class="${i === F.di ? "on" : ""}" data-di="${i}">${esc(dayWord(d.date))}<span>${p ? p + "%" : fullOf(d) ? "Full" : "—"}</span></button>`; }).join("")}</div>
       ${fr.length ? `<div class="pl-slots">${all.map((s) => s.left > 0
         ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${offTag(s.discount)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}</span></span><a class="btn line sm" href="${href(day.date, s)}" data-ev="book_time">Book</a></div>`
         : `<div class="pl-slot full"><span class="notyet">Full</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· no tables left</span></span><span></span></div>`).join("")}</div>` : ""}
@@ -348,10 +355,21 @@ export async function viewVenue(slug, q) {
     el.querySelectorAll("[data-t]").forEach((b) => (b.onclick = (e) => { if (e.target.closest("a")) return; F.sel = b.dataset.t; drawFc(); }));
     drawOffer(); drawBar();
   }
+  // A-59: the first load also asks the meals the weekly plan doesn't have (one-day windows, Fill tables now); a meal
+  // with any times (free or full) joins the picker. It opens first when the link asked for it, or when the usual meal has no table.
+  let probed = false;
   async function fetchAvail() {
     F.loading = true; F.sel = null; drawFc(); drawOffer(); drawBar();
-    const r = await loadAvail([v.id], F.meal, F.diners).catch(() => ({}));
-    F.days = (r[v.id] || {}).days || []; F.loading = false; F.di = pick(); drawFc();
+    const get = (m) => loadAvail([v.id], m, F.diners).then((r) => (r[v.id] || {}).days || []).catch(() => []);
+    const extra = probed ? [] : ["breakfast", "lunch", "dinner"].filter((m) => !meals.includes(m)); probed = true;
+    const [days, ...more] = await Promise.all([get(F.meal), ...extra.map(get)]);
+    F.days = days;
+    const has = (ds) => ds.some((d) => freeOf(d).length);
+    extra.forEach((m, i) => { if (more[i].some((d) => slotsOf(d).length)) meals.push(m); });   // full days count: they show Full
+    meals.sort((a, b) => ["breakfast", "lunch", "dinner"].indexOf(a) - ["breakfast", "lunch", "dinner"].indexOf(b));
+    const k = extra.findIndex((m, i) => has(more[i]) && (m === q.meal || !has(days)));
+    if (k >= 0) { F.meal = extra[k]; F.days = more[k]; }
+    F.loading = false; F.di = pick(); drawFc();
   }
   await fetchAvail();
 }

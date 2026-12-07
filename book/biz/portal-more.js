@@ -5,9 +5,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261207sg1";
-import { rate10 } from "../core.js?v=20261207sg1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207sg1";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261207sz1";
+import { rate10 } from "../core.js?v=20261207sz1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261207sz1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -230,14 +230,15 @@ const CODE_KIND = { puck: "Check-in puck · checks guests in", menu: "Menu stick
 const ORDER_ST = { requested: "Requested", awaiting_payment: "Waiting for payment", paid: "Paid", sent: "Sent", cancelled: "Cancelled" };
 const usd = (c) => (c == null ? "–" : `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`);
 async function viewCodes(vid, q) {
-  setTitle("QR codes and pucks");
-  loadingFrame(vid, "codes", "QR codes and pucks");
+  // simp-web-biz-01 (simp-23): "Check-in puck": one line and the puck order; codes, scans and stickers hidden (kept in the page)
+  setTitle("Check-in puck");
+  loadingFrame(vid, "codes", "Check-in puck");
   let codes, orders, venue;
   let prices = null;   // 0415: pucks and stickers are paid once prices are set (live); none set = the old free request
   let freePuck = false;   // founding-price-02: 0619 founding_json.free_puck
   try { [codes, orders, venue, prices, freePuck] = await Promise.all([rpc("venue_codes", { p_venue: vid }), rpc("venue_supply_orders", { p_venue: vid }), venueInfo(vid), rpc("supply_prices").catch(() => null),
     rpc("restaurant_pricing", { p_venue: vid }).then((r) => !!r?.founding?.free_puck).catch(() => false)]); }
-  catch (e) { return failFrame(vid, "codes", "QR codes and pucks", e); }
+  catch (e) { return failFrame(vid, "codes", "Check-in puck", e); }
   codes = codes || []; orders = orders || [];
   const n = (k) => codes.filter((c) => c.kind === k).length;
   const scans = codes.reduce((a, c) => a + (c.scans_30d || 0), 0), joins = codes.reduce((a, c) => a + (c.joins || 0), 0);
@@ -247,27 +248,21 @@ async function viewCodes(vid, q) {
       <div class="pt-c pt-url"><small>Link</small><span>${esc(c.url)}</span></div>
       <div class="pt-act"><button class="btn sm pt-ghost qr-copy" type="button" data-url="${esc(c.url)}">Copy link</button><button class="btn sm pt-ghost qr-ren" type="button">Rename</button>${c.kind === "sticker" ? `<button class="btn sm pt-ghost qr-del" type="button" id="qd-${esc(c.id)}">Remove</button>` : ""}</div></div>`).join("");
   const body = `
-    ${tiles([["Codes", "puck", num(codes.length), "", [n("puck") ? pl(n("puck"), "puck") : "", n("menu") ? pl(n("menu"), "sent sticker") : "", n("sticker") ? `${n("sticker")} your own` : ""].filter(Boolean).join(", "), ""],
-      ["Scans in 30 days", "bars", num(scans), "", codes.length > 1 && scans ? codes.map((c) => c.scans_30d || 0).join(" + ") : "", ""],
-      ["Guests who joined", "users", num(joins), "", codes.length > 1 && joins ? codes.map((c) => c.joins || 0).join(" + ") : "", ""],
-      ["Check guests in", "cal", num(codes.filter((c) => c.can_check_in).length), "", "puck and menu sticker", ""]])}
-    ${lineChart({ title: "Scans by code, last 30 days", vals: codes.map((c) => c.scans_30d || 0), labels: codes.map((c) => c.label), right: `<span class="pt-period">Last 30 days</span>`,
-      foot: "Guests scan to see your photo menu and join your rewards", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=guests">Your guests</a>`,
-      empty: codes.length ? "No scans in the last 30 days." : "No codes yet. Make one below, or order a check-in puck." })}
-    ${darkCard("Your QR codes", `<p class="pt-sum">Guests scan to see your photo menu and join your rewards, straight from the menu. Check-in pucks and menu stickers we send you also check guests in for their booking.</p>
+    <section class="pt-card"><p>Guests tap it when they arrive to check in.</p></section>
+    <div style="display:none">${darkCard("Your QR codes", `<p class="pt-sum">Guests scan to see your photo menu and join your rewards, straight from the menu. Check-in pucks and menu stickers we send you also check guests in for their booking.</p>
       ${rows || `<p class="pt-none">No codes yet.</p>`}
       <form class="pt-make" id="qm" novalidate><label class="field"><span>Make a QR code</span><input id="qm-label" maxlength="40" placeholder="Name it, like “Front window”"></label><button class="btn" type="submit">${pic("plus")}Make a QR code</button></form><div id="qm-msg"></div>`,
-      { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}
-    <section class="pt-card"><h3 id="so-h">${prices ? "Order pucks and menu stickers · Step 1 of 2" : "Order pucks and menu stickers"}</h3>
+      { foot: "Codes you make yourself show your menu and rewards only. Removing a code means printed copies of it stop working. People who joined are in Your guests. You get their phone and email only if they chose to share them." })}</div>
+    <section class="pt-card"><h3 id="so-h">${prices ? "Order a puck · Step 1 of 2" : "Order a puck"}</h3>
       ${prices ? `<form id="so" novalidate><div id="so-p1">
-        <p class="small muted so-lead">One puck per table, or one at the host stand. Clear stickers go on the menus you already have.</p>
+        <p class="small muted so-lead">One puck per table, or one at the host stand.</p>
         ${prodPhoto("/img/puck-pair.jpg", "/img/puck-pair.jpg", "A black and a white check-in puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
-        <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each. Guests scan or tap them to see your menu, join your rewards and check in.</p>
+        <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each.</p>
         ${freePuck ? note("Founding partner: your first puck is free. Order just one and there's nothing to pay.", "ok") : ""}
-        <label class="field"><span>Sticker rolls</span><input id="so-r" type="number" min="0" max="30" value="0" inputmode="numeric"><small class="hint">${num(prices.stickers_per_sheet)} clear QR stickers a roll, for your menus. ${usd(prices.sticker_sheet_cents)} a roll.</small></label>
-        ${stickerPicker(prices)}
+        <div style="display:none"><label class="field"><span>Sticker rolls</span><input id="so-r" type="number" min="0" max="30" value="0" inputmode="numeric"><small class="hint">${num(prices.stickers_per_sheet)} clear QR stickers a roll, for your menus. ${usd(prices.sticker_sheet_cents)} a roll.</small></label>
+        ${stickerPicker(prices)}</div>
         <p class="small muted so-shipline">${prices.ship_la_cents === 0 ? "Shipping is free in Los Angeles County" : `Shipping is ${usd(prices.ship_la_cents)} in Los Angeles County`}, ${usd(prices.ship_other_cents)} anywhere else.</p>
         <div id="so-msg1"></div><div class="pt-btns"><button class="btn navy" type="button" id="so-next" disabled>Next</button></div></div>
         <div id="so-p2" hidden><p><button type="button" class="linkbtn link" id="so-back">← Back</button></p>
@@ -282,7 +277,7 @@ async function viewCodes(vid, q) {
         <div id="so-sum" class="so-sum"></div>
         <div id="so-q">${kv("Items", "–")}${kv("Shipping", "Add your ZIP")}${kv("<b>Total</b>", "–")}</div>
         <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit" id="so-go" disabled>Pay</button></div></div></form>` : `<form id="so" novalidate><div class="pt-two"><label class="field"><span>Check-in pucks</span><input id="so-p" type="number" min="0" max="50" value="0" inputmode="numeric"><small class="hint">Check guests in at the table</small></label>
-        <label class="field"><span>Menu stickers</span><input id="so-s" type="number" min="0" max="200" value="0" inputmode="numeric"><small class="hint">For your menus: menu, rewards and check-in</small></label></div>
+        <label class="field" style="display:none"><span>Menu stickers</span><input id="so-s" type="number" min="0" max="200" value="0" inputmode="numeric"><small class="hint">For your menus: menu, rewards and check-in</small></label></div>
         <label class="field"><span>Send to</span><textarea id="so-a" rows="2" maxlength="300" placeholder="Street, city, ZIP"></textarea></label>
         <label class="field"><span>Anything we should know (optional)</span><textarea id="so-n" rows="2" maxlength="300"></textarea></label>
         <div id="so-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send request</button></div></form>`}
@@ -290,7 +285,7 @@ async function viewCodes(vid, q) {
       ${orders.map((o) => kv(`${[o.black_pucks ? pl(o.black_pucks, "black puck") : "", o.white_pucks ? pl(o.white_pucks, "white puck") : "", !o.black_pucks && !o.white_pucks && o.pucks ? pl(o.pucks, "puck") : "", o.sheets ? pl(o.sheets, "sticker roll") + (o.sticker_color === "white" ? ", white print" : "") : o.stickers ? pl(o.stickers, "menu sticker") : ""].filter(Boolean).join(" · ")}${o.total_cents != null ? ` · ${usd(o.total_cents)}` : ""}`,
         o.status === "awaiting_payment" ? `<button class="btn sm navy so-pay" type="button" data-id="${esc(o.id)}">Pay</button>` : o.status === "requested" && o.free_pucks > 0 && !(o.total_cents > 0) ? "Ordered · your first puck is free" : esc(ORDER_ST[o.status] || cap(o.status)), esc(short(o.ordered_at)))).join("")}
       <p class="small muted">${prices ? "You pay by card on Stripe's page. Early Bird posts your order and marks it sent. You link a puck when it arrives, in the Early Bird app." : "Early Bird sees the request and marks it sent when it is posted. You link a puck when it arrives, in the Early Bird app."}</p></section>`;
-  showPortal(venue, "codes", "QR codes and pucks", body);
+  showPortal(venue, "codes", "Check-in puck", body);
   const reload = () => viewCodes(vid, q);
   document.querySelectorAll(".qr-copy").forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.url); toast("Link copied."); } catch { toast(b.dataset.url); } }; });
   document.querySelectorAll(".qr-ren").forEach((b) => { b.onclick = () => {
@@ -454,7 +449,7 @@ function bindPaidOrder(vid, q, prices, freePuck = false) {
   // Two pages, like the app (owner 30 Nov: "2 step pages please so its easy"): what you order, then where it goes and Pay.
   // One form, so Back keeps every choice; step 2 adds a history entry, so the browser's Back returns to step 1 too.
   const step2 = () => !$("so-p2").hidden;
-  const showStep = (n) => { $("so-p1").hidden = n !== 1; $("so-p2").hidden = n !== 2; $("so-h").textContent = n === 1 ? "Order pucks and menu stickers · Step 1 of 2" : "Shipping and payment · Step 2 of 2";
+  const showStep = (n) => { $("so-p1").hidden = n !== 1; $("so-p2").hidden = n !== 2; $("so-h").textContent = n === 1 ? "Order a puck · Step 1 of 2" : "Shipping and payment · Step 2 of 2";
     if (n === 2) { const b = n2("so-b"), w = n2("so-w"), r = n2("so-r"), c = $("so-print")?.dataset.c;
       $("so-sum").innerHTML = [b ? pl(b, "black puck") : "", w ? pl(w, "white puck") : "", r ? pl(r, "sticker roll") + (c === "white" ? ", white print" : "") : ""].filter(Boolean).map((t) => `<p class="small">${esc(t)}</p>`).join(""); }
     $("so-h").scrollIntoView({ block: "start" }); };

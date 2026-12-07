@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261207sg1");
-const listing = () => import("./listing.js?v=20261207sg1");
-const portal = () => import("./portal.js?v=20261207sg1");
+const onboarding = () => import("./onboarding.js?v=20261207sz1");
+const listing = () => import("./listing.js?v=20261207sz1");
+const portal = () => import("./portal.js?v=20261207sz1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -252,13 +252,14 @@ function impactLine(x, it) {
   if (n === 0) return `<b>Nothing at full price:</b> each guest spends about ${usd(base.pays - g.pays)} less than with a drink. The full-price item is usually your best margin.`;
   return "The full-price item is usually your best margin. The staff, rent and power are paid either way.";
 }
+// simp-web-biz-01 (simp-08, simp-43, simp-54): no promise title, no full-price rule text, no "next time they pay full price"
 function pitchHtml() {
   const g = guestMaths(EX);
   const slot = (t, k) => `<span class="eslot ${k}">${t}</span>`;
   return `<div class="pitch">
   <section class="p-hero">
     <span class="p-eyebrow">Early Bird for restaurants</span>
-    <h1>Fill your empty tables.</h1>
+    <h1>Pick your times. Guests book your tables for up to 50% off.</h1>
     <p class="p-lede">See what two tables could bring in.</p>
     <p class="p-sub">There is no setup fee.</p>
     <div class="p-ctas"><a class="btn" href="${setupContactHref}">We'll set it up</a><button class="btn pale" type="button" id="to-calc">Work out yours</button></div>
@@ -281,10 +282,8 @@ function pitchHtml() {
 
   <section class="p-sec">
     <h2 class="p-h2">One guest, one empty seat filled</h2>
-    <p class="p-p">You choose what each guest orders at full price: a drink, and if you like a side, starter or dessert. The 50% comes off the rest of the bill.</p>
-    <div class="itempick" id="p-items">${itemPickHtml(PITCH, "p")}</div>
     <div class="ebill p-bill" id="p-bill">${billHtml(EX, PITCH)}</div>
-    <p class="p-note" id="p-impact">${impactLine(EX, PITCH)}</p>
+    <p class="p-note" id="p-impact" style="display:none">${impactLine(EX, PITCH)}</p>
   </section>
 
   <section class="p-sec p-calc" id="ecalc">
@@ -315,7 +314,7 @@ function pitchHtml() {
 
   <section class="p-sec">
     <h2 class="p-h2">Your guests. Your relationship.</h2>
-    <p class="p-p">Guests who agree to share their details join your guest list, with their phone and email. Invite them back, and next time they pay full price.</p>
+    <p class="p-p">Guests who agree to share their details join your guest list, with their phone and email.</p>
   </section>
   </div>`;
 }

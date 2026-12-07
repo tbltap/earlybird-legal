@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207sg1";
-import { showRaw } from "../app.js?v=20261207sg1";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207sg1";
-import { stripeReady } from "../core.js?v=20261207sg1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207sz1";
+import { showRaw } from "../app.js?v=20261207sz1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207sz1";
+import { stripeReady } from "../core.js?v=20261207sz1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207sg1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207sz1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -47,12 +47,13 @@ export const pic = (n, cls = "") => `<svg class="pt-ic ${cls}" viewBox="0 0 24 2
 // opts.links lets another file add its own items: { Deals: [[key, icon, label, href]], Settings: [...] }.
 export function portalMenu(vid, links = {}) {
   const t = (k) => `#/biz/v/${vid}?tab=${k}`;
-  const groups = [
-    ["Insights", [["bookings", "clock", "Today", t("bookings")], ["results", "up", "Results", t("results")], ["guests", "users", "Your guests", t("guests")], ...(window.EB_FEATURES?.messages ? [["messages", "chat", "Message your guests", t("messages")]] : []), ["likes", "star", "What guests like", t("likes")]]],
-    ["Incentives", [["deals", "pct", "Incentives", t("deals")], ["schedule", "cal", "Schedule", t("schedule")], ["offers", "tag", "Offers to guests", t("offers")], ["setup", "page", "Your listing", `#/biz/v/${vid}`]]],
-    ["Settings", [["page", "page", "Your page", t("page")], ["menu", "dish", "Menu", t("menu")], ["reviews", "chat", "Reviews", t("reviews")], ["codes", "puck", "QR codes and pucks", t("codes")], ...(window.EB_FEATURES?.billing ? [["billing", "card", "Billing", t("billing")]] : [])]],
-  ];
-  return groups.map(([g, items]) => [g, items.concat(links[g] || [])]);
+  // simp-web-biz-01 (simp-05, 07, 21, 22, 41): one short menu, no group titles. Results, Your guests, Message your guests,
+  // What guests like, Schedule, Offers to guests and Reviews are off it; their pages still open by link. "Your listing"
+  // (the setup checklist) shows until the place is live (portalShell leaves it out once live).
+  const items = [["bookings", "clock", "Today", t("bookings")], ["setup", "page", "Your listing", `#/biz/v/${vid}`], ["deals", "pct", "Incentive", t("deals")],
+    ["page", "page", "Your page", t("page")], ["menu", "dish", "Menu", t("menu")], ["codes", "puck", "Check-in puck", t("codes")],
+    ...(window.EB_FEATURES?.billing ? [["billing", "card", "Billing", t("billing")]] : [])];
+  return [["", items.concat(...Object.values(links || {}))]];
 }
 
 // Restaurant name, cover photo and the owner's other restaurants (for the switcher). Cached so the loading frame shows the name.
@@ -77,12 +78,12 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207sg1" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207sz1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
-  const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp"><div class="pt-gh">${g}</div>
-    ${g === "Incentives" ? `<a class="btn line sm pt-create" href="#/biz/deal/${vid}">Set your incentive</a>` : ""}
-    ${items.map(([k, i, l, h]) => `<a href="${h}"${k === active ? ' class="on" aria-current="page"' : ""}>${pic(i)}<span>${esc(l)}</span></a>`).join("")}</div>`).join("");
+  // simp-web-biz-01 (simp-05, simp-06): no group titles, no "Set your incentive" button here; "Your listing" until live
+  const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp">${g ? `<div class="pt-gh">${g}</div>` : ""}
+    ${items.filter(([k]) => !(k === "setup" && venue.live)).map(([k, i, l, h]) => `<a href="${h}"${k === active ? ' class="on" aria-current="page"' : ""}>${pic(i)}<span>${esc(l)}</span></a>`).join("")}</div>`).join("");
   const others = venue.others || [];
   const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? "<em>Live</em>" : venue.paused ? `<em style="background:var(--pale);color:inherit">Paused</em>` : ""}`;   // live-web-01
   const switcher = others.length
@@ -218,9 +219,10 @@ export function photosCardHtml(s, hrefs = {}) {
 const FN = { mins: [[30, "30 min"], [60, "1 hour"], [90, "1½ hours"]] };
 const fnSeg = (name, items, on) => `<div class="pt-seg fn-seg" role="group" data-name="${name}" style="flex-wrap:wrap;max-width:100%">${items.map(([v, label]) => `<button type="button" data-v="${v}" class="${String(v) === String(on) ? "on" : ""}" aria-pressed="${String(v) === String(on)}">${esc(label)}</button>`).join("")}</div>`;
 const fnRow = (label, html) => `<div style="margin:14px 0 0"><div class="small" style="font-weight:600;margin-bottom:6px">${esc(label)}</div>${html}</div>`;
+// simp-web-biz-01 (simp-54): no promise line; (simp-21) Schedule is off the menu, so these lines say Incentive
 const fillNowHtml = (venue) => `<section class="pt-card" id="fn-card" style="margin-bottom:16px;border:2px solid var(--gold,#e9c46a)">
     <h3 style="margin-bottom:4px">Fill tables now</h3>
-    <p class="small muted" style="margin:0">Empty tables right now? Turn on incentivized tables that start now. Guests near you see them right away.</p>
+    <p class="small muted" style="margin:0">Tables empty right now? Add a time that starts now.</p>
     <div id="fn-body"><p class="small muted">Loading…</p></div></section>`;
 async function wireFillNow(vid, venue) {
   const body = document.getElementById("fn-body");
@@ -261,7 +263,7 @@ async function wireFillNow(vid, venue) {
       catch (err) { msg(errText(err)); ev.target.disabled = false; }
     };
   };
-  const ERR = { overlap: "You already have incentivized tables running now. To change them, open Schedule.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
+  const ERR = { overlap: "You already have incentivized tables running now. To change them, open Incentive.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
     past_time: "It's too late to start tables today. Try again tomorrow.", deal_not_found: "Set up your incentivized tables first.",
     bad_discount: "Pick one of the percents shown.", bad_tables: "Pick 1 to 5 tables.", bad_minutes: "Pick how long." };
   const goLive = async (btn) => {
@@ -279,7 +281,7 @@ async function wireFillNow(vid, venue) {
   // A weekly time is running and the server can't run these over it: say so, nothing to turn on
   const showUsual = () => {
     body.innerHTML = `<div class="msg ok" role="status">Your usual incentivized tables are on now until ${esc(time12(usual.end))}. Guests near you can already book and come in.</div>
-      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Schedule.</p>`;
+      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Incentive.</p>`;
   };
   if (nt?.now) showLive(nt.now, nt.date); else if (usual && !canMerge) showUsual(); else draw();
 }
@@ -784,4 +786,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207sg1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207sz1")).default(vid, q); }

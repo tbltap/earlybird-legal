@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207sg1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261207sz1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207sg1";
-import * as Portal from "./portal.js?v=20261207sg1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261207sz1";
+import * as Portal from "./portal.js?v=20261207sz1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207sg1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261207sz1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -202,7 +202,7 @@ const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_disco
 const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
 const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
 const scopeWords = (scope) => (scope === "bill" ? "off the whole bill" : "off food · drinks full price");
-const scopeHint = (scope) => (scope === "bill" ? "The percent comes off everything, drinks too." : "Drinks stay full price, so you keep your best margin.");
+const scopeHint = (scope) => (scope === "bill" ? "The percent comes off everything, drinks too." : "Drinks stay full price.");   // simp-web-biz-01 (simp-42)
 // a live listing changes its scope the way the "What does the percent come off?" card does (save_deal_coverage, no new
 // promise needed); a listing that isn't live yet sends it in the setup (quick_deal "scope")
 async function saveScope(venueId, scope) {
@@ -211,6 +211,8 @@ async function saveScope(venueId, scope) {
   if (scope === "food") t.push("drinks");
   return rpc("save_deal_coverage", { p_venue: venueId, p_off_types: t.sort(), p_off_items: vd?.off_items || [] });
 }
+// simp-web-biz-01 (simp-43): the "what each diner orders at full price" rule is hidden; its picker stays in the page,
+// hidden, so Save sends the saved requirements exactly as before
 function dealEditorHtml(s, ls) {
   return `<p class="small">Choose when you'd like early diners and how many tables you'll hold for them. <b>Every open day needs at least one table.</b> Diners pick a time every 30 minutes; once they're booked, the rest show as sold out.</p>
     <div id="d-meals">${s.meals.map(mealRow).join("")}</div>
@@ -219,9 +221,8 @@ function dealEditorHtml(s, ls) {
     <p class="small" id="d-days"></p>
     <h3 class="bizh3">Percent off</h3><div class="lp-grid">${pctSelect("d-pct", pctChoices(ls).includes(ls?.discount) ? ls.discount : 50, pctChoices(ls))}${ls?.scope || !(ls?.live || ls?.status === "approved") ? scopeSelect("d-scope", ls?.scope || "food") : ""}</div>
     <p class="small muted">${esc(scopeHint(ls?.scope || "food"))}</p>
-    <h3 class="bizh3">What each diner orders at full price</h3><p class="small muted">Only at 50% off. Up to two: a drink, and if you like one side, starter or dessert. The percent comes off the rest.</p>
-    <div class="itempick">${itemPickHtml(pickFromReqs(s.requirements), "d")}</div>
-    <div class="itimpact small" id="d-impact" aria-live="polite"></div>
+    <div style="display:none"><div class="itempick">${itemPickHtml(pickFromReqs(s.requirements), "d")}</div>
+    <div class="itimpact small" id="d-impact" aria-live="polite"></div></div>
     <h3 class="bizh3">Conditions</h3><ul class="small muted">${STD_CONDITIONS.map((c) => `<li>${esc(c.replace("other deals.", "other incentives."))}</li>`).join("")}</ul>
     <div id="d-msg"></div><button class="btn" type="button" id="d-save">Save your tables</button>`;
 }
@@ -671,16 +672,20 @@ async function loadDeal(venueId) {
 const dealTabs = (venueId, on) => `<div class="lp-seg"><a class="${on === "week" ? "on" : ""}" href="${hv(venueId, "deals")}">Every week</a><a class="${on === "day" ? "on" : ""}" href="${hv(venueId, "deals", "&view=day")}">Day by day</a></div>`;
 const statusCell = (paused, live) => `<div class="st ${paused || !live ? "off" : ""}"><i></i>${!live ? "Not live yet" : paused ? "Paused" : "Live"}</div>`;
 
+// simp-web-biz-01 (simp-06, simp-21; owner 7 Dec 2026 "yes to all the simplify cards"): one list of your times with Change
+// and Pause on each row, one "Add a time" button (the step-by-step setup), no number tiles, no Every week / Day by day
+// switch, and "This week" under the times with Pause / Resume on each day (the Schedule page's deal_day calls, unchanged).
+// ?view=day still opens the old day list by link.
 async function viewDealsTab(venueId, q) {
-  setTitle("Incentives");
+  setTitle("Incentive");
   loadingPage(venueId, "Loading your incentivized tables…");
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
   const { ls, prof, vd, cm, S, live } = d, meals = S.setup.meals, paused = vd?.status === "paused";
   const offBill = (vd?.off_types || []).includes("drinks") ? "off food" : "off the bill";
   const pct = vd?.discount ? `${vd.discount}% ${offBill}` : "";
-  const addBtns = `<a class="btn sm" href="${hv(venueId, "deal")}">Add incentivized tables</a>`;
-  let list = "";
+  const addBtn = `<a class="btn sm" href="#/biz/deal/${esc(venueId)}">Add a time</a>`;
+  let list = "", week = [];
   if (q.view === "day") {
     const days = await Promise.all(Array.from({ length: 14 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => null); }));
     const rows = days.filter((x) => x && (x.windows || []).length).flatMap((x) => x.windows.map((w) => ({ date: x.date, ...w })));
@@ -691,17 +696,25 @@ async function viewDealsTab(venueId, q) {
     list = meals.length ? meals.map((m) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[m.meal] || "Incentive")}</b><span>${esc(dayNames(m.weekdays))} · ${esc(time12(m.start))} to ${esc(time12(m.end))}</span></div>
         <div>${pct ? `<span class="deal">${esc(pct)}</span>` : ""}</div><div><small>Tables each time</small>${m.tables}</div>${statusCell(paused, live)}
         <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "deal")}">Change</a>${live ? `<a class="btn sm line" href="${hv(venueId, "pause")}">${paused ? "Resume" : "Pause"}</a>` : ""}</div></div>`).join("")
-      : `<div class="center" style="padding:24px 0"><h3>No incentivized tables yet</h3><p class="muted">Pick the times you want to fill. Guests get up to 50% off at the tables you pick. Drinks stay full price, or you can choose the whole bill.</p><div class="btnrow" style="justify-content:center"><a class="btn" href="#/biz/deal/${esc(venueId)}">Set your incentive in 3 minutes</a><a class="btn line" href="${hv(venueId, "deal")}">Set the details yourself</a></div></div>`;
+      : `<div class="center" style="padding:24px 0"><h3>No incentivized tables yet</h3><p class="muted">Pick the times you want to fill. Guests get up to 50% off at the tables you pick.</p><div class="btnrow" style="justify-content:center">${addBtn}</div></div>`;
+    if (meals.length) week = await Promise.all(Array.from({ length: 7 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => ({ date, windows: [] })); }));
   }
-  const daysWith = new Set(meals.flatMap((m) => m.weekdays)).size;
-  page(frame(venueOf(venueId, ls, prof), "deals", "Incentives", `
-    ${bar(dealTabs(venueId, q.view === "day" ? "day" : "week"), `${live && meals.length ? `<a class="btn line sm" href="${hv(venueId, "pause")}">Pause one day</a>` : ""}${addBtns}`)}
-    <div class="lp-tiles">${tile("Incentive", !meals.length ? "None yet" : !live ? "Not live yet" : paused ? "Paused" : "Live", pct || "")}${tile("Time windows", String(meals.length), "each week")}${tile("Days with incentivized tables", String(daysWith), "of 7")}${tile("Tables each time", meals.length ? String(Math.max(...meals.map((m) => m.tables))) : "–", "most in one window")}</div>
+  const weekRows = week.filter((x) => (x.windows || []).length).map((x) => { const off = x.windows.every((w) => w.paused);
+    return `<div class="lp-row"><div class="lp-m"><b>${esc(dayLabel(x.date))}</b><span>${x.windows.map((w) => `${esc(time12(w.start))} to ${esc(time12(w.end))}${w.one_day ? " (this day only)" : ""}`).join(", ")}</span></div>
+      <div></div><div><small>Tables</small>${x.windows.map((w) => w.tables).join(", ")}</div>${statusCell(off, live)}
+      <div class="lp-act">${live ? `<button class="btn sm line wk-day" type="button" data-date="${esc(x.date)}" data-act="${off ? "resume" : "pause"}">${off ? "Resume" : "Pause"}</button>` : ""}</div></div>`; }).join("");
+  page(frame(venueOf(venueId, ls, prof), "deals", "Incentive", `
     ${cm?.message ? `<div class="msg info">${esc(cm.message)}</div>` : ""}
-    <div class="lp-card"><div class="lp-fh"><h2>Your incentivized tables</h2><a class="btn line sm" href="#/biz/deal/${esc(venueId)}">Set your incentive step by step</a></div><div class="lp-rows">${list}</div>
+    <div class="lp-card"><div class="lp-fh"><h2>Your times</h2>${meals.length || q.view === "day" ? addBtn : ""}</div><div class="lp-rows">${list}</div>
       <p class="lp-fine">Incentivized tables get a percent off the bill unless you add a rule.</p></div>
+    ${week.length ? `<div class="lp-card"><div class="lp-fh"><h2>This week</h2></div><div id="wk-msg"></div><div class="lp-rows">${weekRows || `<p class="lp-note">No incentivized tables this week.</p>`}</div></div>` : ""}
     ${vd ? coverageHtml(vd) : ""}
     ${vd ? '<div id="gs-slot"></div>' : ""}`));
+  document.querySelectorAll(".wk-day").forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try { await rpc("deal_day", { p_venue: venueId, p_date: b.dataset.date, p_action: b.dataset.act }); toast(b.dataset.act === "pause" ? "Day paused." : "Day resumed."); viewDealsTab(venueId, q); }
+    catch (e) { document.getElementById("wk-msg").innerHTML = errNote(e); b.disabled = false; }
+  }; });
   if (vd) wireCoverage(venueId, vd);
   wireGroup(venueId, vd);
 }
@@ -754,8 +767,9 @@ function coverageSummary(types, items) {
   return "Covers the menu except " + [...types, ...dishes].join(" and ") + ".";
 }
 // The simple card first (the app's deal page): "Whole bill" or "Add a rule" (drinks at full price). Only "drinks" changes.
+// simp-web-biz-01 (simp-42): no "best margin" promise
 const BILL_HINT = { whole: "The percent comes off everything: food and drinks. This is for all your incentivized tables.",
-  rule: "Drinks stay full price, so you keep your best margin. This is for all your incentivized tables. To leave out some dishes, use the dish list below." };
+  rule: "Drinks stay full price. This is for all your incentivized tables. To leave out some dishes, use the dish list below." };
 const billCardHtml = (rule) => `<form class="lp-card" id="wb-card"><h2>What does the percent come off?</h2>
     <div class="lp-seg" role="radiogroup" aria-label="What does the percent come off?"><button type="button" class="wb-pill ${rule ? "on" : ""}" data-v="rule" role="radio" aria-checked="${rule}">Food only</button><button type="button" class="wb-pill ${rule ? "" : "on"}" data-v="whole" role="radio" aria-checked="${!rule}">Whole bill</button></div>
     <p class="wb-line" id="wb-line" ${rule ? "" : "hidden"}><b>Drinks are full price</b></p>

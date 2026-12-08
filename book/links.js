@@ -1,8 +1,7 @@
-// App download links, set in one place for every page (owner: badges link to the beta until the stores are live).
-// The PM swaps these placeholders for the real TestFlight and Android testers links. Not config.js: that stays a copy of live.
-// 29 Nov (coordinator via venuu-menu): testflight = Early Bird's existing public beta link (counts the click, then opens
-// https://testflight.apple.com/join/YBDjS7rX). android = empty until the owner opens a public test track; the badge hides.
-window.EB_LINKS = { testflight: "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join", android: "" };
+// App download links, set in one place for every page.
+// app-store-live-01 (owner 8 Dec 2026): the iPhone app is on the App Store; appstore is the link, testflight kept as an alias for
+// older pages and the puck page. android = empty until Google Play is live; the badge hides.
+window.EB_LINKS = { appstore: "https://apps.apple.com/app/eat-early-bird/id6837489878", testflight: "https://apps.apple.com/app/eat-early-bird/id6837489878", android: "" };
 
 // Features that need a server change not yet on live (GO-LIVE.md). Turn on after the migration is applied there.
 // emailChange: migration 0402 (api.email_change_*), live since 29 Nov 2026 (owner yes, email-change-02). Off: the "Change my email" button is hidden.

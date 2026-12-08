@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261208l19";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261208as1";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
@@ -49,16 +49,16 @@ export function drawerHtml() {
   <a class="btn block" href="/book/#/">Find a table</a>`;
 }
 
-// App Store / Google Play badges. Official files when assets/img/badges/ has them, else a labelled slot. Always "Beta".
+// App Store / Google Play badges. Official files when assets/img/badges/ has them, else a labelled slot. (app-store-live-01: no "beta")
 // Set a flag to true when its official file is added (app-store.svg, google-play.png), so a missing file never 404s.
 export const BADGE_FILES = { appStore: true, googlePlay: true };
 const linkHref = (v) => (/^https?:\/\//.test(String(v || "")) ? v : "#" + String(v || ""));
 export function badgesHtml(links = (typeof window !== "undefined" && window.EB_LINKS) || {}) {
-  const one = (href, img, w, label, slot, h = 40) => `<a class="badge" href="${escHtml(linkHref(href))}" aria-label="${escHtml(label)} (beta)"${/^https?:/.test(href || "") ? ' rel="noopener"' : ""}>`
+  const one = (href, img, w, label, slot, h = 40) => `<a class="badge" href="${escHtml(linkHref(href))}" aria-label="${escHtml(label)}"${/^https?:/.test(href || "") ? ' rel="noopener"' : ""}>`
     + (img ? `<img src="${img}" alt="${escHtml(label)}" height="${h}" style="height:${h}px;width:auto;${h > 40 ? `margin:-${(h - 40) / 2}px 0` : ""}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : "")
     + `<span class="badge-slot" style="width:${w}px;height:40px"${img ? " hidden" : ""}>${escHtml(slot)}</span></a>`;
-  // live-walk-02 (G4): the iPhone app is in beta on TestFlight, so no App Store badge until it is on the App Store
-  return `<div class="badges"><a class="badge-beta" href="${escHtml(linkHref(links.testflight))}"${/^https?:/.test(links.testflight || "") ? ' rel="noopener"' : ""}>Get the app</a>`   // simp-web-guest-01 (simp-30)
+  // app-store-live-01 (owner 8 Dec 2026): the iPhone app is on the App Store
+  return `<div class="badges"><a class="badge-beta" href="${escHtml(linkHref(links.appstore || links.testflight))}"${/^https?:/.test(links.appstore || links.testflight || "") ? ' rel="noopener"' : ""}>Get it on the App Store</a>`   // simp-web-guest-01 (simp-30)
     + `${/^https?:\/\//.test(links.android || "") ? one(links.android, BADGE_FILES.googlePlay && "/assets/img/badges/google-play.png", 135, "Get it on Google Play", "Google Play badge", 58) : ""}`
     + `</div>`;
 }

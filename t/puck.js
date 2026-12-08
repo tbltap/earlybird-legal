@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
-  var SKEY = "eb.web.session", APP_LINK = "https://xopcdblqmmrvyocqomqz.supabase.co/functions/v1/beta-join";   // TestFlight until the App Store listing is live
+  var SKEY = "eb.web.session", APP_LINK = "https://apps.apple.com/app/eat-early-bird/id6837489878";   // app-store-live-01: the App Store listing
   // a function: on venuu.menu its links point at eatearlybird.com (ebu, below)
   function smsLine() { return 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a> and <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>.'; }
 
@@ -269,8 +269,8 @@
     // the white mark (img/bird-white.png, the brand's own white file) and the address, small.
     h += footer(v, addr);
     APP.innerHTML = h;
-    // The shared App Store / Google Play beta badges (book/shell.js), above the address.
-    import(ebu("/book/shell.js?v=20261130n52")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    // The shared App Store / Google Play badges (book/shell.js), above the address.
+    import(ebu("/book/shell.js?v=20261208tp6")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     BAR.hidden = true;   // puck-web-02 (coordinator, 3 Dec 2026): no "Restaurant perks" bar anywhere

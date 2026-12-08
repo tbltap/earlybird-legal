@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207fi4";
-import { showRaw } from "../app.js?v=20261207fi4";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207fi4";
-import { stripeReady } from "../core.js?v=20261207fi4";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261207gb1";
+import { showRaw } from "../app.js?v=20261207gb1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261207gb1";
+import { stripeReady } from "../core.js?v=20261207gb1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207fi4"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261207gb1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -78,7 +78,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207fi4" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261207gb1" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   // simp-web-biz-01 (simp-05, simp-06): no group titles, no "Set your incentive" button here; "Your listing" until live
@@ -436,7 +436,7 @@ export async function viewBillingTab(vid, q) {
     const payg = p.key === "per_seated_diner";
     const f = r.founding, fnd = payg && f && f.gets_founding;
     const day = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-    const price = fnd ? `${money(p.seat_cents)} per guest you seat` : payg ? `${money(p.seat_cents)} per seated diner` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
+    const price = fnd ? `${money(p.seat_cents)} per guest we bring` : payg ? `${money(p.seat_cents)} per guest we bring` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
     const detail = payg
       ? (fnd ? `Founding 100${f.number ? ` · founding restaurant ${f.number} of ${f.limit}` : (f.left < f.limit ? ` · ${f.left} place${f.left === 1 ? "" : "s"} left` : "")}. You pay ${money(p.seat_cents)} for each guest checked in at an incentivized table, billed once a month. The monthly plan is free for ${f.free_months} months from the day your incentivized tables first go live, rounded up to the end of the month, then ${money(f.monthly_cents)} a month. Nothing is charged before then.`
         : `You pay ${money(p.seat_cents)} for each guest who sits down, billed once a month.${f?.monthly_cents ? ` The monthly plan is ${money(f.monthly_cents)} a month.` : ""} Cancelled bookings aren't charged.`)
@@ -794,4 +794,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207fi4")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261207gb1")).default(vid, q); }

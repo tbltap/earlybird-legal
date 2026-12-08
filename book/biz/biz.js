@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261207gb1");
-const listing = () => import("./listing.js?v=20261207gb1");
-const portal = () => import("./portal.js?v=20261207gb1");
+const onboarding = () => import("./onboarding.js?v=20261208f2m");
+const listing = () => import("./listing.js?v=20261208f2m");
+const portal = () => import("./portal.js?v=20261208f2m");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -266,7 +266,7 @@ function pitchHtml() {
   </section>
 
   <section class="p-pillars">
-    <div>${ic("tag")}<b>Restaurant pricing</b><span>Founding 100: $2 per guest we bring. 3 months free, then $20 a month. No setup fee.</span></div>
+    <div>${ic("tag")}<b>Restaurant pricing</b><span>Founding 100: $2 per guest we bring. 2 months free, then $20 a month. No setup fee.</span></div>
     <div>${ic("card")}<b>Extra revenue</b><span>Money from tables that would sit empty, served by staff you're already paying.</span></div>
     <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
   </section>
@@ -274,7 +274,7 @@ function pitchHtml() {
   <section class="p-sec">
     <h2 class="p-h2">Who pays what</h2>
     <div class="p-who">
-      <div><span>Founding 100</span><b class="sm">$2 per guest we bring.</b><em>3 months free, then $20 a month. No setup fee.</em></div>
+      <div><span>Founding 100</span><b class="sm">$2 per guest we bring.</b><em>2 months free, then $20 a month. No setup fee.</em></div>
       <div><span>Guests pay</span><b class="sm">Their booking fee</b><em>Separate from your restaurant price.</em></div>
       <div class="keep"><span>You keep</span><b class="sm">Every dollar they spend</b><em>On food and drink, at your till.</em></div>
     </div>
@@ -300,7 +300,7 @@ function pitchHtml() {
     <details class="p-more"><summary>Your prices and costs</summary><div class="ecalc-in">
       ${[["main", "Average food per guest", 10, 60, 1, "$"], ["drink", "Average drink", 3, 25, 1, "$"], ["side", "Average side, starter or dessert", 4, 25, 1, "$"], ["foodPct", "Food cost", 20, 45, 1, "%"], ["drinkPct", "Drink cost", 10, 40, 1, "%"]].map(rng).join("")}
     </div></details>
-    <p class="p-note">Founding 100: $2 per guest we bring. 3 months free, then $20 a month. No setup fee.</p>
+    <p class="p-note">Founding 100: $2 per guest we bring. 2 months free, then $20 a month. No setup fee.</p>
   </section>
 
   <section class="p-sec">

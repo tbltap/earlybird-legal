@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261208f2m");
-const listing = () => import("./listing.js?v=20261208f2m");
-const portal = () => import("./portal.js?v=20261208f2m");
+const onboarding = () => import("./onboarding.js?v=20261208trk");
+const listing = () => import("./listing.js?v=20261208trk");
+const portal = () => import("./portal.js?v=20261208trk");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -262,7 +262,7 @@ function pitchHtml() {
     <h1>Pick your times. Guests book your tables for up to 50% off.</h1>
     <p class="p-lede">See what two tables could bring in.</p>
     <p class="p-sub">There is no setup fee.</p>
-    <div class="p-ctas"><a class="btn" href="${setupContactHref}">We'll set it up</a><button class="btn pale" type="button" id="to-calc">Work out yours</button></div>
+    <div class="p-ctas"><a class="btn" href="${setupContactHref}" data-ev="biz-setup">We'll set it up</a><button class="btn pale" type="button" id="to-calc" data-ev="biz-calc">Work out yours</button></div>
   </section>
 
   <section class="p-pillars">
@@ -323,7 +323,7 @@ function rng([k, l, mn, mx, st, u]) {
 }
 function finalCta() {
   return `<section class="p-final"><h2>Tell us your restaurant. We'll build it for you.</h2><p>No setup fee. Nothing goes live until you approve it.</p>
-    <a class="btn" href="${setupContactHref}">We'll set it up</a>
+    <a class="btn" href="${setupContactHref}" data-ev="biz-setup">We'll set it up</a>
     <p class="small"><a href="../restaurant-terms.html">Restaurant Terms</a> · <a href="../support.html">Questions? Ask us</a></p></section>`;
 }
 function wireEcon() {

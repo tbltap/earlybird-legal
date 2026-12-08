@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261208f2m";
-import { showRaw } from "../app.js?v=20261208f2m";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261208trk";
+import { showRaw } from "../app.js?v=20261208trk";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,10 +14,10 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261208f2m"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261208trk"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261208f2m" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
+const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261208trk" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
 const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
   <nav class="nav" aria-label="For restaurants"><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;
@@ -94,7 +94,7 @@ export async function viewBizHome() {
     return `<li><a class="ls-rrow" href="${href}"><div><b>${esc(c.venue_name || "Your restaurant")}</b><br><span class="muted small">${esc(c.venue_address || "")}</span></div><span class="ls-st ${k}">${esc(st)}</span><span class="btn line sm" aria-hidden="true">Open</span></a></li>`;
   };
   cardPage(`<p class="eyebrow">For restaurants</p><h1>Your restaurants</h1>
-    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your incentivized tables. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new">New to Early Bird? Add your restaurant</a></div>`}
+    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your incentivized tables. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a></div>`}
     ${claims.length ? `<a class="btn line lg block" href="#/biz/start">Add another restaurant</a>` : ""}
     <p class="fine">Free to list. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
 }
@@ -104,9 +104,9 @@ function conciergeHomeHtml() {
     <div class="ob-acts">
       <p class="ls-lead">Free to list. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
       <p class="ls-lead" data-set="restaurant-messages-01">Up to 50% off, at the tables and times you pick.</p>
-      <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}">Already listed? Sign in</a>
-      <a class="btn line lg block" href="#/biz/start">Find and claim your restaurant</a>
-      <a class="btn line lg block" href="#/biz/new">New to Early Bird? Add your restaurant</a>
+      <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}" data-ev="biz-signin">Already listed? Sign in</a>
+      <a class="btn line lg block" href="#/biz/start" data-ev="biz-claim">Find and claim your restaurant</a>
+      <a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a>
       <p class="ls-alt small muted">Rather talk to us? <a class="ls-ul" href="/restaurants/contact/">We'll set it up</a></p>
     </div>`;
 }
@@ -217,7 +217,7 @@ export async function viewFind(q, onboarding = false) {
   function claimSheet(r) {
     if (r.claimed) return;
     sheetOpen(true);
-    out.innerHTML = `<form class="ob-form" id="bf-claim" novalidate><h2>About you</h2><p class="ls-sub">You're claiming <b>${esc(r.name)}</b><br><span class="muted small">${esc(r.address || "")}</span></p>
+    out.innerHTML = `<form class="ob-form" id="bf-claim" novalidate data-ev-form="biz_claim"><h2>About you</h2><p class="ls-sub">You're claiming <b>${esc(r.name)}</b><br><span class="muted small">${esc(r.address || "")}</span></p>
       <label class="ls-f"><span class="ob-lab">Your name</span><input id="bc-name" autocomplete="name" value="${esc(myName)}" maxlength="120" required></label>
       <fieldset class="ob-seg"><legend class="ob-lab">You are the</legend><label class="price-opt"><input type="radio" name="bc-role" value="owner" checked><span>Owner</span></label><label class="price-opt"><input type="radio" name="bc-role" value="manager"><span>Manager</span></label></fieldset>
       ${r.phone_hint ? `<p class="small muted ls-hint">Signed in with the restaurant's own phone number (ending ${esc(r.phone_hint)})? You can start setting up straight away.</p>` : ""}
@@ -235,10 +235,11 @@ export async function viewFind(q, onboarding = false) {
         const j0 = readJoin();
         await linkJoin();
         const c = await rpc("start_venue_claim", { p_venue: r.id, p_name: name, p_role: role });
+        try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
         cafeNote("bc", c.venue_id || r.id, j0);
         clearJoin();
         go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
-      } catch (err) { msg.innerHTML = errNote(err); e.target.querySelector('button[type="submit"]').disabled = false; }
+      } catch (err) { try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); e.target.querySelector('button[type="submit"]').disabled = false; }
     };
   }
 }
@@ -259,7 +260,7 @@ export async function viewNew(q = {}) {
   const join = readJoin();
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || join?.name || "";
   panel(`<h2>${prefill ? "Confirm your restaurant" : "Add your restaurant"}</h2><p class="ls-sub">${prefill ? "Google Maps filled in the basics. Check them, then continue." : "Only the details we need to create the draft. You can finish the page after the menu is added."}</p>
-    <form class="ob-form" id="bn" novalidate>
+    <form class="ob-form" id="bn" novalidate data-ev-form="biz_new">
       <label class="ls-f"><span class="ob-lab">Restaurant name</span><input id="bn-v" maxlength="160" autocomplete="organization" value="${esc(prefill?.name || join?.restaurant || "")}" required></label>
       <label class="ls-f"><span class="ob-lab">Address</span><input id="bn-a" maxlength="400" autocomplete="street-address" placeholder="Street, city, state, ZIP" value="${esc(prefill?.address || "")}" required></label>
       <label class="ls-f"><span class="ob-lab">Your name</span><input id="bn-n" maxlength="120" autocomplete="name" value="${esc(myName)}" required></label>
@@ -282,6 +283,7 @@ export async function viewNew(q = {}) {
       await linkJoin();
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
+      try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
       cafeNote("bn", c.venue_id, j0);
       clearPrefill(); clearJoin();
       const next = c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`;
@@ -289,7 +291,7 @@ export async function viewNew(q = {}) {
       // "Is the pin on your door?", api.set_venue_location), instead of finding out at Send.
       if (!pos && c.venue_id) return pinPanel(c.venue_id, v("bn-a"), () => go(next));
       go(next);
-    } catch (err) { msg.innerHTML = errNote(err); btn.disabled = false; }
+    } catch (err) { try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); btn.disabled = false; }
   };
 }
 
@@ -306,7 +308,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261208f2m")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261208trk")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -518,7 +520,7 @@ export function termsHtml(c) {
     <p class="small">${link("Read the Restaurant Terms")}</p>
     <label class="check" for="t-ok"><input type="checkbox" id="t-ok" name="t-ok" required aria-labelledby="t-ok-l"><span id="t-ok-l">I've read the Restaurant Terms, including the per-location pricing and marketing license in section 2, and accept them for this restaurant</span></label>
     ${FOUNDING?.open !== false ? `<label class="check" for="t-show"><input type="checkbox" id="t-show" name="t-show"><span>Show my restaurant by name on Early Bird's public list of founding restaurants</span></label>` : ""}
-    <div id="t-msg"></div><button class="btn lg block" type="button" id="t-go">Accept the terms</button></div>`;
+    <div id="t-msg"></div><button class="btn lg block" type="button" id="t-go" data-ev="biz-terms">Accept the terms</button></div>`;
 }
 // The same box in a pop-up, at deal time. Resolves true once the current Terms are accepted (or already were),
 // false if closed or if only the owner can accept (a manager). Fails safe: if the claim can't be read, it still shows.

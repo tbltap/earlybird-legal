@@ -56,6 +56,81 @@
 <style>/* who-we-are-01 */ @media (min-width:768px){.cols3.who2{grid-template-columns:2fr 1fr}} .who-story p{margin:0 0 14px} .who-story .who-sig{margin-top:-6px} .who-sec .cols3{margin-top:0}</style>
 <style data-set="restaurant-story-01">.rh-hero .prob{max-width:30em;margin:0 0 clamp(14px,1.8vw,22px);font-size:clamp(16px,1.3vw,19px);line-height:1.45;font-weight:600;color:var(--deal)}.step p{margin:0;color:var(--muted);font-size:clamp(15px,1.1vw,17px);line-height:1.5}.rs-proof{padding-top:0!important}.rs-proof .in{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:clamp(28px,5vw,80px);align-items:center}.rs-proof figure{margin:0}.rs-proof img{display:block;width:100%;height:auto;border-radius:28px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(20,23,31,.12)}.rs-proof figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--muted)}.rs-proof h2{margin:0 0 14px}.rs-proof .left{margin:0 0 18px;font-weight:600}@media (max-width:767px){.rs-proof .in{grid-template-columns:1fr}.rs-proof figure{max-width:420px}}</style>
 <style data-set="restaurant-story-02">.rh-hero .sub{margin-bottom:12px}.rh-hero .detail{max-width:30em;margin:0 0 clamp(24px,3vw,40px);font-size:clamp(15px,1.15vw,17px);line-height:1.5;color:color-mix(in srgb,var(--paper) 70%,transparent)}.proof-panel .prob{max-width:34em;margin:0 auto clamp(10px,1.4vw,16px);text-align:center;font-size:clamp(17px,1.4vw,21px);line-height:1.45;font-weight:600}.proof-panel .prob+h2{margin-top:0}</style>
+<style data-set="restaurants-one-page-01">
+.proof,.rj{scroll-margin-top:72px}
+.rj{padding-top:0!important}
+.rj-card{background:var(--ink);color:var(--paper);border-radius:32px;padding:clamp(24px,4vw,56px);position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(28px,5vw,72px);align-items:start}
+.rj-card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#FF2E88,#FF4F5E,#FF932F)}
+.rj-card h2{color:var(--paper);margin:0 0 18px}
+.rj-dates{display:grid;gap:1px;background:rgba(243,238,229,.18);border-radius:20px;overflow:hidden;margin:0 0 16px}
+.rj-dates div{background:#2A2622;padding:14px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.rj-dates b{font-weight:600}
+.rj-dates span{color:rgba(243,238,229,.78)}
+.rj-dates a{color:var(--deal)}
+.rj-left{margin:0 0 18px;color:var(--deal);font-weight:600}
+.rj-share{margin-top:clamp(18px,2.4vw,30px);display:grid;gap:10px;justify-items:start}
+.rj-share p{margin:0;color:rgba(243,238,229,.8)}
+.rj-share .btn.line{border-color:var(--paper);color:var(--paper)}
+.rj .sm-cookie{margin:14px 0 0;font-size:13px;color:rgba(243,238,229,.65)}
+.rj .sm-cookie a{color:inherit}
+#join-box{display:grid;gap:14px;scroll-margin-top:84px}
+#join-box .muted,#join-box .fine,.sj-or{color:rgba(243,238,229,.75)}
+#join-box .fine{font-size:13px;margin:0}
+#join-box .fine a{color:inherit}
+.sm-join{display:grid;gap:12px;margin:0}
+.sm-join label{display:grid;gap:6px;min-width:0}
+.sm-join label span{font-size:14px;font-weight:600}
+.sm-join input,.sm-join textarea{display:block;width:100%;min-width:0;border:1px solid transparent;border-radius:12px;background:#fff;color:var(--ink);font:16px/1.35 var(--sans);padding:12px 14px;outline:0}
+.sm-join input{min-height:52px}
+.sm-join textarea{resize:vertical}
+.sm-join input:focus,.sm-join textarea:focus{outline:3px solid var(--deal)}
+.sm-join .sj-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sm-join label.sj-cafe{display:flex;gap:10px;align-items:center;min-height:44px}
+.sm-join label.sj-cafe input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--deal)}
+.sm-join label.sj-cafe span{font-size:16px}
+.sm-join .sj-msg,.sm-join .sj-cafe-ok{margin:0;padding:10px 14px;border-radius:12px;background:rgba(243,238,229,.12);font-size:15px}
+.sm-join .btn,.sj-next{width:100%;margin:0;justify-content:center;text-align:center;white-space:normal}
+.sm-join .btn[disabled]{opacity:.6}
+.sj-what{margin:0 0 4px;border-radius:14px;background:rgba(243,238,229,.08);padding:12px 16px}
+.sj-what summary{cursor:pointer;font-weight:600}
+.sj-means{margin:10px 0 8px;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.sj-done-h{font-size:24px;font-weight:700;margin:0}
+#sj-done{display:grid;gap:12px}
+#sj-done[hidden],#sj-body[hidden]{display:none}
+.sj-or{margin:6px 0 0;font-size:14px}
+#join-box a.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:rgba(243,238,229,.08);color:var(--paper);text-decoration:none;font-weight:600}
+#join-box a.row small{display:block;font-weight:400;color:rgba(243,238,229,.7);font-size:14px}
+#join-box a.row i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--deal);color:#1C1A17;font-style:normal;font-size:18px}
+.sm-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:61;opacity:0;transition:opacity .2s;pointer-events:none}
+.sm-toast.on{opacity:1}
+@media (max-width:1023px){.rj-card{grid-template-columns:1fr}}
+</style>
+<style data-set="restaurant-hero-photo-01">
+.rh-hero{position:relative;overflow:hidden;isolation:isolate;padding:0!important}
+.rh-hero .hero-grid{position:static;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:end;gap:clamp(24px,4vw,64px);min-height:clamp(560px,82vh,860px);padding-top:clamp(48px,7vw,110px);padding-bottom:clamp(36px,5vw,72px)}
+.rh-hero .hero-art{position:absolute;inset:0;z-index:0;width:auto!important;max-width:none;margin:0;order:0;justify-self:stretch;align-self:stretch}
+.rh-hero .hero-text,.rh-graph{position:relative;z-index:1}
+.rh-hero .hero-art .ph{position:absolute;inset:0;aspect-ratio:auto;height:100%;border-radius:0;min-height:0}
+.rh-hero .hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,26,23,.92) 0%,rgba(28,26,23,.78) 38%,rgba(28,26,23,.25) 75%,rgba(28,26,23,.15) 100%),linear-gradient(0deg,rgba(28,26,23,.75) 0%,rgba(28,26,23,0) 40%)}
+.rh-hero .hero-text{max-width:40rem;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.rh-hero .detail{color:color-mix(in srgb,var(--paper) 82%,transparent)}
+.rh-graph{justify-self:end;width:min(100%,380px);margin:0;background:rgba(28,26,23,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(243,238,229,.18);border-radius:22px;padding:16px 18px 14px;color:var(--paper)}
+.rh-graph figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 8px;font-size:15px}
+.rh-graph figcaption span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(243,238,229,.6)}
+.rh-graph svg{display:block;width:100%;height:auto;overflow:visible}
+.rh-graph .g-full{stroke:rgba(243,238,229,.25);stroke-width:1;stroke-dasharray:3 4}
+.rh-graph .g-area{fill:color-mix(in srgb,var(--deal) 22%,transparent)}
+.rh-graph .g-line{fill:none;stroke:var(--deal);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.rh-graph .g-tag{fill:var(--deal);font:700 12px var(--sans);text-anchor:middle}
+.rh-graph .g-full-t{fill:rgba(243,238,229,.7);font:600 11px var(--sans);text-anchor:middle}
+.rh-graph .g-ax text{fill:rgba(243,238,229,.55);font:500 10.5px var(--sans);text-anchor:middle}
+.rh-graph p{margin:6px 0 0;font-size:13px;color:rgba(243,238,229,.72)}
+@media (max-width:1023px){
+  .rh-hero .hero-grid{grid-template-columns:1fr;align-items:start;min-height:0;padding-top:clamp(36px,6vw,64px)}
+  .rh-hero .hero-art::after{background:linear-gradient(180deg,rgba(28,26,23,.9) 0%,rgba(28,26,23,.72) 55%,rgba(28,26,23,.55) 100%)}
+  .rh-graph{justify-self:start}
+}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -76,8 +151,21 @@
   <div class="hero-art">
     <picture class="ph has-img" data-label="Neighbourhood restaurant at 5 pm"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-restaurants-phone-5.jpg"><img src="/assets/img/generated/hero-restaurants-5.jpg" alt="A neighbourhood restaurant getting busy in the early evening"></picture>
   </div>
+  <figure class="rh-graph" aria-label="Example: your prices through the day. Full price, 25% off from 11:30 AM to 1:00 PM, 40% off from 5:00 to 6:30 PM."><!-- restaurant-hero-photo-01 -->
+    <figcaption><b>Your prices through the day</b><span>Example</span></figcaption>
+    <svg viewBox="-6 0 312 130" role="img" aria-hidden="true">
+      <line x1="0" y1="22" x2="300" y2="22" class="g-full"/>
+      <rect x="13.6" y="22" width="40.9" height="30" class="g-area"/> <rect x="163.6" y="22" width="40.9" height="48" class="g-area"/>
+      <polyline points="0.0,22 13.6,22 13.6,52 54.5,52 54.5,22 163.6,22 163.6,70 204.5,70 204.5,22 300.0,22" class="g-line"/>
+      <text x="34.1" y="68" class="g-tag">25% off</text>
+      <text x="184.1" y="86" class="g-tag">40% off</text>
+      <text x="245.5" y="15" class="g-full-t">Full price</text>
+      <g class="g-ax"><text x="0.0" y="126">11a</text><text x="54.5" y="126">1p</text><text x="109.1" y="126">3p</text><text x="163.6" y="126">5p</text><text x="218.2" y="126">7p</text><text x="272.7" y="126">9p</text></g>
+    </svg>
+    <p>You pick the hours and the percent.</p>
+  </figure>
 </div></section>
-<section class="proof"><div class="wrap">
+<section class="proof" id="how"><div class="wrap">
   <div class="proof-panel">
     <p class="prob">Rent and staff cost the same at 4:30 as at 7:30. Your tables don&rsquo;t earn the same.</p><!-- restaurant-story-02: the problem line opens the steps -->
     <h2>3 steps</h2>
@@ -93,19 +181,239 @@
   <div>
     <h2>Launching in West LA on 18 January 2027 with the founding 100.</h2>
     <p class="left" id="rs-left" hidden></p>
-    <p><a class="link" href="/restaurants/west-la/">The West LA launch</a></p>
+    <p><a class="link" href="#join" data-join>Join the West LA launch</a></p><!-- restaurants-one-page-01 -->
   </div>
+</div></section>
+<section class="rj" id="join"><div class="wrap"><!-- restaurants-one-page-01 (owner 8 Dec 2026): the West LA join, on the one page -->
+<div class="rj-card">
+  <div>
+    <span class="fx-kick">Join</span>
+    <h2>Join the West LA launch</h2>
+    <div class="rj-dates">
+      <div><b>Now</b><span><a href="https://apps.apple.com/app/eat-early-bird/id6837489878" rel="noopener">Early Bird on the App Store</a></span></div>
+      <div><b>Coming soon</b><span>Early Bird on Google Play</span></div>
+      <div><b>18 January 2027 <small id="rjdays"></small></b><span>Launch in West LA: incentivized tables go live</span></div>
+    </div>
+    <p class="rj-left" id="rj-left" hidden></p>
+    <div class="rj-share">
+      <p><b>Know a restaurant in West LA?</b> Send them this page.</p>
+      <button class="btn line" type="button" data-share data-ev="share">Share this page</button>
+    </div>
+    <p class="sm-cookie">This page uses its own cookies to count visits and shares. No ads and no other companies' trackers. <a href="/privacy.html#cookies-on-our-launch-pages">About these cookies</a></p>
+  </div>
+  <div id="join-box">
+    <div id="sj-body">
+    <p class="muted">Tell us who you are, then make your free restaurant account. It takes about 5 minutes, and Terence will come by to help you set it up.</p>
+    <details class="sj-what"><summary>What joining means</summary>
+      <ol class="sj-means">
+        <li><b>You claim a founding spot, one of the first 100.</b> Free to list, no setup fee. $2 for each guest we bring, so a party of 5 is $10. The monthly plan is free for 2 months from your first live incentivized table, rounded up to the end of the month, then $20 a month.</li>
+        <li><b>Nothing is charged until your first incentivized table goes live.</b> You can leave any time before that.</li>
+        <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
+        <li><b>You go live on 18 January 2027</b> with the other West LA places.</li>
+        <li><b>You agree</b> to honour the incentivized tables you set (your times, your % off) and to let guests check in.</li>
+      </ol>
+      <p class="fine">Your spot counts once your restaurant account is made. If there's no live incentivized table by the end of 18 January 2027 (or 30 days after you join, if you join later), it goes to the next restaurant.</p>
+    </details>
+    <form class="sm-join" id="sm-join" novalidate data-ev-form="sm_join">
+      <label><span>Restaurant</span><input id="sj-rest" name="restaurant" autocomplete="organization" maxlength="120" required></label>
+      <label><span>Your name</span><input id="sj-name" name="name" autocomplete="name" maxlength="80" required></label>
+      <label><span>Email</span><input id="sj-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required></label>
+      <label><span>Mobile phone</span><input id="sj-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="(310) 555-0101" required></label>
+      <label data-set="cafe-feedback-01"><span>Your feedback (optional)</span><textarea id="sj-fb" name="feedback" rows="3" maxlength="2000" placeholder="What would make this work for you?"></textarea></label>
+      <label class="sj-cafe" for="sj-cafe"><input type="checkbox" id="sj-cafe" name="cafe"><span>Are you a café?</span></label>
+      <p class="sj-cafe-ok" id="sj-cafe-ok" role="status" hidden>Thanks — we'll take a look and let you know.</p>
+      <label class="sj-hp" aria-hidden="true"><span>Leave this empty</span><input id="sj-hp" name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="sj-msg" id="sj-msg" role="alert" hidden></p>
+      <button class="btn lg" type="submit" id="sj-go">Join and make my account</button>
+      <p class="fine">We use these details to set up your restaurant account and to contact you about the launch. <a href="/privacy.html#restaurant-contacts">Privacy Policy</a></p>
+    </form>
+    </div>
+    <div id="sj-done" hidden>
+      <p class="sj-done-h" id="sj-done-h">You're in.</p>
+      <p>Make your restaurant account now to claim your founding spot. It takes about 5 minutes.</p>
+      <a class="btn lg sj-next" id="sj-next" href="/book/#/biz/start">Make my account</a>
+      <p class="muted" id="sj-mailed" hidden></p>
+      <details class="sj-what" open><summary>What joining means</summary>
+      <ol class="sj-means">
+        <li><b>You claim a founding spot, one of the first 100.</b> Free to list, no setup fee. $2 for each guest we bring, so a party of 5 is $10. The monthly plan is free for 2 months from your first live incentivized table, rounded up to the end of the month, then $20 a month.</li>
+        <li><b>Nothing is charged until your first incentivized table goes live.</b> You can leave any time before that.</li>
+        <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
+        <li><b>You go live on 18 January 2027</b> with the other West LA places.</li>
+        <li><b>You agree</b> to honour the incentivized tables you set (your times, your % off) and to let guests check in.</li>
+      </ol>
+      <p class="fine">Your spot counts once your restaurant account is made. If there's no live incentivized table by the end of 18 January 2027 (or 30 days after you join, if you join later), it goes to the next restaurant.</p>
+      </details>
+    </div>
+    <p class="sj-or">Or</p>
+    <a class="row" href="mailto:hello@eatearlybird.com" data-mail><i>✉</i><span>Email us<small>hello@eatearlybird.com</small></span></a>
+    <a class="row" href="/restaurants/contact/"><i>☎</i><span>Ask for a call<small>Leave your number, we'll call you back</small></span></a>
+    <a class="row" href="/book/#/biz/start"><i>＋</i><span>List your restaurant now<small>Free, about 5 minutes</small></span></a>
+  </div>
+</div>
 </div></section>
 <section class="talk"><div class="wrap talk-in">
   <div><h2>$2 for each guest who comes. No setup fee.</h2><p><a class="link" href="/restaurants/faq/">Restaurant FAQ</a> · <a class="link" href="/restaurant-terms.html">Restaurant Terms</a></p></div>
   <div class="talk-acts"><a class="btn navy lg" href="/book/#/biz/start" data-ev="list">List your restaurant</a></div>
 </div></section>
 </main>
+<div class="sm-toast" id="smtoast" role="status" aria-live="polite"></div>
 <footer class="site" id="site-foot"></footer>
 <script src="/book/config.js?v=20261208l19"></script>
 <script src="/book/links.js?v=20261208l19"></script>
 <script type="module" src="/assets/js/shell.js?v=20261208l19" data-active="restaurants"></script>
 <script type="module" src="/assets/js/static.js?v=20261208l19"></script>
+<script>
+// restaurants-one-page-01: moved from the West LA launch page. First-party cookies for visits, returns and shares (owner, 3 Dec 2026).
+// Cookies (this site only, 1 year): eb_lp_id = the browser's Early Bird id (same as eb.web.device), eb_lp_n = visits,
+// eb_lp_first / eb_lp_last = first and last visit time, eb_lp_src = how they first came (qr, share, email, direct),
+// eb_lp_via = who shared it with them, eb_lp_shares = how many times they shared it.
+// Counting goes through the site's existing visit counter (visit.js, api.visit, live site only): the landing it sends
+// carries src, utm_term=visit-N and, for shared links, utm_content=from-<sharer>. A share tap is one more count with
+// src=share_tap. No other server and no third parties.
+(function () {
+  var P = "eb_lp_", YEAR = 31536000, HALF_HOUR = 30 * 60 * 1000;
+  var live = /(^|\.)eatearlybird\.com$/.test(location.hostname);
+  function get(k) { var m = document.cookie.match(new RegExp("(?:^|; )" + P + k + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
+  function set(k, v) { document.cookie = P + k + "=" + encodeURIComponent(v) + "; Max-Age=" + YEAR + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
+  function clean(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40); }
+  var id = "";
+  try { id = localStorage.getItem("eb.web.device") || ""; } catch (e) {}
+  id = id || get("id");
+  if (!id) {
+    id = (function () { var c = window.crypto; if (c && c.randomUUID) return c.randomUUID(); if (c && c.getRandomValues) { var b = c.getRandomValues(new Uint8Array(16)), h = ""; b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; for (var i = 0; i < 16; i++) { h += (b[i] + 256).toString(16).slice(1); if (i === 3 || i === 5 || i === 7 || i === 9) h += "-"; } return h; } return "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function () { return ((Math.random() * 16) | 0).toString(16); }); })().toLowerCase();
+  }
+  try { localStorage.setItem("eb.web.device", id); } catch (e) {}
+  set("id", id);
+  var short = id.replace(/-/g, "").slice(0, 8);
+
+  var q = new URLSearchParams(location.search);
+  var src = clean(q.get("src")) || clean(q.get("utm_source")) || (q.get("utm_content") ? "share" : "") || "direct";   // funnel-utm-01: utm_source counts
+  var via = clean((q.get("utm_content") || "").replace(/^from-/, ""));
+  var campaign = clean(q.get("utm_campaign"));
+  var now = Date.now(), last = Number(get("last") || 0), n = Number(get("n") || 0);
+  var fresh = !last || now - last > HALF_HOUR;
+  if (fresh) n += 1;
+  set("n", n); set("last", now);
+  if (!get("first")) set("first", now);
+  if (!get("src")) set("src", src);
+  if (via && via !== short && !get("via")) set("via", via);
+
+  var path = location.pathname;
+  var landing = path;
+  if (fresh) {
+    landing += "?src=" + src + "&utm_term=visit-" + n + (via ? "&utm_content=from-" + via : "") + (campaign ? "&utm_campaign=" + campaign : "");
+  }
+  try { sessionStorage.setItem("eb.web.landing", landing); } catch (e) {}   // read once by visit.js
+  if (location.search) history.replaceState(null, "", path + location.hash); // clean address bar; the tags are kept above
+
+  function count(extra) {
+    if (!live) return;
+    var KEY = "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
+    var ua = navigator.userAgent || "";
+    var platform = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : /Mobi/.test(ua) ? "other" : "desktop";
+    fetch("https://xopcdblqmmrvyocqomqz.supabase.co/rest/v1/rpc/visit", {
+      method: "POST", keepalive: true,
+      headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_device: id, p_surface: "web", p_platform: platform, p_referrer: "", p_path: "/restaurants", p_landing: path + extra })
+    }).catch(function () {});
+  }
+
+  var toast = document.getElementById("smtoast"), tt;
+  function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("on"); }, 2200); }
+
+  var shareUrl = location.origin + path + "?src=share&utm_content=from-" + short;
+  document.querySelectorAll("[data-share]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      set("shares", Number(get("shares") || 0) + 1);
+      count("?src=share_tap&utm_content=from-" + short);
+      var data = { title: "Join the West LA launch | Early Bird", text: "Early Bird is launching in West LA. Thought of you:", url: shareUrl };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(shareUrl) : Promise.reject()).then(function () { say("Link copied"); }, function () { prompt("Copy this link", shareUrl); });
+    });
+  });
+
+  var subject = "Join the West LA launch";
+  var body = "Hi Terence,\n\nWe'd like to be part of the Early Bird launch in West LA.\n\nRestaurant:\nYour name:\nBest phone:\n\n(ref " + short + (src !== "direct" ? " · " + src : "") + (get("via") ? " · from " + get("via") : "") + ")";
+  var mail = "mailto:hello@eatearlybird.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  document.querySelectorAll("[data-mail]").forEach(function (a) { a.setAttribute("href", mail); });
+
+  // Join form (sm-join-form, owner 3 Dec 2026: "make join a real form that leads into the creation flow ... i get a notif
+  // of every one"). Every Join button goes to the form. The form saves the entry (api.restaurant_join: owner alert, how they
+  // came and who shared; Privacy #restaurant-contacts; no browser id is sent), keeps it on this browser (eb.biz.join) for
+  // the sign-up, then shows "You're in" with Make my account (/book/#/biz/start, restaurant searched). Arrivals from the QR
+  // flyer (src=qr) or the business card (src=card), or with #join, land on the form.
+  var form = document.getElementById("sm-join"), box = document.getElementById("join-box");
+  function toForm(focus) {
+    if (!box) return;
+    box.scrollIntoView({ block: "start" });
+    if (focus && form && !form.closest("[hidden]")) { try { document.getElementById("sj-rest").focus({ preventScroll: true }); } catch (e) {} }
+  }
+  document.querySelectorAll("[data-join]").forEach(function (a) {
+    a.setAttribute("href", "#join");
+    a.addEventListener("click", function (e) { e.preventDefault(); toForm(true); });
+  });
+  var aim = (src === "qr" || src === "card" || location.hash === "#join") ? box : location.hash === "#how" ? document.getElementById("how") : null;
+  if (aim) {
+    aim.scrollIntoView({ block: "start" });
+    var moved = false, stop = function () { moved = true; };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, stop, { once: true, passive: true }); });
+    addEventListener("load", function () { if (!moved) aim.scrollIntoView({ block: "start" }); });
+  }
+  var cafeBox = document.getElementById("sj-cafe");   // cafe-feedback-01: the tick says thanks
+  if (cafeBox) cafeBox.addEventListener("change", function () { document.getElementById("sj-cafe-ok").hidden = !cafeBox.checked; });
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var C = window.EB_CONFIG || {}, msg = document.getElementById("sj-msg"), go = document.getElementById("sj-go");
+    function v(id) { return (document.getElementById(id).value || "").replace(/\s+/g, " ").trim(); }
+    function show(t, id, code) { msg.textContent = t; msg.hidden = false; if (id) document.getElementById(id).focus();
+      // web-events-01: the check that failed, for assets/js/ev.js (a code and the field name, never what was typed)
+      try { form.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: code || "check", field: id ? document.getElementById(id).name : "" } })); } catch (e) {} }
+    var d = { restaurant: v("sj-rest"), name: v("sj-name"), email: v("sj-email").toLowerCase(), phone: v("sj-phone") };
+    var fb = (document.getElementById("sj-fb").value || "").trim().slice(0, 2000), cafe = document.getElementById("sj-cafe").checked;   // cafe-feedback-01
+    if (v("sj-hp")) return;
+    if (d.restaurant.length < 2) return show("Add your restaurant's name.", "sj-rest", "missing");
+    if (!d.name) return show("Add your name.", "sj-name", "missing");
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(d.email)) return show("Check your email address.", "sj-email", "invalid_email");
+    var digits = d.phone.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15) return show("Check your mobile number.", "sj-phone", "phone_digits");
+    if (!C.url) return show("This didn't load. Refresh the page and try again.");
+    msg.hidden = true; go.disabled = true; go.textContent = "One moment…";
+    var firstSrc = (get("src") && get("src") !== "direct") ? get("src") : src, via1 = get("via") || via;
+    fetch(C.url + "/rest/v1/rpc/restaurant_join", { method: "POST",
+      headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_restaurant: d.restaurant, p_name: d.name, p_email: d.email, p_phone: d.phone,
+        p_src: firstSrc, p_via: via1, p_campaign: campaign, p_city: "santa-monica", p_page: path, p_is_cafe: cafe, p_feedback: fb || null }) })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.message || "failed"); return j; }); })
+    .then(function (j) {
+      var keep = { id: j.id, token: j.token, restaurant: d.restaurant, name: d.name, email: d.email, phone: d.phone, src: firstSrc, is_cafe: cafe, at: Date.now() };
+      try { localStorage.setItem("eb.biz.join", JSON.stringify(keep)); } catch (e) {}
+      document.getElementById("sj-next").setAttribute("href", "/book/#/biz/start?join=1&q=" + encodeURIComponent(d.restaurant));
+      document.getElementById("sj-done-h").textContent = "You're in, " + d.name.split(" ")[0] + ".";
+      if (j.emailed) { var m2 = document.getElementById("sj-mailed"); m2.textContent = "We also emailed this to " + d.email + "."; m2.hidden = false; }
+      document.getElementById("sj-body").hidden = true; document.getElementById("sj-done").hidden = false;
+      try { form.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (e) {}   // web-events-01: server said ok
+      toForm(false);
+      try { document.getElementById("sj-next").focus({ preventScroll: true }); } catch (e) {}
+    })
+    .catch(function (err) {
+      go.disabled = false; go.textContent = "Join and make my account";
+      var m = String(err && err.message || "");
+      show(/too_many/.test(m) ? "Lots of tries from here just now. Try again in a while, or email us below."
+         : /invalid_phone/.test(m) ? "Check your mobile number."
+         : /invalid_email/.test(m) ? "Check your email address."
+         : /join_closed/.test(m) ? "Joining is paused for a moment. Email us below and we'll set you up."
+         : "That didn't go through. Check your connection and try again, or email us below.", null, (m.match(/too_many|invalid_phone|invalid_email|join_closed/) || ["request_failed"])[0]);
+    });
+  });
+
+  // restaurants-one-page-01: the launch dates' days to go (deals go live 18 Jan 2027, midnight in Santa Monica = 08:00 UTC;
+  // owner 3 Dec: date + days left only). The floating bar and its counts are not on this page; places left is the
+  // founding_offer line below.
+  var LAUNCH = Date.UTC(2027, 0, 18, 8, 0, 0), days = document.getElementById("rjdays");
+  if (days) { var ms = LAUNCH - Date.now(), dd = Math.ceil(ms / 86400000); days.textContent = ms > 0 ? dd + (dd === 1 ? " day" : " days") + " to go" : ""; }
+})();
+</script>
+<script src="/visit.js?v=20261208l19" defer></script>
 <script src="/assets/js/ev.js?v=20261208l19" defer></script>
 <script>/* restaurant-story-01: founding places left from the public api.founding_offer, same rule as the West LA bar (owner 3 Dec:
    nothing until a place is taken, then "N founding places left", no "of 100"); live site only; no writes */
@@ -120,6 +428,7 @@
     var el = document.getElementById("rs-left");
     el.textContent = left.toLocaleString("en-US") + (left === 1 ? " founding place left" : " founding places left");
     el.hidden = false;
+    var el2 = document.getElementById("rj-left"); if (el2) { el2.textContent = el.textContent; el2.hidden = false; }
   }).catch(function () {});
 })();</script>
 </body>

@@ -131,6 +131,21 @@
   .rh-graph{justify-self:start}
 }
 </style>
+<style data-set="restaurant-hero-graph-02">
+.rh-full .rf-sub{margin:-4px 0 6px;font-size:12.5px;color:rgba(243,238,229,.7)}
+.rh-full .gl{stroke:rgba(243,238,229,.14);stroke-width:1}
+.rh-full .ax{fill:rgba(243,238,229,.55);font:500 10px var(--sans)}
+.rh-full .b{fill:rgba(243,238,229,.34)}
+.rh-full .lift{fill:url(#rfg)}
+.rh-full .rf-key{display:flex;gap:14px;margin:0 0 2px;font-size:12px;font-weight:600}
+.rh-full .rf-key span{display:inline-flex;align-items:center;gap:6px}
+.rh-full .rf-key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.rh-full .k-n{background:rgba(243,238,229,.4)}
+.rh-full .k-l{background:linear-gradient(#FF4F5E,#FF932F)}
+.rh-full .band{fill:rgba(255,79,94,.16)}
+.rh-full .bt{fill:#FF7A93;font:700 9.5px var(--sans);letter-spacing:.06em}
+.rh-full .bs{fill:#FF7A93;font:700 9.5px var(--sans)}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -151,18 +166,11 @@
   <div class="hero-art">
     <picture class="ph has-img" data-label="Neighbourhood restaurant at 5 pm"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-restaurants-phone-5.jpg"><img src="/assets/img/generated/hero-restaurants-5.jpg" alt="A neighbourhood restaurant getting busy in the early evening"></picture>
   </div>
-  <figure class="rh-graph" aria-label="Example: your prices through the day. Full price, 25% off from 11:30 AM to 1:00 PM, 40% off from 5:00 to 6:30 PM."><!-- restaurant-hero-photo-01 -->
-    <figcaption><b>Your prices through the day</b><span>Example</span></figcaption>
-    <svg viewBox="-6 0 312 130" role="img" aria-hidden="true">
-      <line x1="0" y1="22" x2="300" y2="22" class="g-full"/>
-      <rect x="13.6" y="22" width="40.9" height="30" class="g-area"/> <rect x="163.6" y="22" width="40.9" height="48" class="g-area"/>
-      <polyline points="0.0,22 13.6,22 13.6,52 54.5,52 54.5,22 163.6,22 163.6,70 204.5,70 204.5,22 300.0,22" class="g-line"/>
-      <text x="34.1" y="68" class="g-tag">25% off</text>
-      <text x="184.1" y="86" class="g-tag">40% off</text>
-      <text x="245.5" y="15" class="g-full-t">Full price</text>
-      <g class="g-ax"><text x="0.0" y="126">11a</text><text x="54.5" y="126">1p</text><text x="109.1" y="126">3p</text><text x="163.6" y="126">5p</text><text x="218.2" y="126">7p</text><text x="272.7" y="126">9p</text></g>
-    </svg>
-    <p>You pick the hours and the percent.</p>
+  <figure class="rh-graph rh-full" aria-label="Example: a typical weekday, seats filled each hour, approximately. A normal day is busy at lunch and from 7 pm, with fewer seats filled from 3 to 6 pm; with Early Bird, incentivized tables fill more of those seats."><!-- restaurant-hero-graph-02 -->
+    <figcaption><b>A typical weekday</b><span>Example</span></figcaption>
+    <p class="rf-sub">Seats filled each hour. Approximately.</p>
+    <p class="rf-key"><span><i class="k-n"></i>A normal day</span><span><i class="k-l"></i>With Early Bird</span></p>
+    <svg viewBox="0 0 312 146" role="img" aria-hidden="true"><defs><linearGradient id="rfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF4F5E"/><stop offset="1" stop-color="#FF932F"/></linearGradient></defs><rect class="band" x="122.7" y="8" width="69.5" height="120" rx="7"/><text x="157.4" y="20" class="bt" text-anchor="middle">INCENTIVIZED TABLES</text><text x="157.4" y="31" class="bs" text-anchor="middle">3&#8211;6 PM</text><line x1="30" x2="308" y1="128.0" y2="128.0" class="gl"/><text x="25" y="131.5" class="ax" text-anchor="end">0%</text><line x1="30" x2="308" y1="81.0" y2="81.0" class="gl"/><text x="25" y="84.5" class="ax" text-anchor="end">50%</text><line x1="30" x2="308" y1="34.0" y2="34.0" class="gl"/><text x="25" y="37.5" class="ax" text-anchor="end">100%</text><rect class="b" x="33.7" y="107.3" width="15.8" height="20.7" rx="3"/><rect class="b" x="56.9" y="62.2" width="15.8" height="65.8" rx="3"/><rect class="b" x="80.0" y="54.7" width="15.8" height="73.3" rx="3"/><rect class="b" x="103.2" y="84.8" width="15.8" height="43.2" rx="3"/><rect class="lift" x="126.4" y="56.6" width="15.8" height="71.4" rx="3"/><rect class="b" x="126.4" y="103.6" width="15.8" height="24.4" rx="3"/><rect class="lift" x="149.5" y="52.8" width="15.8" height="75.2" rx="3"/><rect class="b" x="149.5" y="107.3" width="15.8" height="20.7" rx="3"/><rect class="lift" x="172.7" y="47.2" width="15.8" height="80.8" rx="3"/><rect class="b" x="172.7" y="94.2" width="15.8" height="33.8" rx="3"/><rect class="b" x="195.9" y="69.7" width="15.8" height="58.3" rx="3"/><rect class="b" x="219.0" y="47.2" width="15.8" height="80.8" rx="3"/><rect class="b" x="242.2" y="43.4" width="15.8" height="84.6" rx="3"/><rect class="b" x="265.4" y="66.0" width="15.8" height="62.0" rx="3"/><rect class="b" x="288.5" y="96.0" width="15.8" height="32.0" rx="3"/><text x="41.6" y="142" class="ax" text-anchor="middle">11a</text><text x="87.9" y="142" class="ax" text-anchor="middle">1p</text><text x="134.2" y="142" class="ax" text-anchor="middle">3p</text><text x="180.6" y="142" class="ax" text-anchor="middle">5p</text><text x="226.9" y="142" class="ax" text-anchor="middle">7p</text><text x="273.2" y="142" class="ax" text-anchor="middle">9p</text></svg>
   </figure>
 </div></section>
 <section class="proof" id="how"><div class="wrap">

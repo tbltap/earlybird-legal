@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261208l18";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261208l19";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
@@ -76,7 +76,7 @@ export function footerCitiesHtml(cities = []) {
 }
 
 // no-percent-01: no percent on guest pages before launch (the same switch as Find's preOpen)
-const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 13, 8);
+const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 18, 8);
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
   ? "Up to 50% off, at the tables and times you pick."   // od165-web-02 (simp-42 approved text; restaurants pick Food only or The whole bill)

@@ -17,7 +17,7 @@
   "use strict";
   if (window.EBWaitlistBox) return;
 
-  var LAUNCH = [2027, 1, 13];   // deals start (Los Angeles date)
+  var LAUNCH = [2027, 1, 18];   // deals start (Los Angeles date)
   var CITIES = { "santa-monica": "Santa Monica", "los-angeles": "Los Angeles", "new-york": "New York", "other": "Other" };
   var WEST_AREAS = { "santa monica": 1, "venice": 1, "mar vista": 1, "culver city": 1, "westwood": 1, "brentwood": 1, "west la": 1, "west los angeles": 1, "sawtelle": 1, "palms": 1, "playa vista": 1, "marina del rey": 1 };
   var WEST_ZIPS = { "90401": 1, "90402": 1, "90403": 1, "90404": 1, "90405": 1, "90291": 1, "90292": 1, "90094": 1, "90066": 1, "90034": 1, "90230": 1, "90232": 1, "90024": 1, "90049": 1, "90025": 1, "90064": 1, "90073": 1 };

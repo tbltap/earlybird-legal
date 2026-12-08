@@ -93,7 +93,9 @@
     if (r && r.destination === "bio") return "/book/#/posts/" + encodeURIComponent(g[1].toLowerCase());
     // An area link (0231): the area page (0230) with this link's code, so a Follow there counts for it.
     if (r && r.destination === "area" && r.area_path) return "/a/" + r.area_path + "?l=" + encodeURIComponent(g[1].toLowerCase());
-    if (r && r.destination === "restaurants") return "/restaurants/";
+    // go-restaurants-path (8 Dec 2026): a restaurant link can name one restaurant page, e.g. west-la for the outreach emails;
+    // only a plain slug is used, anything else falls back to /restaurants/.
+    if (r && r.destination === "restaurants") return /^[a-z0-9-]{1,40}$/.test(String(r.path || "")) ? "/restaurants/" + r.path + "/" : "/restaurants/";
     if (r && r.destination === "app") return CFG.url + "/functions/v1/beta-join";
     return "/book/";
   };

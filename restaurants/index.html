@@ -146,6 +146,22 @@
 .rh-full .bt{fill:#FF7A93;font:700 9.5px var(--sans);letter-spacing:.06em}
 .rh-full .bs{fill:#FF7A93;font:700 9.5px var(--sans)}
 </style>
+<style data-set="restaurant-hero-layout-03">
+.rh-split{background:#1C1A17;padding:clamp(40px,6vw,96px) 0!important}
+.rh-split .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,5vw,80px);min-height:0;padding-top:0;padding-bottom:0}
+.rh-split .hero-text{text-shadow:none;max-width:34rem}
+.rh-split .hero-art{position:relative;inset:auto;z-index:0;order:-1;width:100%!important;max-width:620px;margin:0;justify-self:start;align-self:center;aspect-ratio:4/5;border-radius:clamp(22px,2.4vw,32px);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.rh-split .hero-art::after{display:none}
+.rh-split .hero-art .ph{position:absolute;inset:0;height:100%;border-radius:0;min-height:0}
+.rh-split .hero-art .ph::after{display:none}
+.rh-split .hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rh-split .rh-graph{position:absolute;z-index:1;left:clamp(12px,1.8vw,22px);right:clamp(12px,1.8vw,22px);bottom:clamp(12px,1.8vw,22px);width:auto;max-width:380px;justify-self:auto}
+.proof-panel .dp{max-width:30em;margin:0 auto clamp(8px,1vw,12px);text-align:center;font-size:clamp(19px,1.7vw,24px);line-height:1.4;font-weight:700;color:var(--ink)}
+@media (max-width:1023px){
+  .rh-split .hero-grid{grid-template-columns:1fr;gap:clamp(24px,5vw,40px)}
+  .rh-split .hero-art{order:0;max-width:560px;justify-self:stretch}
+}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -155,26 +171,26 @@
 </div></header>
 <div class="drawer" id="rdrawer"><a href="/restaurants/">Overview</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/" data-ev="talk">Talk to us</a><a href="/book/#/biz">Log in</a><a href="/">For guests</a><a class="btn navy block" href="/book/#/biz/start">List your restaurant</a></div>
 <main class="rh"><!-- simp-web-rest-01 (simp-25, simp-08, simp-24, simp-42; owner 7 Dec 2026): one short page -->
-<section class="rh-hero"><div class="wrap hero-grid">
+<section class="rh-hero rh-split"><div class="wrap hero-grid"><!-- restaurant-hero-layout-03 (owner 8 Dec 2026): photo card left with the graph on it, text right on plain dark -->
   <div class="hero-text">
     <!-- restaurant-story-01 (coordinator 8 Dec 2026, owner yes): problem first, no promise of bookings (simp-08) -->
     <h1>Turn empty tables into revenue.</h1><!-- restaurant-story-02 (owner 8 Dec 2026): headline, the owner's sub line, then the detail -->
     <p class="sub">Reach more guests and fill underutilized capacity with one platform built to grow your restaurant.</p>
-    <p class="detail">Bring dynamic pricing to your restaurant, the way hotels and airlines use it to fill rooms and seats at every hour.</p><!-- restaurant-story-03 (owner 8 Dec 2026) -->
     <div class="hero-acts"><a class="btn lg" href="/book/#/biz/start" data-ev="list">List your restaurant</a></div>
   </div>
   <div class="hero-art">
     <picture class="ph has-img" data-label="Neighbourhood restaurant at 5 pm"><source media="(max-width:639px)" srcset="/assets/img/generated/hero-restaurants-phone-5.jpg"><img src="/assets/img/generated/hero-restaurants-5.jpg" alt="A neighbourhood restaurant getting busy in the early evening"></picture>
+    <figure class="rh-graph rh-full" aria-label="Example: a typical weekday, seats filled each hour, approximately. A normal day is busy at lunch and from 7 pm, with fewer seats filled from 3 to 6 pm; with Early Bird, incentivized tables fill more of those seats."><!-- restaurant-hero-graph-02 -->
+      <figcaption><b>A typical weekday</b><span>Example</span></figcaption>
+      <p class="rf-sub">Seats filled each hour. Approximately.</p>
+      <p class="rf-key"><span><i class="k-n"></i>A normal day</span><span><i class="k-l"></i>With Early Bird</span></p>
+      <svg viewBox="0 0 312 146" role="img" aria-hidden="true"><defs><linearGradient id="rfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF4F5E"/><stop offset="1" stop-color="#FF932F"/></linearGradient></defs><rect class="band" x="122.7" y="8" width="69.5" height="120" rx="7"/><text x="157.4" y="20" class="bt" text-anchor="middle">INCENTIVIZED TABLES</text><text x="157.4" y="31" class="bs" text-anchor="middle">3&#8211;6 PM</text><line x1="30" x2="308" y1="128.0" y2="128.0" class="gl"/><text x="25" y="131.5" class="ax" text-anchor="end">0%</text><line x1="30" x2="308" y1="81.0" y2="81.0" class="gl"/><text x="25" y="84.5" class="ax" text-anchor="end">50%</text><line x1="30" x2="308" y1="34.0" y2="34.0" class="gl"/><text x="25" y="37.5" class="ax" text-anchor="end">100%</text><rect class="b" x="33.7" y="107.3" width="15.8" height="20.7" rx="3"/><rect class="b" x="56.9" y="62.2" width="15.8" height="65.8" rx="3"/><rect class="b" x="80.0" y="54.7" width="15.8" height="73.3" rx="3"/><rect class="b" x="103.2" y="84.8" width="15.8" height="43.2" rx="3"/><rect class="lift" x="126.4" y="56.6" width="15.8" height="71.4" rx="3"/><rect class="b" x="126.4" y="103.6" width="15.8" height="24.4" rx="3"/><rect class="lift" x="149.5" y="52.8" width="15.8" height="75.2" rx="3"/><rect class="b" x="149.5" y="107.3" width="15.8" height="20.7" rx="3"/><rect class="lift" x="172.7" y="47.2" width="15.8" height="80.8" rx="3"/><rect class="b" x="172.7" y="94.2" width="15.8" height="33.8" rx="3"/><rect class="b" x="195.9" y="69.7" width="15.8" height="58.3" rx="3"/><rect class="b" x="219.0" y="47.2" width="15.8" height="80.8" rx="3"/><rect class="b" x="242.2" y="43.4" width="15.8" height="84.6" rx="3"/><rect class="b" x="265.4" y="66.0" width="15.8" height="62.0" rx="3"/><rect class="b" x="288.5" y="96.0" width="15.8" height="32.0" rx="3"/><text x="41.6" y="142" class="ax" text-anchor="middle">11a</text><text x="87.9" y="142" class="ax" text-anchor="middle">1p</text><text x="134.2" y="142" class="ax" text-anchor="middle">3p</text><text x="180.6" y="142" class="ax" text-anchor="middle">5p</text><text x="226.9" y="142" class="ax" text-anchor="middle">7p</text><text x="273.2" y="142" class="ax" text-anchor="middle">9p</text></svg>
+    </figure>
   </div>
-  <figure class="rh-graph rh-full" aria-label="Example: a typical weekday, seats filled each hour, approximately. A normal day is busy at lunch and from 7 pm, with fewer seats filled from 3 to 6 pm; with Early Bird, incentivized tables fill more of those seats."><!-- restaurant-hero-graph-02 -->
-    <figcaption><b>A typical weekday</b><span>Example</span></figcaption>
-    <p class="rf-sub">Seats filled each hour. Approximately.</p>
-    <p class="rf-key"><span><i class="k-n"></i>A normal day</span><span><i class="k-l"></i>With Early Bird</span></p>
-    <svg viewBox="0 0 312 146" role="img" aria-hidden="true"><defs><linearGradient id="rfg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF4F5E"/><stop offset="1" stop-color="#FF932F"/></linearGradient></defs><rect class="band" x="122.7" y="8" width="69.5" height="120" rx="7"/><text x="157.4" y="20" class="bt" text-anchor="middle">INCENTIVIZED TABLES</text><text x="157.4" y="31" class="bs" text-anchor="middle">3&#8211;6 PM</text><line x1="30" x2="308" y1="128.0" y2="128.0" class="gl"/><text x="25" y="131.5" class="ax" text-anchor="end">0%</text><line x1="30" x2="308" y1="81.0" y2="81.0" class="gl"/><text x="25" y="84.5" class="ax" text-anchor="end">50%</text><line x1="30" x2="308" y1="34.0" y2="34.0" class="gl"/><text x="25" y="37.5" class="ax" text-anchor="end">100%</text><rect class="b" x="33.7" y="107.3" width="15.8" height="20.7" rx="3"/><rect class="b" x="56.9" y="62.2" width="15.8" height="65.8" rx="3"/><rect class="b" x="80.0" y="54.7" width="15.8" height="73.3" rx="3"/><rect class="b" x="103.2" y="84.8" width="15.8" height="43.2" rx="3"/><rect class="lift" x="126.4" y="56.6" width="15.8" height="71.4" rx="3"/><rect class="b" x="126.4" y="103.6" width="15.8" height="24.4" rx="3"/><rect class="lift" x="149.5" y="52.8" width="15.8" height="75.2" rx="3"/><rect class="b" x="149.5" y="107.3" width="15.8" height="20.7" rx="3"/><rect class="lift" x="172.7" y="47.2" width="15.8" height="80.8" rx="3"/><rect class="b" x="172.7" y="94.2" width="15.8" height="33.8" rx="3"/><rect class="b" x="195.9" y="69.7" width="15.8" height="58.3" rx="3"/><rect class="b" x="219.0" y="47.2" width="15.8" height="80.8" rx="3"/><rect class="b" x="242.2" y="43.4" width="15.8" height="84.6" rx="3"/><rect class="b" x="265.4" y="66.0" width="15.8" height="62.0" rx="3"/><rect class="b" x="288.5" y="96.0" width="15.8" height="32.0" rx="3"/><text x="41.6" y="142" class="ax" text-anchor="middle">11a</text><text x="87.9" y="142" class="ax" text-anchor="middle">1p</text><text x="134.2" y="142" class="ax" text-anchor="middle">3p</text><text x="180.6" y="142" class="ax" text-anchor="middle">5p</text><text x="226.9" y="142" class="ax" text-anchor="middle">7p</text><text x="273.2" y="142" class="ax" text-anchor="middle">9p</text></svg>
-  </figure>
 </div></section>
 <section class="proof" id="how"><div class="wrap">
   <div class="proof-panel">
+    <p class="dp">Bring dynamic pricing to your restaurant, the way hotels and airlines use it to fill rooms and seats at every hour.</p><!-- restaurant-hero-layout-03: moved from the hero (owner 8 Dec 2026) -->
     <p class="prob">Rent and staff cost the same at 4:30 as at 7:30. Your tables don&rsquo;t earn the same.</p><!-- restaurant-story-02: the problem line opens the steps -->
     <h2>3 steps</h2>
     <div class="steps3">

@@ -30,7 +30,7 @@
   }
   var NEVER = { crudoenudo: 1 };
   var DEMO = /\b(proof|demo|test|sample)\b/i;
-  var BIRD = "/assets/img/bird-mark-gradient-192.png?v=20261208lc2";
+  var BIRD = "/assets/img/bird-mark-gradient-192.png?v=20261208lc3";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var LEGAL = 'By joining you agree to the <a href="/terms.html#waitlist-credit">Waitlist credit terms</a> and our <a href="/privacy.html">Privacy Policy</a>. One credit per person. No cash value. Early Bird is a trade name of NGASSA Holdings, LLC.';
   var ERR = {

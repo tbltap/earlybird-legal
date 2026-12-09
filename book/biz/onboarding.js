@@ -17,7 +17,7 @@ export const ensureCss = () => {
   const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261208fd4"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261208lc2" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
+const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261208lc3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
 const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
   <nav class="nav" aria-label="For restaurants"><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;

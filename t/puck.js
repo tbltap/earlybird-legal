@@ -280,7 +280,7 @@
     var helpTarget = ON_VM ? ' target="_blank" rel="noopener"' : "";
     var location = v && addr ? '<div class="fvenue"><span>' + esc(v.name) + '</span><address>' + esc(addr) + '</address></div>' : "";
     return '<footer class="pk-foot"><div class="finner"><div class="ftop"><div class="fidentity">' +
-      '<div class="fmark"><img src="' + ebu("/img/bird-white.png?v=20261122") + '" alt="" width="26" height="22"><span>Early Bird</span></div>' +
+      '<div class="fmark"><img src="' + ebu("/img/bird-white.png?v=20261208lc1") + '" alt="" width="26" height="22"><span>Early Bird</span></div>' +
       location + '</div><nav class="flinks" aria-label="Footer">' + mainLinks +
       '<a href="' + ebu("/support.html") + '"' + helpTarget + '>Help</a>' +
       '<a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a>' +
@@ -310,7 +310,7 @@
     };
     CAROUSEL = setInterval(tick, 5000);
   }
-  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/bird-mark-gradient.png?v=20261122") + '" alt="" width="29" height="24">Early Bird</div>'; }
+  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/bird-mark-gradient.png?v=20261208lc1") + '" alt="" width="29" height="24">Early Bird</div>'; }
 
   // Check-in without the app (owner, 30 Nov 2026: "if u scan a puck and dont have the app i want our cookies to do the check in
   // from that or for the menu scan"): the sign-in stays in this browser (eb.web.session), so a later scan finds the booking.

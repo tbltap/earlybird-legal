@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261208as1");
-const listing = () => import("./listing.js?v=20261208as1");
-const portal = () => import("./portal.js?v=20261208as1");
+const onboarding = () => import("./onboarding.js?v=20261208fd1");
+const listing = () => import("./listing.js?v=20261208fd1");
+const portal = () => import("./portal.js?v=20261208fd1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -218,7 +218,7 @@ const PITCH = { drink: true, extra: "" };
 export const usd = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: n !== 0 && Math.abs(n) < 100 ? 2 : 0, minimumFractionDigits: n !== 0 && Math.abs(n) < 100 ? 2 : 0 });
 export function guestMaths(x, it = PITCH) {
   const d = it.drink ? x.drink : 0, e = it.extra ? x.side : 0, n = (it.drink ? 1 : 0) + (it.extra ? 1 : 0);
-  const pays = x.main / 2 + d + e;
+  const pays = x.main / 2 + d / 2 + e;   // food-and-drink-web-01: the drink is at the 50% too
   const ingredients = x.main * x.foodPct / 100 + d * x.drinkPct / 100 + e * x.foodPct / 100;
   const fees = pays * x.card / 100, earlyBird = 1, keep = pays - ingredients - fees - earlyBird;
   const guests = Math.round(x.tables * x.perTable * x.nights * x.full / 100 * (n > 1 ? SECOND_ITEM_FACTOR : 1));
@@ -234,8 +234,8 @@ export function itemPickHtml(it, pre) {
 export const readPick = (pre) => ({ drink: !!document.getElementById(pre + "-drink")?.checked, extra: document.getElementById(pre + "-extra")?.value || "" });
 function billHtml(x, it) {
   const g = guestMaths(x, it);
-  return `<div class="ebill-h"><span class="badge">50% off the food</span>${"" /* biz-badge-01: the example halves the food only */}<span class="small muted">Example, per guest</span></div>
-      ${it.drink ? `<div><span>Drink, at full price</span><span>${usd(x.drink)}</span></div>` : ""}
+  return `<div class="ebill-h"><span class="badge">50% off food and drink</span>${"" /* food-and-drink-web-01 */}<span class="small muted">Example, per guest</span></div>
+      ${it.drink ? `<div><span>Drink</span><span><s>${usd(x.drink)}</s> ${usd(x.drink / 2)}</span></div>` : ""}
       ${it.extra ? `<div><span>${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}, at full price</span><span>${usd(x.side)}</span></div>` : ""}
       <div><span>Food</span><span><s>${usd(x.main)}</s> ${usd(x.main / 2)}</span></div>
       <div class="tot"><span>The guest spends with you</span><span>${usd(g.pays)}</span></div>
@@ -249,8 +249,8 @@ function impactLine(x, it) {
   const n = (it.drink ? 1 : 0) + (it.extra ? 1 : 0);
   const base = guestMaths(x, { drink: true, extra: "" }), g = guestMaths(x, it);
   if (n === 2) return `<b>Asking for a second item:</b> each guest spends about ${usd(g.pays - base.pays)} more, but fewer may book: our estimate is about ${Math.round((1 - SECOND_ITEM_FACTOR) * 100)}% fewer bookings. An estimate; we haven't measured this yet.`;
-  if (n === 0) return `<b>Nothing at full price:</b> each guest spends about ${usd(base.pays - g.pays)} less than with a drink. The full-price item is usually your best margin.`;
-  return "The full-price item is usually your best margin. The staff, rent and power are paid either way.";
+  if (n === 0) return `<b>Nothing extra:</b> each guest spends about ${usd(base.pays - g.pays)} less than with a drink.`;
+  return "The staff, rent and power are paid either way.";
 }
 // simp-web-biz-01 (simp-08, simp-43, simp-54): no promise title, no full-price rule text, no "next time they pay full price"
 function pitchHtml() {

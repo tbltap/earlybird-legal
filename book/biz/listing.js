@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261208as1";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261208fd1";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261208as1";
-import * as Portal from "./portal.js?v=20261208as1";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261208fd1";
+import * as Portal from "./portal.js?v=20261208fd1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261208as1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261208fd1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -204,8 +204,9 @@ const reqsFromPick = (it, old) => [it.drink && "drink", it.extra].filter(Boolean
 const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50);
 const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
 const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
-const scopeWords = (scope) => (scope === "bill" ? "off the whole bill" : "off food · drinks full price");
-const scopeHint = (scope) => (scope === "bill" ? "The percent comes off everything, drinks too." : "Drinks stay full price.");   // simp-web-biz-01 (simp-42)
+// food-and-drink-web-01 (owner, 8 Dec 2026): every incentive is on food and drink; no Food only / whole bill choice.
+const scopeWords = () => "off food and drink";
+const scopeHint = () => "Guests get the percent off food and drink.";
 // a live listing changes its scope the way the "What does the percent come off?" card does (save_deal_coverage, no new
 // promise needed); a listing that isn't live yet sends it in the setup (quick_deal "scope")
 async function saveScope(venueId, scope) {
@@ -222,8 +223,8 @@ function dealEditorHtml(s, ls) {
     <button class="btn line" type="button" id="d-add">Add a time window</button>
     <div class="field">Closed on<div class="daychips" id="d-closed" role="group" aria-label="Closed days">${DAY1.map((d, k) => `<button type="button" class="daychip closed ${s.closed_days.includes(k) ? "on" : ""}" data-k="${k}" aria-pressed="${s.closed_days.includes(k)}" aria-label="Closed on ${DAYS[k]}">${d}</button>`).join("")}</div></div>
     <p class="small" id="d-days"></p>
-    <h3 class="bizh3">Percent off</h3><div class="lp-grid">${pctSelect("d-pct", pctChoices(ls).includes(ls?.discount) ? ls.discount : 50, pctChoices(ls))}${ls?.scope || !(ls?.live || ls?.status === "approved") ? scopeSelect("d-scope", ls?.scope || "food") : ""}</div>
-    <p class="small muted">${esc(scopeHint(ls?.scope || "food"))}</p>
+    <h3 class="bizh3">Percent off</h3><div class="lp-grid">${pctSelect("d-pct", pctChoices(ls).includes(ls?.discount) ? ls.discount : 50, pctChoices(ls))}</div>
+    <p class="small muted">${esc(scopeHint())}</p>
     <div style="display:none"><div class="itempick">${itemPickHtml(pickFromReqs(s.requirements), "d")}</div>
     <div class="itimpact small" id="d-impact" aria-live="polite"></div></div>
     <h3 class="bizh3">Conditions</h3><ul class="small muted">${STD_CONDITIONS.map((c) => `<li>${esc(c.replace("other deals.", "other incentives."))}</li>`).join("")}</ul>
@@ -296,7 +297,7 @@ function wireDeal(venueId, S, ls) {
     if (p) { msg.innerHTML = note(p); return; }
     const pledge = document.getElementById("p-ok")?.checked ? ls.pledge?.version : undefined;
     e.target.disabled = true;
-    const sc = document.getElementById("d-scope")?.value, isLive = !!(ls.live || ls.status === "approved");
+    const sc = "bill", isLive = !!(ls.live || ls.status === "approved");
     try { await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: { ...s, ...(sc && !isLive ? { scope: sc } : {}), ...(pledge ? { pledge } : {}) } }));
       if (sc && isLive && ls.scope && sc !== ls.scope) { await saveScope(venueId, sc); ls.scope = sc; }
       msg.innerHTML = note(ls.live ? "Saved. Diners see the change now." : "Saved.", "ok"); toast("Tables saved."); }
@@ -547,7 +548,7 @@ async function wireMenu(venueId, opts = {}) {
       <div class="lp-grid"><label class="field"><span>Section</span><input id="me-sec" maxlength="80" list="me-secs" value="${esc(item?.section || "")}"><datalist id="me-secs">${(menu.sections || []).map((x) => `<option value="${esc(x.name)}">`).join("")}</datalist></label>
         <label class="field"><span>Dine-in price</span><input id="me-price" inputmode="decimal" placeholder="18.00" value="${item ? Number(item.price).toFixed(2) : ""}"></label></div>
       <label class="field"><span>Description</span><input id="me-desc" maxlength="500" value="${esc(item?.description || "")}"></label>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 16px"><div style="display:flex;flex-direction:column;gap:2px"><b>This is a drink</b><span class="muted small">Drinks stay full price when your incentive is food only. We guessed this from your menu; change it if it's wrong.</span></div><button type="button" class="sw" id="me-drink" role="switch" aria-checked="${!!(item?.is_drink ?? (item ? isDrink(item.name, item.section || "") : false))}" aria-label="This is a drink"><i></i></button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 16px"><div style="display:flex;flex-direction:column;gap:2px"><b>This is a drink</b><span class="muted small">We guessed this from your menu; change it if it's wrong.</span></div><button type="button" class="sw" id="me-drink" role="switch" aria-checked="${!!(item?.is_drink ?? (item ? isDrink(item.name, item.section || "") : false))}" aria-label="This is a drink"><i></i></button></div>
       <div id="me-msg"></div><div class="btnrow"><button class="btn" type="submit">Save dish</button><button class="btn line" type="button" id="me-cancel">Cancel</button></div></form>`;
     document.getElementById("me-cancel").onclick = () => { box.innerHTML = ""; };
     const dsw = document.getElementById("me-drink"); let drinkTouched = false;
@@ -700,7 +701,7 @@ async function viewDealsTab(venueId, q) {
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
   const { ls, prof, vd, cm, S, live } = d, meals = S.setup.meals, paused = vd?.status === "paused";
-  const offBill = (vd?.off_types || []).includes("drinks") ? "off food" : "off the bill";
+  const offBill = "off food and drink";   // food-and-drink-web-01
   const pct = vd?.discount ? `${vd.discount}% ${offBill}` : "";
   const addBtn = `<a class="btn sm" href="#/biz/deal/${esc(venueId)}">Add a time</a>`;
   let list = "", week = [];
@@ -708,7 +709,7 @@ async function viewDealsTab(venueId, q) {
     const days = await Promise.all(Array.from({ length: 14 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => null); }));
     const rows = days.filter((x) => x && (x.windows || []).length).flatMap((x) => x.windows.map((w) => ({ date: x.date, ...w })));
     list = rows.length ? rows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(dayLabel(w.date))}${w.one_day ? " (one day only)" : ""}</b><span>${esc(MEALS[w.meal] || "")} · ${esc(time12(w.start))} to ${esc(time12(w.end))}</span></div>
-        <div>${w.discount ? `<span class="deal">${w.discount}% ${(vd?.off_types || []).includes("drinks") ? "off food" : "off the bill"}</span>` : ""}</div><div><small>Tables</small>${w.tables}</div>${statusCell(w.paused, live)}
+        <div>${w.discount ? `<span class="deal">${w.discount}% off food and drink</span>` : ""}</div><div><small>Tables</small>${w.tables}</div>${statusCell(w.paused, live)}
         <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "schedule")}">Change</a></div></div>`).join("") : `<p class="lp-note">No incentivized tables in the next two weeks.</p>`;
   } else {
     list = meals.length ? meals.map((m) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[m.meal] || "Incentive")}</b><span>${esc(dayNames(m.weekdays))} · ${esc(time12(m.start))} to ${esc(time12(m.end))}</span></div>
@@ -784,7 +785,8 @@ const pickKey = (it, section) => (it.id ? String(it.id).toLowerCase() : `${fold(
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function coverageSummary(types, items) {
-  if (!types.length && !items.length) return "Covers the whole menu, drinks too.";
+  types = types.filter((t) => t !== "drinks" && t !== "alcohol");   // food-and-drink-web-01
+  if (!types.length && !items.length) return "Covers all your food and drink.";
   const dishes = items.length ? [`${items.length} dish${items.length === 1 ? "" : "es"}`] : [];
   return "Covers the menu except " + [...types, ...dishes].join(" and ") + ".";
 }
@@ -797,37 +799,15 @@ const billCardHtml = (rule) => `<form class="lp-card" id="wb-card"><h2>What does
     <p class="wb-line" id="wb-line" ${rule ? "" : "hidden"}><b>Drinks are full price</b></p>
     <p class="small muted" id="wb-hint">${esc(BILL_HINT[rule ? "rule" : "whole"])}</p>
     <div id="wb-msg"></div><div class="btnrow"><button class="btn" type="submit">Save</button></div></form>`;
-const coverageHtml = (vd) => `${billCardHtml((vd.off_types || []).includes("drinks"))}<div class="lp-card" id="dc-card"><div class="lp-rows"><div class="lp-row dc-row"><div class="lp-m"><b>What's in your incentive</b><span id="dc-sum">${esc(coverageSummary(vd.off_types || [], vd.off_items || []))}</span></div>
+const coverageHtml = (vd) => `<div class="lp-card" id="dc-card"><div class="lp-rows"><div class="lp-row dc-row"><div class="lp-m"><b>What's in your incentive</b><span id="dc-sum">${esc(coverageSummary(vd.off_types || [], vd.off_items || []))}</span></div>
     <div class="lp-act"><button class="btn sm line" type="button" id="dc-edit">Edit</button></div></div></div><div id="dc-msg"></div><form id="dc-panel" hidden></form></div>`;
 
 function wireCoverage(venueId, vd) {
   let types = [...(vd.off_types || [])], items = [...(vd.off_items || [])];
   const msg = document.getElementById("dc-msg"), panel = document.getElementById("dc-panel"), edit = document.getElementById("dc-edit");
   const close = () => { panel.hidden = true; panel.innerHTML = ""; edit.hidden = false; };
-  // the card: pick a pill, then Save; keeps every other off_type and all off_items exactly as they were
-  const card = document.getElementById("wb-card"), pills = [...card.querySelectorAll(".wb-pill")];
-  let rule = types.includes("drinks");
-  const show = () => {
-    pills.forEach((b) => { const on = (b.dataset.v === "rule") === rule; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    document.getElementById("wb-line").hidden = !rule;
-    document.getElementById("wb-hint").textContent = BILL_HINT[rule ? "rule" : "whole"];
-  };
-  const redraw = () => { document.getElementById("dc-sum").textContent = coverageSummary(types, items); rule = types.includes("drinks"); show(); };
-  pills.forEach((b) => { b.onclick = () => { rule = b.dataset.v === "rule"; show(); }; });
-  card.onsubmit = (e) => {
-    e.preventDefault();
-    busyForm(card, async () => {
-      const wbMsg = document.getElementById("wb-msg");
-      wbMsg.innerHTML = "";
-      const t = types.filter((x) => x !== "drinks");
-      if (rule) t.push("drinks");
-      try {
-        const r = await rpc("save_deal_coverage", { p_venue: venueId, p_off_types: t.sort(), p_off_items: [...items] });
-        types = r?.off_types || []; items = r?.off_items || [];
-        close(); redraw(); toast("Saved.");
-      } catch (err) { wbMsg.innerHTML = errNote(err); }
-    });
-  };
+  // food-and-drink-web-01: no Food only / Whole bill card; drinks are always in. Single dishes can still be left out.
+  const redraw = () => { document.getElementById("dc-sum").textContent = coverageSummary(types, items); };
   edit.onclick = async () => {
     msg.innerHTML = "";
     edit.disabled = true;
@@ -839,18 +819,11 @@ function wireCoverage(venueId, vd) {
     // the drinks (drinkKeys) and what's out already: the dishes left off, plus every drink when "drinks" is left off
     const drinks = new Set(sections.flatMap((s) => s.items.filter((it) => it.is_drink ?? isDrink(it.name, s.name)).map((it) => pickKey(it, s.name))));
     const off = new Set(items.map((x) => String(x).toLowerCase()));
-    if (types.includes("drinks")) drinks.forEach((k) => off.add(k));
-    const drinksOn = drinks.size ? [...drinks].some((k) => !off.has(k)) : !types.includes("drinks");
-    panel.innerHTML = `<div class="dc-sw"><div><b>Drinks</b><span class="muted small">On: drinks are in your incentive.</span></div>
-        <button type="button" class="sw" id="dc-drinks" role="switch" aria-checked="${drinksOn}" aria-label="Drinks are in your incentive"><i></i></button></div>
-      <p class="small muted">Ticked dishes are in your incentive. Untick a dish to leave it out.</p>
+    panel.innerHTML = `<p class="small muted">Ticked dishes are in your incentive. Untick a dish to leave it out.</p>
       ${sections.map((s) => `<div class="lp-sectionh"><h3>${esc(s.name)}</h3></div>${s.items.map((it) => { const k = pickKey(it, s.name);
         return `<label class="check"><input type="checkbox" data-k="${esc(k)}" ${drinks.has(k) ? "data-drink" : ""} ${off.has(k) ? "" : "checked"}><span>${esc(it.name)}</span></label>`; }).join("")}`).join("")}
       <div id="dc-pmsg"></div><div class="btnrow"><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="dc-cancel">Cancel</button></div>`;
     panel.hidden = false; edit.hidden = true;
-    const sw = document.getElementById("dc-drinks"), drinkBoxes = [...panel.querySelectorAll("input[data-drink]")];
-    sw.onclick = () => { const on = sw.getAttribute("aria-checked") !== "true"; sw.setAttribute("aria-checked", on); drinkBoxes.forEach((b) => (b.checked = on)); };
-    drinkBoxes.forEach((b) => { b.onchange = () => sw.setAttribute("aria-checked", drinkBoxes.some((x) => x.checked)); });
     document.getElementById("dc-cancel").onclick = close;
     panel.onsubmit = (e) => {
       e.preventDefault();
@@ -858,9 +831,8 @@ function wireCoverage(venueId, vd) {
         const out = new Set([...panel.querySelectorAll("input[data-k]")].filter((b) => !b.checked).map((b) => b.dataset.k));
         // exclusions(): keep kinds the ticks can't edit; every drink out = "drinks" (future drinks stay out too), and then
         // the drinks aren't listed one by one. No drinks on the menu: the switch sets "drinks" itself.
-        const t = new Set(types), allDrinksOut = drinks.size ? [...drinks].every((k) => out.has(k)) : sw.getAttribute("aria-checked") !== "true";
-        if (allDrinksOut) t.add("drinks"); else t.delete("drinks");
-        const ids = [...out].filter((k) => !(t.has("drinks") && drinks.has(k)) && UUID_RE.test(k)).sort();
+        const t = new Set(types); t.delete("drinks"); t.delete("alcohol");   // food-and-drink-web-01: drinks are never left off as a kind
+        const ids = [...out].filter((k) => UUID_RE.test(k)).sort();
         try {
           const r = await rpc("save_deal_coverage", { p_venue: venueId, p_off_types: [...t].sort(), p_off_items: ids });
           types = r?.off_types || []; items = r?.off_items || [];
@@ -897,7 +869,7 @@ async function viewDealTab(venueId, q) {
     try {
       const r = await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "status" });
       list.innerHTML = (r.windows || []).length ? r.windows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[w.meal] || "")}</b><span>${esc(time12(w.start))} to ${esc(time12(w.end))}${w.one_day ? " · this day only" : ""}</span></div>
-        <div>${w.discount ? `<span class="deal">${w.discount}% ${(vd?.off_types || []).includes("drinks") ? "off food" : "off the bill"}</span>` : ""}</div><div><small>Tables</small>${w.tables}</div><span></span>
+        <div>${w.discount ? `<span class="deal">${w.discount}% off food and drink</span>` : ""}</div><div><small>Tables</small>${w.tables}</div><span></span>
         <div class="lp-act">${w.one_day ? `<button class="btn sm line od-rm" type="button" data-start="${esc(w.start)}">Remove</button>` : ""}</div></div>`).join("") : `<p class="lp-note">No incentivized tables on this day.</p>`;
       list.querySelectorAll(".od-rm").forEach((b) => { b.onclick = async () => {
         try { await rpc("deal_one_day", { p_venue: venueId, p_date: dayEl.value, p_action: "remove", p_start: b.dataset.start }); toast("Removed."); loadDay(); } catch (e) { msg.innerHTML = errNote(e); }
@@ -928,7 +900,7 @@ async function viewScheduleTab(venueId, q) {
   const wins = days.flatMap((x) => x.windows || []);
   const body = days.map((x) => `<div class="lp-card"><div class="lp-fh"><h3>${esc(dayLabel(x.date))}</h3>${live && (x.windows || []).length ? `<button class="btn sm line sc-day" type="button" data-date="${esc(x.date)}" data-act="${(x.windows || []).every((w) => w.paused) ? "resume" : "pause"}">${(x.windows || []).every((w) => w.paused) ? "Resume this day" : "Pause this day"}</button>` : ""}</div>
       ${(x.windows || []).length ? `<div class="lp-rows">${x.windows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(time12(w.start))} to ${esc(time12(w.end))}</b><span>${esc(MEALS[w.meal] || "")}${w.one_day ? " · this day only" : ""}</span></div>
-        <div>${w.discount ? `<span class="deal">${w.discount}% ${(vd?.off_types || []).includes("drinks") ? "off food" : "off the bill"}</span>` : ""}</div>
+        <div>${w.discount ? `<span class="deal">${w.discount}% off food and drink</span>` : ""}</div>
         <div><small>Tables each time${w.tables_changed ? " (changed today)" : ""}</small>${live ? `<input class="sc-t" type="number" min="1" max="5" value="${w.tables}" aria-label="Tables each time" style="width:72px;font-size:16px;padding:6px 8px" data-date="${esc(x.date)}" data-meal="${esc(w.meal)}" data-start="${esc(w.start)}" data-was="${w.tables}">` : w.tables}</div>
         ${statusCell(w.paused, live)}<div class="lp-act">${live ? `<button class="btn sm line sc-tsave" type="button">Save tables</button>` : ""}</div></div>`).join("")}</div>` : `<p class="lp-note">${x.bad ? "Not available for this day." : "No incentivized tables on this day."}</p>`}</div>`).join("");
   page(frame(venueOf(venueId, ls, prof), "schedule", "Schedule", `

@@ -161,7 +161,7 @@
         "</div>" + more +
         '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me launch news and deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
-        '<p class="wlb-fine">Deals are on food. Drinks full price. Booking fee applies.</p>' +
+        '<p class="wlb-fine">Deals are on food and drink. Booking fee applies.</p>' +
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +

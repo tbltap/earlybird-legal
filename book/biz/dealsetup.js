@@ -5,8 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261208as1";
-import { errNote } from "./biz.js?v=20261208as1";   // first-incentive-web-02
+import { termsGate, withTerms } from "./onboarding.js?v=20261208fd1";
+import { errNote } from "./biz.js?v=20261208fd1";   // first-incentive-web-02
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -22,9 +22,9 @@ const READ_FAIL = "We couldn't read that. You can type your menu instead.";
 // drink $13 at 20% (full price), desserts (1 in 5, $11, 25% cost) and starters (15%, $14, 30% cost) at half price.
 const PITCH = (() => {
   const food = 28, fc = 0.32, req = 13, rc = 0.20, dS = 0.20, dP = 11, dC = 0.25, sS = 0.15, sP = 14, sC = 0.30;
-  const pays = food * 0.5 + req + dS * dP * 0.5 + sS * sP * 0.5;                          // 29.15
+  const pays = food * 0.5 + req * 0.5 + dS * dP * 0.5 + sS * sP * 0.5;                    // 22.65 (food-and-drink-web-01: the drink is at the incentive too)
   const ingredients = food * fc + req * rc + dS * dP * dC + sS * sP * sC;                   // 12.74
-  return { pays, keep: pays - ingredients };                                                // keep 16.41
+  return { pays, keep: pays - ingredients };                                                // keep 9.91 (7.91 after the $2 fee)
 })();
 // reverse-happy-hour (owner, 3 Dec 2026): one percent picker for every-week and one-day tables (25-50, the server's
 // listing_status.offer_discounts), and the scope choice: food only (drinks stay full price; new tables start here) or the
@@ -32,8 +32,9 @@ const PITCH = (() => {
 const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50);
 const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
 const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
-const scopeWords = (scope) => (scope === "bill" ? "off the whole bill" : "off food · drinks full price");
-const scopeHint = (scope) => (scope === "bill" ? "The percent comes off everything, drinks too." : "Drinks stay full price.");   // simp-web-biz-01 (simp-42)
+// food-and-drink-web-01 (owner, 8 Dec 2026): every incentive is on food and drink; no Food only / whole bill choice.
+const scopeWords = () => "off food and drink";
+const scopeHint = () => "Guests get the percent off food and drink.";
 // a live listing changes its scope the way the "What does the percent come off?" card does (save_deal_coverage, no new
 // promise needed); a listing that isn't live yet sends it in the setup (quick_deal "scope")
 async function saveScope(venueId, scope) {
@@ -101,7 +102,7 @@ const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
     <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261208as1";
+const CSS_HREF = "/assets/css/listing.css?v=20261208fd1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -114,7 +115,7 @@ export default async function dealSetup(venueId, q, h) {
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
-  if (!document.querySelector('link[href^="/assets/css/find.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261208as1"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
+  if (!document.querySelector('link[href^="/assets/css/find.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261208fd1"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
@@ -124,7 +125,7 @@ export default async function dealSetup(venueId, q, h) {
   if (!approved && !(S.plan.windows || []).length && !Array.isArray(S.plan.required_items)) S.plan.required_items = [];   // nothing extra to order to start, as on iPhone
   // reverse-happy-hour: the percent and what it comes off (saved in the plan; the server's own values first)
   const pct = () => S.plan.discount ?? (pctChoices(ls).includes(ls.discount) ? ls.discount : 50);
-  const scope = () => S.plan.scope ?? ls.scope ?? "food";
+  const scope = () => "bill";   // food-and-drink-web-01: always food and drink
   const hoursOf = (d) => { const x = (S.plan.hours || {})[d] || data.hours[d]; if (!x) return [660, 1320]; const o = mins(x[0]); let c = mins(x[1]); if (c <= o) c = 1439; return [o, c]; };
   if (!S.plan.open_days) S.plan.open_days = Object.keys(data.hours || {}).length ? Object.keys(data.hours).map(Number).sort() : [0, 1, 2, 3, 4, 5, 6];
   const open = () => [...S.plan.open_days].sort((a, b) => a - b);
@@ -229,9 +230,7 @@ export default async function dealSetup(venueId, q, h) {
   function pickBody() {
     return `<h1 class="q">How much off?</h1><p class="sub">Guests get this much off at the times you pick. You can change it any time.</p>
       <div class="pills" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => `<button type="button" class="pill pk" data-p="${n}" aria-pressed="${pct() === n}">${n}% off</button>`).join("")}</div>
-      <p class="sub" style="margin-top:18px">What does it come off?</p>
-      <div class="pills" role="group" aria-label="What it comes off">${[["food", "Food only"], ["bill", "The whole bill"]].map(([k, l]) => `<button type="button" class="pill sk" data-s="${k}" aria-pressed="${scope() === k}">${l}</button>`).join("")}</div>
-      <p class="sub small">${esc(scopeHint(scope()))}</p>
+      <p class="sub small" style="margin-top:14px">${esc(scopeHint())}</p>
       ${foot("Next")}`;
   }
   // first-incentive-web-02: the question first; the incentive is filled in from the answer on the next screen.
@@ -268,7 +267,7 @@ export default async function dealSetup(venueId, q, h) {
     const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261208as1" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
+        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261208fd1" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
     return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first incentive runs at these times. You can change it any time.</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
@@ -420,7 +419,7 @@ export default async function dealSetup(venueId, q, h) {
     // Only 0492's exact wording (0491: "…at your deal price, like the rest of the bill." / "Drinks are full price at this deal." /
     // "Guests don't have to order anything extra."):
     // an older server's "…at full price" line would contradict the whole-bill rule, so then the web's own sentence shows.
-    const reqLine = (r.assumptions?.lines || []).find((l) => /^Each guest orders one |^Guests don't have to order anything/.test(l) && (/at your (?:deal|incentive) price, like the rest of the bill|Drinks are full price at this (?:deal|incentive)|have to order anything extra/.test(l)));
+    const reqLine = (r.assumptions?.lines || []).find((l) => /^Each guest orders one |^Guests don't have to order anything/.test(l) && (/at your (?:deal|incentive) price, like the rest of the bill|have to order anything extra/.test(l)));
     // rec-plain-01 r2 (eb-deal-editor): "How we worked this out" shows based_on, then only the assumption lines it doesn't
     // already say (party size and fill are in both). Gap 3 (coordinator): no red staff line on this screen at all.
     // Party size and fill can come in both lists (and in 0504's plain words): keep the first line of each kind.
@@ -437,7 +436,7 @@ export default async function dealSetup(venueId, q, h) {
         <div class="kv tot"><b>Extra money for you</b><b>about ${usd(low(o))}–${usd(high(o))} a month</b></div>
         ${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? `<div class="kv"><span>Left after paying your staff</span><span>about ${usd(netHi)} a month</span></div>` : ""}
                 <p class="sub small">This is a guess, not a promise. It depends on how many guests book.</p></div>` : ""}
-      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : scope() === "bill" ? "They get the same % off too." : "Drinks stay full price."} Only at 50% off: under 50%, guests don't have to order anything extra.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
+      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : "They get the same % off too."} Only at 50% off: under 50%, guests don't have to order anything extra.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
         <p class="sub small">${items2().length === 2 ? "Two items: you make more per guest, but fewer may book." : items2().length ? "Most places pick a drink." : "Nothing extra: you make less per guest. Most places pick a drink."}</p></div>
       <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->
       <details><summary>How we worked this out</summary><ul>${how.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>
@@ -465,8 +464,7 @@ export default async function dealSetup(venueId, q, h) {
     const photo = (prof?.photos || []).map((x) => (typeof x === "string" ? x : x?.url)).find(Boolean) || "";
     return `<div class="fi-card" style="max-width:320px;margin:0 0 14px"><div class="card fcard" aria-label="What guests see">
       <div class="ph">${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove()">` : `<span class="initial">${esc(name.charAt(0) || "?")}</span>`}</div>
-      <div class="row"><div class="name">${esc(name)}</div><span class="deal">${pct()}% ${scope() === "bill" ? "off your bill" : "off food"}</span></div>
-      ${scope() === "bill" ? "" : `<div class="row sub"><div class="where drk">Drinks full price</div></div>`}
+      <div class="row"><div class="name">${esc(name)}</div><span class="deal">${pct()}% off food and drink</span></div>
       ${w ? `<div class="next">${SHORT[w.weekdays[0]]} ${time12(w.start)} · <span class="left">${tables()} table${tables() === 1 ? "" : "s"} left</span></div>` : ""}</div></div>`;
   }
   function reviewBody() {
@@ -476,7 +474,7 @@ export default async function dealSetup(venueId, q, h) {
       <div class="crd"><div class="kv"><span>When</span><span style="text-align:right">${windows().map((w) => `${dayList(w.weekdays)} ${winLabel(w)}`).join("<br>") || "—"}<br><button type="button" class="later" id="fi-times" style="width:auto;padding:4px 0">Change times</button></span></div>
         <div class="kv"><span>Percent off</span><span class="pills" role="group" aria-label="Percent off" style="justify-content:flex-end">${pctChoices(ls).map((n) => pill("pk", "p", n, pct() === n, `${n}%`)).join("")}</span></div>
         <div class="kv"><span>Tables each time<small class="sub small" style="display:block">Up to 5</small></span><span class="pills" role="group" aria-label="Tables each time" style="align-items:center"><button type="button" class="pill fi-t" data-d="-1" aria-label="One table less" ${tables() <= 1 ? "disabled" : ""}>−</button><b id="ds-tables" style="min-width:2em;text-align:center">${tables()}</b><button type="button" class="pill fi-t" data-d="1" aria-label="One table more" ${tables() >= 5 ? "disabled" : ""}>+</button></span></div>
-        <div class="kv"><span>What it comes off<small class="sub small" style="display:block">${esc(scopeHint(scope()))}</small></span><span class="pills" role="group" aria-label="What it comes off" style="justify-content:flex-end">${[["food", "Food only"], ["bill", "The whole bill"]].map(([k, l]) => pill("sk", "s", k, scope() === k, l)).join("")}</span></div>
+        <div class="kv"><span>What it comes off</span><span>Food and drink</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
       <p class="sub small" style="margin:14px 0 6px"><b>What guests see</b></p>${guestCard()}
       ${approved && dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : "" /* od170-web-tick-02; first-incentive-web-02: approved only */}
@@ -499,7 +497,7 @@ export default async function dealSetup(venueId, q, h) {
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261208as1" alt="">Set your incentive</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-mark-gradient.png?v=20261208fd1" alt="">Set your incentive</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total()}" aria-valuenow="${part()}" aria-label="Your incentive, part ${part()} of ${total()}">${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Your incentive · ${part()} of ${total()}</div>

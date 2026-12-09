@@ -206,7 +206,7 @@
     var at = "";
     try { if (v && v.redeemed_at) at = new Date(v.redeemed_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: (v.venue && v.venue.timezone) || undefined }); } catch (e) { at = ""; }
     return '<div class="pk-checkin done pk-voucher" role="status"><div><b class="ok">✓ You’re checked in</b>' + (at ? '<span class="pk-at"> at ' + esc(at) + "</span>" : "") +
-      (v && v.discount ? '<div class="pk-off">' + esc(v.discount) + "% off your bill</div>" : "") +
+      (v && v.discount ? '<div class="pk-off">' + esc(v.discount) + "% off food and drink</div>" : "") +
       '<div class="pk-vrow"><b>' + esc(place) + "</b></div>" + '<div class="pk-vrow"><span>' + esc(rows) + "</span></div>" +
       '<div class="small pk-checknote">Nothing to show the staff. Enjoy your meal.</div></div></div>';
   }
@@ -270,7 +270,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play badges (book/shell.js), above the address.
-    import(ebu("/book/shell.js?v=20261208tp6")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import(ebu("/book/shell.js?v=20261208tp7")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     BAR.hidden = true;   // puck-web-02 (coordinator, 3 Dec 2026): no "Restaurant perks" bar anywhere

@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261208fd3";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261208fd4";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261208fd3";
-import * as Portal from "./portal.js?v=20261208fd3";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261208fd4";
+import * as Portal from "./portal.js?v=20261208fd4";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261208fd3"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261208fd4"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -98,7 +98,7 @@ export async function viewSetup(venueId, q) {
   const steps = [
     [rowAt("document"), (n) => secHtml("document", n, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
     ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "A card on file for billing"), `<p class="small">${done.card ? "Your card is on file. " : ""}Founding 100: $2 for each guest we bring, billed once a month. 2 months free from your first live incentivized table, then $20 a month. No setup fee.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
-    [rowAt("deal"), (n) => secHtml("deal", n, "Your early tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
+    [rowAt("deal"), (n) => secHtml("deal", n, "Your incentivized tables", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
     [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", `<div id="pt-photos-slot"></div>${pageHtml(prof)}${hoursCardHtml()}`, firstOpen === "page")],
     [rowAt("page") + 0.5, (n) => menuSection(n)],
     [Math.min(rowAt("pledge"), rowAt("review")), (n) => secHtml("pledge", n, "Agree and send", sendHtml(ls, venueId), firstOpen === "pledge" || firstOpen === "review")],
@@ -109,7 +109,7 @@ export async function viewSetup(venueId, q) {
   const pillStep = (k) => ({ verified: "document", document: "document", card: cardStep ? "card" : null, deal: "deal", page: "page",
     menu: "menu", pledge: "pledge", review: "pledge", live: cardStep && !done.card ? "card" : "pledge" })[k] || null;
   // first-incentive-web-02: right after the first incentive is saved, say what's next, with a button to that step.
-  const nextKey = pillStep(firstOpen), nextTitle = { document: "Show that you run it", card: "A card on file", deal: "Your early tables", page: "Your page", menu: "Your menu", pledge: "Agree and send" }[nextKey];
+  const nextKey = pillStep(firstOpen), nextTitle = { document: "Show that you run it", card: "A card on file", deal: "Your incentivized tables", page: "Your page", menu: "Your menu", pledge: "Agree and send" }[nextKey];
   const savedBox = q.saved && ls.status !== "submitted" && done.deal && nextKey && nextTitle ? `<div class="msg ok" role="status"><b>Your incentive is saved.</b> ${nextKey === "pledge" ? "Last step: agree to honor it and send it." : `Next: ${esc(nextTitle)}.`}<div class="btnrow"><a class="btn sm" href="#/biz/v/${esc(venueId)}?open=${nextKey}" data-errstep="${nextKey}">${nextKey === "pledge" ? "Agree and send" : `Go to ${esc(nextTitle)}`}</a></div></div>` : "";
   const body = `${statusLine}${savedBox}
     <ol class="lp-check">${(ls.checklist || []).map((c) => { const g = pillStep(c.key); return `<li class="${c.done ? "ok" : ""}"${g ? ` role="button" tabindex="0" data-go="s-${g}" style="cursor:pointer"` : ""}>${c.done ? ic("check") : "<i></i>"}<span>${esc(c.title)}</span></li>`; }).join("")}</ol>

@@ -5,7 +5,7 @@
 
 const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export const LOGO = "/img/bird-mark-gradient.png?v=20261208fd3";
+export const LOGO = "/img/bird-mark-gradient.png?v=20261208lc1";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
   { key: "find", href: "/book/#/", label: "Find a table" },
@@ -88,7 +88,7 @@ export function footerHtml({ cities = [] } = {}) {
   return `<div class="wrap">
   <div class="ft-top">
     <div class="ft-id">
-      <a class="ft-mark" href="/"><img src="/img/bird-white.png?v=20261122" alt="" width="30" height="25"><span>Early Bird</span></a>
+      <a class="ft-mark" href="/"><img src="/img/bird-white.png?v=20261208lc1" alt="" width="30" height="25"><span>Early Bird</span></a>
       <p class="ft-tag">Limited tables. Up to 50% off.</p>${"" /* simp-web-guest-01 (simp-46) */}
       <div class="foot-apps">${badgesHtml()}</div>
     </div>

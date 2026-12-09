@@ -155,7 +155,8 @@ each of their codes was scanned</td>
 <td><strong>Payments</strong></td>
 <td>amount, currency, whether it succeeded, refunds, and Stripe's
 payment reference; Stripe may tell us the card brand and last four
-digits</td>
+digits; if you save a card, its brand, last four digits and expiry date,
+and Stripe's references to it and to you (§4)</td>
 <td>Stripe</td>
 </tr>
 <tr>
@@ -705,6 +706,14 @@ the payment result and the information in §2. On a guest booking your
 payment is first only authorised, and charged once the booking passes
 our checks; if it doesn't, the authorisation is cancelled and nothing is
 charged.</p>
+<p><strong>Saved card.</strong> You can save one card in the app
+(Profile → Account → Payment) to pay booking fees in one tap. Your card
+details go straight to Stripe, which keeps the card for us; we never see
+the full card number. We keep only the card's brand, last four digits
+and expiry date, and Stripe's references to the card and to you. It is
+the same card AI bookings uses (below). You can change or remove it any
+time in Profile → Account → Payment; removing it also deletes it at
+Stripe, and so does deleting your account.</p>
 <p><strong>Venuu Club.</strong> On the website, the Venuu Club
 membership is paid through Stripe (card or Apple Pay) and renews until
 you cancel; you can cancel or change your card any time with
@@ -1472,6 +1481,9 @@ processed in the US.</p>
 change matters, for example a new use or a new kind of sharing, we'll
 tell you in the app or by email before it applies and, where the law
 requires, ask for your consent.</p>
+<p>8 December 2026: you can save one card in the app to pay booking fees
+in one tap; Stripe keeps it and we keep only its brand, last four
+digits, expiry date and Stripe's references (§2, §4).</p>
 <p>8 December 2026: Tables near me can also send one notification a day
 at about 9 am about lunch tables near your areas, and tables posted at
 about the same time come in one notification (§3).</p>
@@ -1488,8 +1500,8 @@ photos and videos).</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-08.earlybird-privacy-v2.24.4</p>
-<p class="version">Previous versions: <a href="/privacy-v2.24.3.html">v2.24.3</a> · <a href="/privacy-v2.24.2.html">v2.24.2</a> · <a href="/privacy-v2.24.1.html">v2.24.1</a> · <a href="/privacy-v2.24.html">v2.24</a> · <a href="/privacy-v2.23.2.html">v2.23.2</a></p><!-- privacy-archive-2243 -->
+<p class="version">Version 2026-12-08.earlybird-privacy-v2.24.5</p>
+<p class="version">Previous versions: <a href="/privacy-v2.24.4.html">v2.24.4</a> · <a href="/privacy-v2.24.3.html">v2.24.3</a> · <a href="/privacy-v2.24.2.html">v2.24.2</a> · <a href="/privacy-v2.24.1.html">v2.24.1</a> · <a href="/privacy-v2.24.html">v2.24</a> · <a href="/privacy-v2.23.2.html">v2.23.2</a></p><!-- privacy-archive-2244 -->
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

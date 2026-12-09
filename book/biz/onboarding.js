@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261208fd1";
-import { showRaw } from "../app.js?v=20261208fd1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261208fd2";
+import { showRaw } from "../app.js?v=20261208fd2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,10 +14,10 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261208fd1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261208fd2"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261208fd1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
+const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261208fd2" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
 const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
   <nav class="nav" aria-label="For restaurants"><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;
@@ -103,7 +103,8 @@ function conciergeHomeHtml() {
   return `<div class="ls-head"><p class="eyebrow">Early Bird for restaurants</p><h1>Add, claim or manage your restaurant</h1></div>
     <div class="ob-acts">
       <p class="ls-lead">Free to list. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
-      <p class="ls-lead" data-set="restaurant-messages-01">Up to 50% off, at the tables and times you pick.</p>
+      <p class="ls-lead" data-set="restaurant-pitch-message-01">Early Bird brings more guests through your door in the windows you choose. You set how many tables, which times, and the incentive. A small price incentive plus more guests can turn capacity you aren’t using into profit.</p>
+      <p class="ls-lead small muted"><i>A full room sells itself. When there’s atmosphere, guests relax, feel at home, and are in the mood to treat themselves.</i></p>
       <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}" data-ev="biz-signin">Already listed? Sign in</a>
       <a class="btn line lg block" href="#/biz/start" data-ev="biz-claim">Find and claim your restaurant</a>
       <a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a>
@@ -163,7 +164,7 @@ export async function viewFind(q, onboarding = false) {
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || readJoin()?.name || "";
   const preview = CFG.env !== "production" ? PREVIEW_SEARCH[q.preview] : null;
   const startQuery = preview?.q || q.q || "";
-  panel(`<div id="bf-head"><h2>Find your restaurant</h2><p class="ls-sub">Search Early Bird and Google Maps. If it isn't there, you can add it manually.</p>
+  panel(`<div id="bf-head"><h2>Find your restaurant</h2><details class="hiw-d" data-set="restaurant-pitch-message-01" style="margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--muted)"><summary style="cursor:pointer">Early Bird brings more guests through your door in the windows you choose. <b style="color:var(--ink);font-weight:600">How it works</b></summary><p style="margin:6px 0 0">You set how many tables, which times, and the incentive. A small price incentive plus more guests can turn capacity you aren’t using into profit.</p></details><p class="ls-sub">Search Early Bird and Google Maps. If it isn't there, you can add it manually.</p>
     <label class="ls-f ob-search">${ic("search")}<input id="bf-q" type="search" placeholder="Restaurant name and city" aria-label="Restaurant name and city" autocomplete="off" value="${esc(startQuery)}"></label></div>
     <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>
     <p class="small ls-or" id="bf-manual">Not there? <a class="link" href="#/biz/new">Add it manually</a></p>
@@ -308,7 +309,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261208fd1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261208fd2")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

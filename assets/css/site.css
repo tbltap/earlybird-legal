@@ -520,3 +520,44 @@ footer.site .ft-cols a{display:block;font-size:15px;padding:7px 0}
 footer.site .ft-low{border-top:1px solid rgba(243,238,229,.16);margin-top:44px;padding-top:22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;font-size:13px;line-height:1.5;color:#9C968C}
 footer.site .ft-low p{margin:0;max-width:62ch}
 @media (max-width:767px){footer.site{padding-top:44px}footer.site .ft-top{grid-template-columns:1fr;gap:32px}footer.site .ft-cols{grid-template-columns:1fr 1fr;gap:24px 20px}}
+
+/* ===== Theme v3, site-tomato-b-01 (owner 9 Dec 2026 "B: tomato"): the app's white + ink, the logo's tomato.
+   Buttons #D63A26 with white text (4.67:1). Gold only for "% off". Loaded last, so it also restyles the booking pages. ===== */
+:root{
+  --paper:#FFFFFF; --card:#FFFFFF; --ink:#14171F; --muted:#5B6270; --line:#E3E6EC; --well:#F5F6F9;
+  --cyan:#D63A26; --blue:#B3301C; --navy:#14171F; --pale:#F5F6F9;
+  --deal:#EDC457; --deal-ink:#3D2E0A; --red:#B3301C;
+  --tomato:#E5432F; --btn:#D63A26; --on-btn:#FFFFFF;
+  /* the booking pages' own names (book/brand.css) */
+  --accent:#D63A26; --on-accent:#FFFFFF; --page:#FFFFFF; --espresso:#14171F; --ember:#B3301C; --ember-soft:#FDE8E4;
+  --navy-dark:#14171F; --hero-top:#FDE8E4; --pale-blue:#FDE8E4; --slot:#14171F; --slot-pale:#F5F6F9; --card-fill:#F5F6F9;
+}
+.btn{background:var(--btn);color:var(--on-btn)}
+.btn:hover{filter:brightness(.93)}
+.btn.navy{background:var(--ink);color:#fff}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.white{background:#fff;color:var(--ink)}
+.top{background:rgba(255,255,255,.94)}
+/* site.css and static.css load in either order, so these use html for weight */
+html footer.site{background:var(--ink)}
+html .rbar .btn.navy{background:var(--btn);color:#fff}
+html .talk,html .gget,html .portal-panel{background:var(--well);color:var(--ink)}
+html .gold-band{background:var(--well);color:var(--ink)}
+html .talk .btn.navy,html .gget .btn.navy,html .gold-band .btn.navy{background:var(--btn);color:#fff}
+html main.story .box .cta{background:var(--btn);color:#fff}
+html .rh-hero .free{background:rgba(229,67,47,.22);color:#fff}
+html .rh-hero .link,html .rsub a:hover{color:#fff}
+html .rsub a.on{border-bottom-color:var(--tomato)}
+.band{background:var(--well);color:var(--ink)}
+.band p{color:var(--muted)}
+.r-hero,.ticket-card .top-part,.checkin{background:var(--ink)}
+.r-hero .free{background:rgba(229,67,47,.18);color:#fff}
+.r-hero .link{color:#fff!important}
+.steps-list li::before,.tile-card .n{background:var(--pale);color:var(--blue)}
+.side nav a.on{background:var(--pale);color:var(--ink)}
+.ph{background:#E9ECF1 repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.45) 14px 28px)}
+.ph.dark{background:#232833 repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.05) 14px 28px)}
+.map{background-color:#ECEFF3}
+.cbars div{background:var(--tomato)}
+input[type=radio],input[type=checkbox]{accent-color:var(--btn)}
+a.link,.link{color:var(--blue)}

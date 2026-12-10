@@ -2,7 +2,7 @@
    /waitlist/. Brand gradient = brand/kit/tokens.css --eb-gradient-bird. No animation. */
 [data-wlbox]{display:block;margin:0 0 28px}
 [data-wlbox]:not([data-wlb-on]){background:var(--card,#FFFDF8);border-radius:28px;padding:24px}
-.wlbox{--wlb-g:linear-gradient(100deg,#FF4A3D 0%,#F0189A 45%,#9A10F0 100%);--wlb-pad:clamp(18px,4.2vw,40px);
+.wlbox{--wlb-g:linear-gradient(100deg,#E5432F 0%,#D63A26 100%);--wlb-pad:clamp(18px,4.2vw,40px);
   position:relative;isolation:isolate;container-type:inline-size;text-align:left;color:var(--ink,#1C1A17);
   background:var(--card,#FFFDF8);border-radius:28px;padding:var(--wlb-pad);box-shadow:0 18px 50px rgba(28,26,23,.08)}
 .wlbox::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:2px;background:var(--wlb-g);
@@ -13,7 +13,7 @@
 .wlb-grid{display:grid;gap:20px}
 .wlb-main{padding-right:64px}
 .wlb-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;border-radius:999px;background:var(--ink,#1C1A17);color:#fff;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap}
-.wlb-chip svg{width:16px;height:16px;color:#FF7AC6}
+.wlb-chip svg{width:16px;height:16px;color:#FF8A7A}
 .wlbox .wlb-h{color:var(--ink,#1C1A17);margin:14px 0 0;font-size:clamp(30px,4vw,52px);font-size:clamp(30px,7.2cqi,56px);font-weight:600;line-height:1.04;letter-spacing:-.025em;text-wrap:balance;max-width:none}
 .wlb-sub{margin:12px 0 0;font-size:17px;line-height:1.5;color:var(--muted,#6B645A);max-width:32em}
 
@@ -41,13 +41,13 @@
 .wlb-row{display:grid;gap:10px}
 .wlb-in{display:block;margin:0}
 .wlb-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.wlbox input[type=text],.wlbox input[type=email],.wlbox input[type=tel],.wlbox select{font:inherit;font-size:17px;width:100%;min-height:52px;padding:13px 15px;border:1px solid #CFC6B6;border-radius:14px;background:#fff;color:var(--ink,#1C1A17);-webkit-appearance:none;appearance:none}
+.wlbox input[type=text],.wlbox input[type=email],.wlbox input[type=tel],.wlbox select{font:inherit;font-size:17px;width:100%;min-height:52px;padding:13px 15px;border:1px solid #D5D9E0;border-radius:14px;background:#fff;color:var(--ink,#1C1A17);-webkit-appearance:none;appearance:none}
 .wlbox select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236B645A' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 15px center;padding-right:38px}
-.wlbox input:focus,.wlbox select:focus{outline:2px solid #F0189A;outline-offset:1px}
+.wlbox input:focus,.wlbox select:focus{outline:2px solid #D63A26;outline-offset:1px}
 .wlbox .wlb-go{min-height:52px;width:100%;margin:0;font-size:17px}
 .wlbox .wlb-go[disabled]{opacity:.6}
 .wlb-check{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:15px;line-height:1.45;font-weight:400;cursor:pointer}
-.wlb-check input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#F0189A}
+.wlb-check input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#D63A26}
 .wlb-fine{margin:0;font-size:13px;line-height:1.5;color:var(--muted,#6B645A)}
 .wlb-fine a,.wlb-terms{color:var(--blue,#A8401C)}
 .wlb-err{margin:0;background:#FDECEA;color:var(--red,#C8402F);border-radius:12px;padding:10px 12px;font-size:15px}
@@ -76,7 +76,7 @@
 .wlbox .wlb-ph{margin:0 0 12px;font-size:19px;font-weight:600;letter-spacing:-.01em}
 .wlb-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,68%);gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px}
 .wlb-strip::-webkit-scrollbar{display:none}
-.wlb-strip:focus-visible{outline:2px solid #F0189A;outline-offset:2px;border-radius:12px}
+.wlb-strip:focus-visible{outline:2px solid #D63A26;outline-offset:2px;border-radius:12px}
 .wlbox .wlb-strip .card{scroll-snap-align:start;margin:0;min-width:0;display:block}
 .wlbox .wlb-strip .card .pre-a{display:block;color:inherit;text-decoration:none}
 .wlbox .wlb-strip .ph{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--well,#EAE2D4);position:relative}

@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261209fd5";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261209fd5";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261209fd5";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261209fd6";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261209fd6";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261209fd6";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -347,7 +347,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261209fd5"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261209fd6"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
@@ -549,26 +549,7 @@ async function viewSaved() {
   draw();
 }
 
-// Venuu rewards, with the words the server sends (api.my_venuu_cash): the same for the app, the puck page and here.
-async function viewRewards() {
-  setTitle("Venuu rewards");
-  const [c, places, pays] = await Promise.all([rpc("my_venuu_cash", {}), rpc("my_venuu_cash_places").catch(() => []), rpc("my_venuu_cash_payments", { p_limit: 20 }).catch(() => null)]);
-  const name = whoNow() ? whoNow().toUpperCase() : "";
-  const earning = (c.rate_bps || 0) > 0;
-  const rate = earning ? `${(c.rate_bps / 100).toString().replace(/\.0+$/, "")}% back on food and drink${c.max_per_receipt_cents ? `, up to ${money(c.max_per_receipt_cents)} a receipt` : ""}.` : "";
-  const lines = (c.activity || []).slice(0, 10);
-  const pay2 = (pays?.payments || []);
-  acPage("rewards", `<h1>Venuu rewards</h1><div class="ac-two ac-gap">
-    <div class="ac-vcard" role="img" aria-label="The Venuu card"><div><div class="word">venuu</div><div class="mem">MEMBER</div></div><div class="nm">${esc(name)}</div></div>
-    <div><p class="muted small">Venuu cash</p><p class="bk-bal">${money(c.balance_cents || 0)}</p>${c.held_cents ? `<p class="muted small">${money(c.held_cents)} more if the receipts being checked go through</p>` : ""}
-      <div class="notice ac-gap">${esc(c.where_line || c.guarantee_line || "")} <a class="link" href="../venuu-cash.html">Venuu Cash Terms</a></div></div></div>
-    <section class="ac-sec"><h2>Snap a receipt</h2>${rate ? `<p><b>${esc(rate)}</b></p>` : ""}<p class="${rate ? "fine" : ""}">${c.can_earn ? "Scan the puck on your table at a restaurant on Early Bird, then snap your receipt there." : esc(c.can_earn_message || "")}</p>
-      <p class="fine">${esc(c.ai_consent_text || "")}</p></section>
-    <section class="ac-sec"><h2>Your places</h2>${(places || []).length ? `<div class="ac-list">${places.map((x) => `<a href="#/r/${esc(x.slug || "id:" + x.venue_id)}"><b>${esc(x.name)}</b><span class="muted small">${x.earned_cents > 0 ? `Earned ${money(x.earned_cents)} here` : x.checking ? `${x.checking} receipt${x.checking === 1 ? "" : "s"} being checked` : x.receipts ? `${x.receipts} receipt${x.receipts === 1 ? "" : "s"}` : (x.offers || []).length ? `${x.offers.length} offer${x.offers.length === 1 ? "" : "s"} waiting` : esc(x.area || "")}</span></a>`).join("")}</div>` : '<p class="muted">Snap a receipt at a place to start earning there.</p>'}</section>
-    <section class="ac-sec"><h2>Your receipts</h2>${(c.receipts || []).length ? `<div class="ac-list">${c.receipts.map((x) => `<div><div class="ac-rowtop"><b>${esc(x.venue_name || x.merchant || "Receipt")}</b>${x.reward_cents > 0 ? `<b class="tag-ok">+${money(x.reward_cents)}</b>` : x.expected_cents ? `<b>up to ${money(x.expected_cents)}</b>` : ""}</div><span class="muted small">${esc(x.label || x.status)}${x.date ? " · " + esc(fmtDay(x.date + "T12:00:00Z")) : ""}${x.total_cents ? ` · Total ${money(x.total_cents)}` : ""}</span></div>`).join("")}</div>` : '<p class="muted">No receipts yet.</p>'}</section>
-    ${lines.length ? `<section class="ac-sec"><h2>Activity</h2><div class="ac-list">${lines.map((x) => `<div><div class="ac-rowtop"><b>${esc(x.title || x.label || x.kind || "")}</b><b>${x.cents != null ? money(x.cents) : x.amount_cents != null ? money(x.amount_cents) : ""}</b></div><span class="muted small">${x.at || x.created_at ? esc(fmtDay(x.at || x.created_at)) : ""}</span></div>`).join("")}</div></section>` : ""}
-    <section class="ac-sec"><h2>How it works</h2><ul class="ac-how">${c.max_age_days ? `<li>Snap the printed receipt within ${c.max_age_days} days of your visit.</li>` : ""}<li>Clear receipts are checked in seconds. If something needs a closer look, a person checks it.</li></ul></section>`);
-}
+// site-inline-app-01: the web Venuu rewards screen is removed (Venuu cash hidden in the app since 1 Dec).
 
 async function viewCreditHistory() {
   setTitle(CREDIT);
@@ -739,7 +720,7 @@ export async function viewAiBookings() {
         <button class="btn pale" id="ai-lims" type="button">Save limits</button></div>
       <div class="card"><div class="title">Connected assistants</div>
         ${A.grants.length ? A.grants.map((g) => `<div class="item"><div><span>${esc(gName(g))}</span>${g.granted_at || g.created_at ? `<div class="d">Connected ${esc(fmtStamp(g.granted_at || g.created_at))}</div>` : ""}</div><button class="btn grey ai-dc" type="button" data-id="${esc(gId(g))}">Disconnect</button></div>`).join("")
-          : `<p class="small muted" style="margin:6px 0 0">None yet. Add Early Bird in Claude or ChatGPT to connect one. <a href="../ai/">How</a></p>`}</div>
+          : `<p class="small muted" style="margin:6px 0 0">None yet.</p>`}</div>
       <div class="card"><div class="title">Booked by an assistant</div>
         ${A.hist.length ? A.hist.map((h) => `<a class="item" href="#/booking/${esc(h.booking_id)}"><div><span>${esc(h.venue)}</span><div class="d">${esc(fmtDate(h.date, { weekday: "short", day: "numeric", month: "short" }))}, ${time12(h.time)} · ${h.party} ${h.party === 1 ? "diner" : "diners"} · ${who(h.client)}${h.status && h.status !== "confirmed" ? ` · ${esc(cap(h.status))}` : ""}</div></div><b>${money(h.fee_cents)}</b></a>`).join("")
           : `<p class="small muted" style="margin:6px 0 0">Nothing yet.</p>`}</div>`);

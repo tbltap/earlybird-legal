@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261209fd5";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261209fd5";
-import { loadLeaflet } from "./find.js?v=20261209fd5";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261209fd5";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261209fd6";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261209fd6";
+import { loadLeaflet } from "./find.js?v=20261209fd6";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261209fd6";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -14,6 +14,8 @@ export const OPENS_DAY = "";   // no-date-01: no booking date shown to guests
 // west-la-01 (7 Dec 2026): the launch area is West LA, the app's pm42 rule (areas, address city, West LA ZIPs)
 const WEST_AREAS = new Set(["santa monica", "venice", "mar vista", "culver city", "westwood", "brentwood", "west la", "west los angeles", "sawtelle", "palms", "playa vista", "marina del rey"]);
 const WEST_ZIPS = new Set(["90401", "90402", "90403", "90404", "90405", "90291", "90292", "90094", "90066", "90034", "90230", "90232", "90024", "90049", "90025", "90064", "90073"]);
+// site-inline-app-01: some addresses repeat the street ("2723 Wilshire Blvd, 2723 Wilshire Boulevard, ..."); show it once.
+const addr1 = (a) => { const p = String(a || "").split(", "); return p.length > 2 && /^\d/.test(p[0]) && p[0].split(" ")[0] === p[1].split(" ")[0] ? [p[0], ...p.slice(2)].join(", ") : String(a || ""); };
 export const inWestLA = (v) => { if (WEST_AREAS.has(String(v?.area || "").trim().toLowerCase())) return true; const a = String(v?.address || "");
   if (/(^|,)\s*(santa monica|venice|culver city|marina del rey|playa vista)(\s*,|\s+ca\b|\s*\d{5}|\s*$)/i.test(a)) return true;
   const z = a.match(/\bCA\s*,?\s*\d{5}/gi); return !!z && WEST_ZIPS.has(z[z.length - 1].slice(-5)); };
@@ -78,7 +80,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261209fd5";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261209fd6";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -148,7 +150,7 @@ export async function viewVenue(slug, q) {
     <div class="v-id">
       <div class="pl-crumbs"><a href="${cityHref}">${esc(v.city || "Restaurants")}</a>${v.area ? ` / <a href="#/?${new URLSearchParams({ city: city?.slug || "", a: v.area })}">${esc(v.area)}</a>` : ""} / <b>${esc(v.name)}</b></div>
       <h1>${esc(v.name)}</h1>
-      <p class="addr">${[cuisine, v.area].filter(Boolean).map(esc).join(" · ")}${v.address ? `${cuisine || v.area ? "<br>" : ""}${esc(v.address)}` : ""}</p>
+      <p class="addr">${[cuisine, v.area].filter(Boolean).map(esc).join(" · ")}${v.address ? `${cuisine || v.area ? "<br>" : ""}${esc(addr1(v.address))}` : ""}</p>
       ${openHours(v.hours).length ? `<p class="open"><span class="dot${todayRows.length ? "" : " off"}"></span>${todayRows.length ? `Open today ${esc(hoursTxt(todayRows))}` : "Closed today"}</p>` : ""}
       ${ratingHtml ? `<p class="rate">${ratingHtml}</p>` : ""}
     </div>
@@ -182,7 +184,7 @@ export async function viewVenue(slug, q) {
     <p class="small pl-rvlinks">${reviews.length > 2 ? `<button type="button" class="link" id="pl-allrv">See all ${reviews.length} review${reviews.length === 1 ? "" : "s"}</button> · ` : ""}<button type="button" class="link" id="pl-writerv">${v.my_review ? "Edit your review" : "Write a review"}</button></p>
   </div></div>
   <div class="vrow" id="pl-about"><h2>About</h2><div>
-    ${v.address ? `<div class="addr-row"><span>${ic("pin")} ${esc(v.address)}</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}" data-ev="directions">Get directions</a></div>` : ""}
+    ${v.address ? `<div class="addr-row"><span>${ic("pin")} ${esc(addr1(v.address))}</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}" data-ev="directions">Get directions</a></div>` : ""}
     ${v.lat && v.lng ? `<div class="pl-map" id="pl-map"></div>` : ""}
     ${openHours(v.hours).length ? hoursCards() : ""}
     ${v.phone || v.website || v.instagram ? `<dl class="pl-kv">${v.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(v.phone)}">${esc(phoneText(v.phone))}</a></dd>` : ""}${v.website ? `<dt>Website</dt><dd><a href="${esc(v.website)}" target="_blank" rel="noopener">${esc(v.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></dd>` : ""}${v.instagram ? `<dt>Instagram</dt><dd>${esc(v.instagram)}</dd>` : ""}</dl>` : ""}

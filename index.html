@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Limited tables. Up to 50% off."><meta property="og:description" content="The places you want to go. Up to 50% off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg?v=20261209og5"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261209fd5">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261209fd5">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209fd6">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261209fd6">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -82,7 +82,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
       <li><b>Out now</b><span><a href="https://apps.apple.com/app/eat-early-bird/id6837489878" rel="noopener">on the App Store</a></span></li><!-- app-store-live-01 -->
       <li><b>Android</b><span>Google Play soon</span></li>
     </ul>
-    <p class="lf-cta" data-set="waitlist"><a class="btn lg" href="/waitlist/?src=home" data-ev="join">Join the waitlist</a><span>The first 1,000 people get $10 Early Bird credit toward booking fees.</span></p>
+    <p class="lf-cta" data-set="waitlist"><a class="btn lg" href="/waitlist/?src=home" data-ev="join">Join the waitlist</a><span>Get $10 off your first booking fee.</span></p>
     <!-- simp-29 (simp-web-guest-01): one App Store line only -->
   </div>
 </div></section>
@@ -141,13 +141,13 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261209fd5"></script>
-<script src="/book/links.js?v=20261209fd5"></script>
+<script src="/book/config.js?v=20261209fd6"></script>
+<script src="/book/links.js?v=20261209fd6"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261209fd5"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261209fd5" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261209fd6"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261209fd6" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261209fd5";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261209fd6";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -242,6 +242,6 @@ function draw(c, rows) {
   show(0);
 })();
 </script>
-<script src="/assets/js/ev.js?v=20261209fd5" defer></script>
+<script src="/assets/js/ev.js?v=20261209fd6" defer></script>
 </body>
 </html>

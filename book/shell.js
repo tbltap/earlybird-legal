@@ -89,7 +89,7 @@ export function footerHtml({ cities = [] } = {}) {
   <div class="ft-top">
     <div class="ft-id">
       <a class="ft-mark" href="/"><img src="/img/bird-white.png?v=20261208lc1" alt="" width="30" height="25"><span>Early Bird</span></a>
-      <p class="ft-tag">Dine out more with offers up to 50% off.</p>${"" /* simp-web-guest-01 (simp-46) */}
+      <p class="ft-tag">Dine out more often with offers up to 50% off.</p>${"" /* simp-web-guest-01 (simp-46) */}
       <div class="foot-apps">${badgesHtml()}</div>
     </div>
     <nav class="ft-cols" aria-label="Footer">

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="p:domain_verify" content="e555b16f57c0bc667ed70f456f43e9dd"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Early Bird: Dine out more with offers up to 50% off</title>
+<title>Early Bird: Dine out more often with offers up to 50% off</title>
 <script>
 // The old behaviour is still here at /?go: it sends the visitor straight to the places (/book/) and keeps where they came from.
 if (/[?&]go\b/.test(location.search) && !location.hash) {
@@ -12,17 +12,17 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
   location.replace("/book/");
 }
 </script>
-<meta name="description" content="Dine out more with offers up to 50% off, at the places you want to go in West LA.">
+<meta name="description" content="Dine out more often with offers up to 50% off.">
 <link rel="canonical" href="https://eatearlybird.com/">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209lc5"><link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261209lc5">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261209lc5">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261209lc5">
-<meta property="og:title" content="Early Bird: Dine out more with offers up to 50% off"><meta property="og:description" content="The places you want to go. Up to 50% off.">
+<meta property="og:title" content="Early Bird: Dine out more often with offers up to 50% off"><meta property="og:description" content="The places you want to go. Up to 50% off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg?v=20261209og5"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261209fd10">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261209fd10">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209fd11">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261209fd11">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -40,6 +40,7 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 @media (max-width:767px){.lf-card{grid-template-columns:1fr}.lf-dates li{flex-direction:column;gap:2px}.lf-dates b{min-width:0}}
 </style>
 <style data-set="site-look-02">
+.hero-apps{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:22px 0 18px}.hero-apps .badges a.badge-beta{height:52px;padding:0 22px;font-size:17px;border-radius:12px}.hero-play{font-size:15px;color:var(--muted)}
 .hero h1.pitch{font-size:clamp(42px,6vw,76px)!important;line-height:1.02}
 .hero h1,.hero .sub,.lf h2{text-wrap:balance}
 .hero .sub{max-width:none}
@@ -64,8 +65,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <main class="home">
 <section class="hero" data-ev-sec="hero"><div class="wrap hero-grid">
   <div class="hero-text">
-    <h1 class="pitch">Dine out more with offers up to 50%&nbsp;off</h1>
-    <p class="sub">At the places you want to go in West LA.</p>
+    <h1 class="pitch">Dine out more often with offers up to 50%&nbsp;off</h1>
+    <div class="hero-apps" data-ev="get-app"><div id="hero-badges"></div><span class="hero-play">Android: Google Play soon</span></div>
     <div class="btnrow"><a class="btn lg" href="/book/#/" data-ev="book">Find a table</a></div>
   </div>
   <div class="hero-art">
@@ -141,13 +142,13 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261209fd10"></script>
-<script src="/book/links.js?v=20261209fd10"></script>
+<script src="/book/config.js?v=20261209fd11"></script>
+<script src="/book/links.js?v=20261209fd11"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261209fd10"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261209fd10" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261209fd11"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261209fd11" data-active=""></script>
 <script type="module">
-import { publicRpc, badgesHtml } from "/book/shell.js?v=20261209fd10";
+import { publicRpc, badgesHtml } from "/book/shell.js?v=20261209fd11";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 const tm = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
@@ -156,6 +157,7 @@ const word = (d, tz) => { const t = today(tz), n = new Date(t + "T12:00:00Z"); n
 const bookable = (v) => v.is_partner === true && !!v.deal && !(v.preview && v.can_book === false) && v.can_book !== false;
 const nextSlot = (a, v) => { for (const d of a?.days || []) { if (!d.open) continue; const s = (d.slots || []).find((x) => x.left > 0); if (s) return { date: d.date, time: s.time, left: s.left, discount: s.discount }; } return null; };
 $("#gb-badges").innerHTML = badgesHtml();
+$("#hero-badges").innerHTML = badgesHtml();
 
 const cache = {};
 async function cityRows(c) {
@@ -242,6 +244,6 @@ function draw(c, rows) {
   show(0);
 })();
 </script>
-<script src="/assets/js/ev.js?v=20261209fd10" defer></script>
+<script src="/assets/js/ev.js?v=20261209fd11" defer></script>
 </body>
 </html>

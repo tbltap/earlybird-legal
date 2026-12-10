@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261209fd9";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261209fd9";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261209fd9";
-import { viewVenue } from "./views/place.js?v=20261209fd9";
+import { renderShell } from "./shell.js?v=20261209fd10";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261209fd10";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261209fd10";
+import { viewVenue } from "./views/place.js?v=20261209fd10";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261209fd9"), bookings: () => import("./views/bookings.js?v=20261209fd9"), account: () => import("./views/account.js?v=20261209fd9") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261209fd10"), bookings: () => import("./views/bookings.js?v=20261209fd10"), account: () => import("./views/account.js?v=20261209fd10") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");

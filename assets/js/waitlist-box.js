@@ -147,7 +147,7 @@
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
         "<" + H + ' class="wlb-h" id="' + id + '-h">Be first in West LA</' + H + ">" +
-        '<p class="wlb-sub">Dine out more with offers up to 50% off, at the places you want to go, starting in West LA.</p>' +
+        '<p class="wlb-sub">Dine out more with offers up to 50% off, at the places you want to go in West LA.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +

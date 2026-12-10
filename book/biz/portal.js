@@ -78,7 +78,7 @@ export async function venueInfo(vid) {
   return v;
 }
 
-const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261209lc5" alt="" width="34" height="28">Early Bird`;
+const LOGO = `<img src="/img/bird-mark-gradient.png?v=20261209lc6" alt="" width="34" height="28">Early Bird`;
 export function portalShell(venue, active, title, body, opts = {}) {
   const vid = venue.id;
   // simp-web-biz-01 (simp-05, simp-06): no group titles, no "Set your incentive" button here; "Your listing" until live

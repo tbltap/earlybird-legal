@@ -3,12 +3,12 @@
    menu pop-up, photo slider. Class names that book.css also uses carry a pl- prefix. */
 .place{--lc:minmax(200px,.5fr);--rc:1fr;min-width:0}
 @media (min-width:1280px){.place{--lc:minmax(240px,.62fr)}}
-.place .btn{display:inline-flex;width:auto;min-height:0;height:auto;padding:13px 24px;border-radius:999px;border:2px solid transparent;background:var(--deal);color:var(--ink);font-weight:600;font-size:16px;line-height:1.1;text-decoration:none;letter-spacing:0}
+.place .btn{display:inline-flex;width:auto;min-height:0;height:auto;padding:13px 24px;border-radius:999px;border:2px solid transparent;background:var(--btn,#D63A26);color:#fff;font-weight:600;font-size:16px;line-height:1.1;text-decoration:none;letter-spacing:0}
 .place .btn.sm,.bookbar .btn.sm{padding:8px 14px;font-size:14px}
-.place .btn:hover,.place .btn:active,.bookbar .btn:hover,.bookbar .btn:active{background:var(--deal);color:var(--ink);filter:brightness(.95)}
-.place .btn.line,.bookbar .btn.line{background:transparent;border-color:var(--ink)}
+.place .btn:hover,.place .btn:active,.bookbar .btn:hover,.bookbar .btn:active{background:var(--btn,#D63A26);color:#fff;filter:brightness(.95)}
+.place .btn.line,.bookbar .btn.line{background:transparent;border-color:var(--ink);color:var(--ink)}
 .place .btn.line:hover,.place .btn.line:active,.bookbar .btn.line:hover,.bookbar .btn.line:active{background:transparent;color:var(--ink)}
-.bookbar .btn{display:inline-flex;width:auto;padding:13px 24px;border-radius:999px;border:2px solid transparent;background:var(--deal);color:var(--ink);font-weight:600;text-decoration:none}
+.bookbar .btn{display:inline-flex;width:auto;padding:13px 24px;border-radius:999px;border:2px solid transparent;background:var(--btn,#D63A26);color:#fff;font-weight:600;text-decoration:none}
 .place .btn[disabled]{opacity:.75}
 .place .link{background:none;border:0;padding:0;color:var(--ink);font-weight:600;text-decoration:underline;cursor:pointer;font-size:inherit}
 .place .stars{font-weight:600;white-space:nowrap;color:var(--ink);text-decoration:none}

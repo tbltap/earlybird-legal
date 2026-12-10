@@ -101,13 +101,13 @@ html.render .save{display:none}
 // Phones get the share sheet ("Save Image" puts it in Photos); other browsers download the file.
 (function () {
   var btn = document.getElementById("save"), FILE = "early-bird-terence-ngassa.png", blob = null;
-  fetch("card.png?v=20261203c5").then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { blob = b; }).catch(function () {});
+  fetch("card.png?v=20261209c6").then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { blob = b; }).catch(function () {});
   function download(b) {
     var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = FILE;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   btn.addEventListener("click", function () {
-    if (!blob) { location.href = "card.png?v=20261203c5"; return; }
+    if (!blob) { location.href = "card.png?v=20261209c6"; return; }
     var file = new File([blob], FILE, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/.test(navigator.userAgent)) {
       navigator.share({ files: [file] }).catch(function () {});

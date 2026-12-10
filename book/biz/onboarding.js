@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261208fd4";
-import { showRaw } from "../app.js?v=20261208fd4";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261209fd5";
+import { showRaw } from "../app.js?v=20261209fd5";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261208fd4"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261209fd5"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261209lc7" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -68,11 +68,11 @@ const priceBox = () => {
   // od165-web-02 (owner 7 Dec 2026, od-165): founding price line says you pay for guests who check in (no promise)
   return closed
     ? `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>${usd(f.standard_seat_cents ?? 200)} per guest we bring, plus ${usd(f.monthly_cents ?? 2000)} a month</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
+    <div class="price-opt"><span><b>${usd(f.standard_seat_cents ?? 200)} per guest we bring ($1 at cafés, bakeries and food trucks), plus ${usd(f.monthly_cents ?? 2000)} a month</b><br><span class="muted">Billed monthly, after the visit. Only for guests who came.</span></span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. The Founding 100 places are taken.</p>`
     : `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>${usd(f?.seat_cents ?? 200)} for each guest we bring</b><br><span class="muted">Founding 100 price, billed monthly. A party of 5 is ${usd(5 * (f?.seat_cents ?? 200))}, so you only pay for guests who check in. Your place is held when you join. ${f?.free_months ?? 2} months free from the day your first incentivized table goes live, rounded up to the end of the month, then ${usd(f?.monthly_cents ?? 2000)} a month. Nothing is charged before then.</span>${left}${wait}</span></div>
+    <div class="price-opt"><span><b>${usd(f?.seat_cents ?? 200)} for each guest we bring, $1 at cafés, bakeries and food trucks</b><br><span class="muted">Founding 100 price, billed monthly. A party of 5 is ${usd(5 * (f?.seat_cents ?? 200))}, so you only pay for guests who check in. Your place is held when you join. ${f?.free_months ?? 2} months free from the day your first incentivized table goes live, rounded up to the end of the month, then ${usd(f?.monthly_cents ?? 2000)} a month. Nothing is charged before then.</span>${left}${wait}</span></div>
   </div>
   <p class="small muted ob-price-note">Free to list. No setup fee. For the first 100 restaurants. <a href="../restaurant-terms.html#founding-offer" target="_blank" rel="noopener">Founding offer terms</a></p>`;
 };
@@ -308,7 +308,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261208fd4")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261209fd5")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -372,8 +372,8 @@ export function setupAcknowledgements(pre) {
   return `<div class="setup-ack ob-ack">
     <p class="ob-lab">Price</p>
     ${priceBox()}
-    <label class="check" for="${pre}-cafe"><input type="checkbox" id="${pre}-cafe" ${readJoin()?.is_cafe ? "checked" : ""}><span>Are you a café?</span></label>
-    <p class="small ob-cafe-ok" id="${pre}-cafe-ok" role="status" ${readJoin()?.is_cafe ? "" : "hidden"}>Thanks — we'll take a look and let you know. Continue setup.</p>
+    <label class="check" for="${pre}-cafe"><input type="checkbox" id="${pre}-cafe" ${readJoin()?.is_cafe ? "checked" : ""}><span>Are you a café, bakery or food truck (not sit-down)?</span></label>
+    <p class="small ob-cafe-ok" id="${pre}-cafe-ok" role="status" ${readJoin()?.is_cafe ? "" : "hidden"}>Thanks. Cafés, bakeries and food trucks pay $1 per guest. We'll confirm it on your account. Continue setup.</p>
     <label class="check" for="${pre}-rights"><input type="checkbox" id="${pre}-rights" name="${pre}-rights" value="agree" required aria-labelledby="${pre}-rights-l" aria-label="${RIGHTS_LINE}"><span id="${pre}-rights-l">${RIGHTS_LINE}</span></label>
     <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
     <p class="small muted">You agree to the Restaurant Terms, with the price, only when you first set up incentivized tables.</p>

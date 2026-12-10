@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261208fd4";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261208fd4";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261208fd4";
-import { viewVenue } from "./views/place.js?v=20261208fd4";
+import { renderShell } from "./shell.js?v=20261209fd5";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261209fd5";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261209fd5";
+import { viewVenue } from "./views/place.js?v=20261209fd5";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261208fd4"), bookings: () => import("./views/bookings.js?v=20261208fd4"), account: () => import("./views/account.js?v=20261208fd4") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261209fd5"), bookings: () => import("./views/bookings.js?v=20261209fd5"), account: () => import("./views/account.js?v=20261209fd5") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -158,7 +158,7 @@ export async function drawChrome(path) {
       <a class="hpill ghost" href="../#how">${ic("help")}<span>How it works</span></a></nav></div>`;
   foot.innerHTML = `<div class="df-in"><div class="df-cols">
       <div><h3>Diners</h3><p>Book a table and get up to 50% off. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
-      <div><h3>Restaurants</h3><p>Founding 100: $2 per guest we bring. 2 months free, then $20 a month. No setup fee.</p><a class="dbtn ghost" href="../restaurants/contact/">List your restaurant</a> <a class="dbtn ghost" href="../restaurants/">Learn more</a></div>
+      <div><h3>Restaurants</h3><p>Founding 100: $2 per guest we bring, $1 at cafés, bakeries and food trucks. 2 months free, then $20 a month. No setup fee.</p><a class="dbtn ghost" href="../restaurants/contact/">List your restaurant</a> <a class="dbtn ghost" href="../restaurants/">Learn more</a></div>
       <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
     </div>${legal}</div>`;
   // city picker

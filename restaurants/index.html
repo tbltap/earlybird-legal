@@ -162,6 +162,17 @@
   .rh-split .hero-art{order:0;max-width:560px;justify-self:stretch}
 }
 </style>
+<style data-set="rest-hero-mid-01">
+@media (min-width:900px) and (max-width:1023px){
+  .rh-split .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,44px)}
+  .rh-split .hero-art{order:-1;max-width:620px;justify-self:stretch}
+  .rh-split .hero-text h1{font-size:clamp(40px,5.2vw,52px)}
+}
+@media (min-width:640px) and (max-width:899px){
+  .rh-split .hero-art{max-width:none;justify-self:stretch;aspect-ratio:3/2}
+  .rh-split .hero-text{max-width:36rem}
+}
+</style>
 <style data-set="restaurant-hero-phone-graph-06">
 @media (max-width:639px){.rh-split .rh-graph{top:clamp(12px,1.8vw,22px);bottom:auto}}
 </style>

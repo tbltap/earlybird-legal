@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261212fd22";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261212fd22";
-import { previewHtml } from "./place.js?v=20261212fd22";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261212fd22";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261212inv1";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261212inv1";
+import { previewHtml } from "./place.js?v=20261212inv1";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261212inv1";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261212fd22"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261212inv1"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -50,6 +50,7 @@ export async function viewCheckout(q) {
   // look follows the code: a time that filled or passed (book-time-full), a hold that ran out (book-hold-expired), the rest.
   const wantedWhen = () => `${esc(dayWord(v, wanted.date))} · ${time12(wanted.time)} · ${dinersWord(wanted.diners)}`;
   const out = (msg, e) => { const other = e?.code === "overlapping_booking" && e.hint;
+    if (e?.code === "not_invited") return inviteGate();   // invite-only-book-01
     if (e?.code === "not_yet_bookable") return scene(v, `${previewHtml(v)}<a class="btn lg line" href="#/r/${esc(v.slug)}">See ${esc(v.name)}</a>`, "", v.name);
     if (e?.code === "already_here") {   // 0621: inside the restaurant
       return scene(v, `${gateHtml("You're already here.", `<div class="notice gold ck-alert" role="alert">${esc(ERR.already_here.replace(/^You're already here\. /, ""))}</div>`)}<div class="ck-acts"><a class="btn lg line" href="#/r/${esc(v.slug)}">Back to ${esc(v.name)}</a></div>`, sideHtml(v, wantedWhen()), "You're already here");
@@ -84,6 +85,28 @@ export async function viewCheckout(q) {
       () => done({ p_accuracy: 0 }), { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   });
   let fix = null;   // read once per checkout (a party change re-holds with the same reading)
+  // invite-only-book-01 (owner 12 Dec 2026, "Open to look"): browsing stays open; booking needs an invite.
+  const inviteGate = (note = "", bad = true) => {
+    const inn = !!Auth.session();
+    const box = inn
+      ? `<label class="field"><span>Invite code</span><input id="inv-code" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`
+        + (note ? `<p class="small ${bad ? "" : "ok"}" id="inv-msg" role="alert">${esc(note)}</p>` : "")
+        + `<div class="ck-acts"><button class="btn lg" id="inv-use" type="button">Use code</button></div>`
+      : `<div class="ck-acts"><a class="btn lg" href="#/signin?next=${encodeURIComponent(location.hash)}">Sign in to use an invite</a></div>`;
+    scene(v, `${gateHtml("Early Bird is invite-only for now", `<p class="lead">Look around as much as you like. To claim a deal or book a table, you need an invite from someone who's already in.</p>`)}${box}`
+      + `<p class="fine"><b>How to get in:</b> ask a friend who's in for their invite link (each person has 3), or <a class="link" href="/waitlist/">join the waitlist</a>. We let people in from the waitlist, first come, first served.</p>`,
+      sideHtml(v, wantedWhen()), "Invite-only");
+    const b = document.getElementById("inv-use"), c = document.getElementById("inv-code");
+    if (c) c.onkeydown = (k) => { if (k.key === "Enter") b?.click(); };
+    if (b) b.onclick = async () => {
+      const code = val("inv-code"); if (!code) return inviteGate("Enter your invite code.");
+      b.disabled = true;
+      try { const r = await rpc("redeem_invite", { p_code: code, p_device: deviceId });
+        if (r && r.ok) { inviteGate(r.message || "You're in.", false); return setTimeout(() => route(), 900); }
+        inviteGate((r && r.message) || "That code doesn't work.");
+      } catch (x) { inviteGate(friendly(x)); }
+    };
+  };
   const holdOnce = async () => {
     wanted.diners = clampParty(wanted.diners);
     const at = bookNow() ? (fix ||= await readFix()) : {};

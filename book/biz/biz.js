@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261211fd17");
-const listing = () => import("./listing.js?v=20261211fd17");
-const portal = () => import("./portal.js?v=20261211fd17");
+const onboarding = () => import("./onboarding.js?v=20261211fd18");
+const listing = () => import("./listing.js?v=20261211fd18");
+const portal = () => import("./portal.js?v=20261211fd18");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -313,7 +313,7 @@ function pitchHtml() {
 
   <section class="p-sec">
     <h2 class="p-h2">Your guests. Your relationship.</h2>
-    <p class="p-p">Guests who agree to share their details join your guest list, with their phone and email.</p>
+    <p class="p-p">Guests who join show on your guest list by first name. You reach them with messages in Early Bird.</p>
   </section>
   </div>`;
 }

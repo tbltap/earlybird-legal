@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261211fd17";
-import { showRaw } from "../app.js?v=20261211fd17";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261211fd17";
-import { stripeReady } from "../core.js?v=20261211fd17";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261211fd18";
+import { showRaw } from "../app.js?v=20261211fd18";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261211fd18";
+import { stripeReady } from "../core.js?v=20261211fd18";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261211fd17"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261211fd18"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -698,9 +698,9 @@ export async function viewGuestsTab(vid, q) {
     ${ins ? lineChart({ title: "Guests not back yet", vals: lapsed, labels: ["30 to 60 days", "60 to 90 days", "Over 90 days"], right: `<span class="pt-period">Right now</span>`,
       foot: lapsedAll ? `${num(lapsedAll)} guest${lapsedAll === 1 ? " has" : "s have"} not been back in over 30 days` : "", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=likes">What guests like</a>`,
       empty: "Nobody has been away more than 30 days." }) : ""}
-    ${darkCard("Your guests", `<p class="pt-sum">Your guest list shows diners who agreed to share their details with you, or to hear your offers. Phone and email appear only for guests who shared them.</p>
+    ${darkCard("Your guests", `<p class="pt-sum">Your guest list shows diners who joined or chose to hear your offers, by first name. You reach them with messages in Early Bird.</p>
       <form class="textsearch pt-search" id="gq" role="search">${ic("search")}<input id="gq-in" type="search" placeholder="Search by name or phone" aria-label="Search guests" value="${esc(q.q || "")}"></form>
-      ${list.length ? rows : `<p class="pt-none">${q.q ? `No guest matches “${esc(q.q)}”.` : "No guests on your list yet. They appear after their first Early Bird booking, when they agree to share their details."}</p>`}`,
+      ${list.length ? rows : `<p class="pt-none">${q.q ? `No guest matches “${esc(q.q)}”.` : "No guests on your list yet. They appear after their first Early Bird booking, by first name."}</p>`}`,
       { id: "list", right: sub?.features?.export ? `<button class="btn sm" type="button" id="gx">Download guests who shared their contact (CSV)</button>` : "",
         foot: sub?.features?.export ? "The download has the guests who share their contact details. Use them to contact your own guests directly. Don't upload them to ad platforms or pass them on." : "" })}`);
   document.getElementById("gq").onsubmit = (e) => { e.preventDefault(); go(`/biz/v/${vid}`, { tab: "guests", ...(document.getElementById("gq-in").value.trim() ? { q: document.getElementById("gq-in").value.trim() } : {}) }); };
@@ -793,4 +793,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261211fd17")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261211fd18")).default(vid, q); }

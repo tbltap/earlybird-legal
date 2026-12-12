@@ -511,16 +511,11 @@
   function rewards(v) {
     var h = '<div class="pk-box">' + offerLine();
     var err = msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "";
-    // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet). "Share my phone and email" starts OFF
-    // (coordinator, 30 Nov 2026: off everywhere, as Privacy v2.16 promises), like the texts box.
-    var tick = '<div class="tiny" style="color:var(--ink)">' + esc(v.name) + " will see your name, phone and email, your birthday month and how often you visit. It can send you rewards and contact you directly.</div>" +
-      '<label class="share"><input type="checkbox" id="share"' + (share ? " checked" : "") + '><span><b style="color:var(--ink)">Share my phone and email</b><br>Off: ' + esc(v.name) +
-      " sees your first name, birthday month and visit counts only, and reaches you through Early Bird only. You can leave any time.</span></label>" +
-      // Restaurant messages (eb-messages hand-off, 30 Nov): two own choices. "Get messages" (in the app) starts ticked (puck-web-04,
-      // owner 4 Dec 2026: "pre tick the contact me"); texts start unticked (US texting law). Behind EB_FEATURES.messages until the server is live.
-      (MSGS ? '<label class="share"><input type="checkbox" id="msgs"' + (msgsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Get messages from ' + esc(v.name) + '</b><br>In the Early Bird app. Mute or stop any time.</span></label>' +
-        '<label class="share"><input type="checkbox" id="texts"' + (textsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Share my number with ' + esc(v.name) + ' for texts</b><br>' + esc(v.name) +
-        ' may text me offers, sometimes sent automatically. Not needed to buy anything. Reply STOP to opt out; reply HELP for help. Msg &amp; data rates may apply.</span></label>' : "");
+    // The app's Join wording (Features/Restaurant/VenuePageSections.swift, JoinVenueSheet).
+    // contact-share-off-01 (owner 11 Dec 2026: "Yes, start the alerts and switch off sharing"; 0794): restaurants see first names
+    // only, so the contact-sharing box and the texts box are gone. share and textsOn stay false.
+    var tick = '<div class="tiny" style="color:var(--ink)">' + esc(v.name) + " sees your first name, birthday month and how often you visit, and reaches you through Early Bird only. You can leave any time.</div>" +
+      (MSGS ? '<label class="share"><input type="checkbox" id="msgs"' + (msgsOn ? " checked" : "") + '><span><b style="color:var(--ink)">Get messages from ' + esc(v.name) + '</b><br>In the Early Bird app. Mute or stop any time.</span></label>' : "");
     if (!P.signed_in) {
       // Number first (owner, 29 Nov 2026: "if it is a known guest their number then they enter their password or pin"): the
       // same screen and the same "we texted a code" for everyone, so a stranger never learns whether a number has an

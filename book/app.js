@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261212fd21";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212fd21";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212fd21";
-import { viewVenue } from "./views/place.js?v=20261212fd21";
+import { renderShell } from "./shell.js?v=20261212fd22";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212fd22";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212fd22";
+import { viewVenue } from "./views/place.js?v=20261212fd22";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261212fd21"), bookings: () => import("./views/bookings.js?v=20261212fd21"), account: () => import("./views/account.js?v=20261212fd21") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261212fd22"), bookings: () => import("./views/bookings.js?v=20261212fd22"), account: () => import("./views/account.js?v=20261212fd22") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -100,7 +100,7 @@ export const AREA_PHOTOS = { "new-york": { by: "Kidfly182", lic: "CC0" }, "los-a
 export const areaPhoto = (c) => (c && AREA_PHOTOS[c.slug] ? { url: `../img/areas/${c.slug}.jpg`, ...AREA_PHOTOS[c.slug] } : null);
 export const heroAttrs = (c) => { const p = areaPhoto(c); return p ? ` hasphoto" style="--areaimg:url('${p.url}')` : ""; };
 export const photoCredit = (c) => { const p = areaPhoto(c); return p ? `<a class="photocredit" href="../img/areas/CREDITS.md" target="_blank" rel="noopener">Photo: ${esc(p.by)}, ${esc(p.lic)}</a>` : ""; };
-export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>Small booking fee per guest. Deals are on food and drink. Any deal rule shows before you book.</span></li></ul>`;
+export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>One small booking fee per booking, from $1. Deals are on food and drink. Any deal rule shows before you book.</span></li></ul>`;
 export async function refreshTestBar() {
   const bar = document.getElementById("testbar");
   try {

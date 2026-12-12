@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261212inv1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261212inv1";
-import { loadLeaflet } from "./find.js?v=20261212inv1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261212inv1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261212tier1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261212tier1";
+import { loadLeaflet } from "./find.js?v=20261212tier1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261212tier1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -80,7 +80,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261212inv1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261212tier1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -115,6 +115,11 @@ export async function viewVenue(slug, q) {
   const rule = joined ? dealRule(deal) : null, offT = (Array.isArray(deal?.off_types) ? deal.off_types : []).map((t) => String(t).toLowerCase()).filter((t) => t !== "drinks" && t !== "alcohol"),   /* food-and-drink-web-01 */ offIt = new Set((deal?.off_items || []).map((x) => String(x).toLowerCase()));
   const offSec = (t) => (offT.includes("drinks") && DRINKS.test(t)) || (offT.includes("alcohol") && ALCOHOL.test(t)) || (offT.includes("desserts") && /dessert|sweet/i.test(t)) || (offT.includes("sides") && /\bsides?\b/i.test(t)) || (offT.includes("starters") && /starter|appeti[sz]er|small plate/i.test(t));
   const offTag = (p) => `${p}% ${offWord(deal)}`;   // the short chip; the rule shows in the line next to it
+  // tier-web-01 (0813): a time's first tables at a higher percent, slot.tier = {top, later, tables, left} or null. Shown only
+  // while tables are left at the top percent; otherwise (or without the key) the chip and line are exactly as before.
+  const tierOn = (s) => !!(s && s.tier && s.tier.left > 0 && s.discount === s.tier.top);
+  const chip = (s) => (tierOn(s) ? `${s.tier.top}% off, then ${s.tier.later}%` : offTag(s.discount));
+  const tierLeft = (s) => (tierOn(s) ? ` · ${s.tier.left === 1 ? `Last one at\u00a0${s.tier.top}%` : `${s.tier.left} left at\u00a0${s.tier.top}%`}` : "");
   const meals = [...(deal?.meals?.length ? deal.meals : ["dinner"])];   // A-59: one-day windows in other meals are added after the first load
   const maxD = partyMax(Math.min(deal?.max_diners || BOOKING_PARTY_MAX, S.config.max_party || BOOKING_PARTY_MAX));
   const F = { meal: meals.includes(q.meal) ? q.meal : meals.includes("dinner") ? "dinner" : meals[0], diners: clampParty(q.diners, 2, maxD), days: null, loading: joined, di: 0, sel: null };
@@ -312,7 +317,7 @@ export async function viewVenue(slug, q) {
     const days = F.days || [], td = days.find((d) => d.date === today), fr = td ? freeOf(td) : [], nx = nextDay();
     if (tag) tag.hidden = !fr.length;
     if (fr.length) { const f = fr[0];
-      el.innerHTML = `<div class="v-offer"><span class="deal">${offTag(f.discount)}</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)}${rule ? " · " + esc(rule.replace(/\.$/, "")) : ""}</span></div><a class="btn" href="${href(today, f)}" data-ev="book">Book</a></div>
+      el.innerHTML = `<div class="v-offer"><span class="deal">${chip(f)}</span><div class="o-txt"><b>Next: today ${esc(time12(f.time))}</b><span>${left(f.left)}${tierLeft(f)}${rule ? " · " + esc(rule.replace(/\.$/, "")) : ""}</span></div><a class="btn" href="${href(today, f)}" data-ev="book">Book</a></div>
         ${fr.length > 1 ? `<div class="v-more"><span>+${fr.length - 1} more time${fr.length > 2 ? "s" : ""} with a deal today</span><button type="button" class="btn line sm" data-to="pl-forecast" data-ev="times">View times</button></div>` : ""}`;
     } else if (td && fullOf(td)) {   // A-58
       el.innerHTML = `<div class="v-offer"><span class="notyet">Fully booked</span><div class="o-txt"><b>Fully booked today</b><span>${nx ? `Next: ${esc(dayNum(nx.date))}.` : `No free tables in the next ${days.length || 8} days.`}</span></div>${nx ? `<button type="button" class="btn line" data-day="${nx.date}">See ${esc(dayWord(nx.date))}</button>` : ""}</div>`;
@@ -327,7 +332,7 @@ export async function viewVenue(slug, q) {
     const bar = $("#pl-bar"), s = selSlot(), d = (F.days || [])[F.di];
     if (!bar) return; if (F.loading || !s) { bar.hidden = true; return; }
     bar.hidden = false;
-    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${offTag(s.discount)}</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${esc(dealLine(deal, s.discount))} · ${left(s.left)}</b><span>${esc(v.name)}</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast" data-ev="times">View all</button><a class="btn" href="${href(d.date, s)}" data-ev="book">Book</a></div>`;
+    bar.innerHTML = `<div class="wrap"><div class="what"><span class="deal">${chip(s)}</span><div><b>${esc(dayWord(d.date))} ${esc(time12(s.time))} · ${esc(dealLine(deal, s.discount))} · ${left(s.left)}${tierLeft(s)}</b><span>${esc(v.name)}</span></div><b class="bar-short">${s.discount}% off · ${esc(time12(s.time))}</b></div><button type="button" class="btn line viewall" data-to="pl-forecast" data-ev="times">View all</button><a class="btn" href="${href(d.date, s)}" data-ev="book">Book</a></div>`;
     bar.querySelector("[data-to]").onclick = () => scrollTo("pl-forecast");
   }
 
@@ -355,7 +360,7 @@ export async function viewVenue(slug, q) {
       : `<div class="pnote"><b>No deal times ${day.date === today ? "today" : "on " + esc(dayWord(day.date))}.</b>${nx ? ` The next one is <b>${esc(dayWord(nx.date))} ${esc(time12(freeOf(nx)[0].time))}</b>.` : ""}</div>`)
       + `<div class="pl-days">${days.map((d, i) => { const p = pctOf(d); return `<button type="button" class="${i === F.di ? "on" : ""}" data-di="${i}">${esc(dayWord(d.date))}<span>${p ? p + "%" : fullOf(d) ? "Full" : "—"}</span></button>`; }).join("")}</div>
       ${fr.length ? `<div class="pl-slots">${all.map((s) => s.left > 0
-        ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${offTag(s.discount)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}</span></span><a class="btn line sm" href="${href(day.date, s)}" data-ev="book_time">Book</a></div>`
+        ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${chip(s)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}${tierLeft(s)}</span></span><a class="btn line sm" href="${href(day.date, s)}" data-ev="book_time">Book</a></div>`
         : `<div class="pl-slot full"><span class="notyet">Full</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· no tables left</span></span><span></span></div>`).join("")}</div>` : ""}
       <p class="fine" style="margin-top:12px">${rule ? `The percent is ${esc(offWord(deal))}. ${esc(rule)}` : "The percent is off food and drink."} Tables for 1 to ${maxD}. One small booking fee per booking, from $1, holds your table; you see it before you pay.</p>`;
     bind();

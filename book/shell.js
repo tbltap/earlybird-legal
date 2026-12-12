@@ -58,7 +58,7 @@ export function badgesHtml(links = (typeof window !== "undefined" && window.EB_L
     + (img ? `<img src="${img}" alt="${escHtml(label)}" height="${h}" style="height:${h}px;width:auto;${h > 40 ? `margin:-${(h - 40) / 2}px 0` : ""}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : "")
     + `<span class="badge-slot" style="width:${w}px;height:40px"${img ? " hidden" : ""}>${escHtml(slot)}</span></a>`;
   // app-store-live-01 (owner 8 Dec 2026): the iPhone app is on the App Store
-  return `<div class="badges"><a class="badge-beta" href="${escHtml(linkHref(links.appstore || links.testflight))}"${/^https?:/.test(links.appstore || links.testflight || "") ? ' rel="noopener"' : ""}>Get it on the App Store</a>`   // simp-web-guest-01 (simp-30)
+  return `<div class="badges"><a class="badge" href="${escHtml(linkHref(links.appstore || links.testflight))}"${/^https?:/.test(links.appstore || links.testflight || "") ? ' rel="noopener"' : ""} style="display:inline-block;line-height:0;padding:10px 0"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" width="120" height="40" style="height:40px;width:auto;display:block"></a>`   /* appstore-badge-01 */   // simp-web-guest-01 (simp-30)
     + `${/^https?:\/\//.test(links.android || "") ? one(links.android, BADGE_FILES.googlePlay && "/assets/img/badges/google-play.png", 135, "Get it on Google Play", "Google Play badge", 58) : ""}`
     + `</div>`;
 }

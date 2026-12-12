@@ -561,3 +561,19 @@ html .rsub a.on{border-bottom-color:var(--tomato)}
 .cbars div{background:var(--tomato)}
 input[type=radio],input[type=checkbox]{accent-color:var(--btn)}
 a.link,.link{color:var(--blue)}
+
+/* ===== site-yellow-badge-01 (owner 11 Dec 2026: "get the red things to be the yellow ... Whole site too"): buttons and red
+   blocks in the restaurant contact form's Continue yellow, dark text. Red text links stay (yellow text is unreadable). ===== */
+:root{--btn:#EDC457;--on-btn:#3D2E0A;--accent:#EDC457;--on-accent:#3D2E0A}
+html .rbar .btn.navy,html .talk .btn.navy,html .gget .btn.navy,html main.story .box .cta{background:var(--btn);color:var(--on-btn)}
+html .place .btn,html .bookbar .btn,html .place .btn:hover,html .place .btn:active,html .bookbar .btn:hover,html .bookbar .btn:active{color:var(--on-btn)}
+html .howband li::before{color:var(--ink)}
+html .gold-band .btn.navy{background:var(--ink);color:#fff}
+html .lf-card::before,html .rj-card::before{background:var(--btn)}
+html .fx-kick{background:var(--btn);color:var(--on-btn)}
+html .lf-cta .btn{background:var(--btn);color:var(--on-btn)}
+html #join-box a.row i{background:var(--btn);color:var(--on-btn)}
+html .wlbox{--wlb-g:linear-gradient(100deg,#F2CF6B 0%,#EDC457 100%)}
+html .wlb-ticket,html .wlb-pi,html .wlb-ok svg{color:var(--on-btn)}
+html .wlb-ticket::after{border-left-color:rgba(61,46,10,.45)}
+html .wlb-big{background:linear-gradient(100deg,#E5432F 0%,#D63A26 100%);-webkit-background-clip:text;background-clip:text}

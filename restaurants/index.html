@@ -257,9 +257,9 @@
   <figure><img src="/assets/img/generated/app-incentives-tab.jpg" width="800" height="765" loading="lazy" alt="The Early Bird app for restaurants: Your incentive is on, with a Pause my tables button, and a list of incentivized tables: Lunch every day 11:30 AM to 1:00 PM at 25% off food, Dinner Wednesday to Sunday 5:00 to 6:30 PM at 40% off food"><figcaption>Your incentivized tables in the Early Bird app: your times, your percent, and Pause.</figcaption></figure>
   <div>
     <p class="mantra">People attract people. Incentivized guests on the patio or near windows make your restaurant more inviting to passing foot traffic, encouraging additional full-paying walk-ins. A lively dining room can also encourage guests to stay for another round of drinks or order dessert.</p><!-- free-partner-01 rev 4 -->
-    <h2>Launching in West LA on 18 January 2027.</h2>
+    <h2>Launching in Santa Monica in January 2027.</h2>
     <p class="left" id="rs-left" hidden></p>
-    <p><a class="link" href="#join" data-join>Join the West LA launch</a></p><!-- restaurants-one-page-01 -->
+    <p><a class="link" href="#join" data-join>Join the Santa Monica launch</a></p><!-- restaurants-one-page-01 -->
   </div>
 </div></section>
 <section class="proof ew-sec"><div class="wrap"><!-- free-partner-01 rev 4 -->
@@ -276,15 +276,15 @@
 <div class="rj-card">
   <div>
     <span class="fx-kick">Join</span>
-    <h2>Join the West LA launch</h2>
+    <h2>Join the Santa Monica launch</h2>
     <div class="rj-dates">
       <div><b>Now</b><span><a class="badge" href="https://apps.apple.com/app/eat-early-bird/id6837489878" rel="noopener" style="display:inline-block;line-height:0;padding:10px 0"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" width="120" height="40" style="height:40px;width:auto;display:block"></a></span></div>
       <div><b>Coming soon</b><span>Early Bird on Google Play</span></div>
-      <div><b>18 January 2027 <small id="rjdays"></small></b><span>Launch in West LA: incentivized tables go live</span></div>
+      <div><b>January 2027</b><span>Launch in Santa Monica: incentivized tables go live</span></div>
     </div>
     <p class="rj-left" id="rj-left" hidden></p>
     <div class="rj-share">
-      <p><b>Know a restaurant in West LA?</b> Send them this page.</p>
+      <p><b>Know a restaurant in Santa Monica?</b> Send them this page.</p>
       <button class="btn line" type="button" data-share data-ev="share">Share this page</button>
     </div>
     <p class="sm-cookie">This page uses its own cookies to count visits and shares. No ads and no other companies' trackers. <a href="/privacy.html#cookies-on-our-launch-pages">About these cookies</a></p>
@@ -297,7 +297,7 @@
         <li><b>Partnering is free.</b> No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.</li>
         <li><b>You can pause or leave any time.</b></li>
         <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
-        <li><b>You go live on 18 January 2027</b> with the other West LA places.</li>
+        <li><b>You go live in January 2027</b> with the other Santa Monica places.</li>
         <li><b>You agree</b> to honour the incentive windows you set (your days, hours, percent off and number of guests) and to let guests check in.</li>
       </ol>
     </details>
@@ -325,7 +325,7 @@
         <li><b>Partnering is free.</b> No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.</li>
         <li><b>You can pause or leave any time.</b></li>
         <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
-        <li><b>You go live on 18 January 2027</b> with the other West LA places.</li>
+        <li><b>You go live in January 2027</b> with the other Santa Monica places.</li>
         <li><b>You agree</b> to honour the incentive windows you set (your days, hours, percent off and number of guests) and to let guests check in.</li>
       </ol>
       </details>
@@ -349,7 +349,7 @@
 <script type="module" src="/assets/js/shell.js?v=20261211fd18" data-active="restaurants"></script>
 <script type="module" src="/assets/js/static.js?v=20261211fd18"></script>
 <script>
-// restaurants-one-page-01: moved from the West LA launch page. First-party cookies for visits, returns and shares (owner, 3 Dec 2026).
+// restaurants-one-page-01: moved from the old launch page. First-party cookies for visits, returns and shares (owner, 3 Dec 2026).
 // Cookies (this site only, 1 year): eb_lp_id = the browser's Early Bird id (same as eb.web.device), eb_lp_n = visits,
 // eb_lp_first / eb_lp_last = first and last visit time, eb_lp_src = how they first came (qr, share, email, direct),
 // eb_lp_via = who shared it with them, eb_lp_shares = how many times they shared it.
@@ -412,14 +412,14 @@
     b.addEventListener("click", function () {
       set("shares", Number(get("shares") || 0) + 1);
       count("?src=share_tap&utm_content=from-" + short);
-      var data = { title: "Join the West LA launch | Early Bird", text: "Early Bird is launching in West LA. Thought of you:", url: shareUrl };
+      var data = { title: "Join the Santa Monica launch | Early Bird", text: "Early Bird is launching in Santa Monica. Thought of you:", url: shareUrl };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
       (navigator.clipboard ? navigator.clipboard.writeText(shareUrl) : Promise.reject()).then(function () { say("Link copied"); }, function () { prompt("Copy this link", shareUrl); });
     });
   });
 
-  var subject = "Join the West LA launch";
-  var body = "Hi Terence,\n\nWe'd like to be part of the Early Bird launch in West LA.\n\nRestaurant:\nYour name:\nBest phone:\n\n(ref " + short + (src !== "direct" ? " · " + src : "") + (get("via") ? " · from " + get("via") : "") + ")";
+  var subject = "Join the Santa Monica launch";
+  var body = "Hi Terence,\n\nWe'd like to be part of the Early Bird launch in Santa Monica.\n\nRestaurant:\nYour name:\nBest phone:\n\n(ref " + short + (src !== "direct" ? " · " + src : "") + (get("via") ? " · from " + get("via") : "") + ")";
   var mail = "mailto:hello@eatearlybird.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   document.querySelectorAll("[data-mail]").forEach(function (a) { a.setAttribute("href", mail); });
 
@@ -492,11 +492,7 @@
     });
   });
 
-  // restaurants-one-page-01: the launch dates' days to go (deals go live 18 Jan 2027, midnight in Santa Monica = 08:00 UTC;
-  // owner 3 Dec: date + days left only). The floating bar and its counts are not on this page; places left is the
-  // founding_offer line below.
-  var LAUNCH = Date.UTC(2027, 0, 18, 8, 0, 0), days = document.getElementById("rjdays");
-  if (days) { var ms = LAUNCH - Date.now(), dd = Math.ceil(ms / 86400000); days.textContent = ms > 0 ? dd + (dd === 1 ? " day" : " days") + " to go" : ""; }
+  // sm-launch-01 (owner 11 Dec 2026): the launch is "Santa Monica in January 2027" with no exact day, so no days-to-go count.
 })();
 </script>
 <script src="/visit.js?v=20261211fd18" defer></script>

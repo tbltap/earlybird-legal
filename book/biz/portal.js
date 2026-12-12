@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261212inv5";
-import { showRaw } from "../app.js?v=20261212inv5";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261212inv5";
-import { stripeReady } from "../core.js?v=20261212inv5";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261212ow2";
+import { showRaw } from "../app.js?v=20261212ow2";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261212ow2";
+import { stripeReady } from "../core.js?v=20261212ow2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261212inv5"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261212ow2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -50,7 +50,7 @@ export function portalMenu(vid, links = {}) {
   // simp-web-biz-01 (simp-05, 07, 21, 22, 41): one short menu, no group titles. Results, Your guests, Message your guests,
   // What guests like, Schedule, Offers to guests and Reviews are off it; their pages still open by link. "Your listing"
   // (the setup checklist) shows until the place is live (portalShell leaves it out once live).
-  const items = [["bookings", "clock", "Today", t("bookings")], ["setup", "page", "Your listing", `#/biz/v/${vid}`], ["deals", "pct", "Deal", t("deals")],
+  const items = [["bookings", "clock", "Today", t("bookings")], ["setup", "page", "Your listing", `#/biz/v/${vid}`], ["deals", "pct", "Offer", t("deals")],
     ["page", "page", "Your page", t("page")], ["menu", "dish", "Menu", t("menu")], ["codes", "puck", "Check-in puck", t("codes")],
     ...(window.EB_FEATURES?.billing ? [["billing", "card", "Billing", t("billing")]] : [])];
   return [["", items.concat(...Object.values(links || {}))]];
@@ -230,7 +230,7 @@ async function wireFillNow(vid, venue) {
   const [ls, vd, nt] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_deal", { p_venue: vid }).catch(() => null),
     rpc("now_tables", { p_venue: vid }).catch(() => null)]);
   if (!body.isConnected) return;   // the page moved on while these loaded
-  if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your deal first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
+  if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your offer first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
   const pcts = (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50).sort((a, b) => a - b);
   const food = (vd.off_types || []).map((t) => String(t).toLowerCase()).includes("drinks");
   const usual = nt?.usual || null;   // a weekly time running now: going live runs these instead until they end (deal_now_merge)
@@ -246,7 +246,7 @@ async function wireFillNow(vid, venue) {
       <p class="small muted" style="margin:6px 0 0">Off food and drink.</p>
       ${fnRow("How many tables?", fnSeg("tables", [1, 2, 3, 4, 5].map((n) => [n, String(n)]), st.tables))}
       ${fnRow("For how long?", fnSeg("mins", FN.mins, st.mins))}
-      ${adding ? `<p class="small muted" style="margin:12px 0 0">Your usual ${+usual.tables || ""} deal table${+usual.tables === 1 ? "" : "s"} run until ${esc(time12(usual.end))}. Add more now: the tables you pick here run instead, until they end. Then your usual tables come back.</p>` : ""}
+      ${adding ? `<p class="small muted" style="margin:12px 0 0">Your usual ${+usual.tables || ""} offer table${+usual.tables === 1 ? "" : "s"} run until ${esc(time12(usual.end))}. Add more now: the tables you pick here run instead, until they end. Then your usual tables come back.</p>` : ""}
       <div id="fn-msg" style="margin-top:12px"></div>
       ${noCard ? `<p class="small" style="margin-top:12px">No card is needed. If these won't turn on, contact Early Bird. <a href="#/biz/v/${esc(vid)}?tab=billing">See billing</a></p>` : ""}
       <div class="pt-btns" style="margin-top:14px"><button class="btn" type="button" id="fn-go" ${noCard ? "disabled" : ""}>${adding ? "Add more tables now" : "Go live now"}</button></div>`;
@@ -263,8 +263,8 @@ async function wireFillNow(vid, venue) {
       catch (err) { msg(errText(err)); ev.target.disabled = false; }
     };
   };
-  const ERR = { overlap: "You already have deal tables running now. To change them, open Deal.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
-    past_time: "It's too late to start tables today. Try again tomorrow.", deal_not_found: "Set up your deal first.",
+  const ERR = { overlap: "You already have offer tables running now. To change them, open Offer.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
+    past_time: "It's too late to start tables today. Try again tomorrow.", deal_not_found: "Set up your offer first.",
     bad_discount: "Pick one of the percents shown.", bad_tables: "Pick 1 to 5 tables.", bad_minutes: "Pick how long." };
   const goLive = async (btn) => {
     btn.disabled = true;
@@ -280,8 +280,8 @@ async function wireFillNow(vid, venue) {
   };
   // A weekly time is running and the server can't run these over it: say so, nothing to turn on
   const showUsual = () => {
-    body.innerHTML = `<div class="msg ok" role="status">Your usual deal tables are on now until ${esc(time12(usual.end))}. Guests near you can already book and come in.</div>
-      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Deal.</p>`;
+    body.innerHTML = `<div class="msg ok" role="status">Your usual offer tables are on now until ${esc(time12(usual.end))}. Guests near you can already book and come in.</div>
+      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Offer.</p>`;
   };
   if (nt?.now) showLive(nt.now, nt.date); else if (usual && !canMerge) showUsual(); else draw();
 }
@@ -381,8 +381,8 @@ export async function viewBookingsTab(vid, q) {
 
 // "Your listing isn't live yet: <the next step>" for a restaurant that isn't live, from listing_status (the setup page's call).
 const NEXT_STEP = { verified: "add a photo of your ownership document", document: "add a photo of your ownership document",
-  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-deal promise and send it",
-  review: "agree to the fair-deal promise and send it", card: "contact Early Bird to finish your setup (no card is needed)" };
+  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-offer promise and send it",
+  review: "agree to the fair-offer promise and send it", card: "contact Early Bird to finish your setup (no card is needed)" };
 async function nextStepLine(vid) {
   const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null);
   if (!ls || ls.live) return "";
@@ -469,14 +469,14 @@ export async function viewBillingTab(vid, q) {
   // form (billing card_setup, confirmSetup, card_save), never Stripe Checkout, so billing v28 checks every new card with a
   // $5 hold it releases at once. A place whose card failed, expired or is missing gets a plain "Update card" prompt.
   const paygPlan = (r.plans || []).find((p) => p.key === "per_seated_diner");
-  const showBox = r.can_manage && (card || current || paygPlan?.available);
+  const showBox = !!window.EB_FEATURES?.cardBox && r.can_manage && (card || current || paygPlan?.available);   // biz-offer-words-02: restaurants are free; EB_FEATURES.cardBox = true brings the card box back
   const goWords = card ? "Replace card" : "Add a card";
   const now = new Date();
   const expired = card?.exp_year && card?.exp_month && (card.exp_year < now.getFullYear() || (card.exp_year === now.getFullYear() && card.exp_month < now.getMonth() + 1));
   const fix = !r.can_manage ? "" : r.status === "past_due" ? "Your last bill didn't go through. Update your card and we'll try again."
     : expired ? "Your card has expired. Update your card so we can send your monthly bill."
     : current && !card ? "" : "";
-  const fixBox = fix ? `<div class="msg err" role="alert">${esc(fix)} <button class="btn" type="button" id="fix-card">${card ? "Update card" : "Add a card"}</button></div>` : "";
+  const fixBox = fix && window.EB_FEATURES?.cardBox ? `<div class="msg err" role="alert">${esc(fix)} <button class="btn" type="button" id="fix-card">${card ? "Update card" : "Add a card"}</button></div>` : "";
   const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`;
   showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
     ${tiles(items)}
@@ -688,17 +688,17 @@ export async function viewGuestsTab(vid, q) {
         <div class="pt-mc"><b>${esc([c.first_name, c.last_name].filter(Boolean).join(" "))}</b>
           <span>${c.visits ? `${c.visits} visit${c.visits === 1 ? "" : "s"}` : `${c.bookings} booking${c.bookings === 1 ? "" : "s"}`} · ${c.covers} diner${c.covers === 1 ? "" : "s"} brought${c.last_visit || c.last_booking ? ` · last ${esc(when(c.last_visit || c.last_booking))}` : ""}${c.birthday_month ? ` · birthday in ${new Date(2026, c.birthday_month - 1, 1).toLocaleString("en-US", { month: "long" })}` : ""}</span></div>
         <div class="pt-c pt-contact">${c.share_contact ? `${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ""}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}` : `<span class="pt-dim">Contact not shared</span>`}</div>
-        <div class="pt-c pt-badges">${c.share_contact ? '<span class="pt-pill ok">Shared contact</span>' : ""}${c.marketing ? '<span class="pt-pill">Hears your offers</span>' : ""}${c.favourite ? '<span class="pt-pill">♥ Favorite</span>' : ""}</div>
+        <div class="pt-c pt-badges">${c.share_contact ? '<span class="pt-pill ok">Shared contact</span>' : ""}${c.marketing ? '<span class="pt-pill">Hears about your rewards</span>' : ""}${c.favourite ? '<span class="pt-pill">♥ Favorite</span>' : ""}</div>
         <div class="pt-act"><a class="btn sm pt-ghost" href="#/biz/v/${vid}?tab=guest&g=${esc(c.id)}">Open</a></div></div>`).join("");
   showPortal(venue, "guests", "Your guests", `
     ${tiles([["Early Bird diners", "users", num(sm.diners), ins?.guests ? `${num(ins.guests.new_30d)} new` : "", ins?.guests ? "in 30 days" : "", ins?.guests?.new_30d ? "up" : ""],
-      ["On your guest list", "page", num(sm.listed), "", "shared details or hear offers", ""],
+      ["On your guest list", "page", num(sm.listed), "", "shared details or hear about rewards", ""],
       ["Shared their contact", "chat", num(sm.share_contact), "", sm.listed ? `of ${num(sm.listed)}` : "", ""],
       ["Came back", "star", num(sm.repeat_diners), "", "booked 2 or more times", ""]])}
     ${ins ? lineChart({ title: "Guests not back yet", vals: lapsed, labels: ["30 to 60 days", "60 to 90 days", "Over 90 days"], right: `<span class="pt-period">Right now</span>`,
       foot: lapsedAll ? `${num(lapsedAll)} guest${lapsedAll === 1 ? " has" : "s have"} not been back in over 30 days` : "", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=likes">What guests like</a>`,
       empty: "Nobody has been away more than 30 days." }) : ""}
-    ${darkCard("Your guests", `<p class="pt-sum">Your guest list shows diners who joined or chose to hear your offers, by first name. You reach them with messages in Early Bird.</p>
+    ${darkCard("Your guests", `<p class="pt-sum">Your guest list shows diners who joined or chose to hear about your rewards, by first name. You reach them with messages in Early Bird.</p>
       <form class="textsearch pt-search" id="gq" role="search">${ic("search")}<input id="gq-in" type="search" placeholder="Search by name or phone" aria-label="Search guests" value="${esc(q.q || "")}"></form>
       ${list.length ? rows : `<p class="pt-none">${q.q ? `No guest matches “${esc(q.q)}”.` : "No guests on your list yet. They appear after their first Early Bird booking, by first name."}</p>`}`,
       { id: "list", right: sub?.features?.export ? `<button class="btn sm" type="button" id="gx">Download guests who shared their contact (CSV)</button>` : "",
@@ -719,11 +719,11 @@ export async function viewGuestsTab(vid, q) {
 export const KINDS = { come_try: ["New diners", "Come and try us", "Diners who haven't been yet."], comeback: ["Come back", "Come back soon", "Diners who've visited before."],
   birthday: ["Birthday", "Happy birthday from us", "Diners in their birthday month."], winback: ["We miss you", "We miss you", "Diners who haven't been for a while."] };
 export async function viewOffersTab(vid, q) {
-  setTitle("Offers");
-  loadingFrame(vid, "offers", "Offers to guests");
+  setTitle("Rewards for guests");
+  loadingFrame(vid, "offers", "Rewards for guests");
   let offers, venue, sub, segs;
   try { [offers, venue, sub] = await Promise.all([rpc("venue_offers", { p_venue: vid }), venueInfo(vid), rpc("venue_subscription", { p_venue: vid }).catch(() => null)]); }
-  catch (e) { return failFrame(vid, "offers", "Offers to guests", e); }
+  catch (e) { return failFrame(vid, "offers", "Rewards for guests", e); }
   const canSend = !!sub?.features?.messages;
   if (canSend) segs = (await rpc("segments", { p_venue: vid }).catch(() => ({}))).segments || [];
   const stl = { active: ["ok", "Running"], draft: ["", "Draft"], paused: ["", "Paused"], ended: ["bad", "Ended"] };
@@ -735,11 +735,11 @@ export async function viewOffersTab(vid, q) {
           <i class="pt-bar"><i style="width:${o.budget_cents ? Math.min(100, Math.round(100 * (1 - (o.budget_left_cents ?? o.budget_cents) / o.budget_cents))) : 0}%"></i></i></div>
         <div class="pt-c"><span class="pt-st ${stl[o.status]?.[0] || ""}">${esc(stl[o.status]?.[1] || o.status)}</span></div>
         <div class="pt-act">${o.status === "active" ? `<button class="btn sm pt-ghost o-st" data-s="paused" type="button">Pause</button>` : o.status !== "ended" ? `<button class="btn sm o-st" data-s="active" type="button">${o.status === "draft" ? "Start" : "Resume"}</button>` : ""}
-          ${o.status !== "ended" ? `<button class="btn sm pt-ghost o-st" data-s="ended" type="button" id="end-${esc(o.id)}">End offer</button>` : ""}</div></div>`).join("");
-  showPortal(venue, "offers", "Offers to guests", `
+          ${o.status !== "ended" ? `<button class="btn sm pt-ghost o-st" data-s="ended" type="button" id="end-${esc(o.id)}">End reward</button>` : ""}</div></div>`).join("");
+  showPortal(venue, "offers", "Rewards for guests", `
     <div class="pt-notice">Give diners a reason to book: a reward in Early Bird credit, paid after they visit and you check them in. You set a budget, and rewards paid come on your monthly Early Bird statement, never more than the budget.</div>
-    ${darkCard("Your offers", (offers || []).length ? rows : `<p class="pt-none">No offers yet.</p>`, { right: `<button class="btn sm" type="button" id="of-jump">${pic("plus")}New offer</button>` })}
-    <form class="pt-card" id="of" novalidate><h3>New offer</h3>
+    ${darkCard("Your rewards", (offers || []).length ? rows : `<p class="pt-none">No rewards yet.</p>`, { right: `<button class="btn sm" type="button" id="of-jump">${pic("plus")}New reward</button>` })}
+    <form class="pt-card" id="of" novalidate><h3>New reward</h3>
       <div class="pt-two"><label class="field"><span>Who it's for</span><select id="of-kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v[0]}: ${v[2]}</option>`).join("")}</select></label>
       <label class="field" id="of-lap-w" hidden><span>No visit for (days)</span><input id="of-lap" type="number" min="7" max="730" value="60" inputmode="numeric"></label></div>
       <label class="field"><span>Title diners see</span><input id="of-title" maxlength="80" value="${esc(KINDS.come_try[1])}"></label>
@@ -747,12 +747,12 @@ export async function viewOffersTab(vid, q) {
       <div class="pt-two"><label class="field"><span>Reward per diner ($ credit)</span><input id="of-rew" type="number" min="1" max="200" step="1" value="5" inputmode="decimal"></label>
         <label class="field"><span>Total budget ($)</span><input id="of-bud" type="number" min="0" step="10" value="100" inputmode="decimal"></label></div>
       <p class="small muted" id="of-sum"></p>
-      <div id="of-msg"></div><div class="pt-btns"><button class="btn" type="submit" data-s="active">Start the offer</button><button class="btn line" type="submit" data-s="draft">Save as draft</button></div></form>
-    ${canSend ? `<form class="pt-card" id="os" novalidate><h3>Tell your guests</h3><p class="small muted">Sent through Early Bird to guests on a list who agreed to hear your offers. Up to 4 a week.</p>
-        <div class="pt-two"><label class="field"><span>Offer</span><select id="os-o">${(offers || []).filter((o) => o.status === "active").map((o) => `<option value="${esc(o.id)}">${esc(o.title)}</option>`).join("")}</select></label>
+      <div id="of-msg"></div><div class="pt-btns"><button class="btn" type="submit" data-s="active">Start the reward</button><button class="btn line" type="submit" data-s="draft">Save as draft</button></div></form>
+    ${canSend ? `<form class="pt-card" id="os" novalidate><h3>Tell your guests</h3><p class="small muted">Sent through Early Bird to guests on a list who agreed to hear about your rewards. Up to 4 a week.</p>
+        <div class="pt-two"><label class="field"><span>Reward</span><select id="os-o">${(offers || []).filter((o) => o.status === "active").map((o) => `<option value="${esc(o.id)}">${esc(o.title)}</option>`).join("")}</select></label>
         <label class="field"><span>To</span><select id="os-s">${(segs || []).map((sg) => `<option value="${esc(sg.id)}">${esc(sg.name)} (${sg.reachable} can hear)</option>`).join("")}</select></label></div>
         <div id="os-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send</button></div></form>`
-      : `<div class="pt-card"><h3>Tell your guests directly</h3><p class="small muted">Diners already see your running offers in the Early Bird app. Messaging your guest list directly is part of the Growth plan. <a href="../support.html">Ask us about it</a>.</p></div>`}`);
+      : `<div class="pt-card"><h3>Tell your guests directly</h3><p class="small muted">Diners already see your running rewards in the Early Bird app. Messaging your guest list directly is part of the Growth plan. <a href="../support.html">Ask us about it</a>.</p></div>`}`);
   document.getElementById("of-jump").onclick = () => { document.getElementById("of").scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("of-title").focus({ preventScroll: true }); };
   const kind = document.getElementById("of-kind"), title = document.getElementById("of-title"), lapW = document.getElementById("of-lap-w");
   const sum = () => { const rw = +document.getElementById("of-rew").value || 0, bd = +document.getElementById("of-bud").value || 0; document.getElementById("of-sum").textContent = rw > 0 ? `Up to ${Math.floor(bd / rw)} diners can get ${m2(Math.round(rw * 100))} each. You only pay for rewards after a visit.` : ""; };
@@ -762,14 +762,14 @@ export async function viewOffersTab(vid, q) {
     e.preventDefault();
     const status = e.submitter?.dataset.s || "active", msg = document.getElementById("of-msg");
     const rw = Math.round((+document.getElementById("of-rew").value || 0) * 100), bd = Math.round((+document.getElementById("of-bud").value || 0) * 100);
-    if (!title.value.trim()) { msg.innerHTML = note("Give the offer a title."); return; }
+    if (!title.value.trim()) { msg.innerHTML = note("Give the reward a title."); return; }
     if (rw < 100) { msg.innerHTML = note("Set a reward of at least $1."); return; }
     if (bd < rw) { msg.innerHTML = note("Set a budget of at least one reward."); return; }
     const o = { kind: kind.value, title: title.value.trim(), description: document.getElementById("of-desc").value.trim() || null, reward_kind: "credit", reward_cents: rw, budget_cents: bd, per_user_limit: 1, status,
       ...(kind.value === "winback" ? { lapsed_days: Math.min(Math.max(+document.getElementById("of-lap").value || 60, 7), 730) } : {}) };
     await busyForm(e.currentTarget, async () => {
-      try { await rpc("save_offer", { p_venue: vid, p_offer: o }); toast(status === "active" ? "Offer started." : "Offer saved."); viewOffersTab(vid, q); }
-      catch (err) { msg.innerHTML = note(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live before an offer can run. Save it as a draft for now." : /invalid_budget/.test(err.code || "") ? "That budget is above the most allowed. Try a smaller one." : errText(err)); }
+      try { await rpc("save_offer", { p_venue: vid, p_offer: o }); toast(status === "active" ? "Reward started." : "Reward saved."); viewOffersTab(vid, q); }
+      catch (err) { msg.innerHTML = note(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live before a reward can run. Save it as a draft for now." : /invalid_budget/.test(err.code || "") ? "That budget is above the most allowed. Try a smaller one." : errText(err)); }
     });
   };
   document.querySelectorAll(".o-st").forEach((b) => { b.onclick = async () => {
@@ -777,13 +777,13 @@ export async function viewOffersTab(vid, q) {
     const o = offers.find((x) => x.id === b.closest(".orow").dataset.id);
     const keep = ["id", "kind", "title", "description", "reward_kind", "reward_cents", "reward_percent", "budget_cents", "per_user_limit", "audience_segment_id", "lapsed_days", "starts_at", "ends_at"];
     try { await rpc("save_offer", { p_venue: vid, p_offer: { ...Object.fromEntries(keep.map((k) => [k, o[k]])), status: b.dataset.s } }); viewOffersTab(vid, q); }
-    catch (err) { toast(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live for an offer to run." : errText(err)); }
+    catch (err) { toast(/deal_not_live/.test(err.code || "") ? "Your listing needs to be live for a reward to run." : errText(err)); }
   }; });
   const os = document.getElementById("os");
   if (os) os.onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById("os-msg");
     const o = document.getElementById("os-o").value, sg = document.getElementById("os-s").value;
-    if (!o || !sg) { msg.innerHTML = note(!o ? "Start an offer first." : "Make a guest list (segment) in the Early Bird app first."); return; }
+    if (!o || !sg) { msg.innerHTML = note(!o ? "Start a reward first." : "Make a guest list (segment) in the Early Bird app first."); return; }
     await busyForm(e.currentTarget, async () => {
       try { const x = await rpc("send_offer", { p_venue: vid, p_offer: o, p_segment: sg }); msg.innerHTML = note(`Sent to ${x.sent} guest${x.sent === 1 ? "" : "s"}.`, "ok"); }
       catch (err) { msg.innerHTML = note(/too_many_messages/.test(err.code || err.message || "") ? "You can send up to 4 messages a week." : errText(err)); }
@@ -793,4 +793,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261212inv5")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261212ow2")).default(vid, q); }

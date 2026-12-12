@@ -9,7 +9,7 @@ const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friend
 
 // The app's wording for every error (Features/Admin/ListRestaurantView.swift, ListingError).
 export const ERRS = {
-  hidden_by_early_bird: "Early Bird has paused this restaurant, so its deal can't be turned back on here. Contact Early Bird if you have questions.",   // pause-web-01
+  hidden_by_early_bird: "Early Bird has paused this restaurant, so its offer can't be turned back on here. Contact Early Bird if you have questions.",   // pause-web-01
   not_available: "This isn't available for this restaurant right now. Contact Early Bird if you have questions.",
   already_claimed: "This restaurant already has an owner on Early Bird. Ask them to add you.",
   already_yours: "You already manage this restaurant.",
@@ -25,8 +25,8 @@ export const ERRS = {
   card_required: "Add a new card first. Your new card replaces this one.",
   card_check_failed: "This card didn't work. Try another card.",
   use_card_form: "Add your card in the card form on this page.",
-  discount_below_minimum: "Deals on Early Bird are 25% to 50% off. Choose a percent in that range.",
-  discount_above_maximum: "Deals on Early Bird are 25% to 50% off. Choose a percent in that range.",
+  discount_below_minimum: "Offers on Early Bird are 25% to 50% off. Choose a percent in that range.",
+  discount_above_maximum: "Offers on Early Bird are 25% to 50% off. Choose a percent in that range.",
   bad_discount: "Choose 25%, 30%, 35%, 40%, 45% or 50% off.",
   not_in_offer: "That isn't part of the Early Bird offer: 25% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
   terms_required: "Accept the Restaurant Terms first.",
@@ -50,24 +50,24 @@ export const ERRS = {
   description_too_long: "Shorten the description a little.",
   file_not_found: "The photo didn't upload. Try again.",
   bad_meals: "Check the times: each meal needs at least one day, and the last booking can't be before the first.",
-  overlapping_windows: "Two of your deal times overlap on the same day. They can touch, like 5:00–6:00 and 6:00–7:00, but not overlap.",
-  overlap: "That time overlaps another deal time that day. Pick another time.",
+  overlapping_windows: "Two of your offer times overlap on the same day. They can touch, like 5:00–6:00 and 6:00–7:00, but not overlap.",
+  overlap: "That time overlaps another offer time that day. Pick another time.",
   bad_time: "Pick times on the quarter-hour, like 5:00, 5:15, 5:30 or 5:45, with the end after the start.",
   bad_closed_days: "A day marked closed can't also have tables.",
   no_open_days: "Open at least one day.",
   page_needed: "Add a photo and a short description on your page first.",
-  listing_not_approved: "Early Bird hasn't approved your listing yet. Set up your deal and send it for review first.",
+  listing_not_approved: "Early Bird hasn't approved your listing yet. Set up your offer and send it for review first.",
   not_submitted: "This listing isn't waiting for review any more.",
   listing_not_found: "This restaurant hasn't set up its listing yet.",
-  pledge_required: "Check the fair-deal promise first.",
-  bad_pledge: "The fair-deal promise has changed. Read it again and check the box.",
+  pledge_required: "Check the fair-offer promise first.",
+  bad_pledge: "The fair-offer promise has changed. Read it again and check the box.",
   photo_not_found: "That photo is no longer there.",
-  bad_setup: "Something in your deal didn't look right. Check it and try again.",
+  bad_setup: "Something in your offer didn't look right. Check it and try again.",
   not_allowed: "Only the restaurant's owner or manager can do this.",
   too_many_checks: "That's a lot of documents in a short time. Try again later.",
   menu_needed: "Add and confirm your menu with prices before you send the listing.",
   // errfirst-web-01: refusals that had no words yet
-  no_rules: "Set up your deal first: the days, times and tables.",
+  no_rules: "Set up your offer first: the days, times and tables.",
   setup_needed: "Set your days, times and tables first.",
   document_needed: "Add a photo of your ownership document first.",
   card_needed: "No card is needed. Contact Early Bird to finish your setup.",
@@ -79,7 +79,7 @@ export const ERRS = {
 // (the Restaurant Terms box) or "contact" (Early Bird's contact page, for a hold only Early Bird can lift).
 export const ERR_STEP = {
   hidden_by_early_bird: ["Contact Early Bird", "contact"], not_available: ["Contact Early Bird", "contact"],
-  listing_not_approved: ["Set up your deal", "deal"], no_rules: ["Set up your deal", "deal"],
+  listing_not_approved: ["Set up your offer", "deal"], no_rules: ["Set up your offer", "deal"],
   setup_needed: ["Set your days and times", "deal"], day_without_tables: ["Set your days and times", "deal"],
   deal_not_live: ["Go to Set up your listing", "pledge"],
   page_needed: ["Add a photo and description", "page"], menu_needed: ["Add your menu", "menu"],
@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261212inv5");
-const listing = () => import("./listing.js?v=20261212inv5");
-const portal = () => import("./portal.js?v=20261212inv5");
+const onboarding = () => import("./onboarding.js?v=20261212ow2");
+const listing = () => import("./listing.js?v=20261212ow2");
+const portal = () => import("./portal.js?v=20261212ow2");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -294,7 +294,7 @@ function pitchHtml() {
       <div class="r-lines"><span><b id="r-guests">${g.guests}</b> guests</span><span><b id="r-sales">${usd(g.sales)}</b> in sales</span><span><b id="r-cost">−${usd(g.cost)}</b> ingredients and card fees</span></div>
     </div>
     <div class="ecalc-in">
-      ${[["tables", "Deal tables each evening", 1, 10, 1, ""], ["perTable", "Diners per table", 1, 6, 1, ""], ["nights", "Evenings a month", 4, 31, 1, ""], ["full", "How often they're booked", 20, 100, 5, "%"]].map(rng).join("")}
+      ${[["tables", "Offer tables each evening", 1, 10, 1, ""], ["perTable", "Diners per table", 1, 6, 1, ""], ["nights", "Evenings a month", 4, 31, 1, ""], ["full", "How often they're booked", 20, 100, 5, "%"]].map(rng).join("")}
     </div>
     <details class="p-more"><summary>Your prices and costs</summary><div class="ecalc-in">
       ${[["main", "Average food per guest", 10, 60, 1, "$"], ["drink", "Average drink", 3, 25, 1, "$"], ["side", "Average side, starter or dessert", 4, 25, 1, "$"], ["foodPct", "Food cost", 20, 45, 1, "%"], ["drinkPct", "Drink cost", 10, 40, 1, "%"]].map(rng).join("")}
@@ -307,7 +307,7 @@ function pitchHtml() {
     <p class="p-p">Pick the days, the early window and how many tables. Your busy hours stay full price. We market your tables in the Early Bird app and on eatearlybird.com.</p>
     <div class="etimeline" aria-label="An evening at your restaurant">
       ${[["5:00", "Early Bird", "eb"], ["5:30", "Early Bird", "eb"], ["6:00", "Early Bird", "eb"], ["6:30", "Filling up", "mid"], ["7:00", "Full price", "full"], ["8:00", "Full price", "full"]].map(([t, l, k]) => `<div><span class="elabel">${t}</span>${slot(l, k)}</div>`).join("")}</div>
-    <div class="ephone"><div class="ephone-card"><div class="ephone-top"><span class="ephone-img">${ic("fork")}</span><div><b>Your restaurant</b><span>How diners see your deal</span></div></div>
+    <div class="ephone"><div class="ephone-card"><div class="ephone-top"><span class="ephone-img">${ic("fork")}</span><div><b>Your restaurant</b><span>How diners see your offer</span></div></div>
       <div class="days ephone-days">${["Today", "Sat", "Sun", "Mon"].map((d, i) => `<div class="dcol ${i % 2 ? "alt" : ""}"><div class="dh"><span>${d}</span></div><span class="badge">50% off</span><span class="slot">5:00PM</span><span class="slot">5:30PM</span><span class="slot">6:00PM</span></div>`).join("")}</div></div></div>
   </section>
 
@@ -359,7 +359,7 @@ export async function viewVenue(venueId, q) {
 }
 
 /* ───────────────────────────── after going live: bookings, check-in, guests, offers ───────────────────────────── */
-export const tabsHtml = (vid, on) => `<nav class="biztabs" aria-label="Your restaurant">${[["bookings", "Bookings", "cal"], ["guests", "Guests", "person"], ["offers", "Offers", "tag"], ...(window.EB_FEATURES?.billing ? [["billing", "Billing", "card"]] : []), ["setup", "Listing", "store"]]
+export const tabsHtml = (vid, on) => `<nav class="biztabs" aria-label="Your restaurant">${[["bookings", "Bookings", "cal"], ["guests", "Guests", "person"], ["offers", "Rewards for guests", "tag"], ...(window.EB_FEATURES?.billing ? [["billing", "Billing", "card"]] : []), ["setup", "Listing", "store"]]
   .map(([k, l, i]) => `<a href="#/biz/v/${vid}${k === "setup" ? "" : "?tab=" + k}" class="${k === on ? "on" : ""}" ${k === on ? 'aria-current="page"' : ""}>${ic(i)}<span>${l}</span></a>`).join("")}</nav>`;
 export async function venueHead(vid, on) {
   const prof = await rpc("venue_profile", { p_venue: vid }).catch(() => null);

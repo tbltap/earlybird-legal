@@ -219,6 +219,42 @@
 @media (max-width:639px){.proof-panel .ew-list{grid-template-columns:1fr}}
 .ew-sec{padding-top:0!important}
 </style>
+<style data-set="join-clean-02">
+.rj-card{align-items:center}
+.rj-card .rj-eyebrow{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--deal)}
+.rj-card h2{margin:0 0 14px}
+.rj-lede{margin:0 0 clamp(26px,3vw,38px);max-width:30em;font-size:clamp(17px,1.4vw,19px);line-height:1.5;color:rgba(243,238,229,.82)}
+.rj-steps{list-style:none;margin:0;padding:0;counter-reset:rjs;display:grid;gap:22px}
+.rj-steps li{counter-increment:rjs;position:relative;padding-left:52px;display:grid;gap:3px}
+.rj-steps li::before{content:counter(rjs);position:absolute;left:0;top:-3px;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(243,238,229,.35);color:var(--paper);font-weight:600;font-size:15px;display:grid;place-items:center}
+.rj-steps b{font-size:17px;font-weight:600;line-height:1.3}
+.rj-steps span{color:rgba(243,238,229,.68);line-height:1.5;font-size:15.5px}
+.rj-more{margin-top:clamp(28px,3.4vw,44px);padding-top:clamp(20px,2.4vw,26px);border-top:1px solid rgba(243,238,229,.14);display:grid;gap:8px;color:rgba(243,238,229,.72);font-size:15.5px}
+.rj-more p{margin:0}
+.rj-more a,.rj-link{color:var(--paper);font-weight:600;text-decoration:underline;text-decoration-color:rgba(243,238,229,.4);text-underline-offset:3px}
+.rj-link{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.rj-more a:hover,.rj-link:hover{text-decoration-color:var(--paper)}
+.rj .sm-cookie{margin:14px 0 0;font-size:12.5px;color:rgba(243,238,229,.5)}
+#join-box{background:#fff;color:var(--ink);border-radius:24px;padding:clamp(22px,3vw,36px);gap:16px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+#join-box .sj-top{display:grid;gap:4px;margin:0 0 20px}
+#join-box .sj-h{margin:0;font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)}
+#join-box .sj-sub{margin:0;font-size:15px;color:#6B6660}
+#join-box .muted,#join-box .fine{color:#6B6660}
+#join-box .fine{font-size:12.5px;line-height:1.5}
+.sm-join{gap:14px}
+.sm-join label span{color:var(--ink);font-size:13.5px}
+.sm-join input,.sm-join textarea{border:1px solid #DCD6CC;background:#fff}
+.sm-join input:focus,.sm-join textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+.sm-join input{min-height:48px}
+.sm-join label.sj-cafe span{font-size:15px;font-weight:500}
+.sm-join .sj-msg,.sm-join .sj-cafe-ok{background:#F5F1EA;color:var(--ink)}
+.sj-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:559px){.sj-two{grid-template-columns:1fr}}
+#join-box .sj-what{background:#F5F1EA}
+/* one column (phone, tablet): the form right after the steps, then talk / share and the cookie note */
+@media (max-width:1023px){.rj-card{row-gap:0}.rj-card>div:first-child{display:contents}.rj-card .rj-eyebrow{justify-self:start}
+  .rj-card #join-box{order:1;margin-top:clamp(28px,6vw,40px)}.rj-card .rj-more,.rj-card .sm-cookie,.rj-card .rj-left{order:2}}
+</style>
 </head>
 <body class="rh">
 <header class="top rbar" id="rbar"><div class="wrap">
@@ -286,44 +322,38 @@
 <section class="rj" id="join"><div class="wrap"><!-- restaurants-one-page-01 (owner 8 Dec 2026): the West LA join, on the one page -->
 <div class="rj-card">
   <div>
-    <span class="fx-kick">Join</span>
+    <p class="rj-eyebrow">Santa Monica · January 2027</p><!-- join-clean-02 -->
     <h2>Join the Santa Monica launch</h2>
-    <div class="rj-dates">
-      <div><b>Now</b><span><a class="badge" href="https://apps.apple.com/app/eat-early-bird/id6837489878" rel="noopener" style="display:inline-block;line-height:0;padding:10px 0"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" width="120" height="40" style="height:40px;width:auto;display:block"></a></span></div>
-      <div><b>Coming soon</b><span>Early Bird on Google Play</span></div>
-      <div><b>January 2027</b><span>Launch in Santa Monica: incentivized tables go live</span></div>
-    </div>
+    <p class="rj-lede">Free to partner. No fees, no card and no monthly plan, and you can pause or leave any time.</p>
+    <ol class="rj-steps">
+      <li><b>Tell us about your restaurant</b><span>Then make your free account. It takes about 5 minutes.</span></li>
+      <li><b>We set you up</b><span>Terence comes by to help with your listing, incentivized tables, photos and host-stand puck.</span></li>
+      <li><b>Go live in January 2027</b><span>Alongside the other Santa Monica restaurants.</span></li>
+    </ol>
     <p class="rj-left" id="rj-left" hidden></p>
-    <div class="rj-share">
-      <p><b>Know a restaurant in Santa Monica?</b> Send them this page.</p>
-      <button class="btn line" type="button" data-share data-ev="share">Share this page</button>
+    <div class="rj-more">
+      <p>Prefer to talk? <a href="mailto:hello@eatearlybird.com" data-mail>Email us</a> or <a href="/restaurants/contact/">ask for a call</a>.</p>
+      <p>Know a restaurant in Santa Monica? <button class="rj-link" type="button" data-share data-ev="share">Share this page</button></p>
     </div>
     <p class="sm-cookie">This page uses its own cookies to count visits and shares. No ads and no other companies' trackers. <a href="/privacy.html#cookies-on-our-launch-pages">About these cookies</a></p>
   </div>
   <div id="join-box">
     <div id="sj-body">
-    <p class="muted">Tell us who you are, then make your free restaurant account. It takes about 5 minutes, and Terence will come by to help you set it up.</p>
-    <details class="sj-what"><summary>What joining means</summary>
-      <ol class="sj-means">
-        <li><b>Partnering is free.</b> No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.</li>
-        <li><b>You can pause or leave any time.</b></li>
-        <li><b>We set you up:</b> your account, a draft listing, help with your incentivized tables and photos, and a puck for your host stand.</li>
-        <li><b>You go live in January 2027</b> with the other Santa Monica places.</li>
-        <li><b>You agree</b> to honour the incentive windows you set (your days, hours, percent off and number of guests) and to let guests check in.</li>
-      </ol>
-    </details>
+    <div class="sj-top"><h3 class="sj-h">Get started</h3><p class="sj-sub">About 5 minutes. Free.</p></div>
     <form class="sm-join" id="sm-join" novalidate data-ev-form="sm_join">
       <label><span>Restaurant</span><input id="sj-rest" name="restaurant" autocomplete="organization" maxlength="120" required></label>
       <label><span>Your name</span><input id="sj-name" name="name" autocomplete="name" maxlength="80" required></label>
+      <div class="sj-two">
       <label><span>Email</span><input id="sj-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required></label>
       <label><span>Mobile phone</span><input id="sj-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="(310) 555-0101" required></label>
-      <label data-set="cafe-feedback-01"><span>Your feedback (optional)</span><textarea id="sj-fb" name="feedback" rows="3" maxlength="2000" placeholder="What would make this work for you?"></textarea></label>
+      </div>
+      <label data-set="cafe-feedback-01"><span>Your feedback (optional)</span><textarea id="sj-fb" name="feedback" rows="2" maxlength="2000" placeholder="What would make this work for you?"></textarea></label>
       <label class="sj-cafe" for="sj-cafe"><input type="checkbox" id="sj-cafe" name="cafe"><span>Are you a café, bakery or food truck (not sit-down)?</span></label>
       <p class="sj-cafe-ok" id="sj-cafe-ok" role="status" hidden>Thanks. We'll note it on your account.</p>
       <label class="sj-hp" aria-hidden="true"><span>Leave this empty</span><input id="sj-hp" name="website" tabindex="-1" autocomplete="off"></label>
       <p class="sj-msg" id="sj-msg" role="alert" hidden></p>
       <button class="btn lg" type="submit" id="sj-go">Join and make my account</button>
-      <p class="fine">We use these details to set up your restaurant account and to contact you about the launch. <a href="/privacy.html#restaurant-contacts">Privacy Policy</a></p>
+      <p class="fine">By joining, you agree to honour the incentive windows you set (days, hours, percent off and number of guests) and to let guests check in. We use these details to set up your account and contact you about the launch. <a href="/privacy.html#restaurant-contacts">Privacy Policy</a></p>
     </form>
     </div>
     <div id="sj-done" hidden>
@@ -341,10 +371,6 @@
       </ol>
       </details>
     </div>
-    <p class="sj-or">Or</p>
-    <a class="row" href="mailto:hello@eatearlybird.com" data-mail><i>✉</i><span>Email us<small>hello@eatearlybird.com</small></span></a>
-    <a class="row" href="/restaurants/contact/"><i>☎</i><span>Ask for a call<small>Leave your number, we'll call you back</small></span></a>
-    <a class="row" href="/book/#/biz/start"><i>＋</i><span>List your restaurant now<small>Free, about 5 minutes</small></span></a>
   </div>
 </div>
 </div></section>

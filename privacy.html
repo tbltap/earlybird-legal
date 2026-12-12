@@ -413,26 +413,32 @@ you first came to the page and whether someone shared it with you (see
 pages</a>).</p>
 <p><strong>How the app is used (PostHog).</strong> In the app we record
 which screens you open (for example the map, Bookings or Profile; for
-restaurants, Today or Guests), and a few actions: tapping a pin on the
-map, opening a restaurant, the steps of a booking (picking a time,
-seeing the payment step, booking, checking in), the meal and cuisines
-you filter by, opening Venuu rewards and sending a receipt. Each event
-carries the restaurant involved where there is one, the number of diners
-and whether a booking was paid, whether you are signed in, and your
-device's model, iOS version, app version, screen size and language. It
-goes to PostHog, Inc. with a random ID made by the app on your phone.
-PostHog also receives your phone's network (IP) address, as any website
-or app service does, and uses it to work out your approximate area
-(city, region and country), so we can see how Early Bird is used in
-different neighbourhoods; it is kept with the events. We never send your
-GPS or exact location. We don't send your name, email, phone number,
-account, anything you type or what you search for in words, and we don't
-link these events to your Early Bird account. We don't record your
-screen. We use this only to improve Early Bird; it isn't used for ads,
-isn't sold and isn't combined with other companies' data. Turn it off
-any time in Profile → Privacy → <strong>Help improve Early
-Bird</strong>; then nothing more is sent from that phone. We keep these
-events for up to 13 months.</p>
+restaurants, Today or Guests), the buttons you tap (which button and on
+which screen, never the words on it or anything you type), and actions
+such as tapping a pin on the map, opening a restaurant, the steps of a
+booking (picking a time, seeing the payment step, booking, checking in),
+the filters you use (for example cuisines, day, time, party size or
+discount), opening Venuu rewards and sending a receipt. For payments we
+record how you paid the booking fee (card, Apple Pay or a saved card),
+the amount, and whether it went through, was cancelled or failed; for
+Venuu Club, which plan and whether the purchase went through. We never
+send card numbers, bank or Apple Pay details, or payment error messages.
+Each event carries the restaurant involved where there is one, the
+number of diners and whether a booking was paid, whether you are signed
+in, and your device's model, iOS version, app version, screen size and
+language. It goes to PostHog, Inc. with a random ID made by the app on
+your phone. PostHog also receives your phone's network (IP) address, as
+any website or app service does, and uses it to work out your
+approximate area (city, region and country), so we can see how Early
+Bird is used in different neighbourhoods; it is kept with the events. We
+never send your GPS or exact location. We don't send your name, email,
+phone number, account, anything you type or what you search for in
+words, and we don't link these events to your Early Bird account. We
+don't record your screen. We use this only to improve Early Bird; it
+isn't used for ads, isn't sold and isn't combined with other companies'
+data. Turn it off any time in Profile → Privacy → <strong>Help improve
+Early Bird</strong>; then nothing more is sent from that phone. We keep
+these events for up to 13 months.</p>
 <p><strong>How our pages and forms are used.</strong> On the website we
 also record, with the same random device ID: how long a page was open
 and how far down you scrolled (in rough steps), which of our buttons you
@@ -992,9 +998,10 @@ to check the business name and address</td>
 </tr>
 <tr>
 <td>PostHog, Inc.</td>
-<td>app usage analytics: which screens and features are used, and the
-approximate area (city) worked out from the network address; no names,
-contact details or exact location (data stored in the United
+<td>app usage analytics: which screens, buttons and features are used,
+and how payments end (method, amount, paid or not; never card details),
+and the approximate area (city) worked out from the network address; no
+names, contact details or exact location (data stored in the United
 States)</td>
 </tr>
 </tbody>
@@ -1514,6 +1521,10 @@ processed in the US.</p>
 change matters, for example a new use or a new kind of sharing, we'll
 tell you in the app or by email before it applies and, where the law
 requires, ask for your consent.</p>
+<p>11 December 2026 (v2.26): PostHog also records which buttons are
+tapped (never the words on them or anything typed), the filters used,
+and how booking-fee payments and Venuu Club purchases end (method,
+amount, paid, cancelled or failed), never card details (§2, §7).</p>
 <p>11 December 2026: the app uses PostHog, an analytics service, to see
 which screens and buttons are used and the approximate area (city)
 worked out from your network address, without your name, contact details
@@ -1538,8 +1549,8 @@ photos and videos).</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-11.earlybird-privacy-v2.25</p>
-<p class="version">Previous versions: <a href="/privacy-v2.24.5.html">v2.24.5</a> · <a href="/privacy-v2.24.4.html">v2.24.4</a> · <a href="/privacy-v2.24.3.html">v2.24.3</a> · <a href="/privacy-v2.24.2.html">v2.24.2</a> · <a href="/privacy-v2.24.1.html">v2.24.1</a> · <a href="/privacy-v2.24.html">v2.24</a> · <a href="/privacy-v2.23.2.html">v2.23.2</a></p><!-- privacy-posthog-01 -->
+<p class="version">Version 2026-12-11.earlybird-privacy-v2.26</p>
+<p class="version">Previous versions: <a href="/privacy-v2.25.html">v2.25</a> · <a href="/privacy-v2.24.5.html">v2.24.5</a> · <a href="/privacy-v2.24.4.html">v2.24.4</a> · <a href="/privacy-v2.24.3.html">v2.24.3</a> · <a href="/privacy-v2.24.2.html">v2.24.2</a> · <a href="/privacy-v2.24.1.html">v2.24.1</a> · <a href="/privacy-v2.24.html">v2.24</a> · <a href="/privacy-v2.23.2.html">v2.23.2</a></p><!-- privacy-posthog-02 -->
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

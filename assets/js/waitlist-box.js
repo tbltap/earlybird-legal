@@ -146,20 +146,20 @@
     return '<div class="wlbox" role="region" data-set="waitlist-box-01" aria-labelledby="' + id + '-h">' +
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
-        "<" + H + ' class="wlb-h" id="' + id + '-h">Be first in West LA</' + H + ">" +
-        '<p class="wlb-sub">Dine out more often with offers up to 50% off.</p>' +
+        "<" + H + ' class="wlb-h" id="' + id + '-h">Deals are live in West LA</' + H + ">" +
+        '<p class="wlb-sub">Get Early Bird to claim tonight\'s tables, up to 50% off.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
       "</div></div>" +
-      '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Early access</li></ul>" +   // simp-web-guest-01 (simp-14)
+      '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Up to 50% off</li></ul>" +   // simp-web-guest-01 (simp-14)
       '<div class="wlb-body"><form class="wlb-form" novalidate data-ev-form="waitlist">' +
         '<div class="wlb-row">' +
           '<label class="wlb-in" for="' + id + '-name"><span class="wlb-vh">First name</span><input type="text" id="' + id + '-name" name="first_name" autocomplete="given-name" maxlength="30" required placeholder="First name" value="' + esc(who.name || "") + '"></label>' +
           '<label class="wlb-in" for="' + id + '-email"><span class="wlb-vh">Email</span><input type="email" id="' + id + '-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="Email" value="' + esc(who.email || "") + '"></label>' +
           '<button class="btn wlb-go" type="submit">Join</button>' +
         "</div>" + more +
-        '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me launch news and deals</span></label>' +
+        '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me new deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
         '<p class="wlb-fine">Deals are on food and drink. Booking fee applies.</p>' +
         '<p class="wlb-fine">' + LEGAL + "</p>" +
@@ -236,7 +236,7 @@
         (r.test ? '<span class="wlb-test">Test entry: not counted</span>' : "") +
         '<p class="wlb-fine">' + (r.in_first
           ? "You're one of the first " + cap + ". The credit goes into the Early Bird account that uses this email" + (phone ? " or phone number" : "") +
-            ", when deals start in West LA. Use it by " + esc(dayFull(r.credit_until)) + ". It's for booking fees and has no cash value."
+            ", on 18 January 2027. Use it by " + esc(dayFull(r.credit_until)) + ". It's for booking fees and has no cash value."
           : "The " + money + " credit is for the first " + cap + " people, and those places are taken. You keep your place in line.") + "</p>" +
         '<p class="wlb-lead">We\'ve emailed you a confirmation from hello@eatearlybird.com.</p>' +
         '<div class="wlb-acts"><button class="btn line" type="button" data-wlb-share data-ev="share">Tell a friend</button><a class="wlb-terms" href="/terms.html#waitlist-credit">Waitlist credit terms</a></div>';
@@ -244,7 +244,7 @@
     d.innerHTML = h;
     var sh = d.querySelector("[data-wlb-share]");
     if (sh) sh.onclick = function () {
-      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals are coming to West LA. Join the waitlist:";
+      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals are live in West LA. Join the list for $10 credit:";
       if (navigator.share) navigator.share({ title: "Early Bird waitlist", text: text, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { sh.textContent = "Link copied"; }).catch(function () {});
     };

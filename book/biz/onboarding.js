@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261211fd18";
-import { showRaw } from "../app.js?v=20261211fd18";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261211fd19";
+import { showRaw } from "../app.js?v=20261211fd19";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261211fd18"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261211fd19"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261211sky1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -117,15 +117,7 @@ const clearPrefill = () => { try { sessionStorage.removeItem(BIZ_PREFILL); } cat
 // fill in the forms, and it is cleared once the place is added or claimed (the server ties the claim to it).
 const BIZ_JOIN = "eb.biz.join";
 const readJoin = () => { try { const j = JSON.parse(localStorage.getItem(BIZ_JOIN) || "null"); return j && j.id && Date.now() - (j.at || 0) < 30 * 864e5 ? j : null; } catch { return null; } };
-// cafe-feedback-01 (owner, 3 Dec 2026): the sign-up "Are you a café?" tick says thanks, and a ticked sign-up tells us after the
-// claim/add (api.restaurant_signup_note, 0620), unless the Join entry already said café. It never changes the price.
-document.addEventListener("change", (e) => { const t = e.target; if (!t?.id?.endsWith("-cafe") || !t.closest?.(".setup-ack")) return;
-  const ok = document.getElementById(`${t.id}-ok`); if (ok) ok.hidden = !t.checked; });
-const cafeNote = (pre, venueId, j0) => { if (!document.getElementById(`${pre}-cafe`)?.checked || j0?.is_cafe) return;
-  // cafe-web-02: a pending claim can't edit its restaurant yet (not_allowed), so then the tick goes without it.
-  rpc("restaurant_signup_note", { p_is_cafe: true, p_feedback: null, p_venue: venueId || null })
-    .catch(() => venueId ? rpc("restaurant_signup_note", { p_is_cafe: true, p_feedback: null, p_venue: null }) : null)
-    .catch(() => {}); };
+// ob-nocafe-01 (owner 11 Dec 2026): no "Are you a café?" box at sign-up, so no cafe-feedback-01 listener or signup note.
 const clearJoin = () => { try { localStorage.removeItem(BIZ_JOIN); } catch { /* private browser */ } };
 // No entry on this browser but opened from the Join email (?join=1): the server matches the account's confirmed email or
 // phone to the entry instead (0613).
@@ -231,7 +223,6 @@ export async function viewFind(q, onboarding = false) {
         await linkJoin();
         const c = await rpc("start_venue_claim", { p_venue: r.id, p_name: name, p_role: role });
         try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
-        cafeNote("bc", c.venue_id || r.id, j0);
         clearJoin();
         go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
       } catch (err) { try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); e.target.querySelector('button[type="submit"]').disabled = false; }
@@ -279,7 +270,6 @@ export async function viewNew(q = {}) {
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
       try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
-      cafeNote("bn", c.venue_id, j0);
       clearPrefill(); clearJoin();
       const next = c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`;
       // H5: the address didn't place on the map. Say so now and let the owner put the pin on their door (the app's
@@ -303,7 +293,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261211fd18")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261211fd19")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -367,8 +357,6 @@ export function setupAcknowledgements(pre) {
   return `<div class="setup-ack ob-ack">
     <p class="ob-lab">Price</p>
     ${priceBox()}
-    <label class="check" for="${pre}-cafe"><input type="checkbox" id="${pre}-cafe" ${readJoin()?.is_cafe ? "checked" : ""}><span>Are you a café, bakery or food truck (not sit-down)?</span></label>
-    <p class="small ob-cafe-ok" id="${pre}-cafe-ok" role="status" ${readJoin()?.is_cafe ? "" : "hidden"}>Thanks. Cafés, bakeries and food trucks pay $1 per guest. We'll confirm it on your account. Continue setup.</p>
     <label class="check" for="${pre}-rights"><input type="checkbox" id="${pre}-rights" name="${pre}-rights" value="agree" required aria-labelledby="${pre}-rights-l" aria-label="${RIGHTS_LINE}"><span id="${pre}-rights-l">${RIGHTS_LINE}</span></label>
     <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
     <p class="small muted">You agree to the Restaurant Terms, with the price, only when you first set up incentivized tables.</p>

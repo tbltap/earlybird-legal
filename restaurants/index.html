@@ -348,8 +348,6 @@
       <label><span>Mobile phone</span><input id="sj-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="(310) 555-0101" required></label>
       </div>
       <label data-set="cafe-feedback-01"><span>Your feedback (optional)</span><textarea id="sj-fb" name="feedback" rows="2" maxlength="2000" placeholder="What would make this work for you?"></textarea></label>
-      <label class="sj-cafe" for="sj-cafe"><input type="checkbox" id="sj-cafe" name="cafe"><span>Are you a café, bakery or food truck (not sit-down)?</span></label>
-      <p class="sj-cafe-ok" id="sj-cafe-ok" role="status" hidden>Thanks. We'll note it on your account.</p>
       <label class="sj-hp" aria-hidden="true"><span>Leave this empty</span><input id="sj-hp" name="website" tabindex="-1" autocomplete="off"></label>
       <p class="sj-msg" id="sj-msg" role="alert" hidden></p>
       <button class="btn lg" type="submit" id="sj-go">Join and make my account</button>
@@ -482,8 +480,6 @@
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, stop, { once: true, passive: true }); });
     addEventListener("load", function () { if (!moved) aim.scrollIntoView({ block: "start" }); });
   }
-  var cafeBox = document.getElementById("sj-cafe");   // cafe-feedback-01: the tick says thanks
-  if (cafeBox) cafeBox.addEventListener("change", function () { document.getElementById("sj-cafe-ok").hidden = !cafeBox.checked; });
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
     var C = window.EB_CONFIG || {}, msg = document.getElementById("sj-msg"), go = document.getElementById("sj-go");
@@ -492,7 +488,7 @@
       // web-events-01: the check that failed, for assets/js/ev.js (a code and the field name, never what was typed)
       try { form.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: code || "check", field: id ? document.getElementById(id).name : "" } })); } catch (e) {} }
     var d = { restaurant: v("sj-rest"), name: v("sj-name"), email: v("sj-email").toLowerCase(), phone: v("sj-phone") };
-    var fb = (document.getElementById("sj-fb").value || "").trim().slice(0, 2000), cafe = document.getElementById("sj-cafe").checked;   // cafe-feedback-01
+    var fb = (document.getElementById("sj-fb").value || "").trim().slice(0, 2000), cafe = false;   // join-nocafe-01 (owner 11 Dec 2026): no café / food truck box on this form; sent as false, as an unticked box was
     if (v("sj-hp")) return;
     if (d.restaurant.length < 2) return show("Add your restaurant's name.", "sj-rest", "missing");
     if (!d.name) return show("Add your name.", "sj-name", "missing");

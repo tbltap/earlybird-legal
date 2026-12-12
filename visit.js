@@ -64,3 +64,12 @@
     }).catch(function () {});
   } catch (e) { /* private mode or old browser: no count */ }
 })();
+// posthog-web01 (owner, 11 Dec 2026): PostHog page and tap counts, in assets/js/ph.js (Privacy v2.27). It checks Do Not
+// Track / GPC and the host itself; loaded once per page.
+(function () {
+  try {
+    if (window.ebPH || document.querySelector('script[src^="/assets/js/ph.js"]')) return;
+    var s = document.createElement("script"); s.src = "/assets/js/ph.js?v=20261211ph1"; s.defer = true;
+    (document.body || document.head).appendChild(s);
+  } catch (e) {}
+})();

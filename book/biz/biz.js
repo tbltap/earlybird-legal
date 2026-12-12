@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261211fd14");
-const listing = () => import("./listing.js?v=20261211fd14");
-const portal = () => import("./portal.js?v=20261211fd14");
+const onboarding = () => import("./onboarding.js?v=20261211fd15");
+const listing = () => import("./listing.js?v=20261211fd15");
+const portal = () => import("./portal.js?v=20261211fd15");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -220,7 +220,7 @@ export function guestMaths(x, it = PITCH) {
   const d = it.drink ? x.drink : 0, e = it.extra ? x.side : 0, n = (it.drink ? 1 : 0) + (it.extra ? 1 : 0);
   const pays = x.main / 2 + d / 2 + e;   // food-and-drink-web-01: the drink is at the 50% too
   const ingredients = x.main * x.foodPct / 100 + d * x.drinkPct / 100 + e * x.foodPct / 100;
-  const fees = pays * x.card / 100, earlyBird = 1, keep = pays - ingredients - fees - earlyBird;
+  const fees = pays * x.card / 100, earlyBird = 0, keep = pays - ingredients - fees - earlyBird;   // free-partner-biz-01: no Early Bird charge
   const guests = Math.round(x.tables * x.perTable * x.nights * x.full / 100 * (n > 1 ? SECOND_ITEM_FACTOR : 1));
   return { pays, ingredients, fees, earlyBird, keep, guests, sales: guests * pays, cost: guests * (ingredients + fees + earlyBird), net: guests * keep };
 }
@@ -241,7 +241,6 @@ function billHtml(x, it) {
       <div class="tot"><span>The guest spends with you</span><span>${usd(g.pays)}</span></div>
       <div class="minus"><span>Ingredients</span><span>−${usd(g.ingredients)}</span></div>
       <div class="minus"><span>Card fees</span><span>−${usd(g.fees)}</span></div>
-      <div class="minus"><span>Early Bird pay-as-you-go</span><span>−${usd(g.earlyBird)}</span></div>
       <div class="keep"><span>You keep</span><span>${usd(g.keep)}</span></div>`;
 }
 // what the choice does, against one drink (the usual choice): per guest and bookings, labelled an estimate
@@ -266,7 +265,7 @@ function pitchHtml() {
   </section>
 
   <section class="p-pillars">
-    <div>${ic("tag")}<b>Restaurant pricing</b><span>Founding 100: $2 per guest we bring, $1 at cafés, bakeries and food trucks. 2 months free, then $20 a month. No setup fee.</span></div>
+    <div>${ic("tag")}<b>Restaurant pricing</b><span>Free to partner. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</span></div>
     <div>${ic("card")}<b>Extra revenue</b><span>Money from tables that would sit empty, served by staff you're already paying.</span></div>
     <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
   </section>
@@ -274,8 +273,8 @@ function pitchHtml() {
   <section class="p-sec">
     <h2 class="p-h2">Who pays what</h2>
     <div class="p-who">
-      <div><span>Founding 100</span><b class="sm">$2 per guest we bring, $1 at cafés, bakeries and food trucks.</b><em>2 months free, then $20 a month. No setup fee.</em></div>
-      <div><span>Guests pay</span><b class="sm">Their booking fee</b><em>Separate from your restaurant price.</em></div>
+      <div><span>You pay</span><b class="sm">Nothing</b><em>No fees, no card, no monthly plan.</em></div>
+      <div><span>Guests pay</span><b class="sm">A small voucher fee</b><em>They pay it to Early Bird.</em></div>
       <div class="keep"><span>You keep</span><b class="sm">Every dollar they spend</b><em>On food and drink, at your till.</em></div>
     </div>
   </section>
@@ -292,7 +291,7 @@ function pitchHtml() {
       <span class="r-lead">Example: estimated monthly earnings</span>
       <b class="r-big" id="r-net">${usd(g.net)}</b>
       <span class="r-year"><b id="r-year">${usd(g.net * 12)}</b> a year</span>
-      <div class="r-lines"><span><b id="r-guests">${g.guests}</b> guests</span><span><b id="r-sales">${usd(g.sales)}</b> in sales</span><span><b id="r-cost">−${usd(g.cost)}</b> ingredients, card fees and PAYG</span></div>
+      <div class="r-lines"><span><b id="r-guests">${g.guests}</b> guests</span><span><b id="r-sales">${usd(g.sales)}</b> in sales</span><span><b id="r-cost">−${usd(g.cost)}</b> ingredients and card fees</span></div>
     </div>
     <div class="ecalc-in">
       ${[["tables", "Incentivized tables each evening", 1, 10, 1, ""], ["perTable", "Diners per table", 1, 6, 1, ""], ["nights", "Evenings a month", 4, 31, 1, ""], ["full", "How often they're booked", 20, 100, 5, "%"]].map(rng).join("")}
@@ -300,7 +299,7 @@ function pitchHtml() {
     <details class="p-more"><summary>Your prices and costs</summary><div class="ecalc-in">
       ${[["main", "Average food per guest", 10, 60, 1, "$"], ["drink", "Average drink", 3, 25, 1, "$"], ["side", "Average side, starter or dessert", 4, 25, 1, "$"], ["foodPct", "Food cost", 20, 45, 1, "%"], ["drinkPct", "Drink cost", 10, 40, 1, "%"]].map(rng).join("")}
     </div></details>
-    <p class="p-note">Founding 100: $2 per guest we bring, $1 at cafés, bakeries and food trucks. 2 months free, then $20 a month. No setup fee.</p>
+    <p class="p-note">Free to partner. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p>
   </section>
 
   <section class="p-sec">

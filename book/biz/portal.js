@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261211fd14";
-import { showRaw } from "../app.js?v=20261211fd14";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261211fd14";
-import { stripeReady } from "../core.js?v=20261211fd14";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261211fd15";
+import { showRaw } from "../app.js?v=20261211fd15";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261211fd15";
+import { stripeReady } from "../core.js?v=20261211fd15";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261211fd14"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261211fd15"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -447,7 +447,7 @@ export async function viewBillingTab(vid, q) {
       <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && f.free_puck ? `<p class="small"><a class="link" href="#/biz/v/${vid}?tab=codes">Order your free check-in puck</a>. Founding partners get their first one free.</p>` : ""}${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of founding restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
-  const items = [["Current price", "card", current ? esc(current.name) : "Not set up yet", "", "", ""]];
+  const items = [];   // free-partner-biz-01: no "Current price" tile
   const cardName = card ? `${String(card.brand || "Card").replace(/^./, (x) => x.toUpperCase()).replace(/^Amex$/, "American Express")} •••• ${card.last4 || ""}` : "";
   if (card) items.push(["Card on file", "card", esc(cardName), card.exp_month && card.exp_year ? `Expires ${String(card.exp_month).padStart(2, "0")}/${String(card.exp_year).slice(-2)}` : "", "", ""]);
   if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} still being checked` : "", ""]);
@@ -461,7 +461,7 @@ export async function viewBillingTab(vid, q) {
         : ["Nothing to pay yet", `${pm} a month from the month your first incentive goes live`])   // plan-wording-01: since 0722 also non-founding
       : plan.status === "on" ? [`${pm} a month`, "Billed after each month, on your statement"]
       : plan.status === "ending" ? [`Ends ${pday(plan.ends_on)}`, `${pm} for that last month`] : null;
-    if (t) items.push(["Incentivized tables", "cal", esc(t[0]), esc(t[1]), "", ""]);
+    void t;   // free-partner-biz-01 (owner 11 Dec 2026): no monthly-plan tile
   }
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
   // card-check-01 (owner 6 Dec: "when they join get the payment method and authorize it for 5 dollars dont charge to make
@@ -477,18 +477,17 @@ export async function viewBillingTab(vid, q) {
     : expired ? "Your card has expired. Update your card so we can send your monthly bill."
     : current && !card ? "There's no card on file. Add a card so guests can keep booking." : "";
   const fixBox = fix ? `<div class="msg err" role="alert">${esc(fix)} <button class="btn" type="button" id="fix-card">${card ? "Update card" : "Add a card"}</button></div>` : "";
-  const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a> and ${money(paygPlan?.seat_cents || 200)} for each guest who ${r.founding?.gets_founding ? "sits at an incentivized table" : "sits down"}, billed monthly.</p>`;
+  const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`;
   showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
     ${tiles(items)}
-    <div class="pt-two">${(r.plans || []).filter((p) => p.key === "per_seated_diner" || p.current).map(planCard).join("")}</div>
-    <div class="pt-two"><div class="pt-card"><h3>Who we count</h3><p class="small">Every guest at an incentivized table who checks in, by the booked party size. Guests check in themselves with your Venuu puck or their location. A booking nobody checks in counts 48 hours after its time, unless you report a no-show before then. Cancelled bookings aren't charged.</p></div></div>
+    <div class="pt-two"><div class="pt-card"><h3>Free to partner</h3><p class="small">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p></div></div>
     <div id="billing-msg"></div>
     ${showBox ? `<div class="pt-card pt-replace" id="card-replace"><h3>${card ? "Your card" : "Add a card"}</h3><p class="small">${card ? `${esc(cardName)}. Your new card replaces this one.` : "Your card pays your monthly bill."}</p>
       <p class="small muted">We check a new card with a $5 hold and release it right away. You aren't charged.</p>
       ${!card ? consent : ""}<div id="cr-msg"></div><div id="cr-el" class="cr-el" hidden></div>
       <div class="pt-btns"><button class="btn" type="button" id="cr-go">${goWords}</button><button class="btn line" type="button" id="cr-cancel" hidden>${card ? "Keep this card" : "Not now"}</button></div></div>` : ""}
     <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">See your bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
-    <p class="small muted">You pay ${money((r.plans || []).find((p) => p.key === "per_seated_diner")?.seat_cents || 200)} for each guest who ${r.founding?.gets_founding ? "sits at an incentivized table" : "sits down"}. We bill your card once a month. By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
+    <p class="small muted">By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
   const msg = document.getElementById("billing-msg");
   // No Remove anywhere: a place always keeps a card (billing card_remove answers card_required). Add or replace =
   // card_setup, Stripe's card form (confirmSetup), card_save. card_save checks the new card with a $5 hold (v28); if the
@@ -794,4 +793,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261211fd14")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261211fd15")).default(vid, q); }

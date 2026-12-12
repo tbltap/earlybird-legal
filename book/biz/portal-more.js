@@ -5,9 +5,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261211fd14";
-import { rate10 } from "../core.js?v=20261211fd14";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261211fd14";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261211fd15";
+import { rate10 } from "../core.js?v=20261211fd15";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261211fd15";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -256,7 +256,7 @@ async function viewCodes(vid, q) {
     <section class="pt-card"><h3 id="so-h">${prices ? "Order a puck · Step 1 of 2" : "Order a puck"}</h3>
       ${prices ? `<form id="so" novalidate><div id="so-p1">
         <p class="small muted so-lead">One puck per table, or one at the host stand.</p>
-        ${prodPhoto(/* od172-web-02: no Venuu print */ "/img/puck-plain.jpg?v=20261211fd14", "/img/puck-plain.jpg?v=20261211fd14", "A black and a white check-in puck: photo menu, tap or scan")}
+        ${prodPhoto(/* od172-web-02: no Venuu print */ "/img/puck-plain.jpg?v=20261211fd15", "/img/puck-plain.jpg?v=20261211fd15", "A black and a white check-in puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each.</p>
@@ -539,6 +539,6 @@ async function viewStatement(vid, q) {
     ${darkCard(mName, lines.length ? lines.map((l) => `<div class="pt-row pt-line"><div class="pt-mc"><b>${esc(l.label || LINE_KIND[l.kind] || cap(l.kind))}</b><span>${esc(LINE_KIND[l.kind] || cap(l.kind))} · ${esc(short(l.date))}</span></div><div class="pt-c pt-r">${l.cents < 0 ? "−" : ""}${money(Math.abs(l.cents || 0))}</div></div>`).join("")
         + `<div class="pt-row pt-line pt-total"><div class="pt-mc"><b>Bill</b></div><div class="pt-c pt-r"><b>${money(s.bill_cents)}</b></div></div>`
         : `<p class="pt-none">Nothing on this statement${s.status === "open" ? " yet" : ""}.</p>`,
-      { right: `<span class="pt-note0">${esc(stTxt)}${s.payment_status ? ` · ${esc(cap(s.payment_status))}` : ""}</span>`, foot: "This statement covers ads and offer rewards. Seated-diner pricing is on the Billing page." })}`;
+      { right: `<span class="pt-note0">${esc(stTxt)}${s.payment_status ? ` · ${esc(cap(s.payment_status))}` : ""}</span>`, foot: "This statement covers ads and offer rewards." })}`;
   showPortal(venue, "billing", "Statement", body, { back, extra: nav });
 }

@@ -223,6 +223,10 @@ html.calm-home body,html.calm-home main.home{background:#FBF8EF}
 .c4-dark .top .logo img{filter:none}
 .c3-go:focus-visible,.c3-book:focus-visible,.c3-foot a:focus-visible{outline-color:#242420}
 </style>
+<style data-set="home-calm-09">/* opened on screen 2 (seen before in this tab): no wordmark entrance, screen 2 shows at once */
+.c9-seen .c3-mark,.c9-seen .c3-arrow,.c9-seen .c3-blue,.c9-seen .c3-tab,.c9-seen .c3-blue::before{animation:none}
+.c9-seen .c3-s2.on .c3-text,.c9-seen .c3-s2.on .c3-foot{transition:none}
+</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -281,11 +285,14 @@ if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script
   if (mq && mq.matches) return;
   var html = document.documentElement, pin = c.querySelector(".c3-pin"), s2 = c.querySelector(".c3-s2"), on = false, q = 0;
   html.classList.add("c3-live");
+  /* home-calm-09: screen 2, once seen, stays for this tab: reloads, pull-to-refresh and back/forward open on it */
+  try { on = sessionStorage.getItem("eb-home-s2") === "1"; } catch (e) {}
+  if (on) { html.classList.add("c9-seen"); s2.classList.add("on"); pin.classList.add("c5-on"); }
   function tick() {
     q = 0;
     var room = c.offsetHeight - pin.offsetHeight, p = room > 0 ? Math.min(1, Math.max(0, (window.scrollY - c.offsetTop) / room)) : 0;
     pin.style.setProperty("--p", p.toFixed(4)); html.classList.toggle("c4-dark", p > .5);
-    if (!on && p > .735) { on = true; s2.classList.add("on"); pin.classList.add("c5-on"); }
+    if (!on && p > .735) { on = true; s2.classList.add("on"); pin.classList.add("c5-on"); try { sessionStorage.setItem("eb-home-s2", "1"); } catch (e) {} }
     else if (on) pin.classList.toggle("c8-back", p < .5); /* home-calm-08: screen 2 stays once shown, as on clubhouse.com */
   }
   function ask() { if (!q) q = requestAnimationFrame(tick); }
@@ -320,6 +327,7 @@ if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script
   new MutationObserver(function () { var on = s2.classList.contains("on"); if (on !== was) { was = on; if (on) fall(); else hide(); } })
     .observe(s2, { attributes: true, attributeFilter: ["class"] });
   dots.forEach(function (d) { d.style.opacity = "0"; });
+  if (s2.classList.contains("on")) { was = true; fall(); } /* home-calm-09: opened on screen 2 */
 })();
 </script>
 </body>

@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261212tier1";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212tier1";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212tier1";
-import { viewVenue } from "./views/place.js?v=20261212tier1";
+import { renderShell } from "./shell.js?v=20261212inv2";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212inv2";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212inv2";
+import { viewVenue } from "./views/place.js?v=20261212inv2";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261212tier1"), bookings: () => import("./views/bookings.js?v=20261212tier1"), account: () => import("./views/account.js?v=20261212tier1") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261212inv2"), bookings: () => import("./views/bookings.js?v=20261212inv2"), account: () => import("./views/account.js?v=20261212inv2") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -276,6 +276,67 @@ function holdScreen(wait) {
   holdObs.observe(APP, { childList: true });
   holdTimer = setTimeout(() => done(true), 400);
 }
+/* ───────────────────────────── invite-only (invite-only-book-02) ───────────────────────────── */
+// Owner 12 Dec 2026: "the booking online also invite only please". Anyone who isn't in sees the invite gate first, like the app.
+const GKEY = "eb.web.gatecode";            // a code checked before sign-in, redeemed right after it
+let gateSeen = { who: undefined, inn: true }, gateNote = "";
+const gateWho = () => { const s = Auth.session(); return s ? (s.user?.id || "in") : ""; };
+async function admittedNow() {
+  const who = gateWho();
+  if (gateSeen.who === who) return gateSeen.inn;
+  try { const s = await rpc("invite_status", {}); gateSeen = { who, inn: !s?.invite_only || !!s?.admitted }; }
+  catch { return true; }                 // offline or an older server: the server's own gate on booking still holds
+  return gateSeen.inn;
+}
+async function inviteFirst(path) {
+  if (path === "/signin" || path.startsWith("/invite/") || path === "/manage") return false;
+  if (new URLSearchParams(location.search).get("pay")) return false;
+  if (Auth.session()) {
+    if (store.get(IKEY)) { await claimInvite(true); gateSeen.who = undefined; }
+    const pending = sstore.get(GKEY);
+    if (pending) {
+      sstore.set(GKEY, null);
+      try { const r = await rpc("redeem_invite", { p_code: pending, p_device: deviceId }); gateSeen.who = undefined;
+            if (r && !r.ok && r.message) gateNote = r.message; }
+      catch (x) { gateNote = friendly(x); }
+    }
+  }
+  if (await admittedNow()) return false;
+  drawGate(gateNote); gateNote = "";
+  return true;
+}
+function drawGate(note = "", accepted = "") {
+  const back = location.hash && !location.hash.startsWith("#/signin") ? location.hash : "#/";
+  const signin = `#/signin?next=${encodeURIComponent(back)}`;
+  const signedIn = !!Auth.session();
+  setTitle("Invite-only");
+  const body = accepted
+    ? `<h1 class="display">${esc(accepted)}</h1><p class="lead">Make your account, or sign in, to come in.</p>`
+      + `<p class="ig-acts"><a class="btn lg" id="ig-account" href="${signin}">Continue with your number</a></p>`
+    : `<h1 class="display">Early Bird is invite-only</h1><p class="lead">Enter your invite code to get in.</p>`
+      + `<label class="field ig-field"><span>Invite code or link</span><input id="ig-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>`
+      + `<p class="ig-acts"><button class="btn lg" id="ig-go" type="button">Continue</button></p>`
+      + (note ? `<p class="small ig-msg" id="ig-msg" role="alert">${esc(note)}</p>` : "")
+      + `<p class="ig-links">${signedIn ? "" : `<a class="link" id="ig-signin" href="${signin}">Sign in</a><span aria-hidden="true"> · </span>`}<a class="link" id="ig-waitlist" href="/waitlist/">Join the waitlist</a></p>`;
+  showPage(`<div class="gate invite-first"><img class="ig-bird" src="/img/bird-colour.png" alt="" width="72" height="72">${body}</div>`);
+  const b = document.getElementById("ig-go"), c = document.getElementById("ig-code");
+  if (c) { const pend = store.get(IKEY); if (pend) c.value = pend; c.onkeydown = (k) => { if (k.key === "Enter") b?.click(); }; }
+  if (b) b.onclick = async () => {
+    const code = val("ig-code"); if (!code) return drawGate("Enter your invite code.");
+    b.disabled = true; b.textContent = "Checking…";
+    try {
+      if (Auth.session()) {
+        const r = await rpc("redeem_invite", { p_code: code, p_device: deviceId });
+        if (r && r.ok) { gateSeen.who = undefined; toast(r.message || "You're in."); return route(); }
+        return drawGate((r && r.message) || "That code doesn't work. Check it and try again.");
+      }
+      const p = await rpc("invite_preview", { p_code: code });
+      if (!p || !p.valid) return drawGate((p && p.message) || "That code doesn't work. Check it and try again.");
+      sstore.set(GKEY, code);
+      drawGate("", p.from_name ? `You're in. ${p.from_name} invited you` : "You're in");
+    } catch (x) { drawGate(friendly(x)); }
+  };
+}
 export async function route() {
   if (view.cleanup) { try { await view.cleanup(); } catch { /* ignore */ } view = { cleanup: null }; }
   const { path, q } = parseHash();
@@ -295,6 +356,7 @@ export async function route() {
     if (path.startsWith("/invite/")) return await viewInvite(decodeURIComponent(path.slice(8)));
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
+    if (await inviteFirst(path)) return;   // invite-only-book-02: not in yet → the invite gate first
     if (Auth.session() && store.get(IKEY)) claimInvite();
     if (Auth.session()) claimWelcome();
     const guestReturn = (() => { try { const pd = JSON.parse(sstore.get("eb.web.pending") || "null"); return !!(pd && pd.guestToken && pd.id === new URLSearchParams(location.search).get("pay")); } catch { return false; } })();

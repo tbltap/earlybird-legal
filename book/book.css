@@ -1135,3 +1135,13 @@ body.desk .ac-owner>.owner-brand{grid-column:2;margin:0 64px;height:84px}
 body.desk .ac-owner>.owner-content{grid-column:2;align-self:center;width:100%;max-width:420px;margin:0 auto;padding:56px 0}
 body.desk .ac-owner>.legal{grid-column:2;padding:0 0 28px}
 body.desk .ac-owner .owner-content h1{font-size:34px}
+/* invite-only-book-02: the invite gate first (calm, few words) */
+.invite-first{max-width:420px;margin:0 auto;padding:48px 4px 24px}
+.invite-first .ig-bird{display:block;margin:0 auto 18px;width:72px;height:72px}
+.invite-first .lead{margin:0 0 22px}
+.invite-first .ig-field{display:block;text-align:left;margin:0 0 14px}
+.invite-first .ig-field span{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+.invite-first .ig-field input{width:100%;text-align:center;font-size:19px;letter-spacing:.04em;border-radius:999px;padding:14px 18px}
+.invite-first .ig-acts .btn.lg{display:flex;align-items:center;justify-content:center;width:100%;border-radius:999px;padding:15px 20px;font-size:17px}
+.invite-first .ig-msg{margin:12px 0 0}
+.invite-first .ig-links{margin:22px 0 0;font-weight:600}

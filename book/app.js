@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261212inv2";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212inv2";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212inv2";
-import { viewVenue } from "./views/place.js?v=20261212inv2";
+import { renderShell } from "./shell.js?v=20261212wem1";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212wem1";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212wem1";
+import { viewVenue } from "./views/place.js?v=20261212wem1";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261212inv2"), bookings: () => import("./views/bookings.js?v=20261212inv2"), account: () => import("./views/account.js?v=20261212inv2") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261212wem1"), bookings: () => import("./views/bookings.js?v=20261212wem1"), account: () => import("./views/account.js?v=20261212wem1") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -317,10 +317,13 @@ function drawGate(note = "", accepted = "") {
       + `<label class="field ig-field"><span>Invite code or link</span><input id="ig-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>`
       + `<p class="ig-acts"><button class="btn lg" id="ig-go" type="button">Continue</button></p>`
       + (note ? `<p class="small ig-msg" id="ig-msg" role="alert">${esc(note)}</p>` : "")
-      + `<p class="ig-links">${signedIn ? "" : `<a class="link" id="ig-signin" href="${signin}">Sign in</a><span aria-hidden="true"> · </span>`}<a class="link" id="ig-waitlist" href="/waitlist/">Join the waitlist</a></p>`;
+      + `<p class="ig-links">${signedIn ? "" : `<a class="link" id="ig-signin" href="${signin}">Sign in</a><span aria-hidden="true"> · </span>`}<a class="link" id="ig-waitlist" href="/waitlist/">Join the waitlist</a></p>`
+      // waitlist-email-match-01: signed in with a phone only, joined the waitlist with an email -> add it to match the entry
+      + (signedIn && !Auth.session()?.user?.email ? `<p class="small muted ig-match">Joined the waitlist with your email? <a class="link" id="ig-addemail" href="#">Add it here</a></p>` : "");
   showPage(`<div class="gate invite-first"><img class="ig-bird" src="/img/bird-colour.png" alt="" width="72" height="72">${body}</div>`);
   const b = document.getElementById("ig-go"), c = document.getElementById("ig-code");
   if (c) { const pend = store.get(IKEY); if (pend) c.value = pend; c.onkeydown = (k) => { if (k.key === "Enter") b?.click(); }; }
+  const ae = document.getElementById("ig-addemail"); if (ae) ae.onclick = (e) => { e.preventDefault(); drawGateEmail(); };
   if (b) b.onclick = async () => {
     const code = val("ig-code"); if (!code) return drawGate("Enter your invite code.");
     b.disabled = true; b.textContent = "Checking…";
@@ -335,6 +338,39 @@ function drawGate(note = "", accepted = "") {
       sstore.set(GKEY, code);
       drawGate("", p.from_name ? `You're in. ${p.from_name} invited you` : "You're in");
     } catch (x) { drawGate(friendly(x)); }
+  };
+}
+// waitlist-email-match-01: add the email someone joined the waitlist with (GoTrue email_change + 6-digit code, as in
+// "Keep your account safe"), then back through the gate: 0826's is_admitted matches a let-in entry by confirmed email.
+function drawGateEmail(step = "email", email = "", msg = "") {
+  setTitle("Add your email");
+  const m = msg ? `<p class="small ig-msg" role="alert">${esc(msg)}</p>` : "";
+  const body = step === "code"
+    ? `<h1 class="display">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(email)}</b>.</p>`
+      + `<label class="field ig-field"><span>The 6-digit code</span><input id="ig-ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go"></label>`
+      + `<p class="ig-acts"><button class="btn lg" id="ig-ego" type="button">Confirm</button></p>`
+    : `<h1 class="display">Add your email</h1><p class="lead">Use the email you joined the waitlist with. We'll send it a 6-digit code.</p>`
+      + `<label class="field ig-field"><span>Your email</span><input id="ig-email" type="email" inputmode="email" autocomplete="email" value="${esc(email)}" enterkeyhint="go"></label>`
+      + `<p class="ig-acts"><button class="btn lg" id="ig-ego" type="button">Send code</button></p>`;
+  showPage(`<div class="gate invite-first">${body}${m}<p class="ig-links"><a class="link" id="ig-eback" href="#">Back</a></p></div>`);
+  const go = document.getElementById("ig-ego"), inp = document.getElementById(step === "code" ? "ig-ecode" : "ig-email");
+  if (inp) { inp.focus(); inp.onkeydown = (k) => { if (k.key === "Enter") go?.click(); }; }
+  document.getElementById("ig-eback").onclick = (e) => { e.preventDefault(); drawGate(); };
+  go.onclick = async () => {
+    go.disabled = true; go.textContent = step === "code" ? "Checking…" : "Sending…";
+    if (step !== "code") {
+      const em = val("ig-email").toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(em)) return drawGateEmail("email", em, "Check your email address and try again.");
+      try { await Auth.call("user", { email: em }, { method: "PUT", token: await Auth.token() }); return drawGateEmail("code", em); }
+      catch (x) { return drawGateEmail("email", em, /already|exists|in use/i.test(x?.message || "") ? "That email is already on another account. Sign in with it instead." : (x?.message || "That didn't work. Try again.")); }
+    }
+    const code = val("ig-ecode").replace(/\s+/g, "");
+    if (!/^\d{6}$/.test(code)) return drawGateEmail("code", email, "Type the 6-digit code.");
+    try { const j = await Auth.call("verify", { type: "email_change", email, token: code }); if (j?.access_token) Auth.save(j); }
+    catch { return drawGateEmail("code", email, "That code didn't work. It may be mistyped or too old."); }
+    gateSeen.who = undefined;
+    if (await admittedNow()) { toast("You're in."); return route(); }
+    drawGate("Your email is added. You're not in yet: we'll email you when you are.");
   };
 }
 export async function route() {

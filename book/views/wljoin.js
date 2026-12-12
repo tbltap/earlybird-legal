@@ -8,8 +8,8 @@
 // account adds its number with a code to the SAME account (phone_change), never a second one.
 // Safety: the SMS hook's caps (2 codes a number a day on the web), Supabase's per-address limits and 10-minute codes, a
 // 30-second resend timer, the waitlist's own throttle for email, a hidden field and a minimum fill time. Nothing goes in a URL.
-import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261212dw2";
-import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261212dw2";
+import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261212inv5";
+import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261212inv5";
 // PHONE_ON: the phone-code path (switch; apply.py sets it). Off = the email sign-up only.
 const PHONE_ON = true;
 
@@ -134,7 +134,7 @@ export function mountWaitlist(root, city) {
   function drawDone(r, viaPhone) {
     st.busy = false;
     if (r) evt("ev:form-submit");   // the server said ok (r is null only for a form a robot filled)
-    const pos = r && Number.isFinite(r.position) && r.position > 0 && !r.test ? r.position : null;
+    const pos = r && Number.isFinite(r.position) && r.position >= 500 && !r.test ? r.position : null;   // invite-only-book-05: small places in line never show
     const already = r && r.state === "already";
     const line = viaPhone ? "When Early Bird opens, sign in to the app with this number. It's already your account."
       : "We'll email you when Early Bird opens. Then create your account in the app with this same email.";

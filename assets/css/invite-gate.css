@@ -1,0 +1,43 @@
+/* invite-only-book-05: the /book invite gate, direction B (owner 12 Dec 2026). One family, 8 pt grid, no glass, no gradients but the
+   scrim that keeps white words readable on the photo. The photo fills the screen under the site header; words at the bottom. */
+.dB{position:relative;margin:0 calc(50% - 50vw);min-height:calc(100svh - 64px);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  font-family:var(--sans);text-align:left;color:#14171F}
+.dB-photo{position:absolute;inset:0}
+.dB-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 45%}
+.dB-col{max-width:440px;margin:0 auto;width:100%}
+.dB-scrim{position:relative;padding:160px 24px 40px;background:linear-gradient(to bottom,rgba(10,10,12,0),rgba(10,10,12,.82) 38%,rgba(10,10,12,.92));color:#fff}
+.d-big{font:800 34px/1.06 var(--sans);letter-spacing:-.02em;margin:0;color:inherit}
+.d-small{font:400 17px/1.4 var(--sans);margin:8px 0 0;color:#555A63}
+.d-small b{color:#14171F;font-weight:700}
+.dB-scrim .d-small,.dB-scrim .d-link{color:rgba(255,255,255,.8)}
+.dB-scrim .d-small b{color:#fff}
+.d-sub{margin-bottom:24px}
+.d-field{display:block;margin:0}
+.d-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.d-field input{display:block;width:100%;box-sizing:border-box;margin:0;height:56px;border:1px solid transparent;border-radius:8px;background:#fff;
+  font:600 18px/1 var(--sans);letter-spacing:.06em;padding:0 16px;color:#14171F}
+.d-field input::placeholder{color:#9A9DA3;letter-spacing:0;font-weight:400}
+.d-btn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;height:56px;margin:16px 0 0;border:0;border-radius:8px;
+  background:#14171F;color:#fff;font:700 17px/1 var(--sans);text-decoration:none;cursor:pointer}
+.dB-scrim .d-btn{background:#EDC457;color:#2B2108}
+.d-btn:disabled{opacity:.7;cursor:default}
+.d-msg{height:40px;overflow:hidden;margin:8px 0 0;font:500 14px/20px var(--sans);color:#FFB4A9}
+.d-link{margin:8px 0 0;font:500 15px/1.4 var(--sans);color:#555A63}
+.d-link a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.d-match{font-size:14px}
+/* "You're in": a white sheet over the dimmed photo; the hummingbird picture runs to the sheet's right edge (the arm leaves it) */
+.dB-ok .dB-photo img{filter:brightness(.55)}
+.dB-sheet{position:relative;background:#fff;border-radius:16px 16px 0 0;padding:16px 24px 40px}
+.d-bleed{margin:0 -24px 8px 64px}
+.d-hb{display:block;width:100%;height:auto;animation:dSettle .9s .1s both cubic-bezier(.2,.8,.2,1)}
+@keyframes dSettle{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.d-hb{animation:none}}   /* the sheet and its button never move; only the bird settles */
+/* wide screens: the words stay a 440 px column at the bottom left over the photo; "You're in" is a card, its picture to the card's edge */
+@media (min-width:900px){
+  .dB{min-height:calc(100vh - 72px)}
+  .dB-scrim{padding:200px 64px 64px;background:linear-gradient(to bottom,rgba(10,10,12,0),rgba(10,10,12,.75) 45%,rgba(10,10,12,.9))}
+  .dB-scrim .dB-col{margin:0}
+  .dB-ok{justify-content:center;align-items:center;padding:48px 0}
+  .dB-sheet{width:488px;box-sizing:border-box;border-radius:16px;padding:24px 32px 32px;overflow:hidden}
+  .dB-sheet .d-bleed{margin:0 -32px 8px 96px}
+}

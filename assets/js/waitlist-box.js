@@ -187,7 +187,7 @@
       var count = function () {
         var el2 = q(".wlb-count"), slug = cityEl ? cityEl.value : city;
         var c = STATS && (STATS.cities || []).filter(function (x) { return x.slug === slug; })[0];
-        if (c && c.shown && c.count) { el2.innerHTML = "<b>" + Number(c.count).toLocaleString("en-US") + "</b> people in " + esc(c.name) + " are waiting."; el2.hidden = false; }
+        if (c && c.shown && c.count >= 500) {   /* invite-only-book-05: small counts never show */ el2.innerHTML = "<b>" + Number(c.count).toLocaleString("en-US") + "</b> people in " + esc(c.name) + " are waiting."; el2.hidden = false; }
         else { el2.hidden = true; el2.textContent = ""; }
       };
       cityEl.addEventListener("change", function () { q('input[name="city_other"]').parentNode.hidden = cityEl.value !== "other"; count(); });
@@ -232,7 +232,7 @@
       var money = "$" + Math.round((r.credit_cents || 1000) / 100), cap = Number(r.cap || 1000).toLocaleString("en-US");
       h = '<p class="wlb-ok">' + ico("check") + "<b>You're on the list.</b></p>" +
         (r.in_first ? '<p class="wlb-big">Your ' + money + " credit is saved for you.</p>" : "") +
-        (r.position ? '<p class="wlb-pos">#' + esc(Number(r.position).toLocaleString("en-US")) + " in line" + (r.city !== "other" && r.city_name ? " for " + esc(r.city_name) : "") + "</p>" : "") +
+        (r.position >= 500 ? '<p class="wlb-pos">#' + esc(Number(r.position).toLocaleString("en-US")) + " in line" + (r.city !== "other" && r.city_name ? " for " + esc(r.city_name) : "") + "</p>" : "") +
         (r.test ? '<span class="wlb-test">Test entry: not counted</span>' : "") +
         '<p class="wlb-fine">' + (r.in_first
           ? "You're one of the first " + cap + ". The credit goes into the Early Bird account that uses this email" + (phone ? " or phone number" : "") +

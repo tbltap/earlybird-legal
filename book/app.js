@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261212dw2";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212dw2";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212dw2";
-import { viewVenue } from "./views/place.js?v=20261212dw2";
+import { renderShell } from "./shell.js?v=20261212inv5";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261212inv5";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261212inv5";
+import { viewVenue } from "./views/place.js?v=20261212inv5";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261212dw2"), bookings: () => import("./views/bookings.js?v=20261212dw2"), account: () => import("./views/account.js?v=20261212dw2") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261212inv5"), bookings: () => import("./views/bookings.js?v=20261212inv5"), account: () => import("./views/account.js?v=20261212inv5") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -305,25 +305,40 @@ async function inviteFirst(path) {
   drawGate(gateNote); gateNote = "";
   return true;
 }
-function drawGate(note = "", accepted = "") {
+// invite-only-book-05 (owner 12 Dec 2026 ~06:10 picked direction "B" of the restraint pass): one warm restaurant photo fills the
+// screen, a dark scrim, white type, one field, one yellow button, one quiet line of links. "Early Bird is invite-only." /
+// "Have a code?". After a good code: a white sheet rises over the dimmed photo with the photoreal hummingbird bringing the $10
+// (the picture runs to the sheet's right edge so the arm leaves it), "You're in.", who invited you, the credit, one button.
+// The words sit at the bottom; the message line has a fixed height, so the button never moves. Styles: /assets/css/invite-gate.css.
+// Also waitlist-email-match-01 (folded in): signed in with no email -> "Joined the waitlist with your email? Add it here".
+const IG_PHOTO = `<div class="dB-photo"><img src="/assets/img/generated/story-dinner-530.jpg" alt="" width="1600" height="1200"></div>`;
+function igShell(inner, ok = false) {
+  return `<div class="dB${ok ? " dB-ok" : ""}">${IG_PHOTO}${ok ? `<div class="dB-sheet"><div class="dB-col">${inner}</div></div>` : `<div class="dB-scrim"><div class="dB-col">${inner}</div></div>`}</div>`;
+}
+function drawGate(note = "", accepted = null) {
   const back = location.hash && !location.hash.startsWith("#/signin") ? location.hash : "#/";
   const signin = `#/signin?next=${encodeURIComponent(back)}`;
   const signedIn = !!Auth.session();
   setTitle("Invite-only");
-  const body = accepted
-    ? `<h1 class="display">${esc(accepted)}</h1><p class="lead">Make your account, or sign in, to come in.</p>`
-      + `<p class="ig-acts"><a class="btn lg" id="ig-account" href="${signin}">Continue with your number</a></p>`
-    : `<h1 class="display">Early Bird is invite-only</h1><p class="lead">Enter your invite code to get in.</p>`
-      + `<label class="field ig-field"><span>Invite code or link</span><input id="ig-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>`
-      + `<p class="ig-acts"><button class="btn lg" id="ig-go" type="button">Continue</button></p>`
-      + (note ? `<p class="small ig-msg" id="ig-msg" role="alert">${esc(note)}</p>` : "")
-      + `<p class="ig-links">${signedIn ? "" : `<a class="link" id="ig-signin" href="${signin}">Sign in</a><span aria-hidden="true"> · </span>`}<a class="link" id="ig-waitlist" href="/waitlist/">Join the waitlist</a></p>`
-      // waitlist-email-match-01: signed in with a phone only, joined the waitlist with an email -> add it to match the entry
-      + (signedIn && !Auth.session()?.user?.email ? `<p class="small muted ig-match">Joined the waitlist with your email? <a class="link" id="ig-addemail" href="#">Add it here</a></p>` : "");
-  showPage(`<div class="gate invite-first"><img class="ig-bird" src="/img/bird-colour.png" alt="" width="72" height="72">${body}</div>`);
+  const credit = accepted && accepted.welcome_cents > 0 ? m0(accepted.welcome_cents) : "";
+  const inner = accepted
+    ? (credit ? `<div class="d-bleed" aria-hidden="true"><img class="d-hb" src="/img/welcome-hummingbird.jpg" alt="" width="972" height="648"></div>` : "")
+      + `<h1 class="d-big">You're in.</h1><p class="d-small">${accepted.from_name ? `${esc(accepted.from_name)} invited you.` : "Your invite is good."}</p>`
+      + (credit ? `<p class="d-small"><b>${esc(credit)} booking credit</b> is yours when you sign up.</p>` : `<p class="d-small">Make your account to come in.</p>`)
+      + `<a class="d-btn" id="ig-account" href="${signin}">Continue with your number</a>`
+      + `<p class="d-link"><a id="ig-other" href="#">Use a different code</a></p>`
+    : `<h1 class="d-big">Early Bird is<br>invite-only.</h1><p class="d-small d-sub">Have a code?</p>`
+      + `<label class="d-field"><span class="d-lab">Invite code</span><input id="ig-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>`
+      + `<button class="d-btn" id="ig-go" type="button">Continue</button>`
+      + `<p class="d-msg" id="ig-msg" role="alert">${esc(note)}</p>`
+      + `<p class="d-link">${signedIn ? "" : `<a id="ig-signin" href="${signin}">Sign in</a><span aria-hidden="true"> · </span>`}<a id="ig-waitlist" href="/waitlist/">Join the waitlist</a></p>`
+      + (signedIn && !Auth.session()?.user?.email ? `<p class="d-link d-match">Joined the waitlist with your email? <a id="ig-addemail" href="#">Add it here</a></p>` : "");
+  showPage(igShell(inner, !!accepted));
+  const o = document.getElementById("ig-other");
+  if (o) o.onclick = (e) => { e.preventDefault(); sstore.set(GKEY, null); drawGate(); };
+  const ae = document.getElementById("ig-addemail"); if (ae) ae.onclick = (e) => { e.preventDefault(); drawGateEmail(); };
   const b = document.getElementById("ig-go"), c = document.getElementById("ig-code");
   if (c) { const pend = store.get(IKEY); if (pend) c.value = pend; c.onkeydown = (k) => { if (k.key === "Enter") b?.click(); }; }
-  const ae = document.getElementById("ig-addemail"); if (ae) ae.onclick = (e) => { e.preventDefault(); drawGateEmail(); };
   if (b) b.onclick = async () => {
     const code = val("ig-code"); if (!code) return drawGate("Enter your invite code.");
     b.disabled = true; b.textContent = "Checking…";
@@ -336,7 +351,7 @@ function drawGate(note = "", accepted = "") {
       const p = await rpc("invite_preview", { p_code: code });
       if (!p || !p.valid) return drawGate((p && p.message) || "That code doesn't work. Check it and try again.");
       sstore.set(GKEY, code);
-      drawGate("", p.from_name ? `You're in. ${p.from_name} invited you` : "You're in");
+      drawGate("", { from_name: p.from_name || "", welcome_cents: Number(p.welcome_cents) || 0 });
     } catch (x) { drawGate(friendly(x)); }
   };
 }
@@ -344,15 +359,15 @@ function drawGate(note = "", accepted = "") {
 // "Keep your account safe"), then back through the gate: 0826's is_admitted matches a let-in entry by confirmed email.
 function drawGateEmail(step = "email", email = "", msg = "") {
   setTitle("Add your email");
-  const m = msg ? `<p class="small ig-msg" role="alert">${esc(msg)}</p>` : "";
-  const body = step === "code"
-    ? `<h1 class="display">Check your email</h1><p class="lead">We sent a 6-digit code to <b>${esc(email)}</b>.</p>`
-      + `<label class="field ig-field"><span>The 6-digit code</span><input id="ig-ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go"></label>`
-      + `<p class="ig-acts"><button class="btn lg" id="ig-ego" type="button">Confirm</button></p>`
-    : `<h1 class="display">Add your email</h1><p class="lead">Use the email you joined the waitlist with. We'll send it a 6-digit code.</p>`
-      + `<label class="field ig-field"><span>Your email</span><input id="ig-email" type="email" inputmode="email" autocomplete="email" value="${esc(email)}" enterkeyhint="go"></label>`
-      + `<p class="ig-acts"><button class="btn lg" id="ig-ego" type="button">Send code</button></p>`;
-  showPage(`<div class="gate invite-first">${body}${m}<p class="ig-links"><a class="link" id="ig-eback" href="#">Back</a></p></div>`);
+  const inner = (step === "code"
+    ? `<h1 class="d-big">Check your email.</h1><p class="d-small d-sub">We sent a 6-digit code to <b>${esc(email)}</b>.</p>`
+      + `<label class="d-field"><span class="d-lab">The 6-digit code</span><input id="ig-ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go" placeholder="6-digit code"></label>`
+      + `<button class="d-btn" id="ig-ego" type="button">Confirm</button>`
+    : `<h1 class="d-big">Add your email.</h1><p class="d-small d-sub">The one you joined the waitlist with. We'll send it a code.</p>`
+      + `<label class="d-field"><span class="d-lab">Your email</span><input id="ig-email" type="email" inputmode="email" autocomplete="email" value="${esc(email)}" enterkeyhint="go" placeholder="you@example.com"></label>`
+      + `<button class="d-btn" id="ig-ego" type="button">Send code</button>`)
+    + `<p class="d-msg" role="alert">${esc(msg)}</p><p class="d-link"><a id="ig-eback" href="#">Back</a></p>`;
+  showPage(igShell(inner));
   const go = document.getElementById("ig-ego"), inp = document.getElementById(step === "code" ? "ig-ecode" : "ig-email");
   if (inp) { inp.focus(); inp.onkeydown = (k) => { if (k.key === "Enter") go?.click(); }; }
   document.getElementById("ig-eback").onclick = (e) => { e.preventDefault(); drawGate(); };

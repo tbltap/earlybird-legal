@@ -97,30 +97,30 @@
     if (body.customer_email === "pending" || body.customer_sms === "pending") {
       return {
         lede: neutral,
-        next: "A person will review your listing and incentivized tables, then follow up by your selected method."
+        next: "A person will review your listing and your deal, then follow up by your selected method."
       };
     }
     if (emailSent && smsSent) {
       return {
         lede: "Someone from our team will review your request immediately. Check your email and texts—we've sent your confirmation and next steps.",
-        next: "We sent a confirmation by email and text. A person will review your listing and incentivized tables with you."
+        next: "We sent a confirmation by email and text. A person will review your listing and your deal with you."
       };
     }
     if (emailSent) {
       return {
         lede: "Someone from our team will review your request immediately. Check your email—we've sent your confirmation and next steps.",
-        next: "We sent a confirmation by email. A person will review your listing and incentivized tables with you."
+        next: "We sent a confirmation by email. A person will review your listing and your deal with you."
       };
     }
     if (smsSent) {
       return {
         lede: "Someone from our team will review your request immediately. Check your texts—we've sent your confirmation and next steps.",
-        next: "We sent a confirmation by text. A person will review your listing and incentivized tables with you."
+        next: "We sent a confirmation by text. A person will review your listing and your deal with you."
       };
     }
     return {
       lede: neutral,
-      next: "A person will review your listing and incentivized tables, then follow up by your selected method."
+      next: "A person will review your listing and your deal, then follow up by your selected method."
     };
   }
 

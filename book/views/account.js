@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261212wem1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261212wem1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261212wem1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261212dw2";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261212dw2";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261212dw2";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -209,7 +209,7 @@ export async function viewSignIn(q) {
   // phone sign-in only (Twilio toll-free verification, 23 Nov 2026): the SMS consent line (owner: minimum wording, 23 Nov)
   const legalSms = `<p class="fine" style="margin:12px 0 0">Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
   // restaurant-signin-02 (owner, 6 Dec 2026: "look professional"): on a computer the restaurant sign-in sits beside a quiet photo panel
-  const ownerSide = `<aside class="ac-side"><div class="ac-side-in"><p class="ac-side-eb">Early Bird for restaurants</p><p class="ac-side-h">Your incentives, bookings and billing, in one place.</p></div></aside>`;
+  const ownerSide = `<aside class="ac-side"><div class="ac-side-in"><p class="ac-side-eb">Early Bird for restaurants</p><p class="ac-side-h">Your deals, bookings and billing, in one place.</p></div></aside>`;
   const frame = (inner) => { if (ownerSetup) { showPage(inner, { size: "ac-owner" }); document.querySelector(".owner-shell.ac-owner")?.insertAdjacentHTML("afterbegin", ownerSide); return; } ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
   const msgHtml = (m, k) => (m ? `<div class="notice ${(k || "err") === "err" ? "gold" : ""} ac-msg" role="alert">${esc(m)}</div>` : "");
   // "Sign in with Face ID" (account-safe-01): only where this device can do it and the switch is on
@@ -347,7 +347,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261212wem1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261212dw2"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

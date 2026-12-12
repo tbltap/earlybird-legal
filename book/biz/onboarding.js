@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261212wem1";
-import { showRaw } from "../app.js?v=20261212wem1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261212dw2";
+import { showRaw } from "../app.js?v=20261212dw2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261212wem1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261212dw2"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-mark-gradient.png?v=20261211sky1" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -37,7 +37,7 @@ function panel(body, { step = 0, backHref = "", label = "List your restaurant", 
   ensureCss();
   showRaw(`${topBar()}<main class="ob ls-scene">
     <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Pick your times. Guests book your tables for up to 50% off.</p>
-      <p class="lead">You set the incentive, the times and how many tables.</p>
+      <p class="lead">You set the deal, the times and how many tables.</p>
       <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
     <div class="ls-dim"></div>
     <section class="ls-panel" aria-label="${esc(label)}">
@@ -89,16 +89,16 @@ export async function viewBizHome() {
     return `<li><a class="ls-rrow" href="${href}"><div><b>${esc(c.venue_name || "Your restaurant")}</b><br><span class="muted small">${esc(c.venue_address || "")}</span></div><span class="ls-st ${k}">${esc(st)}</span><span class="btn line sm" aria-hidden="true">Open</span></a></li>`;
   };
   cardPage(`<p class="eyebrow">For restaurants</p><h1>Your restaurants</h1>
-    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your incentivized tables. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a></div>`}
+    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your deal. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a></div>`}
     ${claims.length ? `<a class="btn line lg block" href="#/biz/start">Add another restaurant</a>` : ""}
-    <p class="fine">Free to list. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
+    <p class="fine">Free to partner. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
 }
 // simp-web-biz-01 (simp-42): no "drinks stay full price" / "best margin" line
 function conciergeHomeHtml() {
   return `<div class="ls-head"><p class="eyebrow">Early Bird for restaurants</p><h1>Add, claim or manage your restaurant</h1></div>
     <div class="ob-acts">
-      <p class="ls-lead">Free to list. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
-      <p class="ls-lead" data-set="restaurant-pitch-message-01">Early Bird brings more guests through your door in the windows you choose. You set how many tables, which times, and the incentive. A small price incentive plus more guests can turn capacity you aren’t using into profit.</p>
+      <p class="ls-lead">Free to partner: no fees, no card, no monthly plan. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
+      <p class="ls-lead" data-set="restaurant-pitch-message-01">Early Bird brings more guests through your door in the windows you choose. You set how many tables, which times, and the deal. A small deal plus more guests can turn capacity you aren’t using into profit.</p>
       <p class="ls-lead small muted"><i>A full room sells itself. When there’s atmosphere, guests relax, feel at home, and are in the mood to treat themselves.</i></p>
       <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}" data-ev="biz-signin">Already listed? Sign in</a>
       <a class="btn line lg block" href="#/biz/start" data-ev="biz-claim">Find and claim your restaurant</a>
@@ -151,7 +151,7 @@ export async function viewFind(q, onboarding = false) {
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || readJoin()?.name || "";
   const preview = CFG.env !== "production" ? PREVIEW_SEARCH[q.preview] : null;
   const startQuery = preview?.q || q.q || "";
-  panel(`<div id="bf-head"><h2>Find your restaurant</h2><details class="hiw-d" data-set="restaurant-pitch-message-01" style="margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--muted)"><summary style="cursor:pointer">Early Bird brings more guests through your door in the windows you choose. <b style="color:var(--ink);font-weight:600">How it works</b></summary><p style="margin:6px 0 0">You set how many tables, which times, and the incentive. A small price incentive plus more guests can turn capacity you aren’t using into profit.</p></details><p class="ls-sub">Search Early Bird and Google Maps. If it isn't there, you can add it manually.</p>
+  panel(`<div id="bf-head"><h2>Find your restaurant</h2><details class="hiw-d" data-set="restaurant-pitch-message-01" style="margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--muted)"><summary style="cursor:pointer">Early Bird brings more guests through your door in the windows you choose. <b style="color:var(--ink);font-weight:600">How it works</b></summary><p style="margin:6px 0 0">You set how many tables, which times, and the deal. A small deal plus more guests can turn capacity you aren’t using into profit.</p></details><p class="ls-sub">Search Early Bird and Google Maps. If it isn't there, you can add it manually.</p>
     <label class="ls-f ob-search">${ic("search")}<input id="bf-q" type="search" placeholder="Restaurant name and city" aria-label="Restaurant name and city" autocomplete="off" value="${esc(startQuery)}"></label></div>
     <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>
     <p class="small ls-or" id="bf-manual">Not there? <a class="link" href="#/biz/new">Add it manually</a></p>`,
@@ -293,7 +293,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261212wem1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261212dw2")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -359,7 +359,7 @@ export function setupAcknowledgements(pre) {
     ${priceBox()}
     <label class="check" for="${pre}-rights"><input type="checkbox" id="${pre}-rights" name="${pre}-rights" value="agree" required aria-labelledby="${pre}-rights-l" aria-label="${RIGHTS_LINE}"><span id="${pre}-rights-l">${RIGHTS_LINE}</span></label>
     <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
-    <p class="small muted">You agree to the Restaurant Terms, with the price, only when you first set up incentivized tables.</p>
+    <p class="small muted">You agree to the Restaurant Terms, with the price, only when you first set up your deal.</p>
   </div>`;
 }
 
@@ -496,8 +496,8 @@ export function termsHtml(c) {
   ensureCss();
   const link = (t) => `<a class="link" href="${esc(termsUrl(c))}" target="_blank" rel="noopener">${t}</a>`;
   if (termsCurrent(c)) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
-  if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")} before these incentivized tables go live. Ask them to sign in to Early Bird and accept them.</p>`;
-  return `<div class="ob ob-terms"><p class="small">Before your incentivized tables go live: there is no setup fee. Read the restaurant price, the incentive, cancellations and how you honor bookings.</p>
+  if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")} before this deal goes live. Ask them to sign in to Early Bird and accept them.</p>`;
+  return `<div class="ob ob-terms"><p class="small">Before your deal goes live: there is no setup fee. Read the restaurant price, the deal, cancellations and how you honor bookings.</p>
     ${priceBox()}
     <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
     <p class="small">${link("Read the Restaurant Terms")}</p>
@@ -547,7 +547,7 @@ export async function withTerms(venueId, call) {
   try { return await call(); }
   catch (e) {
     if (!isTermsError(e)) throw e;
-    if (!(await termsGate(venueId, { force: true }))) throw new EB.ApiError("terms_closed", "Accept the Restaurant Terms to set up incentivized tables. Only the restaurant's owner can accept them.");   // its own code, so the ERRS map (terms_required) doesn't replace the text
+    if (!(await termsGate(venueId, { force: true }))) throw new EB.ApiError("terms_closed", "Accept the Restaurant Terms to set up your deal. Only the restaurant's owner can accept them.");   // its own code, so the ERRS map (terms_required) doesn't replace the text
     return await call();
   }
 }

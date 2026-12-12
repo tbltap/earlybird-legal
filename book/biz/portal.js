@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261212wem1";
-import { showRaw } from "../app.js?v=20261212wem1";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261212wem1";
-import { stripeReady } from "../core.js?v=20261212wem1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261212dw2";
+import { showRaw } from "../app.js?v=20261212dw2";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261212dw2";
+import { stripeReady } from "../core.js?v=20261212dw2";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261212wem1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261212dw2"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -50,7 +50,7 @@ export function portalMenu(vid, links = {}) {
   // simp-web-biz-01 (simp-05, 07, 21, 22, 41): one short menu, no group titles. Results, Your guests, Message your guests,
   // What guests like, Schedule, Offers to guests and Reviews are off it; their pages still open by link. "Your listing"
   // (the setup checklist) shows until the place is live (portalShell leaves it out once live).
-  const items = [["bookings", "clock", "Today", t("bookings")], ["setup", "page", "Your listing", `#/biz/v/${vid}`], ["deals", "pct", "Incentive", t("deals")],
+  const items = [["bookings", "clock", "Today", t("bookings")], ["setup", "page", "Your listing", `#/biz/v/${vid}`], ["deals", "pct", "Deal", t("deals")],
     ["page", "page", "Your page", t("page")], ["menu", "dish", "Menu", t("menu")], ["codes", "puck", "Check-in puck", t("codes")],
     ...(window.EB_FEATURES?.billing ? [["billing", "card", "Billing", t("billing")]] : [])];
   return [["", items.concat(...Object.values(links || {}))]];
@@ -230,7 +230,7 @@ async function wireFillNow(vid, venue) {
   const [ls, vd, nt] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_deal", { p_venue: vid }).catch(() => null),
     rpc("now_tables", { p_venue: vid }).catch(() => null)]);
   if (!body.isConnected) return;   // the page moved on while these loaded
-  if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your incentivized tables first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
+  if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your deal first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
   const pcts = (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50).sort((a, b) => a - b);
   const food = (vd.off_types || []).map((t) => String(t).toLowerCase()).includes("drinks");
   const usual = nt?.usual || null;   // a weekly time running now: going live runs these instead until they end (deal_now_merge)
@@ -246,16 +246,16 @@ async function wireFillNow(vid, venue) {
       <p class="small muted" style="margin:6px 0 0">Off food and drink.</p>
       ${fnRow("How many tables?", fnSeg("tables", [1, 2, 3, 4, 5].map((n) => [n, String(n)]), st.tables))}
       ${fnRow("For how long?", fnSeg("mins", FN.mins, st.mins))}
-      ${adding ? `<p class="small muted" style="margin:12px 0 0">Your usual ${+usual.tables || ""} incentivized table${+usual.tables === 1 ? "" : "s"} run until ${esc(time12(usual.end))}. Add more now: the tables you pick here run instead, until they end. Then your usual tables come back.</p>` : ""}
+      ${adding ? `<p class="small muted" style="margin:12px 0 0">Your usual ${+usual.tables || ""} deal table${+usual.tables === 1 ? "" : "s"} run until ${esc(time12(usual.end))}. Add more now: the tables you pick here run instead, until they end. Then your usual tables come back.</p>` : ""}
       <div id="fn-msg" style="margin-top:12px"></div>
-      ${noCard ? `<p class="small" style="margin-top:12px"><a href="#/biz/v/${esc(vid)}?tab=billing">Add a card</a> to take bookings, then turn these on.</p>` : ""}
+      ${noCard ? `<p class="small" style="margin-top:12px">No card is needed. If these won't turn on, contact Early Bird. <a href="#/biz/v/${esc(vid)}?tab=billing">See billing</a></p>` : ""}
       <div class="pt-btns" style="margin-top:14px"><button class="btn" type="button" id="fn-go" ${noCard ? "disabled" : ""}>${adding ? "Add more tables now" : "Go live now"}</button></div>`;
     body.querySelectorAll(".fn-seg").forEach((g) => g.querySelectorAll("button").forEach((b) => { b.onclick = () => { st[g.dataset.name] = +b.dataset.v; draw(); }; }));
     body.querySelector("#fn-go").onclick = (e) => goLive(e.target);
   };
   // Live now: what is running, with Stop (removes today's one-day window; bookings already made stay)
   const showLive = (w, date) => {
-    body.innerHTML = `<div class="msg ok" role="status">Live now until ${esc(time12(w.end))}: ${w.tables} incentivized table${w.tables === 1 ? "" : "s"} at ${w.discount}% off${food ? " food" : ""}. Guests near you can book and come in.</div>
+    body.innerHTML = `<div class="msg ok" role="status">Live now until ${esc(time12(w.end))}: ${w.tables} table${w.tables === 1 ? "" : "s"} at ${w.discount}% off${food ? " food" : ""}. Guests near you can book and come in.</div>
       <div class="pt-btns" style="margin-top:12px"><button class="btn line" type="button" id="fn-stop">Stop now</button></div><div id="fn-msg"></div>`;
     body.querySelector("#fn-stop").onclick = async (ev) => {
       ev.target.disabled = true;
@@ -263,8 +263,8 @@ async function wireFillNow(vid, venue) {
       catch (err) { msg(errText(err)); ev.target.disabled = false; }
     };
   };
-  const ERR = { overlap: "You already have incentivized tables running now. To change them, open Incentive.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
-    past_time: "It's too late to start tables today. Try again tomorrow.", deal_not_found: "Set up your incentivized tables first.",
+  const ERR = { overlap: "You already have deal tables running now. To change them, open Deal.", too_late_today: "It's too late to start tables today. Try again tomorrow.",
+    past_time: "It's too late to start tables today. Try again tomorrow.", deal_not_found: "Set up your deal first.",
     bad_discount: "Pick one of the percents shown.", bad_tables: "Pick 1 to 5 tables.", bad_minutes: "Pick how long." };
   const goLive = async (btn) => {
     btn.disabled = true;
@@ -280,8 +280,8 @@ async function wireFillNow(vid, venue) {
   };
   // A weekly time is running and the server can't run these over it: say so, nothing to turn on
   const showUsual = () => {
-    body.innerHTML = `<div class="msg ok" role="status">Your usual incentivized tables are on now until ${esc(time12(usual.end))}. Guests near you can already book and come in.</div>
-      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Incentive.</p>`;
+    body.innerHTML = `<div class="msg ok" role="status">Your usual deal tables are on now until ${esc(time12(usual.end))}. Guests near you can already book and come in.</div>
+      <p class="small muted" style="margin:10px 0 0">You can start more tables here after that. To change these, open Deal.</p>`;
   };
   if (nt?.now) showLive(nt.now, nt.date); else if (usual && !canMerge) showUsual(); else draw();
 }
@@ -381,8 +381,8 @@ export async function viewBookingsTab(vid, q) {
 
 // "Your listing isn't live yet: <the next step>" for a restaurant that isn't live, from listing_status (the setup page's call).
 const NEXT_STEP = { verified: "add a photo of your ownership document", document: "add a photo of your ownership document",
-  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-incentive promise and send it",
-  review: "agree to the fair-incentive promise and send it", card: "add a card for billing" };
+  deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-deal promise and send it",
+  review: "agree to the fair-deal promise and send it", card: "contact Early Bird to finish your setup (no card is needed)" };
 async function nextStepLine(vid) {
   const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null);
   if (!ls || ls.live) return "";
@@ -399,7 +399,7 @@ async function nextStepLine(vid) {
   step = String(step).replace(/\.$/, "");
   // H3-1: the card is still to do even while the wait line talks about ownership: say it, with its link.
   const card = (ls.checklist || []).some((c) => c.key === "card" && !c.done) && step !== NEXT_STEP.card && window.EB_FEATURES?.billing
-    ? `${/\bcard\b/i.test(step) ? "" : " It also needs a card on file."} <a class="link" href="#/biz/v/${esc(vid)}?tab=billing">Add a card</a>` : "";
+    ? `${/\bcard\b/i.test(step) ? "" : " No card is needed."} <a class="link" href="#/biz/v/${esc(vid)}?tab=billing">See billing</a>` : "";
   return `<div class="msg info pt-notlive" role="status"><b>Your listing isn't live yet:</b> ${esc(step.charAt(0).toLowerCase() + step.slice(1))}.${card} <a class="link" href="#/biz/v/${esc(vid)}">Finish setting up</a></div>`;
 }
 
@@ -436,15 +436,15 @@ export async function viewBillingTab(vid, q) {
     const payg = p.key === "per_seated_diner";
     const f = r.founding, fnd = payg && f && f.gets_founding;
     const day = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-    const price = fnd ? `${money(p.seat_cents)} per guest we bring` : payg ? `${money(p.seat_cents)} per guest we bring` : `${money(p.annual_cents)} a year <span class="small muted">(${money(p.monthly_equivalent_cents)} a month)</span>`;   // leads with the yearly price, like the Terms box
+    const price = fnd ? "Free" : payg ? "Free" : "Free";   // leads with the yearly price, like the Terms box
     const detail = payg
-      ? (fnd ? `Founding 100${f.number ? ` · founding restaurant ${f.number} of ${f.limit}` : (f.left < f.limit ? ` · ${f.left} place${f.left === 1 ? "" : "s"} left` : "")}. You pay ${money(p.seat_cents)} for each guest checked in at an incentivized table, billed once a month. The monthly plan is free for ${f.free_months} months from the day your incentivized tables first go live, rounded up to the end of the month, then ${money(f.monthly_cents)} a month. Nothing is charged before then.`
-        : `You pay ${money(p.seat_cents)} for each guest who sits down, billed once a month.${f?.monthly_cents ? ` The monthly plan is ${money(f.monthly_cents)} a month.` : ""} Cancelled bookings aren't charged.`)
-      : `${money(p.annual_cents)} charged upfront for 12 months. The monthly figure is an equivalent, not a monthly payment.`;
+      ? (fnd ? "Partnering is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher."
+        : "Partnering is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.")
+      : "Partnering is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.";
     const action = p.current ? `<span class="pt-st ok">${card ? "Card on file" : "Your price"}</span>`
-      : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Add a card" : "Choose annual"}</button>`;
-    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${fnd ? "Founding 100" : payg ? "Pay only for diners who come" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
-      <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && f.free_puck ? `<p class="small"><a class="link" href="#/biz/v/${vid}?tab=codes">Order your free check-in puck</a>. Founding partners get their first one free.</p>` : ""}${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of founding restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
+      : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Free to partner" : "Free to partner"}</button>`;
+    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${fnd ? "Free to partner" : payg ? "Free to partner" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
+      <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && f.free_puck ? `<p class="small"><a class="link" href="#/biz/v/${vid}?tab=codes">Order your free check-in puck</a>.</p>` : ""}${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of partner restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
   const items = [];   // free-partner-biz-01: no "Current price" tile
@@ -456,11 +456,11 @@ export async function viewBillingTab(vid, q) {
   if (plan && plan.status) {     // od-140
     const pday = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
     const pm = money(plan.cents || 2000);
-    const t = plan.status === "free" ? [`Free until ${pday(plan.free_until)}`, plan.first_charge_label ? `Then ${pm} a month, from ${plan.first_charge_label}` : `Then ${pm} a month`]
-      : plan.status === "waiting_first_live" ? (r.founding?.gets_founding ? ["Free for now", "Your free months start when your first incentive goes live"]
-        : ["Nothing to pay yet", `${pm} a month from the month your first incentive goes live`])   // plan-wording-01: since 0722 also non-founding
-      : plan.status === "on" ? [`${pm} a month`, "Billed after each month, on your statement"]
-      : plan.status === "ending" ? [`Ends ${pday(plan.ends_on)}`, `${pm} for that last month`] : null;
+    const t = plan.status === "free" ? ["Free to partner", "No fees, no card, no monthly plan."]
+      : plan.status === "waiting_first_live" ? (r.founding?.gets_founding ? ["Free to partner", "No fees, no card, no monthly plan."]
+        : ["Free to partner", "No fees, no card, no monthly plan."])   // plan-wording-01: since 0722 also non-founding
+      : plan.status === "on" ? ["Free to partner", "No fees, no card, no monthly plan."]
+      : plan.status === "ending" ? ["Free to partner", "No fees, no card, no monthly plan."] : null;
     void t;   // free-partner-biz-01 (owner 11 Dec 2026): no monthly-plan tile
   }
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
@@ -475,7 +475,7 @@ export async function viewBillingTab(vid, q) {
   const expired = card?.exp_year && card?.exp_month && (card.exp_year < now.getFullYear() || (card.exp_year === now.getFullYear() && card.exp_month < now.getMonth() + 1));
   const fix = !r.can_manage ? "" : r.status === "past_due" ? "Your last bill didn't go through. Update your card and we'll try again."
     : expired ? "Your card has expired. Update your card so we can send your monthly bill."
-    : current && !card ? "There's no card on file. Add a card so guests can keep booking." : "";
+    : current && !card ? "" : "";
   const fixBox = fix ? `<div class="msg err" role="alert">${esc(fix)} <button class="btn" type="button" id="fix-card">${card ? "Update card" : "Add a card"}</button></div>` : "";
   const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`;
   showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
@@ -793,4 +793,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261212wem1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261212dw2")).default(vid, q); }

@@ -15,7 +15,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://eatearlybird.com/#site","name":"Early Bird","url":"https://eatearlybird.com/book/","publisher":{"@id":"https://eatearlybird.com/#org"}}</script>
 <script>document.documentElement.classList.add("js")</script>
 <!-- find-lazy-03: config + the early lists run before the stylesheets (an inline script waits for stylesheets above it) -->
-<script src="config.js?v=20261212wem1"></script>
+<script src="config.js?v=20261212dw2"></script>
 <script>/* find-lazy-01: start the lists every page needs while the app code downloads (core.js loadCities/loadConfig use them) */
 (function () { try { var C = window.EB_CONFIG; if (!C || !C.url || window.EB_EARLY) return;
   var h = { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" };
@@ -24,18 +24,18 @@
   if (location.pathname.replace(/\/index\.html$/, "/") === "/book/" && !localStorage.getItem("eb.web.city") && !/[?&]city=|#\/(r|a|post|book|account|bookings|booking|signin|manage|invite|biz)\b/.test(location.hash)) {
     ["los-angeles"].forEach(function (c) { var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "/assets/img/generated/city-" + c + "-tile-480.webp"; document.head.appendChild(l); }); }
 } catch (e) {} })();</script>
-<link rel="preload" href="/assets/css/find.css?v=20261212wem1" as="style">
-<link rel="preload" href="/assets/css/waitlist-box.css?v=20261212wem1" as="style">
+<link rel="preload" href="/assets/css/find.css?v=20261212dw2" as="style">
+<link rel="preload" href="/assets/css/waitlist-box.css?v=20261212dw2" as="style">
 <style>.js .seo-intro>:not(.loading){display:none}</style>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261212glass1"><link rel="icon" type="image/png" sizes="64x64" href="../img/favicon.png?v=20261212glass1">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png?v=20261212glass1">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=20261212glass1">
-<link rel="stylesheet" href="book.css?v=20261212wem1">
-<link rel="stylesheet" href="brand.css?v=20261212wem1">
+<link rel="stylesheet" href="book.css?v=20261212dw2">
+<link rel="stylesheet" href="brand.css?v=20261212dw2">
 <!-- new design system, loaded after the old CSS until each screen drops book.css/brand.css -->
-<link rel="stylesheet" href="/assets/css/site.css?v=20261212wem1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261212wem1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261212dw2">
+<link rel="stylesheet" href="/assets/css/shell.css?v=20261212dw2">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="eb-page" content="find">
 </head>
@@ -53,16 +53,16 @@
 <footer class="site" id="site-foot"></footer>
 <nav id="tabs" class="tabs" aria-label="Main" hidden></nav>
 <dialog id="dlg"></dialog>
-<script src="links.js?v=20261212wem1"></script>
+<script src="links.js?v=20261212dw2"></script>
 <!-- one cache stamp everywhere (tools/stamp.py): every importer names app.js with the same ?v=, so it runs once. -->
-<link rel="modulepreload" href="core.js?v=20261212wem1">
-<link rel="modulepreload" href="shell.js?v=20261212wem1">
-<link rel="modulepreload" href="views/find.js?v=20261212wem1">
-<link rel="modulepreload" href="views/place.js?v=20261212wem1">
-<link rel="modulepreload" href="pagedots.js?v=20261212wem1">
-<script type="module" src="app.js?v=20261212wem1"></script>
-<script src="picker.js?v=20261212wem1" defer></script>
-<script src="/visit.js?v=20261212wem1" defer></script>
-<script src="/assets/js/ev.js?v=20261212wem1" defer></script>
+<link rel="modulepreload" href="core.js?v=20261212dw2">
+<link rel="modulepreload" href="shell.js?v=20261212dw2">
+<link rel="modulepreload" href="views/find.js?v=20261212dw2">
+<link rel="modulepreload" href="views/place.js?v=20261212dw2">
+<link rel="modulepreload" href="pagedots.js?v=20261212dw2">
+<script type="module" src="app.js?v=20261212dw2"></script>
+<script src="picker.js?v=20261212dw2" defer></script>
+<script src="/visit.js?v=20261212dw2" defer></script>
+<script src="/assets/js/ev.js?v=20261212dw2" defer></script>
 </body>
 </html>

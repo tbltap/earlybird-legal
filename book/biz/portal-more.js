@@ -5,9 +5,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261212wem1";
-import { rate10 } from "../core.js?v=20261212wem1";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261212wem1";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261212dw2";
+import { rate10 } from "../core.js?v=20261212dw2";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261212dw2";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -65,14 +65,14 @@ async function viewResults(vid, q) {
       btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=bookings">Today</a>`, empty: "Your results show here after your first Early Bird guests check in." })}
     ${darkCard(curName, [
       kv("Bookings", num(cur.bookings)), kv("Diners booked", num(cur.booked_covers)), kv("Diners seated", num(cur.covers), mealTxt),
-      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the incentive."),
-      kv("Incentive given", dollars(cur.discount)),
+      kv("No-shows", num(cur.no_shows)), kv("Guests paid for food", dollars(cur.food_paid), "After the deal."),
+      kv("Deal discount given", dollars(cur.discount)),
       ...(r.extras_item ? [kv(`Estimated ${esc(String(r.extras_item).toLowerCase())} sold`, dollars(cur.extras_estimate), `${num(cur.covers)} seated × ${dollars(r.extras_price)} from your menu`)] : []),
       kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
     <section class="pt-card"><h3>Last ${rows.length} ${period}s</h3>
-      ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Incentive given", dollars(T.discount))}</section>
+      ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Deal discount given", dollars(T.discount))}</section>
     ${"" /* proof-matrix-03 (M-CASH-2): Venuu cash hidden (owner 1 Dec), as in the app: no receipts card */}
-    <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the incentive; the estimate of extras uses your menu price.</p>`;
+    <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the deal; the estimate of extras uses your menu price.</p>`;
   showPortal(venue, "results", "Results", body, { toggle });
 }
 
@@ -256,7 +256,7 @@ async function viewCodes(vid, q) {
     <section class="pt-card"><h3 id="so-h">${prices ? "Order a puck · Step 1 of 2" : "Order a puck"}</h3>
       ${prices ? `<form id="so" novalidate><div id="so-p1">
         <p class="small muted so-lead">One puck per table, or one at the host stand.</p>
-        ${prodPhoto(/* od172-web-02: no Venuu print */ "/img/puck-plain.jpg?v=20261212wem1", "/img/puck-plain.jpg?v=20261212wem1", "A black and a white check-in puck: photo menu, tap or scan")}
+        ${prodPhoto(/* od172-web-02: no Venuu print */ "/img/puck-plain.jpg?v=20261212dw2", "/img/puck-plain.jpg?v=20261212dw2", "A black and a white check-in puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each.</p>

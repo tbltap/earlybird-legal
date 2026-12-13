@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261212w2x2";
-import { showRaw } from "../app.js?v=20261212w2x2";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261212w2x2";
-import { stripeReady } from "../core.js?v=20261212w2x2";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261213cow1";
+import { showRaw } from "../app.js?v=20261213cow1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261213cow1";
+import { stripeReady } from "../core.js?v=20261213cow1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261212w2x2"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261213cow1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -140,6 +140,8 @@ window.EB_PORTAL_PENDING = (path) => {
 // items: [label, icon, value (html), change (html), note (html), direction "up" | "down" | "upbad" | "downgood" | ""] (arrow, then green or red)
 export const tiles = (items) => `<div class="pt-tiles">${items.map(([k, i, v, d, was, dir], n) => `<div class="pt-tile"><div class="pt-k"><span class="pt-ico c${n % 4}">${pic(i)}</span><span>${esc(k)}</span></div><div class="pt-v">${v}</div><div class="pt-d">${d !== undefined && d !== "" ? `<b class="${/^(up|downgood)$/.test(dir) ? "up" : /^(down|upbad)$/.test(dir) ? "down" : ""}">${/^up/.test(dir || "") ? "↑ " : /^down/.test(dir || "") ? "↓ " : ""}${d}</b>` : ""}${was ? `<span>${was}</span>` : ""}</div></div>`).join("")}</div>`;
 export const num = (n) => Number(n || 0).toLocaleString("en-US");
+// counts-only-web-01: a guest count shows from 5 (the server sends 0 under it, 0893)
+export const cnt = (n) => (Number(n || 0) >= 5 ? num(n) : "Fewer than 5");
 
 // The gold chart card: a line with dots and value labels, the highest point picked with a tooltip.
 export function lineChart({ title, vals, labels, fmt = num, pick, right = "", foot = "", btn = "", empty = "" }) {
@@ -599,32 +601,30 @@ export async function viewMessagesTab(vid, q) {
   let chats;
   [sent, chats] = await Promise.all([rpc("venue_sent_messages", { p_venue: vid, p_limit: 30 }).catch(() => []), rpc("venue_chats", { p_venue: vid, p_limit: 50 }).catch(() => null)]);
   const max = aud.max_length || 300, left = aud.sends_left_today ?? 1, guests = aud.guests || 0;
+  const sendTo = (n = guests, pre = "Send to") => `${pre} ${n >= 5 ? `${num(n)} guests` : "your guests"}`;   // counts-only-web-01
   const when = (t) => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const sentRows = (sent || []).map((m) => `<div class="pt-row"><div class="pt-mc"><b>${esc(m.body)}</b><span>${esc(when(m.sent_at))} · Sent to ${m.guests || 0} · Read by ${m.read || 0}</span></div></div>`).join("");
   const chatRows = (chats || []).map((c) => `<a class="pt-row mg-chat" href="#/biz/v/${esc(vid)}?tab=messages&chat=${encodeURIComponent(c.guest_id)}"><div class="pt-mc"><b>${c.unread ? '<i class="mg-dot" aria-label="Unread"></i>' : ""}${esc(c.name || "Guest")}</b><span>${c.last_from_guest ? "" : "You: "}${esc(c.last_body || "")}</span></div><div class="pt-c"><small>${c.last_at ? esc(when(c.last_at)) : ""}</small></div></a>`).join("");
   showPortal(venue, "messages", "Message your guests", `
     ${chats ? darkCard("Guest chats", chatRows || `<p class="pt-none">When a guest answers one of your messages, the chat shows up here.</p>`, { id: "chats" }) : ""}
-    ${darkCard("Send a message", `<p class="pt-sum">${guests} guest${guests === 1 ? "" : "s"} said yes to messages from you.</p>
+    ${darkCard("Send a message", `<p class="pt-sum">${guests >= 5 ? `${num(guests)} guests` : "Fewer than 5 guests"} said yes to messages from you.</p>
       ${aud.on === false ? note("Messages are off for this restaurant.") : `
       <label class="field"><span>Your message</span><textarea id="mg-body" maxlength="${max}" rows="4" ${left > 0 ? "" : "disabled"}></textarea></label>
       <p class="small muted"><span id="mg-n">0</span> of ${max} · ${left > 0 ? "You can send 1 message a day." : "You sent today's message. Try again tomorrow."}</p>
       <div class="mg-prev"><span class="small muted">How guests see it</span><div class="mg-line them"><span id="mg-pv">Your message shows here.</span></div></div>
-      <div id="mg-msg"></div><button class="btn" type="button" id="mg-send" ${left > 0 && guests > 0 ? "" : "disabled"}>Send to ${guests} guest${guests === 1 ? "" : "s"}</button>`}`, { id: "send" })}
+      <div id="mg-msg"></div><button class="btn" type="button" id="mg-send" ${left > 0 && guests > 0 ? "" : "disabled"}>${sendTo()}</button>`}`, { id: "send" })}
     ${darkCard("Sent", sentRows || `<p class="pt-none">No messages sent yet.</p>`, { id: "sent" })}
-    ${darkCard("Texting list", `<p class="pt-sum">${aud.texts || 0} guest${aud.texts === 1 ? "" : "s"} said you can text them.</p>
-      <p class="small muted">A spreadsheet of names and numbers to use in your own texting app. Early Bird doesn't send texts.</p>
-      <p class="small muted">Rules: text only about your restaurant. Say who you are in every text. Stop texting anyone who replies STOP. Get a new list before each send and remove the numbers on the “stopped” list. Don't sell or share the list. You're responsible for following texting laws.</p>
-      <div id="tx-msg"></div><button class="btn" type="button" id="tx-get" ${aud.texts ? "" : "disabled"}>Get the texting list</button>`, { id: "texts" })}`);
+    ${"" /* counts-only-web-01: no texting list (no contact details for restaurants, server 0794) */}`);
   const ERRW = { messages_blocked: "Early Bird paused messages for your restaurant. Contact us to talk about it.", daily_limit: "You sent today's message. Try again tomorrow.", too_long: `Keep it to ${max} characters.`, empty_message: "Type a message first.", not_partner: "Messages are for restaurants on Early Bird.", messages_off: "Messages are off for this restaurant.", not_allowed: "Only the restaurant's team can send messages." };
   const body = document.getElementById("mg-body"), n = document.getElementById("mg-n"), pv = document.getElementById("mg-pv"), send = document.getElementById("mg-send"), mm = document.getElementById("mg-msg");
   if (body) body.oninput = () => { n.textContent = body.value.length; pv.textContent = body.value.trim() || "Your message shows here."; };
   if (send) send.onclick = async () => {
     const text = (body?.value || "").trim();
     if (!text) { mm.innerHTML = note(ERRW.empty_message); return; }
-    if (!send.dataset.armed) { send.dataset.armed = "1"; mm.innerHTML = note("It shows up in their Early Bird app right away. You can't take it back. Tap again to send.", "info"); send.textContent = `Yes, send to ${guests} guest${guests === 1 ? "" : "s"}`; return; }
+    if (!send.dataset.armed) { send.dataset.armed = "1"; mm.innerHTML = note("It shows up in their Early Bird app right away. You can't take it back. Tap again to send.", "info"); send.textContent = sendTo(guests, "Yes, send to"); return; }
     send.disabled = true;
-    try { const r = await withTerms(vid, () => rpc("venue_send_message", { p_venue: vid, p_body: text })); toast(`Sent to ${r?.guests ?? guests} guest${(r?.guests ?? guests) === 1 ? "" : "s"}.`); go(`/biz/v/${vid}`, { tab: "messages" }); }
-    catch (e) { send.disabled = false; delete send.dataset.armed; send.textContent = `Send to ${guests} guest${guests === 1 ? "" : "s"}`; mm.innerHTML = note(ERRW[e.code] || errText(e)); }
+    try { const r = await withTerms(vid, () => rpc("venue_send_message", { p_venue: vid, p_body: text })); toast(`${sendTo(r?.guests ?? guests, "Sent to")}.`); go(`/biz/v/${vid}`, { tab: "messages" }); }
+    catch (e) { send.disabled = false; delete send.dataset.armed; send.textContent = sendTo(); mm.innerHTML = note(ERRW[e.code] || errText(e)); }
   };
   const tx = document.getElementById("tx-get");
   if (tx) tx.onclick = async () => {
@@ -691,19 +691,17 @@ export async function viewGuestsTab(vid, q) {
         <div class="pt-c pt-badges">${c.share_contact ? '<span class="pt-pill ok">Shared contact</span>' : ""}${c.marketing ? '<span class="pt-pill">Hears about your rewards</span>' : ""}${c.favourite ? '<span class="pt-pill">♥ Favorite</span>' : ""}</div>
         <div class="pt-act"><a class="btn sm pt-ghost" href="#/biz/v/${vid}?tab=guest&g=${esc(c.id)}">Open</a></div></div>`).join("");
   showPortal(venue, "guests", "Your guests", `
-    ${tiles([["Early Bird diners", "users", num(sm.diners), ins?.guests ? `${num(ins.guests.new_30d)} new` : "", ins?.guests ? "in 30 days" : "", ins?.guests?.new_30d ? "up" : ""],
-      ["On your guest list", "page", num(sm.listed), "", "shared details or hear about rewards", ""],
-      ["Shared their contact", "chat", num(sm.share_contact), "", sm.listed ? `of ${num(sm.listed)}` : "", ""],
-      ["Came back", "star", num(sm.repeat_diners), "", "booked 2 or more times", ""]])}
+    ${tiles([["Early Bird diners", "users", cnt(sm.diners), ins?.guests?.new_30d >= 5 ? `${num(ins.guests.new_30d)} new` : "", ins?.guests?.new_30d >= 5 ? "in 30 days" : "", ins?.guests?.new_30d >= 5 ? "up" : ""],
+      ["Hear about your rewards", "page", cnt(sm.listed), "", "joined from your page", ""],
+      ["Saved your restaurant", "chat", cnt(ins?.guests?.saved ?? sm.favourited), "", "in their Early Bird app", ""],
+      ["Came back", "star", cnt(sm.repeat_diners), "", "booked 2 or more times", ""]])}
     ${ins ? lineChart({ title: "Guests not back yet", vals: lapsed, labels: ["30 to 60 days", "60 to 90 days", "Over 90 days"], right: `<span class="pt-period">Right now</span>`,
-      foot: lapsedAll ? `${num(lapsedAll)} guest${lapsedAll === 1 ? " has" : "s have"} not been back in over 30 days` : "", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=likes">What guests like</a>`,
+      foot: lapsedAll >= 5 ? `${num(lapsedAll)} guests have not been back in over 30 days` : "Each number shows once there are 5 or more.", btn: `<a class="btn line sm" href="#/biz/v/${vid}?tab=likes">What guests like</a>`,
       empty: "Nobody has been away more than 30 days." }) : ""}
-    ${darkCard("Your guests", `<p class="pt-sum">Your guest list shows diners who joined or chose to hear about your rewards, by first name. You reach them with messages in Early Bird.</p>
-      <form class="textsearch pt-search" id="gq" role="search">${ic("search")}<input id="gq-in" type="search" placeholder="Search by name or phone" aria-label="Search guests" value="${esc(q.q || "")}"></form>
-      ${list.length ? rows : `<p class="pt-none">${q.q ? `No guest matches “${esc(q.q)}”.` : "No guests on your list yet. They appear after their first Early Bird booking, by first name."}</p>`}`,
-      { id: "list", right: sub?.features?.export ? `<button class="btn sm" type="button" id="gx">Download guests who shared their contact (CSV)</button>` : "",
-        foot: sub?.features?.export ? "The download has the guests who share their contact details. Use them to contact your own guests directly. Don't upload them to ad platforms or pass them on." : "" })}`);
-  document.getElementById("gq").onsubmit = (e) => { e.preventDefault(); go(`/biz/v/${vid}`, { tab: "guests", ...(document.getElementById("gq-in").value.trim() ? { q: document.getElementById("gq-in").value.trim() } : {}) }); };
+    ${darkCard("Your guests", `<p class="pt-sum">Early Bird shows you how many guests book, save your restaurant and come back. It doesn't show who. Each number shows once there are 5 or more.</p>
+      <p class="small muted">You reach your guests with messages in Early Bird.</p>`, { id: "list" })}`);
+  const gqf = document.getElementById("gq");
+  if (gqf) gqf.onsubmit = (e) => { e.preventDefault(); go(`/biz/v/${vid}`, { tab: "guests", ...(document.getElementById("gq-in").value.trim() ? { q: document.getElementById("gq-in").value.trim() } : {}) }); };
   const gx = document.getElementById("gx");
   if (gx) gx.onclick = async () => {
     try {
@@ -752,7 +750,7 @@ export async function viewOffersTab(vid, q) {
         <div class="pt-two"><label class="field"><span>Reward</span><select id="os-o">${(offers || []).filter((o) => o.status === "active").map((o) => `<option value="${esc(o.id)}">${esc(o.title)}</option>`).join("")}</select></label>
         <label class="field"><span>To</span><select id="os-s">${(segs || []).map((sg) => `<option value="${esc(sg.id)}">${esc(sg.name)} (${sg.reachable} can hear)</option>`).join("")}</select></label></div>
         <div id="os-msg"></div><div class="pt-btns"><button class="btn navy" type="submit">Send</button></div></form>`
-      : `<div class="pt-card"><h3>Tell your guests directly</h3><p class="small muted">Diners already see your running rewards in the Early Bird app. Messaging your guest list directly is part of the Growth plan. <a href="../support.html">Ask us about it</a>.</p></div>`}`);
+      : `<div class="pt-card"><h3>Tell your guests directly</h3><p class="small muted">Diners already see your running rewards in the Early Bird app. Messaging your guests directly is part of the Growth plan. <a href="../support.html">Ask us about it</a>.</p></div>`}`);
   document.getElementById("of-jump").onclick = () => { document.getElementById("of").scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("of-title").focus({ preventScroll: true }); };
   const kind = document.getElementById("of-kind"), title = document.getElementById("of-title"), lapW = document.getElementById("of-lap-w");
   const sum = () => { const rw = +document.getElementById("of-rew").value || 0, bd = +document.getElementById("of-bud").value || 0; document.getElementById("of-sum").textContent = rw > 0 ? `Up to ${Math.floor(bd / rw)} diners can get ${m2(Math.round(rw * 100))} each. You only pay for rewards after a visit.` : ""; };
@@ -793,4 +791,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261212w2x2")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261213cow1")).default(vid, q); }

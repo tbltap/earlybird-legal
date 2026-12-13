@@ -5,9 +5,9 @@
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261212w2x2";
-import { rate10 } from "../core.js?v=20261212w2x2";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num } from "./portal.js?v=20261212w2x2";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=20261213cow1";
+import { rate10 } from "../core.js?v=20261213cow1";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num, cnt } from "./portal.js?v=20261213cow1";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 
@@ -79,9 +79,9 @@ async function viewResults(vid, q) {
 // Words as the app's "Receipts from guests" page (OwnerInsights.swift).
 function receiptsCard(rc) {
   if (!rc || (!rc.month && !rc.all_time)) return "";
-  const block = (title, c) => (c ? `<p class="eyebrow pt-rc-h">${title}</p>${kv("Guests who sent one", num(c.guests || 0))}${kv("Receipts", num(c.receipts || 0))}${kv("Approved", num(c.approved || 0))}${kv("Waiting", num(c.waiting || 0))}` : "");
+  const block = (title, c) => (c ? `<p class="eyebrow pt-rc-h">${title}</p>${kv("Guests who sent one", cnt(c.guests))}${kv("Receipts", cnt(c.receipts))}${kv("Approved", cnt(c.approved))}${kv("Waiting", cnt(c.waiting))}` : "");
   const g = rc.month?.guests || 0;
-  return `<section class="pt-card"><h3>Receipts from guests</h3><p class="small">${g === 1 ? "1 guest" : `${num(g)} guests`} sent a receipt from your place this month.</p>${block("This month", rc.month)}${block("All time", rc.all_time)}
+  return `<section class="pt-card"><h3>Receipts from guests</h3><p class="small">${g >= 5 ? `${num(g)} guests` : "Fewer than 5 guests"} sent a receipt from your place this month.</p>${block("This month", rc.month)}${block("All time", rc.all_time)}
     <p class="small muted">Guests snap their receipt after eating here to earn Venuu cash. Approved: we checked it. Waiting: we're still checking. You never see their photo or name.</p></section>`;
 }
 
@@ -98,16 +98,14 @@ async function viewLikes(vid, q) {
   const taste = ins.taste || null;
   const chips = (arr, key = "key") => `<div class="pt-chips">${arr.map((x) => `<span class="chip"><b>${esc(cap(x[key]))}</b> ${num(x.guests)}</span>`).join("")}</div>`;
   const body = `
-    ${tiles([["New in the last 30 days", "users", num(g.new_30d), "", g.total ? `of ${pl(g.total, "guest")}` : "", ""],
-      ["Came back more than once", "star", num(g.repeat), "", g.total ? `of ${pl(g.total, "guest")}` : "", ""],
-      ["Not back in over 30 days", "clock", num(lapsed), "", lapsed ? `${lp.d30_60 || 0} + ${lp.d60_90 || 0} + ${lp.d90_plus || 0}` : "", ""],
+    ${tiles([["New in the last 30 days", "users", cnt(g.new_30d), "", g.total >= 5 ? `of ${pl(g.total, "guest")}` : "", ""],
+      ["Came back more than once", "star", cnt(g.repeat), "", g.total >= 5 ? `of ${pl(g.total, "guest")}` : "", ""],
+      ["Not back in over 30 days", "clock", cnt(lapsed), "", "each number from 5", ""],
       ["Busiest", "cal", busy ? DAYS[busy.weekday] : "—", "", busy ? `${busy.meal ? `at ${esc(busy.meal)}, ` : ""}${pl(busy.bookings, "booking")}` : "last 180 days", ""]])}
     ${lineChart({ title: "Most looked at on your menu", vals: looked.map((x) => x.views), labels: looked.map((x) => x.name), fmt: (v) => `${num(v)} views`,
       right: `<span class="pt-period">Last 30 days</span>`, foot: looked.length ? `${esc(looked[0].name)} was opened ${pl(looked[0].views, "time")}` : "",
       empty: "Shows once a dish on your menu has been opened 5 times in 30 days." })}
-    ${darkCard("Most ordered here", ordered.length ? ordered.map((x) => `<div class="pt-row pt-lr"><div class="pt-mc"><b>${esc(x.name)}</b></div><div class="pt-c pt-r">${pl(x.guests, "guest")}</div></div>`).join("")
-        : `<p class="pt-none">Nothing yet. A dish shows here once ${L.min_here} or more guests added it on a receipt.</p>`,
-      { right: `<span class="pt-note0">From receipts guests added</span>`, foot: `A dish shows once ${L.min_here} or more guests are behind it. Nothing here names a guest.` })}
+    ${"" /* counts-only-web-01: no "Most ordered here" (nothing from guests' receipts, server 0893) */}
     <div class="pt-two">
       <section class="pt-card"><h3>Best rated here</h3>${rated.length ? rated.map((x) => kv(esc(x.name), `★ ${x.score} · ${pl(x.guests, "guest")}`)).join("") : `<p class="small muted">Shows once ${L.min_here} guests rate a dish.</p>`}
         <p class="small muted">Dishes your guests rated here, out of 10.</p></section>
@@ -118,7 +116,7 @@ async function viewLikes(vid, q) {
         ${!away.length && !taste ? `<p class="small muted">Not enough guests yet.</p>` : ""}
         <p class="small muted">${esc(L.elsewhere_note || "")} ${esc(ins.taste_note || "")}</p></section>
     </div>
-    <p class="fine">${esc(ins.privacy || "")} This fills in as guests visit, add receipts and rate dishes.</p>`;
+    <p class="fine">${esc(ins.privacy || "")} This fills in as guests visit and rate dishes.</p>`;
   showPortal(venue, "likes", "What guests like", body);
 }
 
@@ -132,7 +130,7 @@ async function viewGuest(vid, q) {
   catch (e) { return failFrame(vid, "guests", "Guest", e); }
   const c = (cs.customers || []).find((x) => x.id === q.g) || {};
   const name = [c.first_name, c.last_name].filter(Boolean).join(" ") || "Guest";
-  if (!p.listed) return showPortal(venue, "guests", name, `${note("This guest isn't in your list any more.", "info")}<p><a class="btn line sm" href="${back[0]}">Your guests</a></p>`);
+  if (!p.listed) return showPortal(venue, "guests", name, `${note("Early Bird shows how many guests come, not who.", "info")}<p><a class="btn line sm" href="${back[0]}">Your guests</a></p>`);
   const h = p.habits || null, notes = p.notes || [], orders = p.orders || [], rated = p.rated || [], reviews = p.reviews || [], reqs = p.requests || [];
   const said = reviews.map((r) => `<div class="pt-said"><b>★ ${r.score}${r.dish ? ` · ${esc(r.dish)}` : ""} · ${esc(short(r.at))}</b>${r.text ? `<p>“${esc(r.text)}”</p>` : ""}${r.reply ? `<small>Your reply: ${esc(r.reply)}</small>` : ""}</div>`)
     .concat(reqs.map((r) => `<div class="pt-said"><b>Asked when booking · ${esc(short(r.at))}</b><p>“${esc(r.text)}”</p><small>Booking requests are kept for 30 days.</small></div>`)).join("");
@@ -256,7 +254,7 @@ async function viewCodes(vid, q) {
     <section class="pt-card"><h3 id="so-h">${prices ? "Order a puck · Step 1 of 2" : "Order a puck"}</h3>
       ${prices ? `<form id="so" novalidate><div id="so-p1">
         <p class="small muted so-lead">One puck per table, or one at the host stand.</p>
-        ${prodPhoto(/* od172-web-02: no Venuu print */ "/img/puck-plain.jpg?v=20261212w2x2", "/img/puck-plain.jpg?v=20261212w2x2", "A black and a white check-in puck: photo menu, tap or scan")}
+        ${prodPhoto(/* od172-web-02: no Venuu print */ "/img/puck-plain.jpg?v=20261213cow1", "/img/puck-plain.jpg?v=20261213cow1", "A black and a white check-in puck: photo menu, tap or scan")}
         <div class="pt-two"><label class="field"><span>Black pucks</span><input id="so-b" type="number" min="0" max="50" value="0" inputmode="numeric"></label>
         <label class="field"><span>White pucks</span><input id="so-w" type="number" min="0" max="50" value="0" inputmode="numeric"></label></div>
         <p class="small muted" style="margin:-4px 0 12px">${usd(prices.puck_cents)} each.</p>

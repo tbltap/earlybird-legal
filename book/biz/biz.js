@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261212w2x2");
-const listing = () => import("./listing.js?v=20261212w2x2");
-const portal = () => import("./portal.js?v=20261212w2x2");
+const onboarding = () => import("./onboarding.js?v=20261213cow1");
+const listing = () => import("./listing.js?v=20261213cow1");
+const portal = () => import("./portal.js?v=20261213cow1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -267,7 +267,7 @@ function pitchHtml() {
   <section class="p-pillars">
     <div>${ic("tag")}<b>Restaurant pricing</b><span>Free to partner. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</span></div>
     <div>${ic("card")}<b>Extra revenue</b><span>Money from tables that would sit empty, served by staff you're already paying.</span></div>
-    <div>${ic("person")}<b>Your guests</b><span>Their contacts and the relationship are yours to keep.</span></div>
+    <div>${ic("person")}<b>Your guests</b><span>See how many guests book, save you and come back. Reach them with messages in Early Bird.</span></div>
   </section>
 
   <section class="p-sec">

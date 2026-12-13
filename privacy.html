@@ -42,13 +42,15 @@ pages are used ourselves. In the app and on the website, we also use
 PostHog, an analytics service, to see which screens, pages and buttons
 people use, so we know what to improve; it gets no name or contact
 details and no exact location (only the rough area, such as the city,
-worked out from your connection). You can turn it off in the app in
-Profile → Privacy; on the website it is off when your browser sends Do
-Not Track or Global Privacy Control. Our launch pages set a few
-first-party cookies to count visits, returns and shares (<a
-href="#cookies-on-our-launch-pages">Cookies on our launch pages</a>);
-they aren't used for ads and nothing they record goes to other
-companies.</li>
+worked out from your connection). In the app, while you're signed in,
+these events are linked to your Early Bird account and PostHog records
+your screen (what you type, card and payment screens hidden). You can
+turn it off in the app in Profile → Privacy; on the website it is off
+when your browser sends Do Not Track or Global Privacy Control. Our
+launch pages set a few first-party cookies to count visits, returns and
+shares (<a href="#cookies-on-our-launch-pages">Cookies on our launch
+pages</a>); they aren't used for ads and nothing they record goes to
+other companies.</li>
 <li><strong>No card numbers.</strong> Stripe processes your payments. We
 never see or store your full card number.</li>
 <li><strong>Restaurants get your contact details only when you agree,
@@ -440,12 +442,15 @@ receives your phone's network (IP) address, as any website or app
 service does, and uses it to work out your approximate area (city,
 region and country), so we can see how Early Bird is used in different
 neighbourhoods; it is kept with the events. We never send your GPS or
-exact location. We don't send your name, email, phone number, account,
-anything you type or what you search for in words, and we don't link
-these events to your Early Bird account. We don't record your screen. We
-use this only to improve Early Bird; it isn't used for ads, isn't sold
-and isn't combined with other companies' data. Turn it off any time in
-Profile → Privacy → <strong>Help improve Early Bird</strong>; then
+exact location. We don't send your name, email, phone number, anything
+you type or what you search for in words, and, until 13 December 2026,
+we didn't link these events to your Early Bird account. From 13 December
+2026 these events are linked to your Early Bird account when you're
+signed in. PostHog also records your screen while you use the app (a
+session recording), with what you type, card and payment screens hidden.
+We use this only to improve Early Bird; it isn't used for ads, isn't
+sold and isn't combined with other companies' data. Turn it off any time
+in Profile → Privacy → <strong>Help improve Early Bird</strong>; then
 nothing more is sent from that phone. We keep these events for up to 13
 months.</p>
 <p><strong>How the website is used (PostHog).</strong> On the website
@@ -1036,8 +1041,10 @@ an ownership document to check the business name and address</td>
 <td>app and website usage analytics: which screens, pages, buttons and
 features are used, and how payments end (method, amount, paid or not;
 never card details), and the approximate area (city) worked out from the
-network address; no names, contact details or exact location (data
-stored in the United States)</td>
+network address; in the app, while you're signed in, your Early Bird
+account ID and recordings of your screen (what you type, card and
+payment screens hidden); no names, contact details or exact location
+(data stored in the United States)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1274,6 +1281,10 @@ switch it off or delete your account</td>
 <td>13 months, then deleted or kept only in aggregate</td>
 </tr>
 <tr>
+<td>Session recordings (PostHog)</td>
+<td>30 days</td>
+</tr>
+<tr>
 <td>Launch-page cookies (in your browser)</td>
 <td>1 year from when each was last set, or until you clear them</td>
 </tr>
@@ -1443,10 +1454,10 @@ other diners you choose (first name and last initial)</td>
 </tr>
 <tr>
 <td>Internet or other electronic activity</td>
-<td>in-app activity, featured-listing views and taps; website visits,
-how you came to a launch page and shares there (first-party cookies,
-§2); time on page, scroll depth, buttons tapped, and the form field you
-left on (never what you typed)</td>
+<td>in-app activity, screen recordings, featured-listing views and taps;
+website visits, how you came to a launch page and shares there
+(first-party cookies, §2); time on page, scroll depth, buttons tapped,
+and the form field you left on (never what you typed)</td>
 <td>service providers; restaurants (totals only)</td>
 </tr>
 <tr>
@@ -1590,6 +1601,11 @@ processed in the US.</p>
 change matters, for example a new use or a new kind of sharing, we'll
 tell you in the app or by email before it applies and, where the law
 requires, ask for your consent.</p>
+<p>13 December 2026 (v2.32.2): in the app, PostHog events are linked to
+your Early Bird account while you're signed in, and PostHog records your
+screen (what you type, card and payment screens hidden), kept for 30
+days; you can still turn it off in Profile → Privacy → Help improve
+Early Bird (§1, §2, §7, §9, §12).</p>
 <p>13 December 2026 (v2.32.1): Tables near me now sends one notification
 about 1.5 hours before lunch and dinner with the best offers near your
 areas, instead of the 9 am lunch notification, and a notification when a
@@ -1649,8 +1665,8 @@ photos and videos).</p>
 Brisbane Dr, Sandy, Utah 84094, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-13.earlybird-privacy-v2.32.1</p>
-<p class="version">Previous versions: <a href="/privacy-v2.32.html">v2.32</a> · <a href="/privacy-v2.31.html">v2.31</a> · <a href="/privacy-v2.30.html">v2.30</a> · <a href="/privacy-v2.29.html">v2.29</a> · <a href="/privacy-v2.28.html">v2.28</a> · <a href="/privacy-v2.27.html">v2.27</a> · <a href="/privacy-v2.26.html">v2.26</a> · <a href="/privacy-v2.25.html">v2.25</a> · <a href="/privacy-v2.24.5.html">v2.24.5</a> · <a href="/privacy-v2.24.4.html">v2.24.4</a> · <a href="/privacy-v2.24.3.html">v2.24.3</a> · <a href="/privacy-v2.24.2.html">v2.24.2</a> · <a href="/privacy-v2.24.1.html">v2.24.1</a> · <a href="/privacy-v2.24.html">v2.24</a> · <a href="/privacy-v2.23.2.html">v2.23.2</a></p><!-- privacy-v2321 -->
+<p class="version">Version 2026-12-13.earlybird-privacy-v2.32.2</p>
+<p class="version">Previous versions: <a href="/privacy-v2.32.1.html">v2.32.1</a> · <a href="/privacy-v2.32.html">v2.32</a> · <a href="/privacy-v2.31.html">v2.31</a> · <a href="/privacy-v2.30.html">v2.30</a> · <a href="/privacy-v2.29.html">v2.29</a> · <a href="/privacy-v2.28.html">v2.28</a> · <a href="/privacy-v2.27.html">v2.27</a> · <a href="/privacy-v2.26.html">v2.26</a> · <a href="/privacy-v2.25.html">v2.25</a> · <a href="/privacy-v2.24.5.html">v2.24.5</a> · <a href="/privacy-v2.24.4.html">v2.24.4</a> · <a href="/privacy-v2.24.3.html">v2.24.3</a> · <a href="/privacy-v2.24.2.html">v2.24.2</a> · <a href="/privacy-v2.24.1.html">v2.24.1</a> · <a href="/privacy-v2.24.html">v2.24</a> · <a href="/privacy-v2.23.2.html">v2.23.2</a></p><!-- privacy-v2322 -->
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

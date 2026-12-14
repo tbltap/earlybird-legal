@@ -497,7 +497,7 @@ export default async function dealSetup(venueId, q, h) {
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-sky.png?v=20261212bird1" alt="">Set your offer</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-sky.png?v=20261214yellow1" alt="">Set your offer</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
       <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total()}" aria-valuenow="${part()}" aria-label="Your offer, part ${part()} of ${total()}">${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
       <div class="dsstep">Your offer · ${part()} of ${total()}</div>

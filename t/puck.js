@@ -310,7 +310,7 @@
     };
     CAROUSEL = setInterval(tick, 5000);
   }
-  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/bird-mark-gradient.png?v=20261208lc1") + '" alt="" width="29" height="24">Early Bird</div>'; }
+  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/bird-mark-gradient.png?v=20261214yellow1") + '" alt="" width="29" height="24">Early Bird</div>'; }
 
   // Check-in without the app (owner, 30 Nov 2026: "if u scan a puck and dont have the app i want our cookies to do the check in
   // from that or for the menu scan"): the sign-in stays in this browser (eb.web.session), so a later scan finds the booking.

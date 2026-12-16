@@ -146,7 +146,7 @@
     return '<div class="wlbox" role="region" data-set="waitlist-box-01" aria-labelledby="' + id + '-h">' +
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
-        "<" + H + ' class="wlb-h" id="' + id + '-h">Deals are live in West LA</' + H + ">" +
+        "<" + H + ' class="wlb-h" id="' + id + '-h">Coming to West LA in January 2027</' + H + ">" +
         '<p class="wlb-sub">Get Early Bird to claim tonight\'s tables, up to 50% off.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +

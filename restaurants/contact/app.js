@@ -441,7 +441,7 @@
         tsHideHelp();
         payload.turnstile_token = tsToken;
       }
-      delete payload.sms_consent;   // the form's own check (Text needs the tick); the server texts only when the method is Text
+      // sms_consent goes along (1086): the server stores the yes with its time and words, for exactly this number
       button.disabled = true;
       status.className = "status busy";
       status.textContent = "Sending your request…";

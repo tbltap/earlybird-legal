@@ -7,7 +7,7 @@
 - [Book a table](https://eatearlybird.com/book/): live restaurants and open times (interactive app)
 - [Restaurants in New York](https://eatearlybird.com/new-york/)
 - [Restaurant deals in Los Angeles](https://eatearlybird.com/los-angeles/)
-- [For restaurants](https://eatearlybird.com/restaurants/): Free to partner. No fees, no card, no monthly plan.
+- [For restaurants](https://eatearlybird.com/restaurants/): Listing is free. No fees, no card, no monthly plan.
 - [Santa Monica launch for restaurants](https://eatearlybird.com/restaurants/#join): offers start in Santa Monica in January 2027.
 - [Terms](https://eatearlybird.com/terms.html), [Privacy](https://eatearlybird.com/privacy.html), [Support](https://eatearlybird.com/support.html)
 

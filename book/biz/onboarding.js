@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261213cow1";
-import { showRaw } from "../app.js?v=20261213cow1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261216gr1";
+import { showRaw } from "../app.js?v=20261216gr1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261213cow1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261216gr1"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -68,7 +68,7 @@ const priceBox = () => {
   // od165-web-02 (owner 7 Dec 2026, od-165): founding price line says you pay for guests who check in (no promise)
   // free-partner-biz-01 (owner 11 Dec 2026): partnering is free; no $2 / $1 / $20 a month / Founding 100 here.
   return `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>Free to partner</b><br><span class="muted">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</span>${wait}</span></div>
+    <div class="price-opt"><span><b>Listing is free</b><br><span class="muted">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</span>${wait}</span></div>
   </div>`;
 };
 
@@ -91,13 +91,13 @@ export async function viewBizHome() {
   cardPage(`<p class="eyebrow">For restaurants</p><h1>Your restaurants</h1>
     ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your offer. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a></div>`}
     ${claims.length ? `<a class="btn line lg block" href="#/biz/start">Add another restaurant</a>` : ""}
-    <p class="fine">Free to partner. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
+    <p class="fine">Listing is free. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
 }
 // simp-web-biz-01 (simp-42): no "drinks stay full price" / "best margin" line
 function conciergeHomeHtml() {
   return `<div class="ls-head"><p class="eyebrow">Early Bird for restaurants</p><h1>Add, claim or manage your restaurant</h1></div>
     <div class="ob-acts">
-      <p class="ls-lead">Free to partner: no fees, no card, no monthly plan. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
+      <p class="ls-lead">Listing is free: no fees, no card, no monthly plan. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
       <p class="ls-lead" data-set="restaurant-pitch-message-01">Early Bird brings more guests through your door in the windows you choose. You set how many tables, which times, and the offer. A small offer plus more guests can turn capacity you aren’t using into profit.</p>
       <p class="ls-lead small muted"><i>A full room sells itself. When there’s atmosphere, guests relax, feel at home, and are in the mood to treat themselves.</i></p>
       <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}" data-ev="biz-signin">Already listed? Sign in</a>
@@ -293,7 +293,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261213cow1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261216gr1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

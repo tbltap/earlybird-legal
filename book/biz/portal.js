@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261213cow1";
-import { showRaw } from "../app.js?v=20261213cow1";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261213cow1";
-import { stripeReady } from "../core.js?v=20261213cow1";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261216gr1";
+import { showRaw } from "../app.js?v=20261216gr1";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261216gr1";
+import { stripeReady } from "../core.js?v=20261216gr1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261213cow1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261216gr1"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -440,12 +440,12 @@ export async function viewBillingTab(vid, q) {
     const day = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
     const price = fnd ? "Free" : payg ? "Free" : "Free";   // leads with the yearly price, like the Terms box
     const detail = payg
-      ? (fnd ? "Partnering is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher."
-        : "Partnering is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.")
-      : "Partnering is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher.";
+      ? (fnd ? "Listing is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher. Guest retention is optional: $49 a month per restaurant, for perks that bring guests back."
+        : "Listing is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher. Guest retention is optional: $49 a month per restaurant, for perks that bring guests back.")
+      : "Listing is free. No setup fee, no per-guest fee, no monthly plan and no card on file. Guests pay Early Bird a small fee for the voucher. Guest retention is optional: $49 a month per restaurant, for perks that bring guests back.";
     const action = p.current ? `<span class="pt-st ok">${card ? "Card on file" : "Your price"}</span>`
-      : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Free to partner" : "Free to partner"}</button>`;
-    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${fnd ? "Free to partner" : payg ? "Free to partner" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
+      : `<button class="btn price-choose" type="button" data-plan="${esc(p.key)}" ${!r.can_manage || !p.available ? "disabled" : ""}>${payg ? "Listing is free" : "Listing is free"}</button>`;
+    return `<article class="pt-card pt-plan ${p.current ? "current" : ""}"><div class="pt-fh"><div><span class="small muted">${fnd ? "Listing is free" : payg ? "Listing is free" : ""}</span><h3>${esc(p.name)}</h3></div>${action}</div>
       <div class="pt-price">${price}</div><p class="small">${detail}</p>${fnd && f.free_puck ? `<p class="small"><a class="link" href="#/biz/v/${vid}?tab=codes">Order your free check-in puck</a>.</p>` : ""}${fnd && r.can_manage ? `<label class="check small" for="fshow"><input type="checkbox" id="fshow" disabled><span>Show ${esc(venue?.name || "my restaurant")} by name on Early Bird's public list of partner restaurants</span></label>` : ""}${!p.available ? `<p class="small muted">You can't choose this price yet. We're still setting it up.</p>` : ""}</article>`;
   };
   // The summary as tiles: the same items the live page shows, under the same conditions.
@@ -458,11 +458,11 @@ export async function viewBillingTab(vid, q) {
   if (plan && plan.status) {     // od-140
     const pday = (v) => v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
     const pm = money(plan.cents || 2000);
-    const t = plan.status === "free" ? ["Free to partner", "No fees, no card, no monthly plan."]
-      : plan.status === "waiting_first_live" ? (r.founding?.gets_founding ? ["Free to partner", "No fees, no card, no monthly plan."]
-        : ["Free to partner", "No fees, no card, no monthly plan."])   // plan-wording-01: since 0722 also non-founding
-      : plan.status === "on" ? ["Free to partner", "No fees, no card, no monthly plan."]
-      : plan.status === "ending" ? ["Free to partner", "No fees, no card, no monthly plan."] : null;
+    const t = plan.status === "free" ? ["Listing is free", "No fees, no card, no monthly plan."]
+      : plan.status === "waiting_first_live" ? (r.founding?.gets_founding ? ["Listing is free", "No fees, no card, no monthly plan."]
+        : ["Listing is free", "No fees, no card, no monthly plan."])   // plan-wording-01: since 0722 also non-founding
+      : plan.status === "on" ? ["Listing is free", "No fees, no card, no monthly plan."]
+      : plan.status === "ending" ? ["Listing is free", "No fees, no card, no monthly plan."] : null;
     void t;   // free-partner-biz-01 (owner 11 Dec 2026): no monthly-plan tile
   }
   if (r.status && r.status !== "active") items.push(["Status", "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
@@ -482,7 +482,7 @@ export async function viewBillingTab(vid, q) {
   const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`;
   showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
     ${tiles(items)}
-    <div class="pt-two"><div class="pt-card"><h3>Free to partner</h3><p class="small">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p></div></div>
+    <div class="pt-two"><div class="pt-card"><h3>Listing is free</h3><p class="small">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p></div></div>
     <div id="billing-msg"></div>
     ${showBox ? `<div class="pt-card pt-replace" id="card-replace"><h3>${card ? "Your card" : "Add a card"}</h3><p class="small">${card ? `${esc(cardName)}. Your new card replaces this one.` : "Your card pays your monthly bill."}</p>
       <p class="small muted">We check a new card with a $5 hold and release it right away. You aren't charged.</p>
@@ -791,4 +791,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261213cow1")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261216gr1")).default(vid, q); }

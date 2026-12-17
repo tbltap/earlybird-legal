@@ -146,8 +146,8 @@
     return '<div class="wlbox" role="region" data-set="waitlist-box-01" aria-labelledby="' + id + '-h">' +
       '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
-        "<" + H + ' class="wlb-h" id="' + id + '-h">Coming to West LA in January 2027</' + H + ">" +
-        '<p class="wlb-sub">Get Early Bird to claim tonight\'s tables, up to 50% off.</p>' +
+        "<" + H + ' class="wlb-h" id="' + id + '-h">Coming to West LA in February 2027</' + H + ">" +
+        '<p class="wlb-sub">Join the waitlist to hear when we open. Up to 50% off.</p>' +
       '</div><div class="wlb-side">' +
         '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
           '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
@@ -165,7 +165,9 @@
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
-      '<div class="wlb-places" hidden><h3 class="wlb-ph">In West LA</h3><div class="wlb-strip" role="list" tabindex="0" aria-label="In West LA"></div></div>' +
+      '<div class="wlb-want"><h3 class="wlb-ph" id="' + id + '-wh">Restaurants you want</h3><p class="wlb-wsub">Tell us where you like to eat.</p>' +
+        '<form class="wlb-wform" novalidate><label class="wlb-in" for="' + id + '-want"><span class="wlb-vh">Restaurant name</span><input type="text" id="' + id + '-want" name="want" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Restaurant name"></label>' +
+        '<button class="btn line wlb-wgo" type="submit">Add</button></form><div class="wlb-wmsg" role="alert"></div><ul class="wlb-wlist" aria-labelledby="' + id + '-wh"></ul></div>' +   // want-01 (owner 17 Dec 2026)
       // simp-web-guest-01 (simp-29): no App Store line here; the Home launch card keeps the only one
       "</div>";
   }
@@ -194,11 +196,7 @@
       (STATS ? Promise.resolve(STATS) : rpc("waitlist_stats")).then(function (s) { STATS = s; count(); }).catch(function () {});
     }
 
-    places().then(function (list) {
-      if (!list || list.length < 4) return;
-      q(".wlb-strip").innerHTML = list.map(card).join("");
-      q(".wlb-places").hidden = false;
-    });
+    wants(box, src);
 
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -220,6 +218,25 @@
         go.disabled = false; go.textContent = "Join";
       });
     });
+  }
+
+  /* want-01 (owner 17 Dec 2026: "a way to add restraunts you want on early bird please"): names typed here are private (api 1101) */
+  function wants(box, src) {
+    var w = box.querySelector(".wlb-want"), f = w.querySelector("form"), inp = f.querySelector("input"), go = f.querySelector("button"), msg = w.querySelector(".wlb-wmsg"), ul = w.querySelector("ul"), list = [];
+    var W = { invalid_name: "Please type a restaurant's name.", limit_reached: "You can add up to 20.", too_many_requests: "Too many tries from here. Please try again in an hour.", invalid_device: "Your browser is blocking storage, so we can't save this." };
+    var say = function (t) { msg.innerHTML = t ? '<p class="wlb-err">' + esc(t) + "</p>" : ""; };
+    var draw = function () { ul.innerHTML = list.map(function (x) { return "<li><span>" + esc(x.name) + '</span><button type="button" data-id="' + esc(x.id) + '" aria-label="Remove ' + esc(x.name) + '">&times;</button></li>'; }).join(""); };
+    var dev = device(); if (dev) rpc("my_restaurant_requests", { p_device: dev }).then(function (r) { list = (r || []).concat(list.filter(function (x) { return !(r || []).some(function (y) { return y.id === x.id; }); })); draw(); }).catch(function () {});
+    var pre = new URLSearchParams(location.search).get("want"); if (pre) inp.value = pre.replace(/\s+/g, " ").trim().slice(0, 80);   // from a restaurant's page: filled in, sent only on Add
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); var v = inp.value.trim(); say(""); if (v.length < 2) { say(W.invalid_name); inp.focus(); return; }
+      go.disabled = true;
+      rpc("request_restaurant", { p_device: dev, p_name: v, p_src: src }).then(function (r) {
+        if (!list.some(function (x) { return x.id === r.id; })) list.unshift(r); draw(); inp.value = ""; inp.focus(); go.disabled = false; evt(f, "ev:want-add");
+      }).catch(function (err) { go.disabled = false; say(W[err.code] || (err.code ? "That didn't go through. Please try again." : "No connection. Check your internet, then try again.")); });
+    });
+    ul.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; b.disabled = true; say("");
+      rpc("unrequest_restaurant", { p_device: dev, p_id: b.getAttribute("data-id") }).then(function () { list = list.filter(function (x) { return x.id !== b.getAttribute("data-id"); }); draw(); inp.focus(); }).catch(function () { b.disabled = false; say("That didn't go through. Please try again."); }); });
   }
 
   function done(box, r, phone) {
@@ -244,7 +261,7 @@
     d.innerHTML = h;
     var sh = d.querySelector("[data-wlb-share]");
     if (sh) sh.onclick = function () {
-      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird deals are live in West LA. Join the list for $10 credit:";
+      var url = "https://eatearlybird.com/waitlist/?src=share", text = "Early Bird is coming to West LA. Join the waitlist:";
       if (navigator.share) navigator.share({ title: "Early Bird waitlist", text: text, url: url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { sh.textContent = "Link copied"; }).catch(function () {});
     };

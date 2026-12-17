@@ -111,3 +111,11 @@
 }
 #results .deals-video+[data-wlbox]{margin-top:16px}
 .home .lf [data-wlbox]{margin-bottom:0}
+
+/* want-01 (owner 17 Dec 2026): restaurants you want */
+.wlb-want{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.wlb-want .wlb-ph{margin:0}.wlb-wsub{margin:4px 0 14px;color:var(--muted);font-size:15px}
+.wlb-wform{display:flex;gap:10px;align-items:stretch;max-width:560px}.wlb-wform .wlb-in{flex:1;min-width:0}.wlb-wform .wlb-in input{width:100%}.wlb-wgo{flex:none;min-width:84px}
+.wlb-wlist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.wlb-wlist:empty{display:none}
+.wlb-wlist li{display:flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;padding-left:16px;background:#fff;font-weight:600;font-size:15px}.wlb-wlist span{min-width:0;overflow-wrap:anywhere}
+.wlb-wlist button{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}

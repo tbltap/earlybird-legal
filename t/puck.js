@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
-  var SKEY = "eb.web.session", APP_LINK = "https://apps.apple.com/app/eat-early-bird/id6837489878";   // app-store-live-01: the App Store listing
+  var SKEY = "eb.web.session", APP_LINK = "https://eatearlybird.com/waitlist/?src=puck";   // waitlist-only-01 (owner 17 Dec 2026)
   // a function: on venuu.menu its links point at eatearlybird.com (ebu, below)
   function smsLine() { return 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a> and <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>.'; }
 
@@ -270,13 +270,13 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play badges (book/shell.js), above the address.
-    import(ebu("/book/shell.js?v=20261208tp7")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import(ebu("/book/shell.js?v=20261217wl1")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     BAR.hidden = true;   // puck-web-02 (coordinator, 3 Dec 2026): no "Restaurant perks" bar anywhere
   }
   function footer(v, addr) {
-    var mainLinks = ON_VM ? "" : '<a href="/">Early Bird home</a><a href="/book/">Find a table</a><a href="/restaurants/">For restaurants</a>';
+    var mainLinks = ON_VM ? "" : '<a href="/">Early Bird home</a><a href="/waitlist/?src=find-a-table">Find a table</a><a href="/restaurants/">For restaurants</a>';
     var helpTarget = ON_VM ? ' target="_blank" rel="noopener"' : "";
     var location = v && addr ? '<div class="fvenue"><span>' + esc(v.name) + '</span><address>' + esc(addr) + '</address></div>' : "";
     return '<footer class="pk-foot"><div class="finner"><div class="ftop"><div class="fidentity">' +
@@ -568,7 +568,7 @@
   // 4. Claim offers in the app or online.
   function offers() {
     return '<div class="pk-box"><h2>Claim offers at all your favourite local spots</h2><div class="muted">In the Early Bird app or online.</div>' +
-      '<a class="btn" href="' + APP_LINK + '" target="_blank" rel="noopener">Get the Early Bird app</a>' +
+      '<a class="btn" href="' + APP_LINK + '" target="_blank" rel="noopener">Join the waitlist</a>' +
       (ON_VM ? bookBtn(P.venue) : '<a class="btn light" href="/book/">Browse offers online</a>') + "</div>";
   }
 

@@ -21,8 +21,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Early Bird: Dine out more often with offers up to 50% off"><meta property="og:description" content="The places you want to go. Up to 50% off.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg?v=20261214yellow1"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261216gr1">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261216gr1">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261217wl1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261217wl1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -244,19 +244,20 @@ html.calm-home body,html.calm-home main.home{background:#FBF8EF}
 .c9-seen .c3-mark,.c9-seen .c3-arrow,.c9-seen .c3-blue,.c9-seen .c3-tab,.c9-seen .c3-blue::before{animation:none}
 .c9-seen .c3-s2.on .c3-text,.c9-seen .c3-s2.on .c3-foot{transition:none}
 </style>
+<style data-set="coming-soon-01">/* owner 17 Dec 2026: the site says coming soon */ .c3-soon{margin:22px 0 0;font:600 17px/1.35 var(--sans);color:var(--ink3);text-align:center}.c3-soon+.c3-go{margin-top:16px}</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>
-<script data-set="home-calm-01">/* home top bar: logo, "Get the app" and the menu */
+<script data-set="home-calm-01">/* home top bar: logo, "Join the waitlist" and the menu */
 (function () {
   document.documentElement.classList.add("calm-home");
-  var t = document.getElementById("site-top"), APP = "https://apps.apple.com/app/eat-early-bird/id6837489878";
-  var url = function () { return (window.EB_LINKS && window.EB_LINKS.appstore) || APP; };
+  var t = document.getElementById("site-top"), SRC = (new URLSearchParams(location.search).get("src") || "home").replace(/[^\w-]/g, "").slice(0, 40) || "home";
+  var url = function () { return "/waitlist/?src=" + SRC; };
   function add() {
     var r = t && t.querySelector(".right"), go = document.querySelector("[data-calm-app]");
     if (go) go.href = url();
     if (!r || r.querySelector(".calm-app")) return;
-    var a = document.createElement("a"); a.className = "calm-app"; a.href = url(); a.rel = "noopener"; a.setAttribute("data-ev", "get-app"); a.textContent = "Get the app";
+    var a = document.createElement("a"); a.className = "calm-app"; a.href = url(); a.setAttribute("data-ev", "join-waitlist"); a.textContent = "Join the waitlist";
     r.insertBefore(a, r.querySelector(".burger"));
   }
   if (t && window.MutationObserver) new MutationObserver(add).observe(t, { childList: true });
@@ -278,23 +279,23 @@ html.calm-home body,html.calm-home main.home{background:#FBF8EF}
       <div class="c4-row" aria-hidden="true"><span class="c4-dot r1" style="--fx:-10px;--fy:-330px;--dl:0ms;--dt:2300ms"><img src="/assets/img/home-calm/guest-131-240.webp" srcset="/assets/img/home-calm/guest-131-240.webp 240w, /assets/img/home-calm/guest-131-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r2" style="--fx:10px;--fy:-380px;--dl:550ms;--dt:2900ms"><img src="/assets/img/home-calm/guest-132-240.webp" srcset="/assets/img/home-calm/guest-132-240.webp 240w, /assets/img/home-calm/guest-132-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r3" style="--fx:-10px;--fy:-360px;--dl:1100ms;--dt:2600ms"><img src="/assets/img/home-calm/guest-133-240.webp" srcset="/assets/img/home-calm/guest-133-240.webp 240w, /assets/img/home-calm/guest-133-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r4" style="--fx:10px;--fy:-400px;--dl:1600ms;--dt:3200ms"><img src="/assets/img/home-calm/guest-109-240.webp" srcset="/assets/img/home-calm/guest-109-240.webp 240w, /assets/img/home-calm/guest-109-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r5" style="--fx:-10px;--fy:-370px;--dl:2000ms;--dt:2800ms"><img src="/assets/img/home-calm/guest-117-240.webp" srcset="/assets/img/home-calm/guest-117-240.webp 240w, /assets/img/home-calm/guest-117-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r6" style="--fx:10px;--fy:-350px;--dl:2400ms;--dt:3000ms"><img src="/assets/img/home-calm/guest-113-240.webp" srcset="/assets/img/home-calm/guest-113-240.webp 240w, /assets/img/home-calm/guest-113-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span></div>
       <h1 class="c3-h">Eat out more, for less.</h1>
       <div class="c4-billrow"><div class="receipt c3-bill" role="img" aria-label="Example bill: food $120, Early Bird 50% off minus $60, total $60"><div class="rc"><div class="rc-k">Your bill</div><div class="rc-r"><span>Food</span><b>$120.00</b></div><div class="rc-r rc-eb"><span><img src="/img/bird-white.png" alt="" width="18" height="15">Early Bird<i>50% off</i></span><b>&minus;$60.00</b></div><div class="rc-r rc-t"><span>Total</span><b>$60.00</b></div></div></div><span class="c4-dot sl" style="--fx:-20px;--fy:-560px;--dl:800ms;--dt:3600ms"><img src="/assets/img/home-calm/food-owa-240.webp" srcset="/assets/img/home-calm/food-owa-240.webp 240w, /assets/img/home-calm/food-owa-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot sr" style="--fx:20px;--fy:-600px;--dl:1350ms;--dt:4000ms"><img src="/assets/img/home-calm/food-boa-240.webp" srcset="/assets/img/home-calm/food-boa-240.webp 240w, /assets/img/home-calm/food-boa-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot wl" style="--fx:-20px;--fy:-720px;--dl:1900ms;--dt:4400ms"><img src="/assets/img/home-calm/food-forma-240.webp" srcset="/assets/img/home-calm/food-forma-240.webp 240w, /assets/img/home-calm/food-forma-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot wr" style="--fx:20px;--fy:-520px;--dl:2300ms;--dt:3400ms"><img src="/assets/img/home-calm/food-nuka-240.webp" srcset="/assets/img/home-calm/food-nuka-240.webp 240w, /assets/img/home-calm/food-nuka-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span></div>
-      <a class="c3-go" href="https://apps.apple.com/app/eat-early-bird/id6837489878" rel="noopener" data-ev="get-app" data-calm-app>Get Early Bird</a>
-      <a class="c3-book" href="/book/#/" data-ev="book">or find a table <span aria-hidden="true">&rarr;</span></a>
+      <p class="c3-soon">Coming soon to West LA<br>February 2027</p>
+      <a class="c3-go" href="/waitlist/?src=home" data-ev="join-waitlist" data-calm-app>Join the waitlist</a>
     </div>
-    <nav class="c3-foot" aria-label="More"><a href="/book/#/">Find a table</a><a href="/restaurants/">Restaurants</a><a href="/faq/">FAQ</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><span>&copy; 2026 NGASSA Holdings, LLC</span></nav>
+    <nav class="c3-foot" aria-label="More"><a href="/waitlist/?src=find-a-table">Find a table</a><a href="/restaurants/">Restaurants</a><a href="/faq/">FAQ</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><span>&copy; 2026 NGASSA Holdings, LLC</span></nav>
   </div>
 </div>
 </section>
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261216gr1"></script>
-<script src="/book/links.js?v=20261216gr1"></script>
+<script src="/book/config.js?v=20261217wl1"></script>
+<script src="/book/links.js?v=20261217wl1"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261216gr1"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261216gr1" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261217wl1"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261217wl1" data-active=""></script>
 <!-- home-calm-02: the home row script is gone with the row -->
-<script src="/assets/js/ev.js?v=20261216gr1" defer></script>
+<script src="/assets/js/ev.js?v=20261217wl1" defer></script>
 <script data-set="home-calm-03">/* home: scroll drives the sky-blue wipe (--p, 0 to 1); dishes drift in once it is mostly blue */
 (function () {
   var c = document.querySelector(".c3"); if (!c) return;

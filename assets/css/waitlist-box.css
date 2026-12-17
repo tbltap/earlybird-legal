@@ -119,3 +119,13 @@
 .wlb-wlist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.wlb-wlist:empty{display:none}
 .wlb-wlist li{display:flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;padding-left:16px;background:#fff;font-weight:600;font-size:15px}.wlb-wlist span{min-width:0;overflow-wrap:anywhere}
 .wlb-wlist button{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer}
+
+/* phone-code-01 (1104): the mobile number in the row, then the code step */
+@media (min-width:720px){.wlbox .wlb-row{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.1fr) auto}}
+.wlb-code{display:grid;gap:12px}.wlb-code .wlb-lead{margin:0}
+.wlb-crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:460px}
+.wlb-crow input{width:100%;font-size:22px;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.wlbox .wlb-cgo{min-height:52px;margin:0;padding-left:26px;padding-right:26px}
+.wlb-cacts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0}
+.wlb-cacts .linklike{min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--blue,#A8401C);text-decoration:underline;cursor:pointer}
+.wlb-cacts .linklike[disabled]{color:var(--muted,#6B6258);text-decoration:none;cursor:default}

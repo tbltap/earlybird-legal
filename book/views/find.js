@@ -17,8 +17,8 @@ export function ensureCss(href) {
 }
 ensureCss("/assets/css/find.css?v=20261217wl1");
 // waitlist-box-01: the shared waitlist box (Find before launch, home, /waitlist/): its CSS, and its script once
-ensureCss("/assets/css/waitlist-box.css?v=20261217wl1");
-if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261217wl1"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
+ensureCss("/assets/css/waitlist-box.css?v=20261217wl2");
+if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261217wl2"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };

@@ -32,11 +32,18 @@
   var DEMO = /\b(proof|demo|test|sample)\b/i;
   var BIRD = "/assets/img/bird-mark-gradient-192.png?v=20261211sky1";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  /* phone-code-01 (1104, owner 17 Dec 2026: "phone required"): first name, email and mobile number; the number is checked with a texted code before joining. */
   var LEGAL = 'By joining you agree to the <a href="/terms.html#waitlist-credit">Waitlist credit terms</a> and our <a href="/privacy.html">Privacy Policy</a>. One credit per person. No cash value. Early Bird is a trade name of NGASSA Holdings, LLC.';
   var ERR = {
     invalid_name: "Please enter your first name, using letters only.",
     invalid_email: "Please check your email address.",
-    invalid_phone: "Please enter a 10-digit US phone number, or leave it empty.",
+    invalid_phone: "Please enter a 10-digit US or Canadian mobile number.",
+    cant_text: "We can't text that number. Please check it.",
+    opted_out: "This number has turned off our texts. Reply START to our last text, then try again.",
+    wait: "Please wait a moment, then send again.",
+    too_many_codes: "Too many codes for this number. Please try again in an hour.",
+    busy: "We can't send codes right now. Please try again later.",
+    send_failed: "We couldn't send the text. Please try again in a minute.",
     invalid_city: "Please pick a city.",
     too_many_tries: "Too many tries from here. Please try again in an hour.",
     waitlist_closed: "The waitlist is closed for now."
@@ -140,7 +147,6 @@
     var more = o.more ? '<details class="wlb-more"><summary>More options</summary><div class="wlb-more-in">' +
       '<label class="wlb-f" for="' + id + '-city">City<select id="' + id + '-city" name="city">' + cityOpts + "</select></label>" +
       '<label class="wlb-f" for="' + id + '-other" hidden>Which city? <small>(optional)</small><input type="text" id="' + id + '-other" name="city_other" autocomplete="address-level2" maxlength="60"></label>' +
-      '<label class="wlb-f" for="' + id + '-phone">Phone <small>(optional, only used to match your Early Bird account for the $10 credit)</small><input type="tel" id="' + id + '-phone" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(310) 555-0123"></label>' +
       '<label class="wlb-check" for="' + id + '-show"><input type="checkbox" id="' + id + '-show" name="show_name"><span>Show my first name on the waitlist</span></label>' +
       "</div></details>" : "";
     return '<div class="wlbox" role="region" data-set="waitlist-box-01" aria-labelledby="' + id + '-h">' +
@@ -157,13 +163,22 @@
         '<div class="wlb-row">' +
           '<label class="wlb-in" for="' + id + '-name"><span class="wlb-vh">First name</span><input type="text" id="' + id + '-name" name="first_name" autocomplete="given-name" maxlength="30" required placeholder="First name" value="' + esc(who.name || "") + '"></label>' +
           '<label class="wlb-in" for="' + id + '-email"><span class="wlb-vh">Email</span><input type="email" id="' + id + '-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="Email" value="' + esc(who.email || "") + '"></label>' +
+          '<label class="wlb-in" for="' + id + '-phone"><span class="wlb-vh">Mobile number</span><input type="tel" id="' + id + '-phone" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="20" required placeholder="Mobile number"></label>' +   // phone-code-01 (1104)
           '<button class="btn wlb-go" type="submit">Join</button>' +
         "</div>" + more +
         '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me new deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
         '<p class="wlb-fine">Deals are on food and drink. Booking fee applies.</p>' +
+        '<p class="wlb-fine">We\'ll text you a code to check your number. Msg &amp; data rates may apply.</p>' +
         '<p class="wlb-fine">' + LEGAL + "</p>" +
         (o.more ? '<p class="wlb-count" hidden></p>' : "") +
+      '</form>' +
+      // phone-code-01 (owner 17 Dec 2026: "do the pin theing please to verify the number is real"): the code step
+      '<form class="wlb-code" hidden novalidate><p class="wlb-lead" id="' + id + '-ch"></p>' +
+        '<div class="wlb-crow"><label class="wlb-in" for="' + id + '-code"><span class="wlb-vh">6-digit code</span><input type="text" id="' + id + '-code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit code" aria-describedby="' + id + '-ch"></label>' +
+        '<button class="btn wlb-cgo" type="submit">Confirm</button></div>' +
+        '<div class="wlb-cmsg" role="alert"></div>' +
+        '<p class="wlb-cacts"><button class="linklike wlb-again" type="button">Send again</button><button class="linklike wlb-change" type="button">Change number</button></p>' +
       '</form><div class="wlb-done" hidden aria-live="polite" tabindex="-1"></div></div>' +
       '<div class="wlb-want"><h3 class="wlb-ph" id="' + id + '-wh">Restaurants you want</h3><p class="wlb-wsub">Tell us where you like to eat.</p>' +
         '<form class="wlb-wform" novalidate><label class="wlb-in" for="' + id + '-want"><span class="wlb-vh">Restaurant name</span><input type="text" id="' + id + '-want" name="want" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Restaurant name"></label>' +
@@ -198,25 +213,78 @@
 
     wants(box, src);
 
+    var cf = q(".wlb-code"), sent = null, timer = null;
+    var codeErr = function (t) { q(".wlb-cmsg").innerHTML = t ? '<p class="wlb-err">' + esc(t) + "</p>" : ""; };
+    var shown = function (d) { return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6); };
+    var again = function (sec) {   // "Send again" waits, with the seconds on the button
+      var b = q(".wlb-again"), left = sec; clearInterval(timer);
+      var tick = function () { if (left <= 0) { clearInterval(timer); b.disabled = false; b.textContent = "Send again"; return; } b.disabled = true; b.textContent = "Send again in " + left + "s"; left--; };
+      tick(); timer = setInterval(tick, 1000);
+    };
+    function sendCode(a, onErr) {
+      var C = cfg(), base = C.functionsUrl || (C.url + "/functions/v1");
+      return fetch(base + "/send-sms/waitlist", { method: "POST", headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: a.phone, email: a.email, device: device() }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (r) {
+          if (r && r.ok) return r;
+          if (r && r.reason === "already") { done(box, { state: "already" }, true); return null; }
+          evt(f, "ev:form-error", { error: (r && r.reason) || "send_failed" });
+          onErr((r && r.reason === "wait" && r.wait ? "Please wait " + r.wait + " seconds, then send again." : ERR[r && r.reason]) || ERR.send_failed);
+          return null;
+        }, function () { onErr("No connection. Check your internet, then try again."); return null; });
+    }
+    function showCode(r) {
+      q('[id$="-ch"]').innerHTML = "We texted a 6-digit code to <b>" + esc(shown(sent.digits)) + "</b>. It works for " + esc(r.minutes || 10) + " minutes." +
+        (r.stub_code ? ' <span class="wlb-test">Test code: ' + esc(r.stub_code) + "</span>" : "");   // LOCAL stub only
+      f.hidden = true; cf.hidden = false; codeErr(""); again(30);
+      var ci = q('input[name="code"]'); ci.value = ""; ci.focus();
+    }
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var msg = q(".wlb-msg"), go = q(".wlb-go"), nameEl = q('input[name="first_name"]'), emailEl = q('input[name="email"]');
       var phoneEl = q('input[name="phone"]'), otherEl = q('input[name="city_other"]'), showEl = q('input[name="show_name"]');
       var name = nameEl.value.trim(), email = emailEl.value.trim(), c = cityEl ? cityEl.value : city;
+      var digits = phoneEl.value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
       msg.innerHTML = "";
-      if (!name) { msg.innerHTML = '<p class="wlb-err">' + ERR.invalid_name + "</p>"; evt(f, "ev:form-error", { error: "invalid_name", field: "first_name" }); nameEl.focus(); return; }
-      if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) { msg.innerHTML = '<p class="wlb-err">' + ERR.invalid_email + "</p>"; evt(f, "ev:form-error", { error: "invalid_email", field: "email" }); emailEl.focus(); return; }
-      go.disabled = true; go.textContent = "Joining…";
-      rpc("waitlist_join", {
-        p_first_name: name, p_email: email, p_city: c, p_phone: (phoneEl && phoneEl.value.trim()) || null,
+      var bad = function (k, el, field) { msg.innerHTML = '<p class="wlb-err">' + ERR[k] + "</p>"; evt(f, "ev:form-error", { error: k, field: field }); el.focus(); };
+      if (!name) return bad("invalid_name", nameEl, "first_name");
+      if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) return bad("invalid_email", emailEl, "email");
+      if (!/^[2-9]\d{9}$/.test(digits)) return bad("invalid_phone", phoneEl, "phone");
+      sent = { digits: digits, args: {
+        p_first_name: name, p_email: email, p_city: c, p_phone: digits,
         p_marketing: q('input[name="marketing"]').checked, p_sms: false, p_show_name: !!(showEl && showEl.checked),
-        p_city_other: c === "other" && otherEl ? (otherEl.value.trim() || null) : null, p_device: device(), p_src: src
-      }).then(function (r) { evt(f, "ev:form-submit"); done(box, r, !!(phoneEl && phoneEl.value.trim())); }).catch(function (err) {
-        evt(f, "ev:form-error", { error: err.code || "request_failed" });
-        // errfirst-web-03: no "Something went wrong": a request that never left (no code) vs a server answer with no words
-        msg.innerHTML = '<p class="wlb-err">' + (ERR[err.code] || (err.code ? "That didn't go through. Press Join again in a minute." : "No connection. Check your internet, then press Join again.")) + "</p>";
-        go.disabled = false; go.textContent = "Join";
+        p_city_other: c === "other" && otherEl ? (otherEl.value.trim() || null) : null, p_device: device(), p_src: src } };
+      go.disabled = true; go.textContent = "Sending code…";
+      sendCode({ phone: digits, email: email }, function (t) { msg.innerHTML = '<p class="wlb-err">' + esc(t) + "</p>"; })
+        .then(function (r) { go.disabled = false; go.textContent = "Join"; if (r) showCode(r); });
+    });
+    cf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ci = q('input[name="code"]'), v = ci.value.replace(/\D/g, ""), cgo = q(".wlb-cgo");
+      codeErr(""); if (!/^\d{6}$/.test(v)) { codeErr("Please enter the 6-digit code from the text."); ci.focus(); return; }
+      cgo.disabled = true; cgo.textContent = "Checking…";
+      var a = {}; for (var k in sent.args) a[k] = sent.args[k]; a.p_code = v;
+      rpc("waitlist_join", a).then(function (r) {
+        cgo.disabled = false; cgo.textContent = "Confirm";
+        var st = r && r.state;
+        if (st === "wrong_code") { codeErr(r.left > 0 ? "That code isn't right. " + r.left + (r.left === 1 ? " try" : " tries") + " left." : "That code isn't right. Please send a new code."); ci.select(); return; }
+        if (st === "code_locked") { codeErr("Too many wrong tries. Please send a new code."); return; }
+        if (st === "code_expired") { codeErr("That code has ended. Please send a new code."); return; }
+        evt(f, "ev:form-submit"); clearInterval(timer); cf.hidden = true; done(box, r, true);
+      }).catch(function (err) {
+        cgo.disabled = false; cgo.textContent = "Confirm"; evt(f, "ev:form-error", { error: err.code || "request_failed" });
+        codeErr(ERR[err.code] || (err.code ? "That didn't go through. Please try again in a minute." : "No connection. Check your internet, then try again."));
       });
+    });
+    q(".wlb-again").addEventListener("click", function () {
+      var b = q(".wlb-again"); b.disabled = true; codeErr("");
+      sendCode({ phone: sent.digits, email: sent.args.p_email }, function (t) { codeErr(t); b.disabled = false; b.textContent = "Send again"; })
+        .then(function (r) { if (r) showCode(r); });
+    });
+    q(".wlb-change").addEventListener("click", function () {
+      clearInterval(timer); cf.hidden = true; f.hidden = false; codeErr("");
+      var pe = q('input[name="phone"]'); pe.focus(); pe.select();
     });
   }
 

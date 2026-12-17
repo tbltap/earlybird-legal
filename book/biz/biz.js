@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261217wl1");
-const listing = () => import("./listing.js?v=20261217wl1");
-const portal = () => import("./portal.js?v=20261217wl1");
+const onboarding = () => import("./onboarding.js?v=20261217rs1");
+const listing = () => import("./listing.js?v=20261217rs1");
+const portal = () => import("./portal.js?v=20261217rs1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 export default async function bizRoute(path, q) {
@@ -185,9 +185,11 @@ export default async function bizRoute(path, q) {
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/start" && ["find", "found", "google", "empty"].includes(q.preview)) return (await onboarding()).viewFind(q, true);
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/new" && q.preview === "new") return (await onboarding()).viewNew(q);
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
-  if (path === "/biz/start") return (await onboarding()).viewFind(q, true);
-  if (path === "/biz/find") return (await onboarding()).viewFind(q);
-  if (path === "/biz/new") return (await onboarding()).viewNew(q);
+  if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
+    const ob = await onboarding();
+    const next = () => path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
+    return (await import("./survey.js?v=20261217rs1")).startSurvey(ob.panel, next);
+  }
   if (path.startsWith("/biz/claim/")) return (await onboarding()).viewClaim(path.slice(11));
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.

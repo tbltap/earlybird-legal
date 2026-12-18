@@ -150,22 +150,18 @@
       '<label class="wlb-check" for="' + id + '-show"><input type="checkbox" id="' + id + '-show" name="show_name"><span>Show my first name on the waitlist</span></label>' +
       "</div></details>" : "";
     return '<div class="wlbox" role="region" data-set="waitlist-box-01" aria-labelledby="' + id + '-h">' +
-      '<img class="wlb-bird" src="' + BIRD + '" alt="" width="96" height="79" decoding="async">' +
       '<div class="wlb-grid"><div class="wlb-main">' + chip +
-        "<" + H + ' class="wlb-h" id="' + id + '-h">Coming to West LA in February 2027</' + H + ">" +
-        '<p class="wlb-sub">Join the waitlist to hear when we open. Up to 50% off.</p>' +
-      '</div><div class="wlb-side">' +
-        '<div class="wlb-ticket" role="img" aria-label="$10 Early Bird credit for the first 1,000 people"><div class="wlb-amt">$10</div>' +
-          '<div class="wlb-tt"><b>Early Bird credit</b><span>First 1,000 people</span></div></div>' +
+        "<" + H + ' class="wlb-h" id="' + id + '-h">Join the waitlist</' + H + ">" +
+        '<p class="wlb-sub">Early Bird opens in West LA in February 2027, with offers up to 50% off food and drink.</p>' +
       "</div></div>" +
-      '<ul class="wlb-perks"><li><span class="wlb-pi">' + ico("bell") + "</span>First to know</li><li><span class=\"wlb-pi\">" + ico("ticket") + "</span>$10 credit</li><li><span class=\"wlb-pi\">" + ico("table") + "</span>Up to 50% off</li></ul>" +   // simp-web-guest-01 (simp-14)
       '<div class="wlb-body"><form class="wlb-form" novalidate data-ev-form="waitlist">' +
         '<div class="wlb-row">' +
           '<label class="wlb-in" for="' + id + '-name"><span class="wlb-vh">First name</span><input type="text" id="' + id + '-name" name="first_name" autocomplete="given-name" maxlength="30" required placeholder="First name" value="' + esc(who.name || "") + '"></label>' +
           '<label class="wlb-in" for="' + id + '-email"><span class="wlb-vh">Email</span><input type="email" id="' + id + '-email" name="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="Email" value="' + esc(who.email || "") + '"></label>' +
           '<label class="wlb-in" for="' + id + '-phone"><span class="wlb-vh">Mobile number</span><input type="tel" id="' + id + '-phone" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="20" required placeholder="Mobile number"></label>' +   // phone-code-01 (1104)
-          '<button class="btn wlb-go" type="submit">Join</button>' +
-        "</div>" + more +
+          '<button class="btn wlb-go" type="submit">Join the waitlist</button>' +
+        "</div>" +
+        '<p class="wlb-credit">The first 1,000 people get $10 Early Bird credit toward booking fees.</p>' + more +
         '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me new deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
         '<p class="wlb-fine">Deals are on food and drink. Booking fee applies.</p>' +

@@ -5,8 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261218su12";
-import { errNote, BACK_SVG } from "./biz.js?v=20261218su12";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms } from "./onboarding.js?v=20261218su13";
+import { errNote, BACK_SVG } from "./biz.js?v=20261218su13";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -161,7 +161,7 @@ const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
     <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261218su12";
+const CSS_HREF = "/assets/css/listing.css?v=20261218su13";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -174,7 +174,7 @@ export default async function dealSetup(venueId, q, h) {
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
-  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su12"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su12"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
+  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su13"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su13"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
@@ -192,6 +192,12 @@ export default async function dealSetup(venueId, q, h) {
   // hours-web-01 (owner 17 Dec): no hours saved yet, but Google Maps had them when the restaurant was added (onboarding.js):
   // "Which days are you open?" starts on them; Next saves them as the opening hours (od-137, as a change made here does).
   const gHours = (() => { try { return JSON.parse(sessionStorage.getItem(`eb.gh.${venueId}`) || "null"); } catch { return null; } })();
+  // resto-preview-26 (owner 18 Dec: "Please fix the hours"): one list of opening hours for "Your hours" and the quiet grid. Day by
+  // day: a time changed here by hand, else the saved hours with a break (owner_hours, editors only), else Google's hours (both
+  // spans), else the listing's one span (deal_setup merges a break into one span and cuts a close after midnight to 23:59).
+  const gPairs = {};
+  if (Array.isArray(gHours)) gHours.forEach((x) => { if (x && x.d >= 0 && x.d <= 6 && /^\d\d:\d\d$/.test(x.o || "") && /^\d\d:\d\d$/.test(x.c || "") && x.o !== x.c && (gPairs[x.d] ||= []).length < 2) gPairs[x.d].push([x.o, x.c]); });
+  rpc("owner_hours", { p_venue: venueId }).then((r) => { if (r?.hours && Object.keys(r.hours).length) { S.ownerPairs = r.hours; if (!S.busy && (S.step === CHECK || S.step === QUIET)) draw(); } }).catch(() => { /* not an editor yet (a claim), or an older server */ });
   if (!hoursKnown && !S.plan.hours && !S.plan.open_days && Array.isArray(gHours) && gHours.length) {
     const h = {};
     gHours.forEach((x) => { if (x && x.d >= 0 && x.d <= 6 && /^\d\d:\d\d$/.test(x.o || "") && /^\d\d:\d\d$/.test(x.c || "") && !h[x.d]) h[x.d] = [x.o, x.c]; });
@@ -225,8 +231,8 @@ export default async function dealSetup(venueId, q, h) {
     if (!S.hoursDirty) return;
     try {
       const cur = (await rpc("owner_hours", { p_venue: venueId }))?.hours || {}, out = {};
-      open().forEach((d) => { const mine = S.hoursDays?.has(+d) ? (S.plan.hours || {})[d] : null; out[d] = mine ? [[mine[0], mine[1]]] : cur[d]?.length ? cur[d] : data.hours?.[d] ? [[data.hours[d][0], data.hours[d][1]]] : [["11:00", "22:00"]]; });
-      if (Object.keys(out).length) await rpc("owner_set_hours", { p_venue: venueId, p_hours: out });
+      open().forEach((d) => { const mine = S.hoursDays?.has(+d) ? (S.plan.hours || {})[d] : null; out[d] = mine ? (gPairs[d]?.length === 2 && gPairs[d][0][0] === mine[0] && gPairs[d][0][1] === mine[1] ? gPairs[d] : [[mine[0], mine[1]]]) : cur[d]?.length ? cur[d] : data.hours?.[d] ? [[data.hours[d][0], data.hours[d][1]]] : [["11:00", "22:00"]]; });
+      if (Object.keys(out).length) { const r = await rpc("owner_set_hours", { p_venue: venueId, p_hours: out }); if (r?.hours) S.ownerPairs = r.hours; }   // resto-preview-26
       S.hoursDirty = false;
       try { sessionStorage.removeItem(`eb.gh.${venueId}`); } catch { /* private browser */ }   // hours-web-01
     } catch (e) { /* older server */ }
@@ -348,7 +354,7 @@ export default async function dealSetup(venueId, q, h) {
     const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su12" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
+        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su13" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
     return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
@@ -583,11 +589,23 @@ export default async function dealSetup(venueId, q, h) {
   const CHECK = 8;
   const PRESET_TIMES = [[660, 720], [840, 1020], [1020, 1080]];
   const range = (s, e) => { const t = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}`; }, ap = (m) => (Math.floor(m / 60) % 24 < 12 ? "am" : "pm"); return ap(s) === ap(e) ? `${t(s)}–${t(e)} ${ap(e)}` : `${t(s)} ${ap(s)}–${t(e)} ${ap(e)}`; };
-  const hoursList = () => { const out = []; for (let d = 0; d < 7; d++) { const x = (S.plan.hours || {})[d] || (data.hours || {})[d]; if (x && open().includes(d)) { const o = mins(x[0]); let c = mins(x[1]); if (c <= o) c += 1440; out.push({ d, o, c }); } } return out; };
-  const hoursShown = () => hoursKnown || S.fromGoogle;
+  const hoursList = () => {   // resto-preview-26: [{ d, o, c, late }], up to two spans a day, c past 1440 = after midnight
+    const out = [], same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+    for (const d of open()) {
+      const mine = (S.plan.hours || {})[d], g = gPairs[d], own = S.ownerPairs?.[d], lst = (data.hours || {})[d];
+      let pairs = null;
+      if (mine && !(g && same(mine, g[0])) && !(own && own.length === 1 && same(mine, own[0])) && !same(mine, lst)) pairs = [mine];
+      else if (own?.length) pairs = own;
+      else if (g?.length && (!lst || lst[0] === g[0][0])) pairs = g;
+      else if (mine || lst) pairs = [mine || lst];
+      (pairs || []).forEach((x) => { const o = mins(x[0]); let c = mins(x[1]); const late = !own && !g && x[1] === "23:59"; if (late) c = 1440; else if (c <= o) c += 1440; out.push({ d, o, c, late }); });
+    }
+    return out;
+  };
+  const hoursShown = () => hoursKnown || S.fromGoogle || !!(S.ownerPairs && Object.keys(S.ownerPairs).length);
   const hourLines = () => {
     // like-app-03: one time format, the app's (IncentiveDraft.range: "11:30 am–9 pm", "2–5 pm")
-    const h = hoursList(), order = [1, 2, 3, 4, 5, 6, 0], text = (d) => { const x = h.find((y) => y.d === d); return x ? range(x.o % 1440, x.c % 1440 || 1440) : "Closed"; };
+    const h = hoursList(), order = [1, 2, 3, 4, 5, 6, 0], hm = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; }, text = (d) => { const xs = h.filter((y) => y.d === d); return xs.length ? xs.map((x) => (x.late ? `${hm(x.o)}–after midnight` : range(x.o % 1440, x.c % 1440 || 1440))).join(", ") : "Closed"; };
     const out = []; let i = 0;
     while (i < 7) { let j = i; while (j + 1 < 7 && text(order[j + 1]) === text(order[i])) j++; out.push(`${i === j ? SHORT[order[i]] : `${SHORT[order[i]]}–${SHORT[order[j]]}`}: ${text(order[i])}`); i = j + 1; }
     return out;
@@ -708,7 +726,8 @@ export default async function dealSetup(venueId, q, h) {
 .eq-key{display:flex;gap:16px;margin:12px 0 0 50px;font-size:12px;color:#5f6673}.eq-key span{display:flex;align-items:center;gap:6px}.eq-key .eq-c{display:inline-block;width:18px;height:14px;border-radius:4px}
 /* resto-preview-25: the whole day, 24 rows; hours they're closed are grey but can still be picked. Swipe the hour labels to
    scroll the page (the grid itself paints). The upload card fills it in from a sales report. */
-.eq-c{height:20px;border-radius:5px}.eq-h{height:20px;font-size:10px;touch-action:pan-y}.eq-grid{gap:3px}
+.eq-c{height:20px;border-radius:5px}.eq-h{height:20px;font-size:10px;touch-action:pan-y}
+.eq-h{align-items:flex-start;line-height:1}.eq-h>i{font-style:normal;transform:translateY(-6px)}.eq-h.eq-end{height:0}.eq-day,.eq-corner{padding-bottom:9px!important}.eq-grid{gap:3px}
 .eq-win{max-height:min(50vh,400px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border-top:1px solid #eef0f3;border-bottom:1px solid #eef0f3}.eq-win .eq-grid{margin-top:0}
 .eq-day,.eq-corner{position:sticky;top:0;z-index:2;background:#fff;padding:6px 0 4px}
 .eq-c.eq-off{background:#eceef2;border-color:#e3e5ea}.eq-c.eq-off.eq-on{background:#14171f;border-color:#14171f}
@@ -753,10 +772,10 @@ export default async function dealSetup(venueId, q, h) {
         <input type="file" id="eq-file" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></label>
       ${S.qFilled ? `<p class="eq-filled" role="status">${esc(S.qFilled)}</p>` : ""}
       ${S.msg ? note(S.msg) : ""}
-      ${hoursShown() ? `<p class="eck-note">The whole day. White: the hours you're open${hoursKnown ? "" : " (from Google Maps)"}. Grey: closed, but you can still mark them.</p>` : ""}
+      ${hoursShown() ? `<p class="eck-note">The whole day. White: the hours you're open, as in Your hours. Grey: closed, but you can still mark them.</p>` : `<p class="eck-note">We don't have your opening hours, so the whole day is open to mark.</p>`}
       <div class="eq-win" id="eq-win"><div class="eq-grid" id="eq-grid" role="grid" aria-label="Quiet hours, days across, times down">
         <span class="eq-corner"></span>${QD.map(([d, n]) => `<span class="eq-day${dayOpen(d) ? "" : " eq-shut"}">${n}${dayOpen(d) ? "" : "<small>Closed</small>"}</span>`).join("")}
-        ${rows.map((h) => `<span class="eq-h">${qLabel(h)}</span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? "" : " eq-off"}${S.qg.has(k) ? " eq-on" : ""}" data-k="${k}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : ", closed"}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}
+        ${rows.map((h) => `<span class="eq-h"><i>${qLabel(h)}</i></span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? "" : " eq-off"}${S.qg.has(k) ? " eq-on" : ""}" data-k="${k}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : ", closed"}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}<span class="eq-h eq-end" aria-hidden="true"><i>12 am</i></span>
       </div></div>
       <div class="eq-key" aria-hidden="true"><span><i class="eq-c eq-on"></i>Quiet</span><span><i class="eq-c"></i>Open</span>${hoursShown() ? `<span><i class="eq-c eq-off"></i>Closed</span>` : ""}</div>
       <div class="eck-foot"><button class="eck-save" type="button" id="eq-save" ${S.qg.size ? "" : "disabled"}>Save my quiet times</button><button type="button" class="eck-link eck-skip" id="eq-varies">It changes week to week</button></div></div>`;

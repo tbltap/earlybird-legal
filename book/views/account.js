@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su10";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su10";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su10";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su11";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su11";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su11";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -299,10 +299,42 @@ export async function viewSignIn(q) {
         await done();
       } catch (err) {
         // resto-preview-15: if the email still has to be confirmed, a pill instead of the grey box
-        if (err.code === "confirm_email" && ownerSetup) { drawEmail("", "ok"); toast("Check your email and tap the link. It brings you back here, signed in."); return; }
-        drawEmail(err.message, err.code === "confirm_email" ? "ok" : "err");
+        // resto-preview-21 (owner 18 Dec: "The email confirmation has a pin, why can we not just do a pin entry on the page?"):
+        // the confirm email carries a 6-digit code as well as the link; the page asks for the code, the link still works
+        if (err.code === "confirm_email") return drawEmailCode();
+        drawEmail(err.message, "err");
       }
     };
+  }
+  // resto-preview-21: the code from the confirm email, typed here (Auth verify, type email; older servers: signup). Same six
+  // boxes as the texted code. Resend: Auth resend, type signup, every 60 s.
+  function drawEmailCode(msg = "") {
+    st.step = 2; st.busy = false; st.resendAt = st.resendAt > Date.now() ? st.resendAt : Date.now() + 60000;
+    frame(`<h1 id="v-h1">${msg ? "That code didn't work" : "Check your email"}</h1><p class="muted ac-lead">We sent a 6-digit code to <b>${esc(st.email)}</b>. Type it here, or tap the link in the email.</p>
+      <div class="panel ac-form">${msgHtml(msg, "err")}${codeBoxesHtml()}
+        <button class="btn lg" id="v-go" type="button" style="margin-top:18px" disabled>Verify</button>
+        <div class="btnrow ac-gap"><button class="btn line sm" id="v-back" type="button">Back</button><button class="btn line sm" id="v-resend" type="button" disabled>Send me a new code</button></div></div>`);
+    const email = st.email.toLowerCase();
+    const verify = async (code) => {
+      if (st.busy) return; st.busy = true;
+      const go = document.getElementById("v-go"); go.disabled = true; go.textContent = "Checking…";
+      let j = null;
+      try { j = await Auth.call("verify", { type: "email", email, token: code }); }
+      catch (e1) { try { j = await Auth.call("verify", { type: "signup", email, token: code }); } catch (e2) { j = null; } }
+      if (j?.access_token) { Auth.save(j); funnel("email_confirmed_code"); if (ownerSetup) toast("Account made. You're in."); return done(); }
+      st.busy = false; ctl.error(); ctl.clear(); go.textContent = "Verify"; go.disabled = true;
+      document.getElementById("v-h1").textContent = "That code didn't work";
+      const m = document.querySelector(".ac-msg"); if (m) m.remove();
+      document.querySelector(".ac-form")?.insertAdjacentHTML("afterbegin", msgHtml("That code is wrong or has expired. Check the newest email, or send a new code.", "err"));
+    };
+    const ctl = bindCodeBoxes((c) => { document.getElementById("v-go").disabled = false; verify(c); });
+    document.getElementById("code-in").addEventListener("input", (e) => { document.getElementById("v-go").disabled = e.target.value.length !== 6; });
+    document.getElementById("v-go").onclick = () => ctl.value().length === 6 && verify(ctl.value());
+    document.getElementById("v-back").onclick = () => { st.resendAt = 0; drawEmail(); };
+    const rs = document.getElementById("v-resend");
+    clearInterval(tick);
+    tick = setInterval(() => { const left = Math.ceil((st.resendAt - Date.now()) / 1000); if (!rs.isConnected) return clearInterval(tick); rs.disabled = left > 0; rs.textContent = left > 0 ? `Resend in ${left}s` : "Send me a new code"; }, 500);
+    rs.onclick = async () => { rs.disabled = true; try { await Auth.call("resend", { type: "signup", email }); st.resendAt = Date.now() + 60000; ctl.clear(); toast("New code sent."); } catch (err) { drawEmailCode(err.message); } };
   }
   if (previewCode) { st.e164 = "+15555550123"; drawCode(); }
   else if (st.method === "email") drawEmail(q.reset ? "Your password was changed. Sign in with it." : "", "ok");
@@ -357,7 +389,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su10"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su11"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

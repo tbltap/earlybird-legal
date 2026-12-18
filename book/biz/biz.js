@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261218su10");
-const listing = () => import("./listing.js?v=20261218su10");
-const portal = () => import("./portal.js?v=20261218su10");
+const onboarding = () => import("./onboarding.js?v=20261218su11");
+const listing = () => import("./listing.js?v=20261218su11");
+const portal = () => import("./portal.js?v=20261218su11");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -400,7 +400,9 @@ function grow(el) {   // every box from the bar up to the screen's own column st
 }
 function watchPins() {
   if (pinObs) return;
-  pinObs = new MutationObserver(() => { if (!pinQueued) { pinQueued = true; setTimeout(pinNow, 0); } });
+  // resto-preview-22 (owner 18 Dec: "When u tick to make changes on the screen it like flashes"): pin in the same turn as the
+  // redraw (a microtask, before the screen paints), not a task later; a frame without the pinned bar was the flash
+  pinObs = new MutationObserver(() => { if (!pinQueued) { pinQueued = true; queueMicrotask(pinNow); } });
   pinObs.observe(document.body, { childList: true, subtree: true });
   pinNow();
 }
@@ -464,6 +466,7 @@ function sbDraw() {
   // resto-preview-20: the count line under the bars
   const cnt = bar.nextElementSibling?.classList.contains("ebs-count") ? bar.nextElementSibling : document.createElement("p");
   cnt.className = "ebs-count"; cnt.textContent = sbCount(part, frac); if (!cnt.isConnected) bar.insertAdjacentElement("afterend", cnt);
+  if (sbCard && !sbCard.el.isConnected && Date.now() < sbCard.until) cnt.insertAdjacentElement("afterend", sbCard.el);   // resto-preview-22: a redraw keeps the reward card
   if (!fwd) return;
   const seg = [...bar.children];
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -482,6 +485,7 @@ function sbDraw() {
 // reward card when a part's bar fills (after its pop), matching the part, and the app's RestoFlow ending: the chef bird,
 // cheering, on a cream page that rises ("You're live!" once live; "You're all set!" while we still check the photo).
 let sbAnim = null;   // the last hand-over: { prev, part, t0 }
+let sbCard = null;   // resto-preview-22: the reward card on screen: { el, until }
 const SB_MIN = [2, 1, 1, 2, 1, 1];   // about how many minutes each part takes
 function sbCount(part, frac) {
   if (part === 0) {
@@ -521,7 +525,8 @@ async function sbPay(done, bar) {
   card.innerHTML = `<span class="pi" aria-hidden="true">${icon}</span><span class="pt"><b>${esc(title)}</b><small>${esc(line)}</small>${extra}</span>`;
   after.insertAdjacentElement("afterend", card);
   requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
-  setTimeout(() => { card.classList.add("out"); setTimeout(() => card.remove(), 600); }, done === 3 ? 7000 : 5000);
+  const ms = done === 3 ? 7000 : 5000; sbCard = { el: card, until: Date.now() + ms };   // resto-preview-22
+  setTimeout(() => { card.classList.add("out"); setTimeout(() => { card.remove(); if (sbCard?.el === card) sbCard = null; }, 600); }, ms);
 }
 const SB_BIRD = `<svg viewBox="-6 -14 112 112" role="img" aria-label="Chef bird cheering"><g fill="#553A27"><polygon points="16,54 25,74 7,74" transform="rotate(-100 16 64)"/></g>
   <rect x="43" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/><rect x="57" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/>
@@ -552,7 +557,9 @@ async function sbFinish() {
   const close = () => { fin.classList.remove("up"); fin.classList.add("down"); setTimeout(() => fin.remove(), 320); };
   fin.querySelector("button").addEventListener("click", close); fin.querySelector("button").focus({ preventScroll: true });
 }
-new MutationObserver(() => { if (!sbQueued) { sbQueued = true; setTimeout(sbDraw, 0); } }).observe(document.documentElement, { childList: true, subtree: true });
+// resto-preview-22: the bar and its count line go back in before the screen paints (a microtask), so a redraw never shows
+// a frame without them
+new MutationObserver(() => { if (!sbQueued) { sbQueued = true; queueMicrotask(sbDraw); } }).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("change", (e) => { if (e.target?.id === "t-ok") { sbQueued = true; setTimeout(sbDraw, 0); } });
 // like-app-08e: every restaurant page has the app look, signed in too ("Your restaurants" and a live restaurant's tabs)
 const isSetupPath = (path, q) => path === "/biz" || path.startsWith("/biz/")

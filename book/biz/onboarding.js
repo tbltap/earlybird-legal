@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su10";
-import { showRaw } from "../app.js?v=20261218su10";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su11";
+import { showRaw } from "../app.js?v=20261218su11";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su10"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su11"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -324,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261218su10")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261218su11")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -519,8 +519,12 @@ export async function viewConfirm(venueId) {
     ${docsHtml(c)}
     ${docs.length ? `<button class="btn lg block" type="button" id="cf-next">Continue</button>` : `<p class="center small"><button class="linkbtn link" type="button" id="cf-later">I'll do it later</button></p>`}`, opts);
   wireDocUpload(c, () => viewConfirm(venueId));
-  const n = document.getElementById("cf-next") || document.getElementById("cf-later");
+  // resto-preview-24 (owner 18 Dec: "we didn't even get the document and they were able to do the comittment"): the
+  // commitment comes after the photo. "I'll do it later" keeps everything and goes to the restaurant page, where the photo
+  // is the next step.
+  const n = document.getElementById("cf-next"), later = document.getElementById("cf-later");
   if (n) n.onclick = () => afterConfirm(venueId);
+  if (later) later.onclick = () => navigate(`#/biz/ready/${venueId}`);
 }
 // like-app-06: an offer kept from "Check your offer" goes to "Your commitment"; none (skipped, or a claim that can't set one
 // yet) goes to the done screen
@@ -882,6 +886,7 @@ export async function viewCommit(venueId) {
   if (!setup) return navigate(`#/biz/ready/${venueId}`);
   panel(`<p class="loading">Loading…</p>`, opts);
   const c = await myClaimFor(venueId);
+  if (c?.status === "pending" && !(c.documents || []).length) return navigate(`#/biz/confirm/${venueId}`);   // resto-preview-24: photo first
   const name = c?.venue_name || "your restaurant";
   let deal = ""; try { deal = sessionStorage.getItem(`eb.firstdeal.${venueId}`) || ""; } catch { /* private browser */ }
   const short = c?.venue_name || "this restaurant";
@@ -1077,11 +1082,14 @@ export async function viewReady(venueId) {
     { id: "photos", title: "Photos and menu", line: pageLine, done: pageDone, href: canAdd ? `#/biz/v/${venueId}?open=page` : "" }];
   if (pending && !(c?.documents || []).length) rows.push({ id: "proof", title: "Show it's yours", line: "One photo of a bill or license, before guests can see you.", done: false, href: `#/biz/confirm/${venueId}` });
   // the first REQUIRED thing they can do now gets "Start" (quiet times and costs are optional)
-  const next = rows.find((r) => !r.done && r.href && (r.id === "offer" || r.id === "photos" || r.id === "proof"))?.id;
+  // resto-preview-24: the photo that shows it's theirs comes before photos and menu (approval waits for it)
+  const noDoc = pending && !(c?.documents || []).length;
+  const next = ["offer", "proof", "photos"].map((id) => rows.find((r) => r.id === id && !r.done && r.href)).find(Boolean)?.id;
   const row = (r) => `<${r.href ? `a href="${esc(r.href)}"` : "div"} class="rdy-row${r.done ? " ok" : ""}" data-row="${r.id}"><span class="rdy-dot" aria-hidden="true"></span>
     <span class="rdy-txt"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>${r.id === next ? `<span class="rdy-start">Start</span>` : r.href ? `<span class="rdy-chev" aria-hidden="true"></span>` : ""}</${r.href ? "a" : "div"}>`;
   // the app's last card: the commitment (owner), the owner link (manager), or "Ready" once committed
-  const card = committed && !manager ? `<p class="rdy-ok">Ready. ${verified ? "Once you're live, this list goes away." : `You go live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.`}</p>`
+  const card = noDoc && !manager ? `<a class="btn lg block" id="rdy-proof" href="#/biz/confirm/${esc(venueId)}">Show it's yours</a><p class="rdy-cap">${committed ? "One photo of a bill or license. We approve you once we've seen it." : "One photo of a bill or license. Then your commitment, the last step."}</p>`   // resto-preview-24
+    : committed && !manager ? `<p class="rdy-ok">Ready. ${verified ? "Once you're live, this list goes away." : `You go live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.`}</p>`
     : manager ? `<p class="ob-wait">Only the owner can put ${esc(name)} live. They accept the terms in one tap.</p><a class="ob-btn2" href="#/biz/commit/${esc(venueId)}">Send the owner a link</a>`
       : offer ? `<a class="btn lg block" id="rdy-commit" href="#/biz/commit/${esc(venueId)}">Last step: your commitment</a><p class="rdy-cap">${pending ? `We put you live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.` : "Once you're live, this list goes away."}</p>`
         : `<span class="rdy-off" aria-disabled="true">Last step: your commitment</span><p class="rdy-cap">Opens when your offer is in.</p>`;

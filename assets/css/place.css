@@ -231,3 +231,184 @@
 @media (max-width:639px){.v-offer.pre .btn{padding:13px 16px;line-height:1.25}.v-offer.pre .btn.nl-m{font-size:15px}.v-offer.pre .btn.nl-l{font-size:14px}}
 /* prelisted-web-02: outside Santa Monica the sign-up alone */
 .v-offer.pre.nd .btn{margin-left:0}
+/* place-like-app-01 (owner, 17 Dec 2026: "Can the restaurant page online look the same as the app? For mobile view?"):
+   phones follow the app's place page (RestaurantDetailView pageSectionsC). SF Pro (system), ink #14171F, grey #5F6673,
+   labels #6B655F, chips 34 px / radius 9, cards radius 16; yellow only on the one main button, no other accent colours.
+   Desktop: the phone-only parts (.pho) are hidden and nothing else changes. */
+.place .pho{display:none}
+.pl-dth{display:none}
+.pl-deals .pl-lbl{font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#6B655F;margin:0 0 10px}
+.pl-dcard{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:16px}
+.pl-dcard .t{display:flex;align-items:center;gap:7px;color:#14171F}
+.pl-dcard .t b{font-size:19px;font-weight:600;line-height:1.25;min-width:0}
+.pl-dcard .t .pi{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pl-dcard .s{margin:6px 0 0;font-size:15px;color:#5F6673;font-variant-numeric:tabular-nums}
+.pl-cta{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;margin-top:12px;border-radius:999px;border:0;background:#FFE450;color:#14171F;font:600 16px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.pl-cta.line{background:transparent;box-shadow:inset 0 0 0 1.5px #14171F}
+.pl-cta .pi{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-cta[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px rgba(20,23,31,.25)}
+.pl-bell{position:absolute;top:14px;right:64px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:var(--card,#fff);color:var(--ink,#14171F);padding:0;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.pl-bell .pi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pl-bell.pressed{background:var(--ink,#14171F);color:var(--card,#fff)}
+.pl-bell.solo{right:14px}
+.pl-book{display:none}
+
+@media (max-width:639px){
+  .place{--pg:#fff;--pi:#14171F;--pm:#5F6673;--pl:#6B655F;--hair:rgba(0,0,0,.08);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",sans-serif;color:var(--pi);background:var(--pg);
+    display:flex;flex-direction:column;padding-bottom:40px}
+  body:has(.place){background:#fff}
+  .place .pho{display:revert}
+  .place .back,.place .pl-crumbs,.place .v-id .addr,.place .v-id .rate,.place #pl-offer,.place #pl-forecast,.place .gal-arrow,.place .pgdots,.place .pl-gallery .tagtab,.place .np,.bookbar{display:none!important}
+  /* the page's parts, in the app's order */
+  .place .v-top,.place .v-id,.place .v-media{display:contents}
+  .place .pl-gallery{order:1}.place .v-id h1{order:2}.place .v-id .open{order:3}.place .pl-meta{order:4}.place .pl-chips{order:5}
+  .place .pl-deals{order:6}.place #pl-menusec{order:7}.place #pl-reviews{order:8}.place #pl-photos{order:9}
+  .place #pl-overview{order:10}.place #pl-about{order:11}.place #pl-nearby{order:12}
+  /* 1. photo: full width, 440 tall, the name on it in the app's serif, the white page's round top over its foot */
+  .place .pl-gallery{position:relative;margin:0 calc(-1 * var(--gut));height:440px;border-radius:0;background:#F4EEE2;overflow:hidden}
+  .place .pl-gallery .pl-gbig{display:block;width:100%;height:100%;padding:0;border:0;background:none}
+  .place .pl-gallery .pl-gbig img{width:100%;height:100%;object-fit:cover;border-radius:0}
+  .place .pl-gallery>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+  .place .pl-gallery::after{content:"";position:absolute;left:0;right:0;bottom:0;height:176px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none;z-index:1}
+  .place .pl-gallery::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:27px;background:var(--pg);border-radius:26px 26px 0 0;z-index:2;pointer-events:none}
+  .place .pl-gallery.nophoto::after,.place .pl-gallery:not(:has(img))::after{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.28))}
+  .place .pl-art{position:absolute;inset:0 0 26px;display:flex;align-items:center;justify-content:center;padding:0 40px;background:#F4EEE2;color:#6B6253;font-size:21px;font-weight:600;text-align:center;line-height:1.25}
+  .place .pl-art span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;opacity:.9}
+  .place .pl-count{position:absolute;right:12px;bottom:38px;z-index:3;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--pi);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+  .place .pl-heart{top:10px;right:14px;width:40px;height:40px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;border:0;box-shadow:none;font-size:22px;text-shadow:0 1px 3px rgba(0,0,0,.35);z-index:3}
+  .place .pl-bell{top:10px;right:62px;width:40px;height:40px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+  .place .pl-bell.solo{right:14px}
+  .place .pl-bell.pressed{background:#fff;color:#14171F;filter:none}
+  .place .pl-gallery:not(:has(img)) .pl-bell:not(.pressed),.place .pl-gallery:not(:has(img)) .pl-heart{background:rgba(255,255,255,.75);color:#14171F;filter:none;text-shadow:none}
+  .place .v-id h1{position:relative;z-index:3;box-sizing:border-box;height:440px;margin:-440px 0 0;padding:0 64px 40px 0;display:flex;align-items:flex-end;
+    font-family:"New York",ui-serif,"Iowan Old Style",Georgia,serif;font-weight:900;font-size:32px;line-height:1.08;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);overflow:hidden;pointer-events:none}
+  /* 2. open line + area · cuisine · price */
+  .place .v-id .open{display:none}
+  .place .pl-open{order:3;display:flex;align-items:center;margin:7px 0 0;min-height:30px;font-size:17px;color:var(--pm)}
+  .place .pl-open .dot{width:8px;height:8px;border-radius:50%;background:#8E949E;margin-right:8px;flex:none}
+  .place .pl-open .dot:not(.off){background:#2E8B45}
+  .place .pl-open b{font-weight:600;color:var(--pi)}
+  .place .pl-open b.on{color:#2E8B45}
+  .place .pl-meta{margin:4px 0 0;font-size:15px;color:var(--pm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .place .pl-meta:empty{display:none}
+  /* 3. chips */
+  .place .pl-chips{display:flex;gap:7px;margin:12px calc(-1 * var(--gut)) 0;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}
+  .place .pl-chips::-webkit-scrollbar{display:none}
+  .place .pl-chip{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 10px;border-radius:9px;background:#fff;border:1px solid var(--hair);color:var(--pi);font:500 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+  .place .pl-chip .pi{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .place .pl-chip .pi.fill{fill:currentColor;stroke:none}
+  /* 4. deals */
+  .place .pl-deals{margin-top:16px}
+  .place .pl-deals .loading{color:var(--pm);font-size:15px}
+  .place .pl-dboxes{display:flex;gap:8px;margin:0 calc(-1 * var(--gut));padding:0 var(--gut) 2px;overflow-x:auto;scrollbar-width:none}
+  .place .pl-dbox{flex:none;width:66px;height:62px;border-radius:14px;background:#fff;border:1px solid var(--hair);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:inherit;color:var(--pi);cursor:pointer;padding:0}
+  .place .pl-dbox.on{box-shadow:inset 0 0 0 2px var(--pi);border-color:transparent}
+  .place .pl-dbox span{font-size:13px;font-weight:500;color:var(--pm);white-space:nowrap}
+  .place .pl-dbox b{font-size:17px;font-weight:700}
+  .place .pl-dbox em{font-style:normal;font-size:12px;color:var(--pm);opacity:.6}
+  .place .pl-how{margin:10px 0 0;font-size:15px;line-height:1.35;color:var(--pm)}
+  .place .pl-how .link{padding:0;border:0;background:none;font:inherit;color:var(--pi);text-decoration:underline;cursor:pointer}
+  .place .pl-deals .pl-lbl{margin:26px 0 10px}
+  .place .pl-nodeal .pl-lbl{margin-top:0}
+  .place .pl-cards{display:flex;flex-direction:column;gap:12px}
+  .place .pl-dcard .cue{margin-left:auto;flex:none;padding:4px 7px;border-radius:5px;background:var(--pi);color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .place .pl-dcard .tier{margin:6px 0 0;font-size:15px;font-weight:600}
+  .place .pl-dcard .tb{margin:2px 0 0;font-size:13px;color:var(--pm)}
+  .place .pl-fine,.place .pl-none{margin:10px 0 0;font-size:13px;color:var(--pm)}
+  .pl-rules{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.45}
+  /* section labels (DEALS, MENU, REVIEWS, ABOUT): small capitals, grey */
+  .place .vrow{display:block;padding:0;border:0;margin-top:24px;position:relative}
+  .place .vrow>h2,.place .pl-photos .pl-lbl{font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--pl);margin:0 0 10px}
+  /* 6. menu: MENU · All N dishes ›, the photo strip, four rows with a 64 px photo */
+  .place #pl-menusec{margin-top:18px}
+  .place #pl-menusec>h2{line-height:44px;margin:0}
+  .place .pl-all{position:absolute;top:0;right:0;height:44px;display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:none;font:600 15px/1 inherit;font-family:inherit;color:var(--pi);cursor:pointer}
+  .place .pl-all .pi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .place label.pl-all{display:inline-flex;margin:0;width:auto;grid-template-columns:none;white-space:nowrap}
+  .place label.pl-all{align-items:center;flex-direction:row;gap:2px}
+  .place label.pl-all>span.pl-mo{display:inline;white-space:nowrap;margin:0;font:inherit;color:inherit}
+  .place label.pl-all>span.pl-le{display:none;white-space:nowrap;margin:0;font:inherit;color:inherit}
+  .place .pl-allck:checked~label.pl-all>span.pl-mo{display:none}
+  .place .pl-allck:checked~label.pl-all>span.pl-le{display:inline}
+  .place .pl-strip{display:flex;gap:10px;margin:2px calc(-1 * var(--gut)) 4px;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}
+  .place .pl-strip figure{flex:none;width:120px;margin:0}
+  .place .pl-strip img{width:120px;height:120px;object-fit:cover;border-radius:14px;display:block;background:#ECEEF3}
+  .place .pl-strip figcaption{margin-top:6px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .place #pl-menusec .menu-top,.place #pl-menusec .pl-mtabs,.place #pl-menusec .fine,.place #pl-menusec .menu-more{display:none}
+  .place #pl-menu{margin:0 calc(-1 * var(--gut));border-top:1px solid var(--hair)}
+  .place #pl-menu .pm-sec>h3{display:none}
+  .place #pl-menu .pl-dish{display:grid;grid-template-columns:64px 1fr auto;align-items:start;gap:0 14px;padding:14px var(--gut);margin:0;border:0;border-bottom:1px solid var(--hair)}
+  .place #pl-menu .pl-dish:not(:has(.pl-dth)){grid-template-columns:1fr auto}
+  .place #pl-menu .pl-dish b{font-size:16px;font-weight:600;line-height:1.25}
+  .place #pl-menu .pl-dish .d{margin-top:3px;font-size:14px;color:var(--pm);line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .place #pl-menu .pcell{font-size:16px;font-weight:700;text-align:right}
+  .place #pl-menu .pcell .prices>span,.place #pl-menu .pcell .now{font-size:16px;font-weight:700;color:var(--pi)}
+  .place #pl-menu .pcell s{font-size:12px;font-weight:400;color:var(--pm);margin-right:4px}
+  .place .pl-dth{display:block;position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#F4EEE2}
+  .place .pl-dth::after{content:attr(data-l);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;font-weight:600;color:#6B6253}
+  .place .pl-dth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  /* four rows until "All N dishes" (the booking page opens the full menu; the prerendered page opens the list in place) */
+  .place #pl-menu .pm-sec~.pm-sec,.place #pl-menu .pm-sec .pl-dish:nth-of-type(n+5),.place #pl-menu>.pl-dish:nth-of-type(n+5),.place #pl-menu>p.fine{display:none}
+  .place .pl-allck:checked~#pl-menu .pm-sec,.place .pl-allck:checked~#pl-menu .pl-dish{display:grid}
+  .place .pl-allck:checked~#pl-menu .pm-sec{display:block}
+  .place .pl-allck:checked~#pl-menu .pm-sec>h3{display:block;margin:0;padding:18px var(--gut) 6px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--pl);border-bottom:1px solid var(--hair)}
+  /* 9. reviews */
+  .place #pl-reviews .r-head,.place #pl-reviews .r-head+.muted,.place #pl-reviews>div>p.muted,.place .rv-foot{display:none}
+  .place .pl-rhead{display:flex;align-items:center;gap:10px;margin:0}
+  .place .pl-rhead .pl-chip b{font-weight:600}
+  .place .pl-rhead .from{font-size:13px;color:var(--pm)}
+  .place .pl-rnone{margin:0;font-size:15px;color:var(--pm)}
+  .place .pl-ratecard{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;margin-top:10px;padding:14px 16px;border:0;border-radius:14px;background:rgba(229,232,238,.35);font-family:inherit;cursor:pointer;text-align:left}
+  .place .pl-ratecard>span:first-child{font-size:13px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--pl)}
+  .place .pl-ratecard .st{display:flex;gap:10px}
+  .place .pl-ratecard .pi{width:30px;height:30px;fill:none;stroke:#14171F;stroke-width:1.4;stroke-linejoin:round}
+  .place .rv-rail.rail{display:block;overflow:visible;margin-top:8px}
+  .place .pl-rv{display:grid;grid-template-columns:36px 1fr;gap:2px 10px;padding:8px 0 12px;margin:0;border:0;border-bottom:1px solid var(--hair);border-radius:0;box-shadow:none;background:none;width:auto;font-size:15px}
+  .place .pl-rv .ini{grid-row:1/3;width:36px;height:36px;border-radius:50%;background:#ECEEF3;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--pi)}
+  .place .pl-rv>:not(.ini){grid-column:2}
+  .place .pl-rv .who{display:flex;gap:8px;align-items:baseline;font-weight:500}
+  .place .pl-rv .when{font-size:13px;color:var(--pm)}
+  .place .pl-rv p{color:rgba(20,23,31,.85);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 0}
+  .place .pl-rvlinks{margin-top:12px}
+  .place .pl-rvlinks .link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1.2px rgba(20,23,31,.2);font-size:15px;font-weight:600;color:var(--pi);text-decoration:none}
+  /* photos */
+  .place .pl-photos{margin-top:24px}
+  .place .pl-pstrip{display:flex;gap:10px;margin:0 calc(-1 * var(--gut));padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}
+  .place .pl-pstrip button{flex:none;padding:0;border:0;background:#ECEEF3;border-radius:14px;overflow:hidden;height:210px}
+  .place .pl-pstrip img{height:210px;width:auto;max-width:260px;min-width:130px;object-fit:cover;display:block}
+  /* 10. about: ABOUT, the words, address + map, hours, phone and links */
+  .place #pl-overview{margin-top:28px}
+  .place #pl-overview>h2{font-size:0}
+  .place #pl-overview>h2::after{content:"About";font-size:13px}
+  .place #pl-overview .lead{font-size:15px;line-height:1.45;color:var(--pi);margin:0}
+  .place #pl-overview+#pl-about,.place #pl-about{margin-top:16px}
+  .place #pl-about>h2{display:none}
+  .place #pl-about .addr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;padding:12px 0;border-bottom:1px solid var(--hair)}
+  .place #pl-about .addr-row .btn{flex:none;min-height:34px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:500}
+  .place .pl-map{height:150px;border-radius:14px;margin-top:12px}
+  .place .hours-card{display:block;margin-top:12px;padding:0;border:0;background:none}
+  .place .hours-card h4{font-size:13px;font-weight:600;color:var(--pm);margin:10px 0 4px}
+  .place .pl-hours{font-size:15px}
+  .place .pl-kv{margin-top:12px;font-size:15px}
+  /* 12. similar places */
+  .place #pl-nearby{margin:28px 0 0;padding:0;border:0;width:auto}
+  .place #pl-nearby .sec-head{margin:0 0 10px}
+  .place #pl-nearby h2{font-family:inherit;font-size:17px;font-weight:600;letter-spacing:0;margin:0}
+  .place #pl-nearby .pl-sub{margin:2px 0 0;font-size:13px;color:var(--pm)}
+  .place #pl-nearby .rail{display:flex;gap:12px;margin:0 calc(-1 * var(--gut));padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}
+  .place .pl-vcard{flex:none;width:148px;border:0;box-shadow:none;background:none;padding:0;border-radius:0}
+  .place .pl-vph{width:148px;height:104px;border-radius:14px;overflow:hidden;background:#F4EEE2;aspect-ratio:auto}
+  .place .pl-vph img{width:100%;height:100%;object-fit:cover}
+  .place .pl-vcard .meta{padding:6px 0 0;display:block}
+  .place .pl-vcard .name{font-size:15px;font-weight:600;line-height:1.25}
+  .place .pl-vcard .where{font-size:12px;color:var(--pm);margin-top:2px}
+  .place .pl-vcard .deal{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:999px;background:#ECEEF3;color:var(--pi);font-size:12px;font-weight:700}
+  .place .pl-chips,.place .pl-dboxes,.place .pl-strip,.place .pl-pstrip,.place #pl-nearby .rail{scroll-padding-inline:var(--gut)}
+  /* 13. the pinned Book */
+  .pl-book{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:14px 20px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 50%)}
+  .pl-book{display:block}
+  .pl-book[hidden]{display:none!important}
+  .pl-book button{display:block;width:100%;height:56px;border:0;border-radius:28px;background:#FFE450;color:#14171F;font:700 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;cursor:pointer}
+  body:has(#pl-book) .place{padding-bottom:84px}
+}

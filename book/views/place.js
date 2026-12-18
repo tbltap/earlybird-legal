@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261217su2";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261217su2";
-import { loadLeaflet } from "./find.js?v=20261217su2";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261217su2";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261217su3";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261217su3";
+import { loadLeaflet } from "./find.js?v=20261217su3";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261217su3";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -58,7 +58,7 @@ document.addEventListener("click", async (e) => {
     const r = await rpc("notify_when_bookable", { p_venue: b.dataset.notify, p_on: on });
     if (r?.bookable) { toast("Good news: you can book this restaurant now."); return route(); }
     const now = !!r?.notify_subscribed;
-    document.querySelectorAll(`[data-notify="${CSS.escape(b.dataset.notify)}"]`).forEach((x) => { x.setAttribute("aria-pressed", String(now)); x.querySelector("span").textContent = now ? "We'll tell you" : x.dataset.pre != null ? (x.dataset.label || "Get notified about offers") : "Notify me"; });
+    document.querySelectorAll(`[data-notify="${CSS.escape(b.dataset.notify)}"]`).forEach((x) => { x.setAttribute("aria-pressed", String(now)); x.classList.toggle("pressed", now); const sp = x.querySelector("span"); if (sp) sp.textContent = now ? "We'll tell you" : x.dataset.pre != null ? (x.dataset.label || "Get notified about offers") : "Notify me"; });
     toast(now ? (b.dataset.pre != null ? `We'll tell you when ${(b.dataset.label || "Get notified when this place has offers").replace(/^Get notified when /, "")}.` : "We'll tell you in the app when it has a deal.") : "Notifications off for this restaurant.");
   } catch (err) { toast(friendly(err)); } finally { b.disabled = false; }
 });
@@ -80,7 +80,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261217su2";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261217su3";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -93,6 +93,37 @@ const NOT_JOINED_ART = "/assets/img/generated/not-joined.svg";
 const REVIEW_ERR = { own_venue: "You can't review your own restaurant.", invalid_rating: "Pick a score first.", too_many_reviews: "You have sent a lot of reviews today. Try again tomorrow.", review_removed: "That review was removed.", review_exists: "You already reviewed this place." };
 const openRows = (v) => [1, 2, 3, 4, 5, 6, 0].map((d) => ({ d, rows: openHours(v.hours).filter((x) => x.d === d) }));
 const hoursTxt = (rows) => (rows.length ? rows.map((x) => `${time12(x.o)} – ${time12(x.c)}`).join(", ") : "Closed");
+// place-like-app-01 (owner, 17 Dec 2026: "Can the restaurant page online look the same as the app? For mobile view?"): on
+// phones (max 639 px) the page follows the app's place page (RestaurantDetailView pageSectionsC): photo with the name on it,
+// open line, area · cuisine · price, chips, the deal section, menu with dish photos, reviews, photos, about, similar places
+// and the yellow Book bar. Parts only phones show carry class "pho"; the desktop layout is unchanged. The prerendered
+// /restaurant/<slug>/ pages get the same markup (patches/place-like-app-01/apply.py).
+const PIC = { menu: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>', dir: '<path d="M12 2.6 21.4 12 12 21.4 2.6 12z"/><path d="M9.2 14v-2.2a1 1 0 0 1 1-1h4.6"/><path d="M13 8.6l2.2 2.2-2.2 2.2"/>', star: '<path d="M12 3.4l2.65 5.4 5.95.86-4.3 4.2 1 5.92L12 17l-5.3 2.78 1-5.92-4.3-4.2 5.95-.86z"/>', phone: '<path d="M6.6 3.5h2.9l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v2.9a2 2 0 0 1-2.1 2A16.4 16.4 0 0 1 4.6 5.6a2 2 0 0 1 2-2.1z"/>', timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.6v4l2.6 1.6M9.5 2.6h5"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', chev: '<path d="M9.5 6l6 6-6 6"/>', more: '<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>' };
+export const pic = (n, cls = "") => `<svg class="pi${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true">${PIC[n] || ""}</svg>`;
+const PRICE = ["", "$", "$$", "$$$", "$$$$"];
+export const metaLine = (v, cuisine) => [v.area, cuisine, PRICE[+v.price_tier || 0] || ""].filter(Boolean).map(esc).join(" · ");
+// The chips under the name (app PlaceChipsRow): Menu, Directions, the rating or Rate, Call.
+export const phChips = (o) => `<div class="pl-chips pho">${o.menu ? `<a class="pl-chip" href="#pl-menusec" data-to="pl-menusec">${pic("menu")}Menu</a>` : ""}<a class="pl-chip" href="${o.maps}" target="_blank" rel="noopener" data-ev="directions">${pic("dir")}Directions</a><a class="pl-chip" href="#pl-reviews" data-to="pl-reviews">${o.rating ? `${pic("star", "fill")}${o.rating}` : `${pic("star")}Rate`}</a>${o.phone ? `<a class="pl-chip" href="tel:${esc(o.phone)}">${pic("phone")}Call</a>` : ""}</div>`;
+// place-same-look-03 (owner, 17 Dec 2026: "just like a little notify icon" next to the follow): a place without a live
+// deal, joined or not, has no offer row; a small bell beside the save heart runs Notify me (signed out: the waitlist).
+export const notifyBell = (v) => `<button type="button" class="pl-bell${v.notify_subscribed ? " pressed" : ""}" data-ev="notify" data-notify="${esc(v.id)}" data-pre="${esc(String(v.slug || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 50))}" data-label="Get notified when ${esc(String(v.name || "").trim() || "this place")} has offers" aria-pressed="${!!v.notify_subscribed}" aria-label="Notify me when it has a deal" title="Notify me when it has a deal">${pic("bell")}</button>`;
+// No dish photo: the app's name tile (VenueNamePattern colours), the dish's first letter.
+export const dishTile = (name, url) => `<span class="pl-dth" data-l="${esc((String(name || "").replace(/[^\p{L}\p{N}]/gu, "")[0] || "·").toUpperCase())}" aria-hidden="true">${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+const initials = (n) => esc(String(n || "Guest").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase());
+// The app's open line (PlaceOpenStatus): "Open till 10 pm", or "Closed · opens at 5 pm / tomorrow 5 pm / Tue 5 pm".
+const hm = (t) => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
+const tShort = (t) => { const h = +String(t).slice(0, 2), m = String(t).slice(3, 5); return `${((h + 11) % 12) + 1}${m === "00" ? "" : ":" + m} ${h < 12 || h === 24 ? "am" : "pm"}`; };
+export const openLine = (v) => {
+  const rows = openHours(v.hours); if (!rows.length) return "";
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: v.timezone || "America/Los_Angeles", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday), now = (+parts.hour % 24) * 60 + +parts.minute;
+  const end = (x) => (hm(x.c) <= hm(x.o) ? hm(x.c) + 1440 : hm(x.c));
+  const cur = rows.find((x) => x.d === dow && hm(x.o) <= now && now < end(x)) || rows.find((x) => x.d === (dow + 6) % 7 && end(x) > 1440 && now < end(x) - 1440);
+  if (cur) return `<span class="dot"></span><b class="on">Open</b>&nbsp;till ${esc(tShort(cur.c))}`;
+  for (let k = 0; k < 7; k++) { const d = (dow + k) % 7, nx = rows.filter((x) => x.d === d && (k > 0 || hm(x.o) > now)).sort((a, b) => hm(a.o) - hm(b.o))[0];
+    if (nx) return `<span class="dot off"></span><b>Closed</b>&nbsp;· opens ${k === 0 ? "at" : k === 1 ? "tomorrow" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d]} ${esc(tShort(nx.o))}`; }
+  return "";
+};
 const photoList = (v) => [...new Set([...(v.mosaic || []).map((m) => m && m.url), v.photo, ...(v.dish_photos || []), ...(v.photos || [])].filter((u) => u && /^https:\/\//.test(u)))];
 
 export async function viewVenue(slug, q) {
@@ -134,20 +165,23 @@ export async function viewVenue(slug, q) {
   view.cleanup = () => { offs.forEach((f) => f()); document.querySelectorAll(".pl-pop").forEach((e) => e.remove()); };
   const $ = (s) => document.querySelector(s);
 
+  const shots = foodShots(v), shotBy = new Map(shots.filter((f) => f.name).map((f) => [f.name.toLowerCase(), f.url]));
+  const dishPhoto = (n) => shotBy.get(String(n || "").replace(/\*+/g, "").trim().toLowerCase()) || "";
+  const dishCount = menu.reduce((n, s) => n + s.items.length, 0);
   const dishRow = (it, sec) => {
     const reg = it.price_cents > 0 ? money(it.price_cents) : "";   // no price (0 or none): nothing, never "$0.00" (place-page-align-01)
     const food = v.deal_menu ? !!it.on_deal : !offSec(sec.title || "") && !offIt.has(String(it.id || "").toLowerCase());
     const dp = joined && food && it.price_cents > 0 ? money(Math.round((it.price_cents * (100 - pct)) / 100)) : null;
-    return `<div class="pl-dish"><div><b>${esc(it.name)}</b>${joined && v.deal_menu && it.on_deal ? ' <span class="pl-tag">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div>
+    return `<div class="pl-dish">${dishTile(it.name, dishPhoto(it.name))}<div><b>${esc(it.name)}</b>${joined && v.deal_menu && it.on_deal ? ' <span class="pl-tag">On the deal</span>' : ""}${it.description ? `<div class="d">${esc(it.description)}</div>` : ""}</div>
       <div class="pcell"><div class="prices">${dp ? `<span class="reg">${reg}</span><span class="dealp"><s>${reg}</s><span class="now">${dp}</span></span>` : `<span>${reg}</span>`}</div>${onlineNote(it)}</div></div>`;
   };
   const tabs = (act, attr) => menu.map((s, i) => `<button type="button" class="chip${i === act ? " on" : ""}" ${attr}="${i}">${esc(s.title)}</button>`).join("");
   const dealSwitch = (id) => (joined && menu.length ? `<label class="toggle"><input type="checkbox" id="${id}">Show prices at ${pct}% off</label>${rule ? `<span class="muted small">${esc(rule)}</span>` : ""}` : `<span class="muted small">The restaurant's own prices.</span>`);
 
-  const ratingHtml = v.rating != null ? `<a class="stars" href="#/r/${esc(v.slug)}" data-to="pl-reviews">${rate10(v.rating)} (${v.review_count})</a>` : preview ? "" : `<span class="stars">${ic("bird")} New on Early Bird</span>`;
+  const ratingHtml = v.rating != null ? `<a class="stars" href="#/r/${esc(v.slug)}" data-to="pl-reviews">${rate10(v.rating)} (${v.review_count})</a>` : "";
   const hoursCards = () => { const r = openRows(v); const row = (x) => `<span class="${x.d === dow ? "today" : ""}">${WEEKDAYS[x.d]}</span><span class="${x.d === dow ? "today" : ""}">${hoursTxt(x.rows)}</span>`;
     return `<div class="hours-card"><div><h4>Weekday hours</h4><div class="pl-hours">${r.slice(0, 5).map(row).join("")}</div></div><div><h4>Weekend hours</h4><div class="pl-hours">${r.slice(5).map(row).join("")}</div></div></div>`; };
-  const revCard = (r) => `<article class="pl-rv"><div class="who"><b>${esc(r.author || "Guest")}</b>${r.rating != null ? review10(r.rating) : ""}</div><div class="when">${r.verified ? `Dined at ${esc(v.name)}` : "Reviewed"}${r.date ? ` · ${esc(fmtStamp(r.date))}` : ""}${r.edited ? " · Edited" : ""}</div>${r.text ? `<p>${esc(r.text)}</p>` : ""}${revExtras(r, v)}</article>`;
+  const revCard = (r) => `<article class="pl-rv"><span class="ini pho" aria-hidden="true">${initials(r.author)}</span><div class="who"><b>${esc(r.author || "Guest")}</b>${r.rating != null ? review10(r.rating) : ""}</div><div class="when">${r.verified ? `Dined at ${esc(v.name)}` : "Reviewed"}${r.date ? ` · ${esc(fmtStamp(r.date))}` : ""}${r.edited ? " · Edited" : ""}</div>${r.text ? `<p>${esc(r.text)}</p>` : ""}${revExtras(r, v)}</article>`;
 
   showRaw(`<div class="wrap place">
   <div class="back"><a href="#/" id="pl-back">&larr; Back</a></div>
@@ -158,24 +192,27 @@ export async function viewVenue(slug, q) {
       <p class="addr">${[cuisine, v.area].filter(Boolean).map(esc).join(" · ")}${v.address ? `${cuisine || v.area ? "<br>" : ""}${esc(addr1(v.address))}` : ""}</p>
       ${openHours(v.hours).length ? `<p class="open"><span class="dot${todayRows.length ? "" : " off"}"></span>${todayRows.length ? `Open today ${esc(hoursTxt(todayRows))}` : "Closed today"}</p>` : ""}
       ${ratingHtml ? `<p class="rate">${ratingHtml}</p>` : ""}
+      ${openLine(v) ? `<p class="pl-open pho">${openLine(v)}</p>` : ""}
+      <p class="pl-meta pho">${metaLine(v, cuisine)}</p>
+      ${phChips({ menu: menu.length > 0, maps: `https://www.google.com/maps/dir/?api=1&destination=${mapsQ}`, rating: v.rating != null ? (Math.min(5, Math.max(0, Number(v.rating))) * 2).toFixed(1) : "", phone: v.phone })}
     </div>
     <div class="v-media">
       <div class="pl-gallery${photos.length ? "" : " nophoto"}" id="pl-gal">
         ${photos.length ? `<button type="button" class="pl-gbig" id="pl-gbtn" aria-label="Open photos"><img id="pl-gimg" src="${esc(photos[0])}" alt="" onerror="this.remove()"></button>
-          ${photos.length > 1 ? `<button type="button" class="gal-arrow prev" data-gal="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="gal-arrow next" data-gal="1" aria-label="Next photo">&#8250;</button>${pageDotsHtml(photos.length, "pl-dots")}` : ""}`
-          : `<div class="np"><img src="${NOT_JOINED_ART}" alt=""><b>No photos yet</b><span>${esc(v.name)} has not added photos. Check back soon.</span></div>`}
+          ${photos.length > 1 ? `<button type="button" class="gal-arrow prev" data-gal="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="gal-arrow next" data-gal="1" aria-label="Next photo">&#8250;</button>${pageDotsHtml(photos.length, "pl-dots")}<span class="pl-count pho" id="pl-count">1/${photos.length}</span>` : ""}`
+          : `<div class="pl-art pho" aria-hidden="true"><span>${esc(v.name)}</span></div><div class="np"><img src="${NOT_JOINED_ART}" alt=""><b>No photos yet</b><span>${esc(v.name)} has not added photos. Check back soon.</span></div>`}
         <button type="button" class="pl-heart" id="pl-heart" data-ev="save" aria-label="Save this place" aria-pressed="false">&#9825;</button>
+        ${joined ? "" : notifyBell(v)}
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
       </div>
-      ${!joined && preOpen() ? `<div class="v-offer pre nd" data-set="prelisted-web-01">${notifyOpen(v, "btn")}</div>`
-      : preview ? `<div class="v-offer"><div class="o-txt"><b>Tell me when they add an offer</b><span>No offer here yet.</span></div>${notifyBtn(v).replace('class="pvlink"', 'class="btn"')}</div>
-        <div class="v-more"><span>Want deals near you today?</span><a class="btn line sm" href="${cityHref}">See places with a deal</a></div>`
-      : joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div>`
-      : `<div class="v-offer nj"><span class="notyet">No deal right now</span><div class="o-txt"><b>No tables listed</b><span>Check back soon.</span></div></div>`}
+      ${joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div><div class="pl-deals pho" id="pl-deals"><p class="loading">Checking tables…</p></div>`
+      : ""}
     </div>
   </div>
   <div class="vrow" id="pl-overview"><h2>Overview</h2><div><p class="lead">${esc(v.overview || v.description || `${v.name}${cuisine ? ` serves ${cuisine}` : " is a restaurant"}${v.area ? ` in ${v.area}` : ""}.`)}</p></div></div>
   ${menu.length ? `<div class="vrow" id="pl-menusec"><h2>Menu</h2><div>
+    <button type="button" class="pl-all pho" id="pl-allbtn">All ${dishCount} dish${dishCount === 1 ? "" : "es"}${pic("chev")}</button>
+    ${shots.filter((f) => f.name).length >= 3 ? `<div class="pl-strip pho">${shots.filter((f) => f.name).slice(0, 8).map((f) => `<figure><img src="${esc(f.url)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${esc(f.name)}</figcaption></figure>`).join("")}</div>` : ""}
     <div class="menu-top">${dealSwitch("pl-dealprices")}</div>
     <div class="menu-tabs pl-mtabs" id="pl-mtabs">${tabs(0, "data-sec")}</div>
     <div id="pl-menu"></div>
@@ -183,11 +220,14 @@ export async function viewVenue(slug, q) {
     <div class="menu-more"><button type="button" class="btn line sm" id="pl-fullbtn" data-ev="menu">View full menu</button></div></div></div>` : ""}
   ${joined ? `<div class="vrow" id="pl-forecast"><div><h2>Deal by time</h2><p class="muted small">Percent off at each time. Tap a bar to pick that time.</p></div><div id="pl-fc"><p class="loading">Checking tables…</p></div></div>` : ""}
   <div class="vrow" id="pl-reviews"><h2>Reviews</h2><div>
+    ${v.rating != null ? `<p class="pl-rhead pho"><button type="button" class="pl-chip" data-allrv>${pic("star", "fill")}<b>${(Math.min(5, Math.max(0, Number(v.rating))) * 2).toFixed(1)}</b><span> · ${v.review_count} rating${v.review_count === 1 ? "" : "s"}</span>${pic("chev")}</button><span class="from">from visits</span></p>`
+      : `<p class="pl-rnone pho">No ratings yet</p><button type="button" class="pl-ratecard pho" data-rate><span>Had it? Rate it</span><span class="st">${[1, 2, 3, 4, 5].map(() => pic("star")).join("")}</span></button>`}
     ${v.rating != null ? `<p class="r-head"><span class="stars">${rate10(v.rating)} (${v.review_count})</span></p><p class="muted small">Out of 10, from Early Bird guests.</p>` : reviews.length ? "" : `<p class="muted">No reviews yet. Diners can review after their visit.</p>`}
     ${reviews.length ? `<div class="rail rv-rail" id="pl-rvrail">${reviews.map(revCard).join("")}</div>
       <div class="rv-foot"><button type="button" class="pl-round" data-rail="l" aria-label="Back">&larr;</button><div class="rv-dots" id="pl-rvdots">${reviews.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button type="button" class="pl-round" data-rail="r" aria-label="Next">&rarr;</button></div>` : ""}
     <p class="small pl-rvlinks">${reviews.length > 2 ? `<button type="button" class="link" id="pl-allrv">See all ${reviews.length} review${reviews.length === 1 ? "" : "s"}</button> · ` : ""}<button type="button" class="link" id="pl-writerv">${v.my_review ? "Edit your review" : "Write a review"}</button></p>
   </div></div>
+  ${photos.length > 1 ? `<div class="pl-photos pho" id="pl-photos"><h2 class="pl-lbl">Photos</h2><div class="pl-pstrip">${photos.slice(0, 12).map((u, i) => `<button type="button" data-ph="${i}" aria-label="Open photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join("")}</div></div>` : ""}
   <div class="vrow" id="pl-about"><h2>About</h2><div>
     ${v.address ? `<div class="addr-row"><span>${ic("pin")} ${esc(addr1(v.address))}</span><a class="btn line sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${mapsQ}" data-ev="directions">Get directions</a></div>` : ""}
     ${v.lat && v.lng ? `<div class="pl-map" id="pl-map"></div>` : ""}
@@ -196,7 +236,7 @@ export async function viewVenue(slug, q) {
   </div></div>
   <section class="more-venues" id="pl-nearby" hidden></section>
 </div>
-<div class="bookbar" id="pl-bar" hidden></div>`);
+<div class="bookbar" id="pl-bar" hidden></div>${joined ? `<div class="pl-book pho" id="pl-book" hidden><button type="button" data-ev="book_bar">Book · up to ${pct}% off</button></div>` : ""}`);
 
   /* ── helpers: pop-ups, scrolling ── */
   const pop = (html, cls = "") => { const b = document.createElement("div"); b.className = "sheet-bg open pl-pop"; b.innerHTML = `<div class="sheet ${cls}" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(b);
@@ -208,7 +248,8 @@ export async function viewVenue(slug, q) {
 
   /* ── photo slider + full-screen viewer ── */
   let gi = 0;
-  const setPhoto = (n) => { gi = (n + photos.length) % photos.length; const im = $("#pl-gimg"); if (im) im.src = photos[gi]; setPageDots($("#pl-dots"), gi); };
+  const setPhoto = (n) => { gi = (n + photos.length) % photos.length; const im = $("#pl-gimg"); if (im) im.src = photos[gi]; setPageDots($("#pl-dots"), gi); const c = $("#pl-count"); if (c) c.textContent = `${gi + 1}/${photos.length}`; };
+  document.querySelectorAll("[data-ph]").forEach((b) => (b.onclick = () => photoDialog(photos, +b.dataset.ph, v.name)));
   setPageDots($("#pl-dots"), 0);
   document.querySelectorAll("[data-gal]").forEach((b) => (b.onclick = () => setPhoto(gi + +b.dataset.gal)));
   const gb = $("#pl-gbtn"); if (gb) { gb.onclick = () => photoDialog(photos, gi, v.name);
@@ -230,18 +271,21 @@ export async function viewVenue(slug, q) {
       p.querySelector("#pl-ptabs").onclick = (e) => { const b = e.target.closest("[data-ps]"); if (!b) return; ps = +b.dataset.ps; p.querySelectorAll("#pl-ptabs .chip").forEach((c, k) => c.classList.toggle("on", k === ps)); dr(); };
       p.querySelectorAll("[data-pm]").forEach((x) => (x.onclick = () => setDeal(x.dataset.pm === "deal")));
     };
+    $("#pl-allbtn").onclick = () => $("#pl-fullbtn").click();
   }
 
   /* ── reviews: rail dots, all reviews, write a review ── */
   const rail = $("#pl-rvrail");
   if (rail) { const dots = [...document.querySelectorAll("#pl-rvdots i")]; rail.addEventListener("scroll", () => { const i = Math.round(rail.scrollLeft / (rail.scrollWidth / dots.length)); dots.forEach((d, k) => d.classList.toggle("on", k === i)); });
     document.querySelectorAll("[data-rail]").forEach((b) => (b.onclick = () => rail.scrollBy({ left: (b.dataset.rail === "l" ? -1 : 1) * rail.clientWidth * 0.9, behavior: "smooth" }))); }
-  const all = $("#pl-allrv"); if (all) all.onclick = () => {
+  const all = $("#pl-allrv") || document.querySelector("[data-allrv]"); if (all) all.onclick = () => {
     let sort = "new"; const p = pop(`<div class="head"><h2>Reviews of ${esc(v.name)}</h2><button type="button" class="x" data-close aria-label="Close">&#10005;</button></div>
       <p class="r-head">${v.rating != null ? `<span class="stars">${rate10(v.rating)} (${v.review_count})</span>` : ""}</p>
       <div class="rv-sort"><label class="small"><b>Sort</b> <select id="pl-sort" aria-label="Sort reviews"><option value="new">Newest first</option><option value="hi">Highest score</option><option value="lo">Lowest score</option></select></label></div><div id="pl-rvlist"></div>`, "rv-sheet");
     const dr = () => { const l = reviews.slice(); if (sort === "hi") l.sort((a, b) => (b.rating || 0) - (a.rating || 0)); if (sort === "lo") l.sort((a, b) => (a.rating || 0) - (b.rating || 0)); p.querySelector("#pl-rvlist").innerHTML = l.map(revCard).join(""); };
     p.querySelector("#pl-sort").onchange = (e) => { sort = e.target.value; dr(); }; dr(); };
+  { const a2 = document.querySelector("[data-allrv]"), a1 = $("#pl-allrv"); if (a2 && a1 && a2 !== all) a2.onclick = () => a1.click(); }
+  const rc = document.querySelector("[data-rate]"); if (rc) rc.onclick = () => $("#pl-writerv").click();
   const signInNext = () => navigate(`#/signin?next=${encodeURIComponent(location.hash || "#/")}`);
   $("#pl-writerv").onclick = () => {
     if (!Auth.session()) return signInNext();
@@ -289,7 +333,7 @@ export async function viewVenue(slug, q) {
     const el = $("#pl-nearby"); if (!el || !rows.length) return;
     el.hidden = false;
     // a not-joined page carries no deal wording anywhere: its neighbours show no percent either
-    el.innerHTML = `<div class="sec-head"><h2>More great places to try</h2></div><div class="rail cards-rail">${rows.map((r) => { const ph = cardPhoto(r);
+    el.innerHTML = `<div class="sec-head"><h2>Similar places for you</h2><p class="pl-sub pho">Similar places nearby</p></div><div class="rail cards-rail">${rows.map((r) => { const ph = cardPhoto(r);
       return `<a class="pl-vcard" href="#/r/${esc(r.slug)}?meal=${F.meal}&diners=${F.diners}"><div class="pl-vph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : `<span>${esc(r.name.charAt(0))}</span>`}</div>
         <div class="meta"><div><div class="name">${esc(r.name)}</div><div class="where">${esc([r.area, (r.cuisines || [])[0]].filter(Boolean).join(" · "))}${r.rating != null ? ` · <span class="stars">${rate10(r.rating)}${r.review_count ? ` (${r.review_count})` : ""}</span>` : ""}</div></div>${!preview && hasBookableDeal(r) ? `<span class="deal">${r.deal.max_discount || r.deal.discount}% off${dealRule(r.deal) ? "" : " your bill"}</span>` : ""}</div></a>`; }).join("")}</div>`;
   }).catch(() => {});
@@ -328,7 +372,37 @@ export async function viewVenue(slug, q) {
     el.querySelectorAll("[data-to]").forEach((a) => (a.onclick = () => scrollTo(a.dataset.to)));
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => { F.di = Math.max(0, days.findIndex((d) => d.date === b.dataset.day)); F.sel = null; drawFc(); scrollTo("pl-forecast"); }));
   }
+  // place-like-app-01: the app's deal section on phones (PlaceDayBoxes, the how-it-works line, PlaceDealCards): a box per
+  // day with its best percent, then one card per run of times at the same percent, each with Claim (the first one yellow).
+  const tmr = (() => { const x = dateObj(today); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); })();
+  const t12 = (t) => time12(t).replace(/\s?([AP]M)$/i, (m, p) => " " + p.toLowerCase());
+  const mins = (t) => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
+  const winsOf = (d) => { const out = []; for (const s of slotsOf(d)) { if (!(s.left > 0)) continue; const w = out[out.length - 1];
+    if (w && w.pct === s.discount && mins(s.time) - mins(w.last.time) <= 60) { w.last = s; w.left += s.left; w.n++; } else out.push({ first: s, last: s, pct: s.discount, left: s.left, n: 1 }); } return out; };
+  const what = !rule ? "food and drink" : /drink/i.test(rule) ? "food" : "the food on the deal";
+  function drawDeals() {
+    const el = $("#pl-deals"); if (!el) return;
+    if (F.loading) { el.innerHTML = '<p class="loading">Checking tables…</p>'; return; }
+    const days = F.days || [], d = days[F.di], ws = d ? winsOf(d) : [];
+    const dayLbl = (x) => (x === today ? "Today" : x === tmr ? "Tomorrow" : fmtDate(x, { weekday: "short", day: "numeric" }));
+    const lbl = !d ? "Deals" : d.date === today ? "Today's deals" : `Deals on ${fmtDate(d.date, { weekday: "short", day: "numeric" })}`;
+    const box = (x, i) => { const p = pctOf(x); return `<button type="button" class="pl-dbox${i === F.di ? " on" : ""}" data-dbox="${i}"><span>${esc(dayLbl(x.date))}</span>${p ? `<b>${p}%</b>` : `<em>${fullOf(x) ? "Sold out" : "No deal"}</em>`}</button>`; };
+    const card = (w, i) => `<div class="pl-dcard"><div class="t">${pic("timer")}<b>${w.pct}% off ${what}</b>${w.left <= 3 ? `<span class="cue">${w.left} left</span>` : ""}</div>
+      <p class="s">${w.n > 1 ? `Arrive between ${esc(t12(w.first.time))} – ${esc(t12(w.last.time))}` : `Arrive at ${esc(t12(w.first.time))}`}</p>${tierOn(w.first) ? `<p class="tier">${esc(chip(w.first) + tierLeft(w.first))}</p>` : ""}<p class="tb">Tables for 1 to ${maxD}</p>
+      <a class="pl-cta${i ? " line" : ""}" href="${href(d.date, w.first)}" data-ev="book">Claim · ${w.left} left</a></div>`;
+    el.innerHTML = `<div class="pl-dboxes">${days.map(box).join("")}</div>
+      <p class="pl-how">Claim a time, show up in it, and the deal comes off ${what}. <button type="button" class="link" id="pl-rules">Deal rules</button></p>
+      <h2 class="pl-lbl">${esc(lbl)}</h2>${ws.length ? `<div class="pl-cards">${ws.map(card).join("")}</div>` : `<p class="pl-none">${d && fullOf(d) ? "Sold out this day." : "No deal times left this day."}</p>`}`;
+    el.querySelectorAll("[data-dbox]").forEach((b) => (b.onclick = () => { F.di = +b.dataset.dbox; F.sel = null; drawFc(); }));
+    el.querySelector("#pl-rules").onclick = () => pop(`<div class="head"><h2>Deal rules</h2><button type="button" class="x" data-close aria-label="Close">&#10005;</button></div><ul class="pl-rules">${(deal.conditions || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`, "small-sheet");
+    paintBook();
+  }
+  // The pinned yellow Book (app: after the deal cards have scrolled up past it); a tap goes back up to the deals.
+  const paintBook = () => { const b = $("#pl-book"), el = $("#pl-deals"); if (!b || !el) return; const has = (F.days || []).some((d) => freeOf(d).length);
+    b.hidden = !has || F.loading || el.getBoundingClientRect().bottom > 110; };
+  if ($("#pl-book")) { on(window, "scroll", paintBook, { passive: true }); $("#pl-book button").onclick = () => scrollTo("pl-deals"); }
   function drawBar() {
+    drawDeals();
     const bar = $("#pl-bar"), s = selSlot(), d = (F.days || [])[F.di];
     if (!bar) return; if (F.loading || !s) { bar.hidden = true; return; }
     bar.hidden = false;

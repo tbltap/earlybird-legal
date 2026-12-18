@@ -5,8 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261218su11";
-import { errNote, BACK_SVG } from "./biz.js?v=20261218su11";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms } from "./onboarding.js?v=20261218su12";
+import { errNote, BACK_SVG } from "./biz.js?v=20261218su12";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -83,6 +83,65 @@ const REQ = { drink: { label: "Drink", per_person: 1, counts_as: ["Soft drinks",
   side: { label: "Side", per_person: 1, counts_as: ["Sides"], excludes: [] },
   starter: { label: "Starter", per_person: 1, counts_as: [], excludes: [] }, dessert: { label: "Dessert", per_person: 1, counts_as: [], excludes: [] } };
 
+// resto-preview-25: a POS export (CSV) read in the page: the order-time column (or a date and a time column) and, if there is
+// one, the sales column, into sales per weekday (0 = Sunday) and hour, averaged over the days seen. null when it can't tell.
+function csvRows(text) {
+  const first = text.slice(0, text.indexOf("\n") >>> 0 || 2000), sep = [",", ";", "\t"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"') q = true; else if (ch === sep) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const ampm = (h, s) => { const p = String(s || "").toLowerCase().replace(/\./g, ""); return p === "pm" && h < 12 ? h + 12 : p === "am" && h === 12 ? 0 : h; };
+const yr = (y) => (+y < 100 ? 2000 + +y : +y);
+function csvDate(v) {
+  const s = String(v || "").trim(); let m;
+  if ((m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) return { y: +m[1], m: +m[2], d: +m[3], rest: s.slice(m.index + m[0].length) };
+  if ((m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) return { y: yr(m[3]), m: +m[1], d: +m[2], rest: s.slice(m.index + m[0].length) };
+  if ((m = s.match(/([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/)) && MON[m[1].toLowerCase()]) return { y: +m[3], m: MON[m[1].toLowerCase()], d: +m[2], rest: s.slice(m.index + m[0].length) };
+  return null;
+}
+function csvTime(v) {
+  const m = String(v || "").match(/(?:^|[\sT,]|at )(\d{1,2}):(\d{2})(?::\d{2})?(?:\.\d+)?\s*([ap]\.?m\.?)?/i);
+  if (!m) return null;
+  const h = ampm(+m[1], m[3]);
+  return h >= 0 && h < 24 ? h : null;
+}
+const csvNum = (v) => { const n = parseFloat(String(v || "").replace(/[$,\s]/g, "").replace(/^\((.*)\)$/, "-$1")); return Number.isFinite(n) ? n : null; };
+function csvHourly(text) {
+  const rows = csvRows(String(text || "").replace(/^\uFEFF/, "")).filter((r) => r.some((c) => c.trim()));
+  if (rows.length < 6) return null;
+  let hi = rows.slice(0, 15).findIndex((r) => r.some((c) => /date|time|opened|created|closed|placed/i.test(c)));
+  if (hi < 0) hi = 0;
+  const head = rows[hi].map((c) => c.trim().toLowerCase()), body = rows.slice(hi + 1), sample = body.slice(0, 300);
+  const share = (j, f) => sample.filter((r) => f(r[j])).length / Math.max(1, sample.length);
+  const both = (v) => { const d = csvDate(v); return d && csvTime(" " + d.rest) != null; };
+  let dt = head.findIndex((_, j) => share(j, both) > 0.6), dc = -1, tc = -1;
+  if (dt < 0) {
+    dc = head.findIndex((_, j) => share(j, (v) => !!csvDate(v)) > 0.6);
+    tc = head.findIndex((h, j) => j !== dc && share(j, (v) => csvTime(" " + v) != null && !csvDate(v)) > 0.6);
+    if (dc < 0 || tc < 0) return null;
+  }
+  const amt = head.findIndex((h, j) => /net sales|gross sales|total|amount|sales/.test(h) && share(j, (v) => csvNum(v) != null) > 0.6);
+  const sum = Array.from({ length: 7 }, () => new Array(24).fill(0)), days = Array.from({ length: 7 }, () => new Set()), all = new Set();
+  let n = 0;
+  for (const r of body) {
+    const d = csvDate(dt >= 0 ? r[dt] : r[dc]), h = d ? csvTime(" " + (dt >= 0 ? d.rest : r[tc])) : null;
+    if (!d || h == null) continue;
+    const wd = new Date(d.y, d.m - 1, d.d).getDay(), key = `${d.y}-${d.m}-${d.d}`;
+    if (!Number.isFinite(wd)) continue;
+    sum[wd][h] += amt >= 0 ? Math.max(0, csvNum(r[amt]) || 0) : 1; days[wd].add(key); all.add(key); n++;
+  }
+  if (n < 20) return null;
+  return { hourly: sum.map((row, i) => row.map((v) => v / Math.max(1, days[i].size))), n, days: all.size };
+}
 const mins = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const winLabel = (w) => `${time12(w.start)}–${time12(w.end)}`;
@@ -102,7 +161,7 @@ const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
     <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261218su11";
+const CSS_HREF = "/assets/css/listing.css?v=20261218su12";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -115,7 +174,7 @@ export default async function dealSetup(venueId, q, h) {
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
-  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su11"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su11"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
+  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su12"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su12"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
@@ -289,7 +348,7 @@ export default async function dealSetup(venueId, q, h) {
     const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su11" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
+        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su12" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
     return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
@@ -646,7 +705,17 @@ export default async function dealSetup(venueId, q, h) {
 .eq-h{font-size:11px;font-weight:600;color:#5f6673;display:flex;align-items:center;height:30px;white-space:nowrap}
 .eq-c{height:30px;border-radius:6px;background:#fff;border:1.5px solid #cfd3da;box-sizing:border-box;cursor:pointer}.eq-c.eq-on{background:#14171f;border-color:#14171f}
 .eq-c.eq-x{border:0;cursor:default;background:repeating-linear-gradient(135deg,#eef0f3 0 4px,#f7f8fa 4px 8px)}
-.eq-key{display:flex;gap:16px;margin:12px 0 0 50px;font-size:12px;color:#5f6673}.eq-key span{display:flex;align-items:center;gap:6px}.eq-key .eq-c{display:inline-block;width:18px;height:14px;border-radius:4px}`;
+.eq-key{display:flex;gap:16px;margin:12px 0 0 50px;font-size:12px;color:#5f6673}.eq-key span{display:flex;align-items:center;gap:6px}.eq-key .eq-c{display:inline-block;width:18px;height:14px;border-radius:4px}
+/* resto-preview-25: the whole day, 24 rows; hours they're closed are grey but can still be picked. Swipe the hour labels to
+   scroll the page (the grid itself paints). The upload card fills it in from a sales report. */
+.eq-c{height:20px;border-radius:5px}.eq-h{height:20px;font-size:10px;touch-action:pan-y}.eq-grid{gap:3px}
+.eq-win{max-height:min(50vh,400px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border-top:1px solid #eef0f3;border-bottom:1px solid #eef0f3}.eq-win .eq-grid{margin-top:0}
+.eq-day,.eq-corner{position:sticky;top:0;z-index:2;background:#fff;padding:6px 0 4px}
+.eq-c.eq-off{background:#eceef2;border-color:#e3e5ea}.eq-c.eq-off.eq-on{background:#14171f;border-color:#14171f}
+.eq-up{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px solid #e3e5ea;border-radius:14px;background:#fff;cursor:pointer}
+.eq-up .ui{flex:none;width:40px;height:40px;border-radius:12px;background:#14171f;color:#fff;display:grid;place-items:center}
+.eq-up b{display:block;font-size:15px;color:#14171f}.eq-up small{display:block;font-size:12.5px;color:#5f6673;margin-top:1px}
+.eq-filled{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#eef6ee;color:#1f4d2b;font-size:13.5px;line-height:1.35}`;
   // quiet01 (owner 17 Dec 2026, "When are you quiet?": "the days of the week at the top … fill by just clicking and then
   // dragging your finger over … the days are the x-axis, the time of day is the y-axis. And then have a button for 'it
   // changes'"): the app's grid (RestoFlowQuiet.swift). Mon–Sun across, hours down with am/pm, only the hours they're open
@@ -656,25 +725,78 @@ export default async function dealSetup(venueId, q, h) {
   const QUIET = 9;
   const QD = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [7, "Sun"]];
   const qLabel = (h) => (h === 0 ? "12 am" : h < 12 ? `${h} am` : h === 12 ? "12 pm" : `${h - 12} pm`);
-  const qHours = () => { const h = hoursShown() ? hoursList() : []; if (!h.length) return [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]; const a = Math.max(0, Math.floor(Math.min(...h.map((x) => x.o)) / 60)), b = Math.min(23, Math.floor((Math.max(...h.map((x) => x.c)) - 1) / 60)); return Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i); };
+  // resto-preview-25 (owner 18 Dec: "And the times of low business? Do we have a full day clock? With an option to upload?"):
+  // every hour of the day, 12 am to 11 pm; their open hours stand out, the rest stay pickable
+  const qHours = () => Array.from({ length: 24 }, (_, i) => i);
+  const qHoursOld = () => { const h = hoursShown() ? hoursList() : []; if (!h.length) return [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]; const a = Math.max(0, Math.floor(Math.min(...h.map((x) => x.o)) / 60)), b = Math.min(23, Math.floor((Math.max(...h.map((x) => x.c)) - 1) / 60)); return Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i); };
   const qOpen = (d, hr) => { const h = hoursShown() ? hoursList() : []; if (!h.length) return true; const wd = d % 7, s0 = hr * 60, e0 = s0 + 60; return h.some((x) => (x.d === wd && x.o < e0 && x.c > s0) || (x.d === (wd + 6) % 7 && x.c > 1440 && x.c - 1440 > s0)); };
+  // resto-preview-25: sales by weekday (0 = Sunday) and hour -> quiet cells. Same rule as api.suggested_quiet_hours: in the
+  // hours they're open (or, with no hours known, the hours with sales), an hour under half that day's average is quiet.
+  const QFAIL = "We couldn't find order times in that file. Try an export of sales by order time, or mark the hours by hand.";
+  const quietFrom = (hourly) => {
+    const out = new Set(), known = hoursShown() && hoursList().length > 0;
+    for (let d = 0; d < 7; d++) {
+      const gd = d === 0 ? 7 : d, row = hourly[d] || [];
+      const open = Array.from({ length: 24 }, (_, h) => h).filter((h) => (known ? qOpen(gd, h) : +row[h] > 0));
+      if (!open.length) continue;
+      const avg = open.reduce((a, h) => a + (+row[h] || 0), 0) / open.length;
+      if (avg > 0) open.forEach((h) => { if ((+row[h] || 0) < avg / 2) out.add(gd * 24 + h); });
+    }
+    return out;
+  };
   function quietGridBody() {
     S.qg ||= new Set();
     const rows = qHours(), dayOpen = (d) => rows.some((h) => qOpen(d, h));
     return `<div class="eck eq"><h1 class="eq-t">When are you quiet?</h1><p class="eq-sub">Drag your finger over the hours that are usually quiet. Tap one to change it.</p>
-      ${hoursShown() ? `<p class="eck-note">Only the hours you're open${hoursKnown ? "" : ", from Google Maps"}.</p>` : ""}
-      <div class="eq-grid" id="eq-grid" role="grid" aria-label="Quiet hours, days across, times down">
-        <span></span>${QD.map(([d, n]) => `<span class="eq-day${dayOpen(d) ? "" : " eq-shut"}">${n}${dayOpen(d) ? "" : "<small>Closed</small>"}</span>`).join("")}
-        ${rows.map((h) => `<span class="eq-h">${qLabel(h)}</span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? (S.qg.has(k) ? " eq-on" : "") : " eq-x"}" data-k="${on ? k : ""}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : ", closed"}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}
-      </div>
-      <div class="eq-key" aria-hidden="true"><span><i class="eq-c eq-on"></i>Quiet</span><span><i class="eq-c"></i>Open</span>${hoursShown() ? `<span><i class="eq-c eq-x"></i>Closed</span>` : ""}</div>
+      <label class="eq-up" for="eq-file"><span class="ui" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
+        <span><b>Fill it from a sales report</b><small>A CSV or Excel export from Square, Toast, Clover… We mark the slow hours. You check them.</small></span>
+        <input type="file" id="eq-file" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></label>
+      ${S.qFilled ? `<p class="eq-filled" role="status">${esc(S.qFilled)}</p>` : ""}
       ${S.msg ? note(S.msg) : ""}
+      ${hoursShown() ? `<p class="eck-note">The whole day. White: the hours you're open${hoursKnown ? "" : " (from Google Maps)"}. Grey: closed, but you can still mark them.</p>` : ""}
+      <div class="eq-win" id="eq-win"><div class="eq-grid" id="eq-grid" role="grid" aria-label="Quiet hours, days across, times down">
+        <span class="eq-corner"></span>${QD.map(([d, n]) => `<span class="eq-day${dayOpen(d) ? "" : " eq-shut"}">${n}${dayOpen(d) ? "" : "<small>Closed</small>"}</span>`).join("")}
+        ${rows.map((h) => `<span class="eq-h">${qLabel(h)}</span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? "" : " eq-off"}${S.qg.has(k) ? " eq-on" : ""}" data-k="${k}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : ", closed"}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}
+      </div></div>
+      <div class="eq-key" aria-hidden="true"><span><i class="eq-c eq-on"></i>Quiet</span><span><i class="eq-c"></i>Open</span>${hoursShown() ? `<span><i class="eq-c eq-off"></i>Closed</span>` : ""}</div>
       <div class="eck-foot"><button class="eck-save" type="button" id="eq-save" ${S.qg.size ? "" : "disabled"}>Save my quiet times</button><button type="button" class="eck-link eck-skip" id="eq-varies">It changes week to week</button></div></div>`;
   }
   function wireQuiet($) {
     const g = $("eq-grid"), save = $("eq-save");
     let mode = null;
     const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains("eq-c") && el.dataset.k ? el : null; };
+    // resto-preview-25: the sales report fills the grid (CSV read here; Excel, or a CSV we can't read, goes to deal-setup read_pos)
+    // resto-preview-25: the 24 hours sit in a window that opens at the hour before they open (or the first quiet hour)
+    // and keeps its place across redraws; the day names stay at the top
+    const win = $("eq-win");
+    if (win) {
+      const labels = win.querySelectorAll(".eq-h"), head = win.querySelector(".eq-corner")?.offsetHeight || 0;
+      if (S.qTop == null) {
+        const quiet = [...S.qg].map((k) => k % 24), known = hoursShown() && hoursList().length > 0;
+        const firstOpen = known ? Array.from({ length: 24 }, (_, h) => h).find((h) => QD.some(([d]) => qOpen(d, h))) : 11;
+        const h0 = Math.max(0, (quiet.length ? Math.min(...quiet) : firstOpen ?? 11) - 1);
+        S.qTop = Math.max(0, (labels[h0]?.offsetTop || 0) - head - 2);
+      }
+      win.scrollTop = S.qTop;
+      win.addEventListener("scroll", () => { S.qTop = win.scrollTop; }, { passive: true });
+    }
+    const up = $("eq-file");
+    if (up) up.onchange = () => { const f = up.files?.[0]; up.value = ""; if (!f) return; S.msg = ""; S.qFilled = ""; busy("Reading your report…", async () => {
+      let hourly = null, info = "";
+      if (/\.csv$/i.test(f.name) || f.type === "text/csv") { const r = csvHourly(await f.text()); if (r) { hourly = r.hourly; info = `${r.n} sales over ${r.days} day${r.days === 1 ? "" : "s"}`; } }
+      if (!hourly) {
+        if (!/\.(csv|xlsx|xls)$/i.test(f.name)) throw new Error("That isn't a CSV or Excel file. Export your sales as CSV or Excel and try again.");
+        const id = await addFile(f, "pos"), r = await fn({ action: "read_pos", file_id: id });
+        if (!r.ok) throw new Error(r.reason === "ai_off" ? "We don't know that report's layout yet. Try an export of sales by order time, or mark the hours by hand." : QFAIL);
+        data = await rpc("deal_setup", { p_venue: venueId }).catch(() => data);
+        hourly = data?.sales_profile?.hourly || null; info = r.weeks ? `${r.weeks} week${r.weeks === 1 ? "" : "s"} of sales` : "your sales";
+      }
+      if (!hourly) throw new Error(QFAIL);
+      const cells = quietFrom(hourly);
+      if (!cells.size) throw new Error("No hour in that report is under half the day's usual sales. Mark your quiet hours by hand.");
+      S.qg = cells; S.qSrc = "pos"; S.qTop = null;
+      S.qFilled = `Filled in from ${info}: the hours under half that day's usual sales. Check them, change any, then save.`;
+    }); };
     const paint = (el) => { const k = +el.dataset.k; if (mode === "fill") S.qg.add(k); else S.qg.delete(k); el.classList.toggle("eq-on", mode === "fill"); el.setAttribute("aria-selected", String(mode === "fill")); save.disabled = !S.qg.size; };
     g.addEventListener("pointerdown", (e) => { const el = cellAt(e); if (!el) return; e.preventDefault(); mode = S.qg.has(+el.dataset.k) ? "clear" : "fill"; try { g.setPointerCapture(e.pointerId); } catch (_) {} paint(el); });
     g.addEventListener("pointermove", (e) => { if (!mode) return; const el = cellAt(e); if (el) paint(el); });
@@ -684,7 +806,7 @@ export default async function dealSetup(venueId, q, h) {
     const tb = $("eq-top-back"); if (tb) tb.onclick = back;
     save.onclick = () => busy("Saving your quiet times…", async () => {
       const cells = [...S.qg].sort((a, b) => a - b).map((k) => ({ d: Math.floor(k / 24), h: k % 24, kind: "quiet" }));
-      await rpc("save_quiet_hours", { p_venue: venueId, p_cells: cells, p_source: "tapped" });
+      await rpc("save_quiet_hours", { p_venue: venueId, p_cells: cells, p_source: S.qSrc === "pos" ? "pos" : "tapped" });   // resto-preview-25
       S.quietSaved = `${S.qg.size} quiet hour${S.qg.size === 1 ? "" : "s"} saved`; toast("Quiet times saved."); back();
     });
     $("eq-varies").onclick = () => busy("Saving…", async () => {

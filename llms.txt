@@ -1,15 +1,15 @@
 # Early Bird
 
-> Early Bird (https://eatearlybird.com) lists restaurants in Los Angeles and New York. At a restaurant that has joined Early Bird, you get up to 50% off food and drink when you book one of its Early Bird tables. Some deals have a rule; the deal shows it before you book. One small booking fee per booking, from $1, holds the table. The other restaurants listed here have no active Early Bird deals right now. Book on the website.
+> Early Bird (https://eatearlybird.com) lists restaurants in Los Angeles and New York. At a restaurant that has joined Early Bird, you get up to 50% off food and drink when you book one of its Early Bird tables. Some deals have a rule; the deal shows it before you book. One small booking fee per booking, from $1, holds the table. The other restaurants listed here have no active Early Bird deals right now. Early Bird is coming soon to West LA in February 2027; join the waitlist at https://eatearlybird.com/waitlist/.
 
 ## Key pages
 
-- [Book a table](https://eatearlybird.com/book/): live restaurants and open times (interactive app)
+- [Join the waitlist](https://eatearlybird.com/waitlist/): Early Bird is coming soon to West LA, February 2027
 - [Restaurants in New York](https://eatearlybird.com/new-york/)
 - [Restaurant deals in Los Angeles](https://eatearlybird.com/los-angeles/)
 - [For restaurants](https://eatearlybird.com/restaurants/): Listing is free. No fees, no card, no monthly plan.
 - [Our goals for restaurants](https://eatearlybird.com/restaurants/goals/): More guests in your hardest hours, and more profit while staff are on the clock but not busy.
-- [Santa Monica launch for restaurants](https://eatearlybird.com/restaurants/#join): offers start in Santa Monica in January 2027.
+- [Santa Monica launch for restaurants](https://eatearlybird.com/restaurants/#join): offers start in Santa Monica in February 2027.
 - [Terms](https://eatearlybird.com/terms.html), [Privacy](https://eatearlybird.com/privacy.html), [Support](https://eatearlybird.com/support.html)
 
 ## Book from an AI assistant
@@ -215,4 +215,4 @@
 - Name: Early Bird (not affiliated with restaurants or businesses that use the name "Earlybird")
 - Cities: Los Angeles, New York
 - Contact: support@eatearlybird.com
-- Updated: 2026-11-30
+- Updated: 2026-12-17

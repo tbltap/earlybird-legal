@@ -16,14 +16,14 @@ const questions = {
   q3: ["Do you ever need to fill last-minute cancellations or no-shows?", ["Often", "Sometimes", "Rarely", "Never"]],
   q4: ["How might you use Early Bird?", uses.map(x => x[0])],
   q5: ["Which are you most interested in?", []],
-  q6: ["How do you plan offers today?", ["I know yield management", "I want to see which offers would pay off", "I'm data focused", "Back of a napkin", "It's routine for me now"]],
+  q6: ["How do you plan offers today?", ["I know yield management", "I want to see which offers would pay off", "I'm data focused", "Back of a napkin", "It's routine for me now", "Just post on Instagram stories", "Outdoor signage", "Flyers"]],
   q7: ["About how much of each menu dollar goes to food cost?", ["Under 30¢", "About 30¢", "Over 30¢", "I don't know"]],
 };
 // The server's answer codes (api.restaurant_survey_save, 1103), in the same order as the options above.
 const codes = {
   q1: ["sit_down", "counter", "both"], q2: ["yes", "no", "sometimes"], q3: ["often", "sometimes", "rarely", "never"],
   q4: ["a", "b", "c", "d", "e", "f", "g", "h"],
-  q6: ["yield_management", "pay_off", "data_focused", "napkin", "routine"], q7: ["under_30", "about_30", "over_30", "dont_know"],
+  q6: ["yield_management", "pay_off", "data_focused", "napkin", "routine", "instagram_stories", "outdoor_signage", "flyers"], q7: ["under_30", "about_30", "over_30", "dont_know"],
 };
 const code = (q, text) => codes[q === "q5" ? "q4" : q][questions[q === "q5" ? "q4" : q][1].indexOf(text)];
 // Skipped questions are left out; answers go as codes.
@@ -68,7 +68,9 @@ export async function startSurvey(panel, next) {
       if (!answers.q4.includes(answers.q5)) answers.q5 = null;
       if (answers.q4.length === 1) answers.q5 = answers.q4[0];
     }
-    const order = ["q1", "q2", "q3", "q4", ...(answers.q4.length > 1 ? ["q5"] : []), "q6", "q7", "end"];
+    // owner 17 Dec: no reservations, so don't ask about last-minute cancellations or no-shows
+    if (current === "q2" && answers.q2 === "No") answers.q3 = null;
+    const order = ["q1", "q2", ...(answers.q2 === "No" ? [] : ["q3"]), "q4", ...(answers.q4.length > 1 ? ["q5"] : []), "q6", "q7", "end"];
     history.push(current); current = order[order.indexOf(current) + 1]; draw();
   };
   const finish = () => {

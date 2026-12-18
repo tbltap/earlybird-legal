@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261217wc1";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261217wc1";
-import { previewHtml } from "./place.js?v=20261217wc1";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261217wc1";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261217bt2";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261217bt2";
+import { previewHtml } from "./place.js?v=20261217bt2";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261217bt2";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261217wc1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261217bt2"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -34,12 +34,12 @@ const gateHtml = (title, body = "") => `<h2>${title}</h2>${body}`;
 
 export const HEALTH_WORDS = /\b(allerg\w*|intoleran\w*|anaphyla\w*|epi-?pen|coeliac|celiac|gluten\w*|dairy|lactose|(tree )?nuts?|peanuts?|shellfish|sesame|soy|eggs?|vegan|vegetarian|pescatarian|halal|kosher|diets?|dietary|diabet\w*|pregnan\w*)\b/i;
 export async function viewCheckout(q) {
-  setTitle("Make a booking");
   // One page: party, details, payment and one "Pay and book" button (like Apple Pay checkouts). If something is
   // missing, that field is marked, scrolled to and focused, with a line saying what to add.
   const C = { hold: null, venue: null, profile: null, intent: null, timer: null, done: false, paying: false, details: null, cardComplete: false, busy: false };
   const slug = q.v, wanted = { deal: q.deal, date: q.date, time: q.time, meal: q.meal || "dinner", diners: clampParty(q.diners), option: q.opt === "nodrink" ? "nodrink" : "standard" };
   if (!slug || !wanted.deal || !wanted.date || !wanted.time) return go("/");
+  setTitle("Checkout");
   const guest = !Auth.session();   // a visitor: the table is held for this browser; sign-in comes on the last button
   const [page, profile] = await Promise.all([rpc("venue_page", { p_slug: slug }), guest ? Promise.resolve({}) : rpc("profile"), loadConfig()]);
   if (!page?.venue) return go("/");

@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su8";
-import { showRaw } from "../app.js?v=20261218su8";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su9";
+import { showRaw } from "../app.js?v=20261218su9";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su8"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su9"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -324,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261218su8")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261218su9")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -732,9 +732,9 @@ function pageHtml(setup, name, area, w) {
     <div class="cm-pg-sh"><div class="cm-pg-fo">+ Follow</div><div class="cm-pg-ar">${esc(area || "Near you")}</div>
       <div class="cm-pg-ch"><span>${ICONS.menu}Menu</span><span>${ICONS.dir}Directions</span><span>${ICONS.call}Call</span></div>
       <div class="cm-pg-days">${days.map((d, i) => `<div class="cm-pg-day${i === first ? " on" : ""}"><small>${label(d, i)}</small><b>${on.has(d.getDay()) ? `${pct}%` : "–"}</b></div>`).join("")}</div>
-      <div class="cm-pg-tx">Claim a time, show up in it, and the deal comes off food and drink. <u>Deal rules</u></div>
+      <div class="cm-pg-tx">Claim a time, show up in it, and the deal comes off food. Drinks full price. <u>Deal rules</u></div>
       <div class="cm-pg-lb">${esc(head)}</div>
-      <div class="cm-pg-deal"><i class="cm-pg-glow"></i><div class="cm-pg-dt">${ICONS.timer}${pct}% off food and drink${t ? `<em>${esc(String(t))} LEFT</em>` : ""}</div>
+      <div class="cm-pg-deal"><i class="cm-pg-glow"></i><div class="cm-pg-dt">${ICONS.timer}${pct}% off food${t ? `<em>${esc(String(t))} LEFT</em>` : ""}</div>
         <div class="cm-pg-dl">Arrive between ${esc(ampm(w.start))} – ${esc(ampm(w.end))}</div>
         <div class="cm-pg-cl">Claim${t ? ` · ${esc(String(t))} left` : ""}</div></div>
     </div></div></div>
@@ -829,7 +829,7 @@ function ticketHtml(setup, name) {
   const days = [...(w.weekdays || [])].sort((a, b) => a - b);
   const when = !days.length || days.length === 7 ? `Every day, ${hrs(w.start, w.end)}` : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
   const t = w.tables ?? setup.tables;
-  return `<div class="cm-ticket"><span class="cm-pct">${esc(String(setup.discount))}% off</span><p class="cm-what">food and drink at ${esc(name)}</p>
+  return `<div class="cm-ticket"><span class="cm-pct">${esc(String(setup.discount))}% off</span><p class="cm-what">food at ${esc(name)}. Drinks full price.</p>
     <div class="cm-kv"><span>When</span><b>${esc(when)}</b></div>${t ? `<div class="cm-kv"><span>Tables</span><b>${t} each time</b></div>` : ""}</div>
     <p class="cm-free"><b>Free.</b> No fees and no card. Guests pay us a small fee for the voucher.</p>`;
 }
@@ -871,7 +871,7 @@ function startOfferHtml(setup, name) {
   const t = w.tables ?? setup.tables;
   const row = (ic, k, v) => `<div class="of-row"><span class="of-ic">${OF_ICON[ic]}</span><div class="of-rb"><span>${k}</span><b>${esc(v)}</b></div></div>`;
   return `<p class="of-h of-set">Your starting offer is set</p>
-    <div class="of-card"><div class="of-top"><span class="of-pct">${esc(String(setup.discount))}% off</span><p class="of-what">food and drink at ${esc(name)}</p></div>
+    <div class="of-card"><div class="of-top"><span class="of-pct">${esc(String(setup.discount))}% off</span><p class="of-what">food at ${esc(name)}. Drinks full price.</p></div>
       ${row("when", "When", when)}${t ? row("tables", "Tables", `${t} each time`) : ""}${row("cost", "Cost to you", "Free")}</div>
     <p class="of-note">Posting your deals on Early Bird is free. No fees and no card. Guests pay Early Bird a small fee for the voucher.</p>`;
 }

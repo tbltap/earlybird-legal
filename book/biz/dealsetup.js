@@ -5,8 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261218su8";
-import { errNote, BACK_SVG } from "./biz.js?v=20261218su8";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms } from "./onboarding.js?v=20261218su9";
+import { errNote, BACK_SVG } from "./biz.js?v=20261218su9";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -33,8 +33,8 @@ const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_disco
 const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
 const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
 // food-and-drink-web-01 (owner, 8 Dec 2026): every incentive is on food and drink; no Food only / whole bill choice.
-const scopeWords = () => "off food and drink";
-const scopeHint = () => "Guests get the percent off food and drink.";
+const scopeWords = () => "off food";   // resto-preview-18 (owner 15 Dec): food only, drinks full price
+const scopeHint = () => "Guests get the percent off food. Drinks stay full price.";
 // a live listing changes its scope the way the "What does the percent come off?" card does (save_deal_coverage, no new
 // promise needed); a listing that isn't live yet sends it in the setup (quick_deal "scope")
 async function saveScope(venueId, scope) {
@@ -102,7 +102,7 @@ const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
     <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261218su8";
+const CSS_HREF = "/assets/css/listing.css?v=20261218su9";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -115,7 +115,7 @@ export default async function dealSetup(venueId, q, h) {
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
-  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su8"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su8"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
+  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su9"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su9"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
@@ -289,7 +289,7 @@ export default async function dealSetup(venueId, q, h) {
     const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su8" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
+        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su9" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
     return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
@@ -486,7 +486,7 @@ export default async function dealSetup(venueId, q, h) {
     const photo = (prof?.photos || []).map((x) => (typeof x === "string" ? x : x?.url)).find(Boolean) || "";
     return `<div class="fi-card" style="max-width:320px;margin:0 0 14px"><div class="card fcard" aria-label="What guests see">
       <div class="ph">${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove()">` : `<span class="initial">${esc(name.charAt(0) || "?")}</span>`}</div>
-      <div class="row"><div class="name">${esc(name)}</div><span class="deal">${pct()}% off food and drink</span></div>
+      <div class="row"><div class="name">${esc(name)}</div><span class="deal">${pct()}% off food</span></div>
       ${w ? `<div class="next">${SHORT[w.weekdays[0]]} ${time12(w.start)} · <span class="left">${tables()} table${tables() === 1 ? "" : "s"} left</span></div>` : ""}</div></div>`;
   }
   function reviewBody() {
@@ -496,7 +496,7 @@ export default async function dealSetup(venueId, q, h) {
       <div class="crd"><div class="kv"><span>When</span><span style="text-align:right">${windows().map((w) => `${dayList(w.weekdays)} ${winLabel(w)}`).join("<br>") || "—"}<br><button type="button" class="later" id="fi-times" style="width:auto;padding:4px 0">Change times</button></span></div>
         <div class="kv"><span>Percent off</span><span class="pills" role="group" aria-label="Percent off" style="justify-content:flex-end">${pctChoices(ls).map((n) => pill("pk", "p", n, pct() === n, `${n}%`)).join("")}</span></div>
         <div class="kv"><span>Tables each time<small class="sub small" style="display:block">Up to 5</small></span><span class="pills" role="group" aria-label="Tables each time" style="align-items:center"><button type="button" class="pill fi-t" data-d="-1" aria-label="One table less" ${tables() <= 1 ? "disabled" : ""}>−</button><b id="ds-tables" style="min-width:2em;text-align:center">${tables()}</b><button type="button" class="pill fi-t" data-d="1" aria-label="One table more" ${tables() >= 5 ? "disabled" : ""}>+</button></span></div>
-        <div class="kv"><span>What it comes off</span><span>Food and drink</span></div>
+        <div class="kv"><span>What it comes off</span><span>Food. Drinks full price</span></div>
         <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
       <p class="sub small" style="margin:14px 0 6px"><b>What guests see</b></p>${guestCard()}
       ${approved && dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : "" /* od170-web-tick-02; first-incentive-web-02: approved only */}
@@ -559,7 +559,7 @@ export default async function dealSetup(venueId, q, h) {
     return `<div class="eck">
       ${hoursShown() ? `<div class="eck-hours"><p class="eck-lab">YOUR HOURS · ${hoursKnown ? "FROM YOUR LISTING" : "FROM GOOGLE MAPS"}</p>${hourLines().map((l) => `<p class="eck-hl">${esc(l)}</p>`).join("")}<p class="eck-note">Check the days and time for your offer below.${first ? "" : ` <button type="button" class="eck-link" id="ck-hours">Change hours</button>`}</p></div>` : ""}
       ${first ? slowAsk() : ""}${first ? "" : `<div class="eck-quiet"><span><b class="eck-lab">QUIET TIMES</b><small>${S.quietSaved ? esc(S.quietSaved) : "Optional. When do tables sit empty?"}</small></span><button type="button" class="eck-pill" id="ck-quiet">${S.quietSaved ? "Change" : "Set them"}</button></div>`}
-      <p class="eck-lab eck-c">OFF FOOD AND DRINK</p>
+      <p class="eck-lab eck-c">OFF FOOD · DRINKS FULL PRICE</p>
       <div class="eck-big" aria-live="polite">${c.pct}%</div>
       <div class="eck-row eck-c" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => dot("eck-p", `data-p="${n}"`, c.pct === n, n, `${n}% off`)).join("")}</div>
       <p class="eck-lab">WHEN</p>
@@ -601,7 +601,7 @@ export default async function dealSetup(venueId, q, h) {
         // (api.go_live_when_ready, as the app's "I commit"). Here the offer is only kept: this tab, plus the plan above.
         const dl = [1, 2, 3, 4, 5, 6, 0].filter((d) => c.days.includes(d)).map((d) => SHORT[d]).join(", ");
         try {
-          sessionStorage.setItem(`eb.firstdeal.${venueId}`, `${c.pct}% off food and drink · ${dl} · ${range(c.s, c.e)} · ${c.tables} table${c.tables === 1 ? "" : "s"}`);
+          sessionStorage.setItem(`eb.firstdeal.${venueId}`, `${c.pct}% off food · ${dl} · ${range(c.s, c.e)} · ${c.tables} table${c.tables === 1 ? "" : "s"}`);
           sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup));
         } catch { /* private browser */ }
         return navigate(`#/biz/confirm/${venueId}`);

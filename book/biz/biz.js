@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261218su8");
-const listing = () => import("./listing.js?v=20261218su8");
-const portal = () => import("./portal.js?v=20261218su8");
+const onboarding = () => import("./onboarding.js?v=20261218su9");
+const listing = () => import("./listing.js?v=20261218su9");
+const portal = () => import("./portal.js?v=20261218su9");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -232,6 +232,18 @@ body.eb-setup .survey-choice input:checked{background-color:#14171f;background-i
 body.eb-setup .survey-main[aria-disabled=true]{opacity:.45;cursor:default}
 /* resto-preview-16: the pill sits under the title bar on set-up screens, clear of the pinned button */
 body.eb-setup .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-12px)}body.eb-setup .toast.on{transform:translate(-50%,0)}
+/* resto-preview-17 (owner 18 Dec: "THE SAME PROGRESS BAR FROM THE APP ... EACH PART HAS THE BAR AND THEN THE NEXT BAR STARTS"):
+   the app's DelightStepBar as one short bar per part of the set-up, side by side. Dark fill on light grey; never empty. */
+.ebs-steps{display:flex;gap:6px;margin:6px 0 14px;padding:0}
+.ebs-steps i{position:relative;flex:1;height:10px;border-radius:999px;background:#e3e5ea;overflow:hidden}
+.ebs-steps b{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);min-width:10px;border-radius:999px;background:#14171f;transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.ebs-steps b::after{content:"";position:absolute;left:4px;right:4px;top:2px;height:2px;border-radius:999px;background:rgba(255,255,255,.28)}
+.ebs-steps i.e b{display:none}
+.ebs-steps i.pop{animation:ebsPop .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ebsPop{0%{transform:scaleY(1)}35%{transform:scaleY(1.45)}100%{transform:scaleY(1)}}
+.ebs-steps .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.eb-setup.ebs-steps-on .survey-progress,body.eb-setup.ebs-steps-on .dsbar,body.eb-setup.ebs-steps-on .dsstep,body.eb-setup.ebs-steps-on #ob-step{display:none!important}
+@media (prefers-reduced-motion:reduce){.ebs-steps b{transition:none}.ebs-steps i.pop{animation:none}}
 body.eb-setup #bf-head>h1,body.eb-setup #bf-head>.ls-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.eb-setup .ob-results .ls-rrow{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px!important;border:1px solid #e3e5ea!important;border-radius:16px!important;background:#fff!important;margin:10px 0 0!important}
 body.eb-setup .ob-results .ls-rrow>div{flex:1;min-width:0;max-width:none!important;width:auto!important}body.eb-setup .ob-results .bizresult-action{position:static!important;margin:0!important;width:auto!important;transform:none!important}
@@ -366,6 +378,73 @@ function watchPins() {
   pinObs.observe(document.body, { childList: true, subtree: true });
   pinNow();
 }
+// resto-preview-17 (owner 18 Dec 2026: "AND I WANT THE SAME PROGRESS BAR FROM THE APP PLEASE FOR THE WHOLE SET UP SO EACH PART HAS
+// THE BAR AND THEN THE NEXT BAR STARTS"): one short bar per part, side by side, under the title bar of every set-up screen. The
+// part's bar fills as the screens go by; when it is full it pops and the next part's bar starts. A bar is never empty (the app's
+// DelightStepBar start, 0.12). Reduce Motion: no growth and no pop. The parts and where we are come from the route and the screen.
+const SB_PARTS = ["Questions", "Account", "Find your restaurant", "Your offer", "Proof", "Agree"];
+const SB_START = 0.12, SB_KEY = "eb.biz.setupbar";
+function sbWhere() {
+  const h = location.hash.replace(/^#/, ""), path = h.split("?")[0];
+  const prog = document.querySelector(".survey-progress progress");
+  if (prog) {   // the 7 questions, then the 2 How it works pages: 9 screens
+    const how = !!document.querySelector(".how-progress"), n = Number(prog.value) || 1;
+    return [0, ((how ? 7 + n : n) - 1) / 9];
+  }
+  if (path === "/signin" || (!Auth.session() && ["/biz/start", "/biz/find", "/biz/new"].includes(path)))
+    return [1, document.querySelector('input[autocomplete="one-time-code"]') ? 0.5 : 0];
+  if (path === "/biz/start" || path === "/biz/find") return [2, 0];
+  if (path === "/biz/new") return [2, 0.5];
+  if (path.startsWith("/biz/deal/")) {
+    const d = document.querySelector(".dsbar"), now = Number(d?.getAttribute("aria-valuenow")), max = Number(d?.getAttribute("aria-valuemax"));
+    return [3, d && max ? (now - 1) / max : 0.85];   // no part line: "Check your offer", the last look
+  }
+  if (path.startsWith("/biz/confirm/") || path.startsWith("/biz/claim/")) return [4, document.getElementById("cf-next") ? 0.5 : 0];
+  if (path.startsWith("/biz/commit/")) return [5, document.getElementById("t-ok")?.checked ? 0.5 : 0];
+  if (path.startsWith("/biz/ready/") || path.startsWith("/biz/done/")) return [6, 0];
+  return null;
+}
+const sbW = (f) => `${((SB_START + (1 - SB_START) * Math.min(1, Math.max(0, f))) * 100).toFixed(1)}%`;
+let sbQueued = false;
+function sbDraw() {
+  sbQueued = false;
+  if (!document.body.classList.contains("eb-setup")) return;
+  const host = document.querySelector(".ebs-bar, .ls-panel > .ls-bar, .dshead");
+  const at = host && sbWhere();
+  if (!at || at[0] > 5) { document.body.classList.remove("ebs-steps-on"); return; }
+  const [part, frac] = at, key = `${part}:${frac.toFixed(3)}`;
+  const old = host.nextElementSibling?.classList.contains("ebs-steps") ? host.nextElementSibling : null;
+  if (old && old.dataset.key === key) return;
+  let prev = null; try { prev = JSON.parse(sessionStorage.getItem(SB_KEY) || "null"); } catch { /* storage may be off */ }
+  try { sessionStorage.setItem(SB_KEY, JSON.stringify({ part, frac })); } catch { /* storage may be off */ }
+  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const fwd = prev && !calm && (prev.part < part || (prev.part === part && prev.frac < frac));
+  const from = (k) => !fwd ? null : k < prev.part ? "100%" : k === prev.part ? sbW(prev.frac) : null;
+  const bar = document.createElement("div");
+  bar.className = "ebs-steps"; bar.dataset.key = key;
+  bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "1"); bar.setAttribute("aria-valuemax", String(SB_PARTS.length));
+  bar.setAttribute("aria-valuenow", String(part + 1)); bar.setAttribute("aria-label", `Set-up, part ${part + 1} of ${SB_PARTS.length}: ${SB_PARTS[part]}`);
+  bar.innerHTML = SB_PARTS.map((_, k) => {
+    const next = fwd && prev.part < part && k === part;   // the part that starts after the pop: empty until then
+    const w0 = from(k) ?? (k < part ? "100%" : k === part && !next ? sbW(frac) : "0%");
+    return `<i class="${(k > part && !(fwd && k <= prev.part)) || next ? "e" : ""}"><b style="--w:${w0}"></b></i>`;
+  }).join("");
+  if (old) old.replaceWith(bar); else host.insertAdjacentElement("afterend", bar);
+  document.body.classList.add("ebs-steps-on");
+  if (!fwd) return;
+  const seg = [...bar.children];
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (prev.part < part) {
+      // finish the part that was going: it fills, pops, and then this part's bar starts and grows
+      const done = seg[prev.part]; done.firstChild.style.setProperty("--w", "100%");
+      for (let k = prev.part + 1; k < part; k++) seg[k].firstChild.style.setProperty("--w", "100%");
+      setTimeout(() => { done.classList.add("pop"); }, 520);
+      setTimeout(() => { seg[part].classList.remove("e"); requestAnimationFrame(() => requestAnimationFrame(() => seg[part].firstChild.style.setProperty("--w", sbW(frac)))); }, 900);
+    } else seg[part].firstChild.style.setProperty("--w", sbW(frac));
+  }));
+}
+new MutationObserver(() => { if (!sbQueued) { sbQueued = true; setTimeout(sbDraw, 0); } }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener("change", (e) => { if (e.target?.id === "t-ok") { sbQueued = true; setTimeout(sbDraw, 0); } });
 // like-app-08e: every restaurant page has the app look, signed in too ("Your restaurants" and a live restaurant's tabs)
 const isSetupPath = (path, q) => path === "/biz" || path.startsWith("/biz/")
   || (path === "/signin" && String(q?.next || "").startsWith("#/biz"));
@@ -446,7 +525,7 @@ export function itemPickHtml(it, pre) {
 export const readPick = (pre) => ({ drink: !!document.getElementById(pre + "-drink")?.checked, extra: document.getElementById(pre + "-extra")?.value || "" });
 function billHtml(x, it) {
   const g = guestMaths(x, it);
-  return `<div class="ebill-h"><span class="badge">50% off food and drink</span>${"" /* food-and-drink-web-01 */}<span class="small muted">Example, per guest</span></div>
+  return `<div class="ebill-h"><span class="badge">50% off food</span>${"" /* food-and-drink-web-01 */}<span class="small muted">Example, per guest</span></div>
       ${it.drink ? `<div><span>Drink</span><span><s>${usd(x.drink)}</s> ${usd(x.drink / 2)}</span></div>` : ""}
       ${it.extra ? `<div><span>${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}, at full price</span><span>${usd(x.side)}</span></div>` : ""}
       <div><span>Food</span><span><s>${usd(x.main)}</s> ${usd(x.main / 2)}</span></div>

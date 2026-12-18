@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261218su9");
-const listing = () => import("./listing.js?v=20261218su9");
-const portal = () => import("./portal.js?v=20261218su9");
+const onboarding = () => import("./onboarding.js?v=20261218su10");
+const listing = () => import("./listing.js?v=20261218su10");
+const portal = () => import("./portal.js?v=20261218su10");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -244,6 +244,32 @@ body.eb-setup .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;trans
 .ebs-steps .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.eb-setup.ebs-steps-on .survey-progress,body.eb-setup.ebs-steps-on .dsbar,body.eb-setup.ebs-steps-on .dsstep,body.eb-setup.ebs-steps-on #ob-step{display:none!important}
 @media (prefers-reduced-motion:reduce){.ebs-steps b{transition:none}.ebs-steps i.pop{animation:none}}
+/* resto-preview-20 (owner 18 Dec: "some sort of like pay off for restraunts? And the number left?"): a count line under the
+   bars, a reward card when a part's bar fills, and the chef bird finish. Dark on light, gold only on "% off". */
+.ebs-count{margin:-8px 0 12px;font-size:12.5px;line-height:1.3;color:#6b7280;font-weight:600;letter-spacing:.01em}
+.ebs-pay{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;background:#fff;border:1px solid #e3e5ea;border-radius:16px;box-shadow:0 8px 22px rgba(20,23,31,.08);opacity:0;transform:translateY(-8px) scale(.98);transition:opacity .32s ease,transform .42s cubic-bezier(.3,1.4,.5,1);overflow:hidden}
+.ebs-pay.in{opacity:1;transform:none}
+.ebs-pay.out{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin:0;border-width:0;transition:opacity .25s ease,max-height .35s ease .1s,padding .35s ease .1s,margin .35s ease .1s}
+.ebs-pay .pi{flex:none;width:40px;height:40px;border-radius:12px;background:#14171f;color:#fff;display:grid;place-items:center;font-size:18px;font-weight:800;overflow:hidden}
+.ebs-pay .pi img{width:100%;height:100%;object-fit:cover}
+.ebs-pay .pt{flex:1;min-width:0}.ebs-pay b{display:block;font-size:15px;color:#14171f}.ebs-pay small{display:block;font-size:13px;color:#5b6170;margin-top:1px}
+.ebs-mini{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border-radius:12px;background:#f4f5f7}
+.ebs-mini .mp{flex:none;width:52px;height:52px;border-radius:10px;background:#d9dce2;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#14171f}
+.ebs-mini .mp img{width:100%;height:100%;object-fit:cover}
+.ebs-mini .mn{font-size:14px;font-weight:700;color:#14171f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ebs-mini .md{display:inline-block;margin:3px 0 2px;padding:2px 8px;border-radius:999px;background:#EDC457;color:#14171f;font-size:12px;font-weight:800}
+.ebs-mini .mt{display:block;font-size:12px;color:#5b6170}
+.ebs-fin{position:fixed;inset:0;z-index:9999;background:#FBF6EC;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 28px calc(28px + env(safe-area-inset-bottom));text-align:center;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ebs-fin.up{transform:none}.ebs-fin.down{transform:translateY(105%);transition:transform .3s ease-in}
+.ebs-fin .fb{position:relative;width:190px;height:190px;margin-bottom:18px}
+.ebs-fin .fb svg{position:relative;width:190px;height:190px;animation:ebsBob .32s ease-in-out infinite alternate}
+@keyframes ebsBob{to{transform:translateY(-8%)}}
+.ebs-fin .fb i{position:absolute;left:50%;top:50%;width:var(--d,8px);height:var(--d,8px);margin:-4px;border-radius:50%;background:var(--c);opacity:0;animation:ebsBurst .95s cubic-bezier(.15,.7,.3,1) .35s forwards}
+@keyframes ebsBurst{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.ebs-fin h2{margin:0;font-size:30px;line-height:1.15;font-weight:800;color:#231F1C;letter-spacing:-.01em}
+.ebs-fin p{margin:10px 0 0;font-size:16px;line-height:1.4;color:#5b5550;max-width:300px}
+.ebs-fin button{margin-top:30px;width:100%;max-width:340px;height:52px;border:0;border-radius:999px;background:#14171f;color:#fff;font:700 17px/1 -apple-system,"SF Pro Text",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){.ebs-pay,.ebs-pay.out{transition:none;transform:none}.ebs-fin{transform:none;opacity:0;transition:opacity .2s}.ebs-fin.up{opacity:1}.ebs-fin.down{transform:none;opacity:0}.ebs-fin .fb svg,.ebs-fin .fb i{animation:none}}
 body.eb-setup #bf-head>h1,body.eb-setup #bf-head>.ls-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.eb-setup .ob-results .ls-rrow{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px!important;border:1px solid #e3e5ea!important;border-radius:16px!important;background:#fff!important;margin:10px 0 0!important}
 body.eb-setup .ob-results .ls-rrow>div{flex:1;min-width:0;max-width:none!important;width:auto!important}body.eb-setup .ob-results .bizresult-action{position:static!important;margin:0!important;width:auto!important;transform:none!important}
@@ -411,14 +437,18 @@ function sbDraw() {
   if (!document.body.classList.contains("eb-setup")) return;
   const host = document.querySelector(".ebs-bar, .ls-panel > .ls-bar, .dshead");
   const at = host && sbWhere();
-  if (!at || at[0] > 5) { document.body.classList.remove("ebs-steps-on"); return; }
+  if (!at || at[0] > 5) { document.body.classList.remove("ebs-steps-on"); if (sbWhere()?.[0] === 6) sbFinish(); return; }   // resto-preview-20: the finish
   const [part, frac] = at, key = `${part}:${frac.toFixed(3)}`;
   const old = host.nextElementSibling?.classList.contains("ebs-steps") ? host.nextElementSibling : null;
   if (old && old.dataset.key === key) return;
   let prev = null; try { prev = JSON.parse(sessionStorage.getItem(SB_KEY) || "null"); } catch { /* storage may be off */ }
   try { sessionStorage.setItem(SB_KEY, JSON.stringify({ part, frac })); } catch { /* storage may be off */ }
   const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // resto-preview-20: a screen that draws twice (Loading…, then the page) keeps the hand-over that started under the first draw
+  let carry = 0;
+  if (!calm && sbAnim && sbAnim.part === part && prev?.part === part && Date.now() - sbAnim.t0 < 900) { carry = Date.now() - sbAnim.t0; prev = sbAnim.prev; }
   const fwd = prev && !calm && (prev.part < part || (prev.part === part && prev.frac < frac));
+  if (fwd && prev.part < part && !carry) sbAnim = { prev, part, t0: Date.now() };
   const from = (k) => !fwd ? null : k < prev.part ? "100%" : k === prev.part ? sbW(prev.frac) : null;
   const bar = document.createElement("div");
   bar.className = "ebs-steps"; bar.dataset.key = key;
@@ -431,6 +461,9 @@ function sbDraw() {
   }).join("");
   if (old) old.replaceWith(bar); else host.insertAdjacentElement("afterend", bar);
   document.body.classList.add("ebs-steps-on");
+  // resto-preview-20: the count line under the bars
+  const cnt = bar.nextElementSibling?.classList.contains("ebs-count") ? bar.nextElementSibling : document.createElement("p");
+  cnt.className = "ebs-count"; cnt.textContent = sbCount(part, frac); if (!cnt.isConnected) bar.insertAdjacentElement("afterend", cnt);
   if (!fwd) return;
   const seg = [...bar.children];
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -438,10 +471,86 @@ function sbDraw() {
       // finish the part that was going: it fills, pops, and then this part's bar starts and grows
       const done = seg[prev.part]; done.firstChild.style.setProperty("--w", "100%");
       for (let k = prev.part + 1; k < part; k++) seg[k].firstChild.style.setProperty("--w", "100%");
-      setTimeout(() => { done.classList.add("pop"); }, 520);
-      setTimeout(() => { seg[part].classList.remove("e"); requestAnimationFrame(() => requestAnimationFrame(() => seg[part].firstChild.style.setProperty("--w", sbW(frac)))); }, 900);
+      setTimeout(() => { done.classList.add("pop"); }, Math.max(0, 520 - carry));   // resto-preview-20: carry = time already run
+      if (!carry) setTimeout(() => sbPay(prev.part, bar), 700);   // resto-preview-20: the reward for the part just done
+      setTimeout(() => { seg[part].classList.remove("e"); requestAnimationFrame(() => requestAnimationFrame(() => seg[part].firstChild.style.setProperty("--w", sbW(frac)))); }, Math.max(60, 900 - carry));
     } else seg[part].firstChild.style.setProperty("--w", sbW(frac));
   }));
+}
+// resto-preview-20 (owner 18 Dec 2026: "The progress bar can we get some sort of like pay off for restraunts? And the number
+// left?"): a count line under the bars ("Part 3 of 6 · 3 more after this · about 4 min"; in Questions, the questions left), a
+// reward card when a part's bar fills (after its pop), matching the part, and the app's RestoFlow ending: the chef bird,
+// cheering, on a cream page that rises ("You're live!" once live; "You're all set!" while we still check the photo).
+let sbAnim = null;   // the last hand-over: { prev, part, t0 }
+const SB_MIN = [2, 1, 1, 2, 1, 1];   // about how many minutes each part takes
+function sbCount(part, frac) {
+  if (part === 0) {
+    const prog = document.querySelector(".survey-progress progress"), how = !!document.querySelector(".how-progress");
+    const n = Number(prog?.value) || 1, max = Number(prog?.max) || 7, left = max - n;
+    return `Part 1 of ${SB_PARTS.length} · ${how ? "How it works" : left > 0 ? `${left} question${left === 1 ? "" : "s"} left` : "Last question"}`;
+  }
+  const more = SB_PARTS.length - 1 - part, mins = Math.max(1, Math.round(SB_MIN.slice(part).reduce((a, b) => a + b, 0) - SB_MIN[part] * frac));
+  return `Part ${part + 1} of ${SB_PARTS.length} · ${more ? `${more} more after this` : "Last part"} · about ${mins} min`;
+}
+const sbVenue = () => decodeURIComponent(location.hash.replace(/^#/, "").split("?")[0].split("/")[3] || "");
+const sbPhoto = (p) => { const ph = (p?.photos || []).find((x) => x?.is_cover) || (p?.photos || [])[0]; return String((typeof ph === "string" ? ph : ph?.url) || ""); };
+const sbImg = (u, alt = "") => u ? `<img src="${esc(u)}" alt="${esc(alt)}" onerror="this.remove()">` : "";
+async function sbPay(done, bar) {
+  const vid = sbVenue();
+  const prof = (done === 2 || done === 3) && vid ? await rpc("venue_profile", { p_venue: vid }).catch(() => null) : null;
+  const name = prof?.name || "", photo = sbPhoto(prof);
+  let icon = "✓", title = "", line = "", extra = "";
+  if (done === 0) { title = "Questions done"; line = "Thanks. We'll aim your offer at your quiet times."; }
+  else if (done === 1) { title = "You're in"; line = "Your account is ready. Next, your restaurant."; }
+  else if (done === 2) { title = "Found you"; line = name || "Your restaurant is on Early Bird now."; if (photo) icon = sbImg(photo); }
+  else if (done === 3) {
+    let deal = ""; try { deal = sessionStorage.getItem(`eb.firstdeal.${vid}`) || ""; } catch { /* private browser */ }
+    const [pct, days, range] = deal.split(" · ");
+    title = "Your offer is ready"; line = "This is how guests will see it.";
+    extra = `<div class="ebs-mini"><span class="mp">${sbImg(photo) || esc((name || "?").charAt(0))}</span><span style="min-width:0"><span class="mn">${esc(name || "Your restaurant")}</span>
+      <span class="md">${esc(pct || "Your offer")}</span><span class="mt">${esc([days, range].filter(Boolean).join(" · "))}</span></span></div>`;
+  }
+  else if (done === 4) { title = "Photo sent"; line = "A person at Early Bird checks it. One step left."; }
+  else return;
+  // the screen may have drawn again (Loading…, then the page): use the bar that is on screen now
+  if (!bar.isConnected) bar = document.querySelector(".ebs-steps"); if (!bar) return;
+  const after = bar.nextElementSibling?.classList.contains("ebs-count") ? bar.nextElementSibling : bar;
+  after.parentElement?.querySelectorAll(":scope > .ebs-pay").forEach((x) => x.remove());
+  const card = document.createElement("div");
+  card.className = "ebs-pay"; card.setAttribute("role", "status");
+  card.innerHTML = `<span class="pi" aria-hidden="true">${icon}</span><span class="pt"><b>${esc(title)}</b><small>${esc(line)}</small>${extra}</span>`;
+  after.insertAdjacentElement("afterend", card);
+  requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
+  setTimeout(() => { card.classList.add("out"); setTimeout(() => card.remove(), 600); }, done === 3 ? 7000 : 5000);
+}
+const SB_BIRD = `<svg viewBox="-6 -14 112 112" role="img" aria-label="Chef bird cheering"><g fill="#553A27"><polygon points="16,54 25,74 7,74" transform="rotate(-100 16 64)"/></g>
+  <rect x="43" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/><rect x="57" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/>
+  <ellipse cx="24" cy="34" rx="8" ry="15" fill="#553A27" transform="rotate(-35 24 49)"/>
+  <ellipse cx="50" cy="56" rx="36" ry="35" fill="#6B4A33"/><ellipse cx="56" cy="67" rx="21" ry="19" fill="#FBF6EC"/>
+  <g fill="#fff" stroke="rgba(85,58,39,.35)" stroke-width="1"><circle cx="36" cy="12" r="12"/><circle cx="64" cy="12" r="13"/><circle cx="50" cy="7" r="15"/></g>
+  <ellipse cx="50" cy="15" rx="20" ry="9" fill="#fff"/><rect x="27" y="19.5" width="46" height="13" rx="3" fill="#fff" stroke="rgba(85,58,39,.35)" stroke-width="1" transform="rotate(-6 50 26)"/>
+  <polygon points="54,54.5 74,54.5 64,67.5" fill="#D93B3B"/><circle cx="64" cy="56" r="4" fill="#D93B3B"/>
+  <g fill="none" stroke="#231F1C" stroke-width="3" stroke-linecap="round"><path d="M47 45 Q52 37 57 45"/><path d="M63 45 Q68 37 73 45"/></g>
+  <polygon points="78,41.5 82.5,54.5 73.5,54.5" fill="#D93B3B" transform="rotate(90 78 48)"/><polygon points="76,50.5 79.5,61.5 72.5,61.5" fill="#D93B3B" transform="rotate(110 76 56)"/>
+  <rect x="84" y="9" width="4" height="26" rx="2" fill="#C8935A" transform="rotate(20 86 22)"/><ellipse cx="91" cy="7" rx="5.5" ry="7.5" fill="#C8935A" stroke="#553A27" stroke-width="1" transform="rotate(20 91 7)"/>
+  <ellipse cx="76" cy="32" rx="8" ry="15" fill="#553A27" transform="rotate(40 76 47)"/></svg>`;
+async function sbFinish() {
+  const vid = sbVenue(); if (!vid) return;
+  let prev = null; try { prev = JSON.parse(sessionStorage.getItem(SB_KEY) || "null"); } catch { /* storage may be off */ }
+  if (prev?.part !== 5) return;   // only straight after Agree, once
+  try { sessionStorage.setItem(SB_KEY, JSON.stringify({ part: 6, frac: 0 })); } catch { /* storage may be off */ }
+  const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null), live = !!ls?.live;
+  const C = ["#6B4A33", "#D93B3B", "#553A27", "#C8935A", "#14171f", "#b9bec8"];
+  const dots = Array.from({ length: 16 }, (_, k) => { const a = (k / 16) * Math.PI * 2 + 0.2, r = 92 + (k % 3) * 16;
+    return `<i style="--c:${C[k % C.length]};--d:${k % 3 ? 7 : 10}px;--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r - 10).toFixed(0)}px"></i>`; }).join("");
+  const fin = document.createElement("div");
+  fin.className = "ebs-fin"; fin.setAttribute("role", "dialog"); fin.setAttribute("aria-modal", "true"); fin.setAttribute("aria-labelledby", "ebs-fin-h");
+  fin.innerHTML = `<div class="fb">${dots}${SB_BIRD}</div><h2 id="ebs-fin-h">${live ? "You're live!" : "You're all set!"}</h2>
+    <p>${live ? "Guests can find and book you now." : "You go live as soon as we approve your restaurant. We'll let you know."}</p><button type="button">Done</button>`;
+  document.body.appendChild(fin);
+  requestAnimationFrame(() => requestAnimationFrame(() => fin.classList.add("up")));
+  const close = () => { fin.classList.remove("up"); fin.classList.add("down"); setTimeout(() => fin.remove(), 320); };
+  fin.querySelector("button").addEventListener("click", close); fin.querySelector("button").focus({ preventScroll: true });
 }
 new MutationObserver(() => { if (!sbQueued) { sbQueued = true; setTimeout(sbDraw, 0); } }).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("change", (e) => { if (e.target?.id === "t-ok") { sbQueued = true; setTimeout(sbDraw, 0); } });
@@ -525,7 +634,7 @@ export function itemPickHtml(it, pre) {
 export const readPick = (pre) => ({ drink: !!document.getElementById(pre + "-drink")?.checked, extra: document.getElementById(pre + "-extra")?.value || "" });
 function billHtml(x, it) {
   const g = guestMaths(x, it);
-  return `<div class="ebill-h"><span class="badge">50% off food</span>${"" /* food-and-drink-web-01 */}<span class="small muted">Example, per guest</span></div>
+  return `<div class="ebill-h"><span class="badge">50% off food and drink</span>${"" /* food-and-drink-web-01 */}<span class="small muted">Example, per guest</span></div>
       ${it.drink ? `<div><span>Drink</span><span><s>${usd(x.drink)}</s> ${usd(x.drink / 2)}</span></div>` : ""}
       ${it.extra ? `<div><span>${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}, at full price</span><span>${usd(x.side)}</span></div>` : ""}
       <div><span>Food</span><span><s>${usd(x.main)}</s> ${usd(x.main / 2)}</span></div>

@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261218su9";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261218su9";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261218su9";
-import { viewVenue } from "./views/place.js?v=20261218su9";
+import { renderShell } from "./shell.js?v=20261218su10";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261218su10";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261218su10";
+import { viewVenue } from "./views/place.js?v=20261218su10";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261218su9"), bookings: () => import("./views/bookings.js?v=20261218su9"), account: () => import("./views/account.js?v=20261218su9") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261218su10"), bookings: () => import("./views/bookings.js?v=20261218su10"), account: () => import("./views/account.js?v=20261218su10") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -220,7 +220,7 @@ export function go(path, q) {
   location.hash = "#" + path + qs;
 }
 export const navigate = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
-export const setTitle = (t) => { document.title = t ? `${t} · Early Bird` : "Get up to 50% off food nearby · Early Bird"; };
+export const setTitle = (t) => { document.title = t ? `${t} · Early Bird` : "Get up to 50% off food and drink nearby · Early Bird"; };
 /* ───────────────────────────── invites and codes (0131_codes_and_referrals) ───────────────────────────── */
 // A friend's invite link (https://eatearlybird.com/r/<code>, mapped by 404.html to #/invite/<code>) keeps the code in this
 // browser through sign-up or sign-in, then redeems it once the diner is signed in; the stored code is then removed.

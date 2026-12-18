@@ -8,10 +8,10 @@
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261218su9";
-import { showRaw } from "../app.js?v=20261218su9";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261218su9";
-import { stripeReady } from "../core.js?v=20261218su9";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=20261218su10";
+import { showRaw } from "../app.js?v=20261218su10";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=20261218su10";
+import { stripeReady } from "../core.js?v=20261218su10";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -22,7 +22,7 @@ const reqText = (b) => (b.option === "nodrink" ? "20% off, nothing extra to orde
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261218su9"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261218su10"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -245,7 +245,7 @@ async function wireFillNow(vid, venue) {
   const msg = (m, k = "err") => { const el = body.querySelector("#fn-msg"); if (el) el.innerHTML = note(m, k); };
   const draw = () => {
     body.innerHTML = `${fnRow("How much off?", fnSeg("pct", pcts.map((n) => [n, `${n}%`]), st.pct))}
-      <p class="small muted" style="margin:6px 0 0">Off food. Drinks stay full price.</p>
+      <p class="small muted" style="margin:6px 0 0">Off food and drink.</p>
       ${fnRow("How many tables?", fnSeg("tables", [1, 2, 3, 4, 5].map((n) => [n, String(n)]), st.tables))}
       ${fnRow("For how long?", fnSeg("mins", FN.mins, st.mins))}
       ${adding ? `<p class="small muted" style="margin:12px 0 0">Your usual ${+usual.tables || ""} offer table${+usual.tables === 1 ? "" : "s"} run until ${esc(time12(usual.end))}. Add more now: the tables you pick here run instead, until they end. Then your usual tables come back.</p>` : ""}
@@ -791,4 +791,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261218su9")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=20261218su10")).default(vid, q); }

@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su5";
-import { showRaw } from "../app.js?v=20261218su5";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su6";
+import { showRaw } from "../app.js?v=20261218su6";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su5"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su6"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -324,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261218su5")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261218su6")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -601,7 +601,7 @@ const PH_CSS = `.cm-ph{position:relative;width:${PH_W + 10}px;height:${Math.roun
 .cm-ph-blur{position:absolute;z-index:4;left:0;right:0;bottom:0;height:170px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
 .cm-ph-cap{text-align:center;font-size:13px;color:#5f6673;margin:2px 0 0}
 .cm-ph-credit{text-align:center;font-size:10px;color:#8e9199;margin:2px 0 14px}`;
-const phCss = () => { if (document.getElementById("cm-ph-css")) return; const s = document.createElement("style"); s.id = "cm-ph-css"; s.textContent = PH_CSS; document.head.appendChild(s); };
+const phCss = () => { if (document.getElementById("cm-ph-css")) return; const s = document.createElement("style"); s.id = "cm-ph-css"; s.textContent = PH_CSS + PG_CSS; document.head.appendChild(s); };
 const SV = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   search: SV('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>'),
@@ -633,23 +633,180 @@ function phoneHtml(setup, name, address) {
     <div class="cm-ph-st"><span>09:41</span>${STATUS}</div>
     <div class="cm-ph-q">${ICON.search}<span>What are you in the mood for?</span>${ICON.sliders}</div>
     <div class="cm-ph-chips"><span class="cm-ph-chip">${ICON.clock}${ICON.people}</span><span class="cm-ph-chip">${ICON.heart}Your places</span><span class="cm-ph-chip">${ICON.bolt}Right now</span><span class="cm-ph-chip">% off</span></div>
-    <div class="cm-ph-pin"><b>${esc(String(setup.discount))}%</b><i class="pt"></i><i class="dot"></i></div>
+    <div class="cm-ph-pin sel"><span class="c">${ICON.forkFill}<b>${esc(String(setup.discount))}%</b></span><i class="pt"></i><i class="dot"></i></div>
     <div class="cm-ph-loc">${ICON.locate}</div>
     <div class="cm-ph-leg"><span><i class="now">${ICON.bolt}</i>Deal now</span><span><i style="background:var(--deal)"></i>Book ahead</span><span><i style="background:#9aa0a8"></i>No deal yet</span></div>
     <div class="cm-ph-card"><div class="cm-ph-cph" id="cm-phph">${ICON.forkFill}<span>${esc(name)}</span></div>
       <div class="cm-ph-cb"><b>${esc(name)}</b><small>${esc(area || "Near you")}</small><small>${esc(phWhen(setup, w))}</small>
       <div class="cm-ph-tags"><span class="pct">${esc(String(setup.discount))}% off</span><span class="from">From ${esc(clockTxt(w.start))}</span></div></div></div>
     <div class="cm-ph-tab"><span class="on">${ICON.home}Home</span><span>${ICON.grid}Discover</span><span>${ICON.ticket}Bookings</span><span>${ICON.person}Profile</span></div>
-    <div class="cm-ph-sheet">1 place</div><div class="cm-ph-fab">${ICON.plus}</div>
+    <div class="cm-ph-sheet">325 places</div>${""/* resto-preview-11 (owner): the strip reads like a full city */}<div class="cm-ph-fab">${ICON.plus}</div>
+    ${pageHtml(setup, name, area, w)}
     <div class="cm-ph-blur"></div>
   </div></div></div></div>
   <p class="cm-ph-cap">How guests will see you</p><p class="cm-ph-credit">Map © OpenStreetMap contributors · Protomaps</p>`;
+}
+/* resto-preview-07 (owner, 18 Dec, typed: "i want to see their listing then open to their page and show the deal thing
+   smoothly then loop soit goes back to the map please and i want the map to have other pins nearby so it looks full but no
+   names … shows places withought deals but as pins"). Inside the phone, a 9 s loop: the map with their card; a tap on the
+   card; their place page slides up (copied from the app's place page, review/2026-12-18-plusall01/sim/place.png, in its
+   points); it scrolls to their deal, which glows; it closes back to the map. Transform and opacity only; with reduced motion
+   it stays on the map. In 07 the map got the real places near them as unnamed pins (search_venues; made-up pins since resto-preview-09, see fillerPins): gold for a
+   place with a bookable deal (no number before launch, as the public site), grey for the rest; the map's own place labels
+   (pois) are hidden, so no other place's name shows. */
+const PG_CSS = `
+.cm-ph-blur{z-index:7}
+/* resto-preview-08: one status bar on the phone, above the page; light over the cover photo, dark over the map and the white bar. The big name fades before the bar title. */
+.cm-ph-st{z-index:9;animation:cmpgSt 9s infinite}
+.cm-pg-nm{animation:cmpgName 9s infinite}
+.cm-ph-card{animation:cmpgTap 9s infinite;transform-origin:50% 50%}
+.cm-ph-touch{position:absolute;z-index:6;left:196px;top:652px;width:46px;height:46px;border-radius:50%;background:rgba(20,23,31,.16);box-shadow:0 0 0 2px rgba(255,255,255,.85);opacity:0;animation:cmpgTouch 9s infinite}
+.cm-pg{position:absolute;z-index:5;left:0;top:0;width:402px;height:874px;overflow:hidden;background:#fff;transform:translateY(100%);animation:cmpgUp 9s infinite;will-change:transform}
+.cm-pg-in{position:absolute;left:0;top:0;width:402px;animation:cmpgScroll 9s infinite;will-change:transform}
+.cm-pg-ph{position:relative;height:430px;background:linear-gradient(160deg,#d8c7a4,#9c8460) center/cover no-repeat}
+.cm-pg-ph:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 62%,rgba(0,0,0,.45))}
+.cm-pg-st{position:absolute;z-index:3;top:0;left:0;right:0;height:62px;display:flex;align-items:center;justify-content:space-between;padding:8px 30px 0 40px;font-size:17px;font-weight:600;color:#fff}
+.cm-pg-st svg{height:13px}
+.cm-pg-nav{position:absolute;z-index:4;left:0;right:0;top:0;height:106px;background:#fff;box-shadow:0 1px 0 rgba(20,23,31,.06);opacity:0;animation:cmpgNav 9s infinite;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#14171f}
+.cm-pg-nav .cm-pg-st{color:#14171f}
+.cm-pg-nav b{position:absolute;left:60px;right:60px;top:64px;height:38px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-pg-nav .bk{position:absolute;left:16px;top:65px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}.cm-pg-nav .bk svg{width:20px;height:20px}
+.cm-pg-nav i{position:absolute;right:22px;top:72px;font-style:normal;font-size:22px;font-weight:700;letter-spacing:1px}
+.cm-pg-bk{position:absolute;z-index:2;left:16px;top:72px;width:38px;height:38px;border-radius:50%;background:rgba(20,23,31,.28);display:flex;align-items:center;justify-content:center;color:#fff}
+.cm-pg-dots{position:absolute;z-index:2;right:22px;top:82px;color:#fff;font-size:22px;font-weight:700;line-height:10px;letter-spacing:1px}
+.cm-pg-nm{position:absolute;z-index:2;left:20px;right:20px;top:322px;color:#fff;font:800 34px/1.05 "New York","Iowan Old Style",ui-serif,Georgia,serif;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.cm-pg-sh{position:relative;margin-top:-16px;background:#fff;border-radius:32px 32px 0 0;padding:33px 20px 40px;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#14171f}
+.cm-pg-fo{position:absolute;right:20px;top:33px;height:29px;padding:0 13px;border-radius:15px;box-shadow:inset 0 0 0 1.5px #d9dadd;font-size:16px;font-weight:600;display:flex;align-items:center}
+.cm-pg-ar{margin-top:36px;font-size:16.5px;color:#5f6673}
+.cm-pg-ch{display:flex;gap:8px;margin-top:8px}.cm-pg-ch span{height:33px;padding:0 12px;border-radius:10px;box-shadow:inset 0 0 0 1px #e3e4e7;display:inline-flex;align-items:center;gap:7px;font-size:16px}
+.cm-pg-ch svg{width:17px;height:17px}
+.cm-pg-days{display:flex;gap:10px;margin-top:24px;white-space:nowrap}
+.cm-pg-day{flex:none;width:64px;height:60px;border-radius:14px;box-shadow:inset 0 0 0 1px #e3e4e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cm-pg-day small{font-size:14px;color:#5f6673}.cm-pg-day b{font-size:19px;font-weight:700}.cm-pg-day.on{box-shadow:inset 0 0 0 2.5px #14171f}
+.cm-pg-tx{margin-top:16px;font-size:16.5px;line-height:1.3;color:#5f6673}.cm-pg-tx u{color:#14171f}
+.cm-pg-lb{margin-top:26px;font-size:13px;font-weight:700;letter-spacing:1.6px;color:#6b6253}
+.cm-pg-deal{position:relative;margin-top:14px;border-radius:16px;box-shadow:inset 0 0 0 1.5px #ebebee;padding:17px 16px 16px}
+.cm-pg-glow{position:absolute;inset:-4px;border-radius:20px;box-shadow:0 0 0 3px #edc457,0 0 18px 4px rgba(237,196,87,.55);opacity:0;animation:cmpgGlow 9s infinite;pointer-events:none}
+.cm-pg-dt{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:600}.cm-pg-dt svg{width:19px;height:19px;flex:none}
+.cm-pg-dt em{margin-left:auto;font-style:normal;background:#14171f;color:#fff;font-size:12px;font-weight:700;letter-spacing:1.2px;border-radius:6px;padding:4px 7px}
+.cm-pg-dl{margin:8px 0 0 28px;font-size:16.5px;color:#5f6673}
+.cm-pg-cl{margin-top:16px;height:50px;border-radius:25px;background:#ffe450;display:flex;align-items:center;justify-content:center;font-size:17.5px;font-weight:600}
+.cm-np{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));pointer-events:none}
+.cm-np .c{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}.cm-np .c svg{width:12px;height:14px}
+.cm-np .p{width:12px;height:8px;margin-top:-2px;clip-path:polygon(0 0,100% 0,50% 100%)}.cm-np .d{width:5px;height:5px;border-radius:50%;margin-top:1px}
+.cm-np.g .c,.cm-np.g .p,.cm-np.g .d{background:var(--deal)}.cm-np.g .c{color:var(--deal-ink)}
+.cm-np.n .c,.cm-np.n .p,.cm-np.n .d{background:#9aa0a8}.cm-np.n .c{color:#fff}
+/* resto-preview-09: their pin is the app selected pin (MapStatePin card, selected): a 46 pt circle in the deal gold with
+   the fork and the percent inside, a 12x8 point, a 5 pt dot, scaled 1.15 from its foot. The card photo is full bleed
+   (MapPlaceCard: 96 pt wide, flush top, bottom and left, clipped by the card corners). */
+.cm-ph-pin.sel{top:374px;transform:translate(-50%,-100%) scale(1.15);transform-origin:50% 100%}
+.cm-ph-pin.sel .c{width:46px;height:46px;border-radius:50%;background:var(--deal);color:var(--deal-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.cm-ph-pin.sel .c svg{width:13px;height:15px}
+.cm-ph-pin.sel .c b{display:block;height:auto;padding:0;background:none;box-shadow:none;border-radius:0;font:800 13px/1 -apple-system,"SF Pro Text",system-ui,sans-serif}
+.cm-ph-pin.sel .pt{width:12px;height:8px;margin-top:-2px}.cm-ph-pin.sel .dot{width:5px;height:5px}
+.cm-ph-cph.has-img{padding:0;display:block}.cm-ph-cph.has-img img{display:block;width:96px;height:108px;object-fit:cover}
+.cm-np b+.p{width:10px;height:6px;margin-top:-1px}.cm-np b~.d{width:4px;height:4px;margin-top:1px}
+.cm-np.g b+.p,.cm-np.g b~.d{background:var(--deal)}
+.cm-np.r b,.cm-np.r .p,.cm-np.r .d{background:#d93b3b}.cm-np.r b{color:#fff;gap:2px}.cm-np.r b svg{width:10px;height:10px}   /* resto-preview-09: the app's red deal-now pill */
+.cm-np b{display:flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:var(--deal);color:var(--deal-ink);font:800 13px/1 -apple-system,system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+@keyframes cmpgUp{0%,22%{transform:translateY(100%);animation-timing-function:cubic-bezier(.2,.8,.2,1)}29%,73%{transform:translateY(0);animation-timing-function:cubic-bezier(.4,0,.6,1)}80%,100%{transform:translateY(100%)}}
+@keyframes cmpgScroll{0%,40%{transform:translateY(0);animation-timing-function:cubic-bezier(.45,0,.25,1)}51%,80%{transform:translateY(-290px)}81%,100%{transform:translateY(0)}}
+@keyframes cmpgNav{0%,45%{opacity:0}49%,80%{opacity:1}81%,100%{opacity:0}}
+@keyframes cmpgName{0%,41%{opacity:1}45%,80%{opacity:0}81%,100%{opacity:1}}
+@keyframes cmpgSt{0%,24%{filter:none}28%,45%{filter:invert(1)}49%,100%{filter:none}}
+@keyframes cmpgGlow{0%,52%{opacity:0}57%{opacity:1}62%{opacity:.35}67%{opacity:1}72%,100%{opacity:0}}
+@keyframes cmpgTap{0%,17%{transform:scale(1)}19.5%{transform:scale(.965)}22%,100%{transform:scale(1)}}
+@keyframes cmpgTouch{0%,16%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18.5%{opacity:1;transform:translate(-50%,-50%) scale(1)}23%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.cm-ph-st,.cm-pg-nm,.cm-pg-nav,.cm-pg,.cm-pg-in,.cm-pg-glow,.cm-ph-card,.cm-ph-touch{animation:none!important}}`;
+const ampm = (t) => { const [h, m] = String(t || "0:0").split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
+function pageHtml(setup, name, area, w) {
+  const pct = esc(String(setup.discount)), t = w.tables ?? setup.tables, on = new Set(w.weekdays || [0, 1, 2, 3, 4, 5, 6]), now = new Date();
+  const days = Array.from({ length: 6 }, (_, i) => { const d = new Date(now); d.setDate(now.getDate() + i); return d; });
+  const first = Math.max(0, days.findIndex((d) => on.has(d.getDay())));
+  const label = (d, i) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : `${WD[d.getDay()]} ${d.getDate()}`);
+  const head = first === 0 ? "TODAY'S DEALS" : first === 1 ? "TOMORROW'S DEALS" : `DEALS ON ${label(days[first], first).toUpperCase()}`;
+  const ICONS = { menu: SV('<rect x="5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 8h6M8.5 11.5h6M8.5 15h4"/>'), dir: SV('<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9.5 13.5V11h5M12.8 8.8 15 11l-2.2 2.2"/>'), call: SV('<path d="M5 4h3.5l1.6 4-2.2 1.4a11 11 0 0 0 5.7 5.7l1.4-2.2 4 1.6V18a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 6a2 2 0 0 1 2-2z"/>'), timer: SV('<circle cx="12" cy="13" r="8"/><path d="M12 13 8.8 9.8M12 3v2"/>', 2.2) };
+  return `<div class="cm-pg">
+    <div class="cm-pg-nav"><span class="bk">${SV('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 2.4)}</span><b>${esc(name)}</b><i>···</i></div><div class="cm-pg-in">
+    <div class="cm-pg-ph" id="cm-pgph"><div class="cm-pg-bk">${SV('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 2.4)}</div><div class="cm-pg-dots">···</div><div class="cm-pg-nm">${esc(name)}</div></div>
+    <div class="cm-pg-sh"><div class="cm-pg-fo">+ Follow</div><div class="cm-pg-ar">${esc(area || "Near you")}</div>
+      <div class="cm-pg-ch"><span>${ICONS.menu}Menu</span><span>${ICONS.dir}Directions</span><span>${ICONS.call}Call</span></div>
+      <div class="cm-pg-days">${days.map((d, i) => `<div class="cm-pg-day${i === first ? " on" : ""}"><small>${label(d, i)}</small><b>${on.has(d.getDay()) ? `${pct}%` : "–"}</b></div>`).join("")}</div>
+      <div class="cm-pg-tx">Claim a time, show up in it, and the deal comes off food and drink. <u>Deal rules</u></div>
+      <div class="cm-pg-lb">${esc(head)}</div>
+      <div class="cm-pg-deal"><i class="cm-pg-glow"></i><div class="cm-pg-dt">${ICONS.timer}${pct}% off food and drink${t ? `<em>${esc(String(t))} LEFT</em>` : ""}</div>
+        <div class="cm-pg-dl">Arrive between ${esc(ampm(w.start))} – ${esc(ampm(w.end))}</div>
+        <div class="cm-pg-cl">Claim${t ? ` · ${esc(String(t))} left` : ""}</div></div>
+    </div></div></div>
+    <i class="cm-ph-touch"></i>`;
+}
+// resto-preview-09 (owner, 18 Dec, typed: "the map shpuld look full and with deals varying and some red some yellow please
+// but none in the immediate vacinity of them so their pin is solo and so they dont ask the people next door if they are on").
+// The other pins are made up, an illustration: no server call and no real place behind any of them. About 26 pins, the
+// app's pins (MapStatePin, s624): red "deal now" pills with the bolt, gold "book ahead" pills, 20–50%, and a few grey "no
+// deal yet" pins. None within 450 m of their pin. Each sits on land (not water, beach, pier or park), within a few points
+// of a drawn street. Seeded by their position, so the same restaurant always sees the same map.
+const RING_M = 450;
+function fillerPins(map, pos) {
+  // resto-preview-10: pins never touch (each pin's box, a 7 pt gap), spread evenly (each pin goes to the free spot farthest
+  // from the pins already placed), all around their pin, below it too.
+  const ml = window.maplibregl;
+  if (!ml || !map.getContainer().isConnected) return;
+  let h = 2166136261;
+  for (const c of `${pos.lat.toFixed(4)},${pos.lng.toFixed(4)}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  let a = h >>> 0;
+  const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const me = map.project([pos.lng, pos.lat]);
+  const mpp = 40075016.686 * Math.cos(pos.lat * Math.PI / 180) / (512 * 2 ** map.getZoom()), ring = RING_M / mpp;
+  const roads = ["roads_minor", "roads_major", "roads_link", "roads_minor_service", "roads_other"].filter((id) => map.getLayer(id));
+  if (!roads.length) return;
+  const bad = (f) => /^water|^landuse_(beach|pier|park|aerodrome|runway)$/.test(f.layer.id);
+  const W = { r: 62, g: 50, n: 30 }, H = { r: 32, g: 32, n: 42 };   // a pin's box above its spot: red pill, gold pill, grey pin
+  const boxOf = (x, y, k) => ({ l: x - W[k] / 2, r: x + W[k] / 2, t: y - H[k], b: y + 2 });
+  const hit = (p, q, g) => p.l < q.r + g && q.l < p.r + g && p.t < q.b + g && q.t < p.b + g;
+  const placed = [], blocks = [{ l: me.x - 31, r: me.x + 31, t: me.y - 70, b: me.y + 4 }, { l: 343, r: 394, t: 498, b: 549 }];   // their pin; locate
+  const ok = (x, y, k) => {
+    const bx = boxOf(x, y, k);
+    if (bx.l < 6 || bx.r > 396 || bx.t < 166 || bx.b > 552) return null;   // under the chips, off the side, onto the legend
+    if (Math.hypot(x - me.x, y - me.y) < ring + 32) return null;           // their pin stands alone (450 m, plus a pin)
+    if (blocks.some((q) => hit(bx, q, 6)) || placed.some((p) => hit(bx, p.box, 7))) return null;
+    if (map.queryRenderedFeatures([x, y]).some(bad)) return null;
+    if (!map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: roads }).length) return null;
+    return bx;
+  };
+  for (let n = 0; n < 40 && placed.length < 24; n++) {
+    const r0 = rnd(), k = r0 < .38 ? "r" : r0 < .8 ? "g" : "n";
+    let best = null;
+    for (let i = 0; i < 160; i++) {
+      const x = 10 + rnd() * 382, y = 190 + rnd() * 362, box = ok(x, y, k);
+      if (!box) continue;
+      const d = placed.length ? Math.min(...placed.map((p) => Math.hypot(p.x - x, p.y - y))) : 1e9;
+      if (!best || d > best.d) best = { x, y, k, box, d };
+    }
+    if (best) placed.push(best);
+  }
+  for (const p of placed) {
+    const pct = 20 + 5 * Math.floor(rnd() * 7), el = document.createElement("div");
+    el.className = `cm-np ${p.k}`;
+    el.innerHTML = p.k === "n" ? `<span class="c">${ICON.forkFill}</span><i class="p"></i><i class="d"></i>`
+      : `<b>${p.k === "r" ? ICON.bolt : ""}${pct}%</b><i class="p"></i><i class="d"></i>`;
+    new ml.Marker({ element: el, anchor: "bottom" }).setLngLat(map.unproject([p.x, p.y])).addTo(map);
+  }
+}
+// resto-preview-10: an area or town name drawn where their pin stands ("OCEAN PARK" under it) is left off the map.
+function clearLabelsNear(map, me) {
+  for (const [id, kind] of [["places_subplace", ["in", ["get", "kind"], ["literal", ["neighbourhood", "macrohood"]]]], ["places_locality", ["==", ["get", "kind"], "locality"]]]) {
+    if (!map.getLayer(id)) continue;
+    const names = [...new Set(map.queryRenderedFeatures([[me.x - 80, me.y - 95], [me.x + 80, me.y + 26]], { layers: [id] }).map((f) => f.properties?.name).filter(Boolean))];
+    if (names.length) map.setFilter(id, ["all", kind, ["!", ["in", ["get", "name"], ["literal", names]]]]);
+  }
 }
 async function wirePhone(venueId, address) {
   const box = document.getElementById("cm-phmap"); if (!box) return;
   rpc("venue_profile", { p_venue: venueId }).then((p) => {
     const ph = (p?.photos || []).find((x) => x.is_cover) || (p?.photos || [])[0], el = document.getElementById("cm-phph");
-    if (ph?.url && el) el.innerHTML = `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.remove()">`;
+    const pg = document.getElementById("cm-pgph"); if (ph?.url && pg) pg.style.backgroundImage = `url("${String(ph.url).replace(/["\\]/g, "")}")`;   // resto-preview-07
+    if (ph?.url && el) { el.innerHTML = `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.remove()">`; el.classList.add("has-img"); }   // resto-preview-09: full bleed
   }).catch(() => {});
   const pos = address ? await geocode(address) : null;
   if (!pos || !box.isConnected) return;   // no map rather than a map of the wrong place: the pin stays on the plain screen
@@ -658,8 +815,10 @@ async function wirePhone(venueId, address) {
   if (!box.isConnected || !ml || !pm) return;
   if (!window.__ebPmtiles) { const p = new pm.Protocol(); ml.addProtocol("pmtiles", p.tile); window.__ebPmtiles = p; }
   // the pin's dot is drawn at the screen's centre (201, 437): the map is centred on their spot
-  new ml.Map({ container: box, style: MAP_STYLE, center: [pos.lng, pos.lat], zoom: 14.6, interactive: false, attributionControl: false,
+  const map = new ml.Map({ container: box, style: MAP_STYLE, center: [pos.lng, pos.lat], zoom: 13.0, interactive: false, attributionControl: false,
     fadeDuration: 0, preserveDrawingBuffer: true }).on("error", () => {});   // a tile that fails leaves the land colour
+  map.setPadding({ top: 0, right: 0, bottom: 130, left: 0 });   // resto-preview-10: their spot at y 372, the middle of the map in view
+  map.on("load", () => { if (map.getLayer("pois")) map.setLayoutProperty("pois", "visibility", "none"); map.once("idle", () => { clearLabelsNear(map, map.project([pos.lng, pos.lat])); fillerPins(map, pos); }); });   // -10: labels clear of their pin   // resto-preview-07, -09: made-up pins
 }
 const COMMIT_LINES = ["You commit to honoring the deals you set on Early Bird.", "We’ll market you to guests.", "You’ll give guests the offers you say you’ll give them."];
 const PLEDGE_URL = "https://eatearlybird.com/restaurant-terms.html#4-the-fair-deal-pledge-and-honouring-bookings";

@@ -270,7 +270,7 @@
     h += footer(v, addr);
     APP.innerHTML = h;
     // The shared App Store / Google Play badges (book/shell.js), above the address.
-    import(ebu("/book/shell.js?v=20261218su5")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
+    import(ebu("/book/shell.js?v=20261218su6")).then(function (m) { var el = APP.querySelector(".pk-apps"); if (el && m.badgesHtml) el.innerHTML = m.badgesHtml(); }).catch(function () {});
     bind();
     startCarousel();
     BAR.hidden = true;   // puck-web-02 (coordinator, 3 Dec 2026): no "Restaurant perks" bar anywhere

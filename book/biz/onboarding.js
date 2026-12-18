@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261217su4";
-import { showRaw } from "../app.js?v=20261217su4";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su5";
+import { showRaw } from "../app.js?v=20261218su5";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261217su4"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su5"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -33,7 +33,7 @@ const setStep = (n) => {
   const s = document.getElementById("ob-step"); if (s) s.textContent = `Step ${n} · ${STEPS[n - 1]}`;
 };
 // The slide-in panel over a dimmed restaurants page. simp-web-biz-01 (simp-08): no "Fill your empty tables" promise.
-export function panel(body, { step = 0, backHref = "", label = "Your restaurant", compact = "", closeHref = "" } = {}) {
+export function panel(body, { step = 0, backHref = "", label = "Your restaurant", compact = "", closeHref = "", noBack = false } = {}) {
   ensureCss();
   document.body.classList.remove("rdy-grey");   // like-app-07c: only the restaurant page is on grey
   showRaw(`${topBar()}<main class="ob ls-scene">
@@ -42,7 +42,7 @@ export function panel(body, { step = 0, backHref = "", label = "Your restaurant"
       <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
     <div class="ls-dim"></div>
     <section class="ls-panel" aria-label="${esc(label)}">
-      <div class="ls-bar ebs-bar">${backHref ? `<a class="ebs-back" href="${backHref}" aria-label="Back">${BACK_SVG}</a>` : `<a class="ebs-back" href="${closeHref || "/restaurants/"}" aria-label="Close">✕</a>`}<p class="ebs-title">${esc(label)}</p>${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}</div>
+      <div class="ls-bar ebs-bar">${noBack ? "" : backHref ? `<a class="ebs-back" href="${backHref}" aria-label="Back">${BACK_SVG}</a>` : `<a class="ebs-back" href="${closeHref || "/restaurants/"}" aria-label="Close">✕</a>`}<p class="ebs-title">${esc(label)}</p>${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}</div>
       ${step && !compact ? progressHtml(step) : ""}
       <div class="ob-body">${body.includes("<h2") ? body.replace("<h2", "<h1").replace(/<\/h2>/, "</h1>") : `<h1 class="ob-sr">${esc(label)}</h1>${body}`}</div>
       <p class="ls-foot small muted"><a class="link" href="/restaurants/contact/">Rather talk to us?</a></p>
@@ -132,8 +132,17 @@ const linkJoin = (fromLink = false) => { const j = readJoin(); if (!Auth.session
 // like-app-04 (owner 17 Dec: "if it doesn't pull up, you can add it manually"): one short line under the search and results.
 const MANUAL_LINE = `Not showing up? <a class="link" href="#/biz/new">Add it manually</a>`;
 // like-app-04 (owner: "it should also pull the location"): results near them, as the app sends its location. The browser's
-// location when they allow it (asked once, 5 s at most); otherwise Los Angeles, where Early Bird is now.
-const NEAR_FALLBACK = { lat: 34.0522, lng: -118.2437 };
+// location when they allow it (asked once, 5 s at most); otherwise Santa Monica, where Early Bird launches
+// (resto-find-manual-top-01, owner 18 Dec: a search showed Fullerton, Philadelphia and Cleveland first).
+const NEAR_FALLBACK = { lat: 34.0195, lng: -118.4912 };
+// Google only leans toward the location (a 50 km bias), so a name with no match nearby brings back matches from anywhere
+// in the US. Keep Google's rows within NEAR_KM of the searcher, nearest first. Rows without a position stay, last.
+const NEAR_KM = 80;
+const kmBetween = (a, b) => { const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+export const nearFirst = (rows, at) => rows.map((r) => { const a = r.autofill || r; const ok = typeof a.lat === "number" && typeof a.lng === "number";
+  return { r, km: ok ? kmBetween(at, { lat: a.lat, lng: a.lng }) : null }; })
+  .filter((x) => x.km == null || x.km <= NEAR_KM).sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9)).map((x) => x.r);
 let nearP = null, nearNow = null;
 // search never waits for the location prompt: it uses the location once known, Los Angeles until then
 export const nearSoFar = () => nearNow || NEAR_FALLBACK;
@@ -171,15 +180,15 @@ export async function viewFind(q, onboarding = false) {
   const startQuery = preview?.q || q.q || "";
   panel(`<div id="bf-head"><h2>Find your restaurant</h2>
     <label class="ls-f ob-search">${ic("search")}<input id="bf-q" type="search" placeholder="Restaurant name and city" aria-label="Restaurant name and city" autocomplete="off" value="${esc(startQuery)}"></label></div>
-    <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>
-    <p class="small ls-or" id="bf-manual">${MANUAL_LINE}</p>`,
+    <p class="small ls-or" id="bf-manual">${MANUAL_LINE}</p>
+    <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>`,
     { step: 1, backHref: "#/biz", label: "Find your restaurant" });
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0;
   const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? "disabled" : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
     <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? "Has an owner" : r.my_claim ? esc(r.my_claim === "pending" ? "Claim sent" : r.my_claim) : "That's mine") : r.autofill?.source === "google" ? "This is us" : "Add it"}</span></button>`;
   const renderResults = (data, noteText = "") => {
-    const ours = data.early_bird || [], others = [...(data.venuu || []), ...(data.google || [])];
+    const ours = data.early_bird || [], others = nearFirst([...(data.venuu || []), ...(data.google || [])], nearSoFar());
     if (!ours.length && !others.length) {
       manual.hidden = false; manual.innerHTML = MANUAL_LINE; manual.querySelector("a")?.addEventListener("click", clearPrefill);
       out.innerHTML = `<p class="small muted ob-empty">Nothing found for “${esc(inp.value.trim())}”.</p>${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
@@ -217,7 +226,7 @@ export async function viewFind(q, onboarding = false) {
   };
   inp.oninput = () => { clearTimeout(t); t = setTimeout(search, 220); };
   manual.querySelector("a").onclick = clearPrefill;
-  nearMe();   // ask for the location as the page opens, so the first search is already near them
+  nearMe().then(() => { if (nearNow && inp.value.trim().length >= 2 && document.getElementById("bf-q") === inp && !document.getElementById("bf-head").hidden) search(); });   // resto-find-manual-top-01: once known, search again near them
   inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} if (inp.value) search();
   // The claim form takes the panel's place as step 2 ("About you"); "Back to the search" brings the search back.
   const sheetOpen = (on) => { document.getElementById("bf-head").hidden = on; document.querySelector(".ob-next").hidden = on; setStep(on ? 2 : 1); if (on) manual.hidden = true; };
@@ -315,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261217su4")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261218su5")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -523,6 +532,135 @@ const afterConfirm = (venueId) => navigate(firstSetup(venueId) ? `#/biz/commit/$
 // an owner of the restaurant now accepts the Restaurant Terms (api.accept_restaurant_terms, the same record the Terms box's
 // tick writes) and sends the offer; a claim still being checked keeps the tick (version + time) and the offer, and both go
 // in when it is approved (0916). This replaces the Terms box that came up on the offer's Save.
+/* ───────────────── resto-preview-03: their restaurant in the app, on a phone, on Your commitment ───────────────── */
+// Owner, 18 Dec 2026 (typed): "the image of the app with their pins or their page with the stuff set up so they can imagine
+// their restaurant"; "i want to see it on a phone and blurred toward the bottom and then the Agree and join cta at the
+// bottom"; "the map use our custom hosted map we have in venuu servers please and the ui on the fake phone needs to look real
+// to the app and the phone proportional please no notch".
+// The phone: iPhone 17 proportions (screen 402×874 pt, drawn at true size and scaled), thin even bezel, corners following the
+// screen's radius, no notch. The screen: the app's Home map (s624, review/2026-12-18-map-pill/sim/map-la.png): status bar,
+// "What are you in the mood for?" bar, the chips, their pin as the app's gold "40%" tag, the legend, the + and locate
+// buttons, their card at the bottom (photo, name, area, "40% off" and "From 2:00"), the places sheet and the tab bar.
+// The lower part (sheet, tab bar) blurs and fades into the page. The map is ours: MapLibre + PMTiles from cdn.tbltap.com
+// (style-app-v1.json → basemap-metros-v1.pmtiles, which covers LA; no key, public, CORS *), scripts pinned by SRI. If the
+// map can't draw (no WebGL, offline), the screen keeps the style's land colour and the pin, never a broken frame.
+// Reads only: the address's geocode (as "Add your restaurant") and their own photos (api.venue_profile).
+// Gold only on the percent; yellow only on the app's + (as the app) and on Agree and join.
+const MAP_STYLE = "https://cdn.tbltap.com/maps/style-app-v1.json";
+const MAP_VENDOR = [
+  ["css", "https://cdn.tbltap.com/maps/vendor/maplibre-gl-4.7.1.css", "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V"],
+  ["js", "https://cdn.tbltap.com/maps/vendor/maplibre-gl-4.7.1.js", "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"],
+  ["js", "https://cdn.tbltap.com/maps/vendor/pmtiles-3.2.0.js", "sha384-QfbOCebHNw8pQiPAOd2IFee2v2A5VYZxBk0+JGZ5H+3mfzVIp6zsQNkTsfGJot93"]];
+let mapLibReady = null;
+const loadMapLib = () => mapLibReady ||= Promise.all(MAP_VENDOR.map(([kind, url, sri]) => new Promise((res, rej) => {
+  const el = document.createElement(kind === "css" ? "link" : "script");
+  if (kind === "css") { el.rel = "stylesheet"; el.href = url; } else { el.src = url; }
+  el.integrity = sri; el.crossOrigin = "anonymous"; el.onload = res; el.onerror = rej; document.head.appendChild(el);
+}))).catch((e) => { mapLibReady = null; throw e; });
+const PH_W = 248, PH_S = PH_W / 402;   // the screen drawn at 402×874 pt and scaled to PH_W px wide
+const PH_CSS = `.cm-ph{position:relative;width:${PH_W + 10}px;height:${Math.round(874 * PH_S) + 10}px;margin:4px auto 0;pointer-events:none;-webkit-mask-image:linear-gradient(#000 80%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%)}
+.cm-ph-dev{position:absolute;inset:0;border-radius:${Math.round(55 * PH_S) + 5}px;background:#1b1d21;padding:5px;box-shadow:0 0 0 1px #4a4d55 inset,0 12px 30px rgba(20,23,31,.18)}
+.cm-ph-win{position:relative;width:${PH_W}px;height:${Math.round(874 * PH_S)}px;border-radius:${Math.round(55 * PH_S)}px;overflow:hidden;background:#f6f4ef}
+.cm-ph-scr{position:absolute;left:0;top:0;width:402px;height:874px;transform:scale(${PH_S});transform-origin:0 0;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#14171f}
+.cm-ph-map{position:absolute!important;left:0;top:0;width:402px;height:874px;z-index:0;isolation:isolate;background:#f6f4ef}
+.cm-ph-map .maplibregl-ctrl-attrib,.cm-ph-map .maplibregl-ctrl-logo{display:none!important}
+/* resto-preview-06 (owner, 18 Dec: "get the ui looking like the most recent fixed app ui"): measured from the newest Home
+   map shot, review/2026-12-18-mappill02/sim/map.png (s620+mappill02; nothing later changed the map screen). Distances
+   from the screen's edges as in the app; colours sampled from that shot. */
+.cm-ph-st{position:absolute;z-index:2;top:0;left:0;right:0;height:62px;display:flex;align-items:center;justify-content:space-between;padding:8px 30px 0 40px;font-size:17px;font-weight:600}
+.cm-ph-st svg{height:13px}
+.cm-ph-q{position:absolute;z-index:2;top:68px;left:16px;right:16px;height:45px;border-radius:23px;background:#fff;box-shadow:0 0 0 1px rgba(20,23,31,.06),0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;padding:0 15px;font-size:17px;color:#5f6673}
+.cm-ph-q span{flex:1}.cm-ph-q svg{width:21px;height:21px;flex:none}.cm-ph-q svg:last-child{color:#14171f}
+.cm-ph-chips{position:absolute;z-index:2;top:126px;left:16px;display:flex;gap:8px;white-space:nowrap}
+.cm-ph-chip{height:33px;border-radius:17px;background:#fff;box-shadow:0 0 0 1px rgba(20,23,31,.07),0 1px 4px rgba(0,0,0,.05);display:inline-flex;align-items:center;gap:7px;padding:0 15px;font-size:16px;font-weight:500}
+.cm-ph-chip:first-child{margin-right:9px;padding:0 13px}.cm-ph-chip svg{width:15px;height:15px}
+.cm-ph-pin{position:absolute;z-index:1;left:201px;top:439px;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+.cm-ph-pin b{display:flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:var(--deal);color:var(--deal-ink);font:800 13px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.cm-ph-pin .pt{width:10px;height:6px;margin-top:-1px;background:var(--deal);clip-path:polygon(0 0,100% 0,50% 100%)}
+.cm-ph-pin .dot{width:4px;height:4px;border-radius:50%;background:var(--deal)}   /* resto-preview-05: the app's deal pill pin */
+.cm-ph-loc{position:absolute;z-index:2;right:12px;top:502px;width:43px;height:43px;border-radius:50%;background:#fefefe;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.cm-ph-loc svg{width:20px;height:20px}
+.cm-ph-leg{position:absolute;z-index:2;right:12px;top:556px;height:25px;border-radius:13px;background:rgba(244,246,246,.92);box-shadow:0 0 0 1px rgba(20,23,31,.06);display:flex;align-items:center;gap:10px;padding:0 9px;font-size:12px;font-weight:600}
+.cm-ph-leg span{display:inline-flex;align-items:center;gap:4px}
+.cm-ph-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px #fff}
+.cm-ph-leg i.now{width:12px;height:12px;background:#d93b3b;display:inline-flex;align-items:center;justify-content:center;color:#fff}.cm-ph-leg i.now svg{width:8px;height:8px}
+.cm-ph-card{position:absolute;z-index:2;left:24px;width:344px;top:598px;height:108px;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;overflow:hidden}
+.cm-ph-cph{width:96px;flex:none;background:#f4eee2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#6b6253;font-size:15px;font-weight:600;text-align:center;line-height:1.15;padding:0 6px}
+.cm-ph-cph img{width:100%;height:100%;object-fit:cover}.cm-ph-cph svg{width:30px;height:34px;color:#a9a193}
+.cm-ph-cb{padding:10px 12px 0 12px;min-width:0}.cm-ph-cb b{display:block;font-size:16px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-ph-cb small{display:block;font-size:13.5px;line-height:1.3;color:#5f6673;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-ph-tags{display:inline-flex;margin-top:7px;height:27px;border-radius:14px;background:#ffd9d2;white-space:nowrap}
+.cm-ph-tags span{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;border-radius:14px;padding:0 12px 0 10px}
+.cm-ph-tags .pct{background:var(--deal);color:var(--deal-ink);padding:0 12px}.cm-ph-tags .from{color:#8f2416}
+.cm-ph-sheet{position:absolute;z-index:2;left:0;right:0;top:716px;height:84px;border-radius:24px 24px 44px 44px;background:#f5f6f9;text-align:center;font-size:17px;font-weight:600;padding-top:30px}
+.cm-ph-sheet:before{content:"";position:absolute;top:10px;left:50%;width:38px;height:6px;margin-left:-19px;border-radius:3px;background:#c3c3c8}
+.cm-ph-fab{position:absolute;z-index:3;right:16px;top:728px;width:56px;height:56px;border-radius:50%;background:#ffe450;display:flex;align-items:center;justify-content:center;color:#14171f;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.cm-ph-fab svg{width:26px;height:26px}
+.cm-ph-tab{position:absolute;z-index:1;left:0;right:0;bottom:0;height:110px;background:#14171f;display:flex;justify-content:space-around;padding-top:43px;color:#8b8f99;font-size:12.5px;font-weight:500}
+.cm-ph-tab span{display:flex;flex-direction:column;align-items:center;gap:3px;width:80px}.cm-ph-tab .on{color:#fff;font-weight:600}.cm-ph-tab svg{width:29px;height:29px;stroke-width:2}
+.cm-ph-blur{position:absolute;z-index:4;left:0;right:0;bottom:0;height:170px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+.cm-ph-cap{text-align:center;font-size:13px;color:#5f6673;margin:2px 0 0}
+.cm-ph-credit{text-align:center;font-size:10px;color:#8e9199;margin:2px 0 14px}`;
+const phCss = () => { if (document.getElementById("cm-ph-css")) return; const s = document.createElement("style"); s.id = "cm-ph-css"; s.textContent = PH_CSS; document.head.appendChild(s); };
+const SV = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  search: SV('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>'),
+  sliders: SV('<path d="M3 7h11M18 7h3M3 17h4M11 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  clock: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  people: SV('<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M14.5 15.2c2.6-.5 4.8.8 5.8 3.8"/>'),
+  heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.5c0 5.6-7.5 10.2-7.5 10.2z"/></svg>`,
+  bolt: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2 5 13.5h6L10 22l9-12h-6.2z"/></svg>`,
+  plus: SV('<path d="M12 5v14M5 12h14"/>', 2.6),
+  locate: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#14171f" d="M21 3 3 10.5l7.6 2.9L13.5 21z"/></svg>`,
+  forkFill: `<svg viewBox="0 0 24 28" aria-hidden="true"><path fill="currentColor" d="M3 1.5h1.6v8h1.3v-8h1.6v8h1.3v-8h1.6v9.3a3.3 3.3 0 0 1-2.4 3.2V26.5H6.1V14A3.3 3.3 0 0 1 3 10.8zM20.5 1.5V26.5h-2.6v-9h-2.6c-.4-6.7 1.3-12.6 5.2-16z"/></svg>`,
+  fork: SV('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/>', 1.6),
+  home: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2 3 10.6V21h6.5v-6h5v6H21V10.6z"/></svg>`,
+  grid: SV('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>'),
+  ticket: SV('<path d="M4 7.5h16v3a2 2 0 0 0 0 3v3H4v-3a2 2 0 0 0 0-3z"/>'),
+  person: SV('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>'),
+};
+const STATUS = `<svg viewBox="0 0 70 13" aria-hidden="true"><g fill="#14171f"><rect x="0" y="8" width="3.2" height="5" rx=".8"/><rect x="5" y="5.5" width="3.2" height="7.5" rx=".8"/><rect x="10" y="3" width="3.2" height="10" rx=".8"/><rect x="15" y=".5" width="3.2" height="12.5" rx=".8"/><path d="M30 3.2a10.5 10.5 0 0 1 14 0l-1.6 1.7a8.2 8.2 0 0 0-10.8 0zM32.6 6a6.6 6.6 0 0 1 8.8 0l-1.6 1.7a4.3 4.3 0 0 0-5.6 0zM35.3 8.9a2.6 2.6 0 0 1 3.4 0L37 10.7z"/><rect x="47.5" y="1" width="20" height="11" rx="3.2" fill="none" stroke="#14171f" stroke-width="1.2" opacity=".45"/><rect x="49.3" y="2.8" width="16.4" height="7.4" rx="1.8"/><rect x="68.5" y="4.6" width="1.5" height="3.8" rx=".7" opacity=".45"/></g></svg>`;
+// resto-preview-06: the card's third row, from what they set ("Every day · 2–5 pm"); the app shows cuisine · $$ · fee there,
+// which a new place hasn't given us yet.
+const phWhen = (setup, w) => { const d = [...(w.weekdays || [])].sort((x, y) => x - y); return `${!d.length || d.length === 7 ? "Every day" : d.map((x) => WD[x]).join(", ")} · ${hrs(w.start, w.end)}`; };
+const clockTxt = (t) => { const [h, m] = String(t || "0:0").split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")}`; };
+function phoneHtml(setup, name, address) {
+  const w = (setup?.meals || [])[0]; if (!setup?.discount || !w) return "";
+  const area = String(address || "").split(",").slice(1, 2).join("").trim();
+  phCss();
+  return `<div class="cm-ph" role="img" aria-label="${esc(`How ${name} looks to guests in the Early Bird app: on the map with ${setup.discount}% off`)}"><div class="cm-ph-dev"><div class="cm-ph-win"><div class="cm-ph-scr">
+    <div class="cm-ph-map" id="cm-phmap"></div>
+    <div class="cm-ph-st"><span>09:41</span>${STATUS}</div>
+    <div class="cm-ph-q">${ICON.search}<span>What are you in the mood for?</span>${ICON.sliders}</div>
+    <div class="cm-ph-chips"><span class="cm-ph-chip">${ICON.clock}${ICON.people}</span><span class="cm-ph-chip">${ICON.heart}Your places</span><span class="cm-ph-chip">${ICON.bolt}Right now</span><span class="cm-ph-chip">% off</span></div>
+    <div class="cm-ph-pin"><b>${esc(String(setup.discount))}%</b><i class="pt"></i><i class="dot"></i></div>
+    <div class="cm-ph-loc">${ICON.locate}</div>
+    <div class="cm-ph-leg"><span><i class="now">${ICON.bolt}</i>Deal now</span><span><i style="background:var(--deal)"></i>Book ahead</span><span><i style="background:#9aa0a8"></i>No deal yet</span></div>
+    <div class="cm-ph-card"><div class="cm-ph-cph" id="cm-phph">${ICON.forkFill}<span>${esc(name)}</span></div>
+      <div class="cm-ph-cb"><b>${esc(name)}</b><small>${esc(area || "Near you")}</small><small>${esc(phWhen(setup, w))}</small>
+      <div class="cm-ph-tags"><span class="pct">${esc(String(setup.discount))}% off</span><span class="from">From ${esc(clockTxt(w.start))}</span></div></div></div>
+    <div class="cm-ph-tab"><span class="on">${ICON.home}Home</span><span>${ICON.grid}Discover</span><span>${ICON.ticket}Bookings</span><span>${ICON.person}Profile</span></div>
+    <div class="cm-ph-sheet">1 place</div><div class="cm-ph-fab">${ICON.plus}</div>
+    <div class="cm-ph-blur"></div>
+  </div></div></div></div>
+  <p class="cm-ph-cap">How guests will see you</p><p class="cm-ph-credit">Map © OpenStreetMap contributors · Protomaps</p>`;
+}
+async function wirePhone(venueId, address) {
+  const box = document.getElementById("cm-phmap"); if (!box) return;
+  rpc("venue_profile", { p_venue: venueId }).then((p) => {
+    const ph = (p?.photos || []).find((x) => x.is_cover) || (p?.photos || [])[0], el = document.getElementById("cm-phph");
+    if (ph?.url && el) el.innerHTML = `<img src="${esc(ph.url)}" alt="" loading="lazy" onerror="this.remove()">`;
+  }).catch(() => {});
+  const pos = address ? await geocode(address) : null;
+  if (!pos || !box.isConnected) return;   // no map rather than a map of the wrong place: the pin stays on the plain screen
+  try { await loadMapLib(); } catch { return; }
+  const ml = window.maplibregl, pm = window.pmtiles;
+  if (!box.isConnected || !ml || !pm) return;
+  if (!window.__ebPmtiles) { const p = new pm.Protocol(); ml.addProtocol("pmtiles", p.tile); window.__ebPmtiles = p; }
+  // the pin's dot is drawn at the screen's centre (201, 437): the map is centred on their spot
+  new ml.Map({ container: box, style: MAP_STYLE, center: [pos.lng, pos.lat], zoom: 14.6, interactive: false, attributionControl: false,
+    fadeDuration: 0, preserveDrawingBuffer: true }).on("error", () => {});   // a tile that fails leaves the land colour
+}
 const COMMIT_LINES = ["You commit to honoring the deals you set on Early Bird.", "We’ll market you to guests.", "You’ll give guests the offers you say you’ll give them."];
 const PLEDGE_URL = "https://eatearlybird.com/restaurant-terms.html#4-the-fair-deal-pledge-and-honouring-bookings";
 // like-app-07c: the app's ClaimTicket ("40% off" / "food and drink at X" / When / Tables) and its "Free." card (s584 shot)
@@ -580,13 +718,13 @@ export async function viewCommit(venueId) {
   };
   if (c?.role === "manager") return managerScreen();
   const draw = (msg = "", again = false) => {
-    panel(`${ticketHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
+    panel(`${phoneHtml(setup, short, c?.venue_address || c?.address || "")}${ticketHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
       <div class="ob-commit-lines">${COMMIT_LINES.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
       <p class="ob-commit-q">Do you commit to honoring the deals you set on Early Bird?</p>
-      <p class="ob-commit-terms">Tapping I commit means you agree to the <a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">Restaurant Terms</a> and the <a href="${esc(termsHref(PLEDGE_URL))}" target="_blank" rel="noopener">fair-offer promise</a> for ${esc(name)}.</p>
+      <p class="ob-commit-terms">Tapping Agree and join means you agree to the <a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">Restaurant Terms</a> and the <a href="${esc(termsHref(PLEDGE_URL))}" target="_blank" rel="noopener">fair-offer promise</a> for ${esc(name)}.</p>
       <div id="cm-msg">${msg}</div>
-      <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-go">${again ? "Try again" : "I commit"}</button><button class="linkbtn link" type="button" id="cm-later">Not yet</button></div>`, opts);
-    document.getElementById("cm-later").onclick = () => navigate(`#/biz/v/${venueId}`);
+      <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-go">${again ? "Try again" : "Agree and join"}</button></div>`, { ...opts, noBack: true });   // resto-preview-04: the one control
+    wirePhone(venueId, c?.venue_address || c?.address || "").catch(() => {});   // resto-preview-03
     const b = document.getElementById("cm-go");
     b.onclick = async () => {
       b.disabled = true; b.textContent = "One moment…";

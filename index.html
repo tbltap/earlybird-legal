@@ -24,8 +24,8 @@ if (/[?&]go\b/.test(location.search) && !location.hash) {
 <meta property="og:title" content="Get up to 50% off food nearby · Early Bird"><meta property="og:description" content="Up to 50% off food at restaurants near you. Coming soon to West LA, February 2027.">
 <meta property="og:image" content="https://eatearlybird.com/assets/img/generated/share.jpg?v=20261214yellow1"><meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261217bt2">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261217bt2">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261217hs1">
+<link rel="stylesheet" href="/assets/css/find.css?v=20261217hs1">
 <style data-set="site-launch-founding">
 .lf{padding:clamp(8px,2vw,24px) 0 0!important}
 .lf-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(24px,3.4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,56px);align-items:center;position:relative;overflow:hidden}
@@ -248,6 +248,37 @@ html.calm-home body,html.calm-home main.home{background:#FBF8EF}
 .c9-seen .c3-s2.on .c3-text,.c9-seen .c3-s2.on .c3-foot{transition:none}
 </style>
 <style data-set="coming-soon-01">/* owner 17 Dec 2026: the site says coming soon */ .c3-soon{margin:22px 0 0;font:600 17px/1.35 var(--sans);color:var(--ink3);text-align:center}.c3-soon+.c3-go{margin-top:16px}</style>
+<style data-set="home-appstore-swipe-01">/* owner 17 Dec 2026: the App Store pictures in a sideways swipe + what the waitlist gets you. Yellow only on the one button; gold only on "% off"; SF Pro. */
+main.home>section.hs{--ink4:#242420;--cream4:#FBF8EF;--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;background:var(--cream4);color:var(--ink4);padding:76px 0 28px}
+main.home>section.hs,main.home>section.hs *{font-family:var(--sf)}
+.hs-grid{display:grid;gap:22px}
+.hs-head,.hs-wl,.hs-foot{padding:0 22px}
+.hs-soon{margin:0 0 8px;font-size:15px;font-weight:600;letter-spacing:-.01em;color:#5A574F}
+.hs-h{margin:0;font-size:clamp(34px,9.2vw,64px);line-height:1.04;font-weight:700;letter-spacing:-.035em;max-width:14ch;text-wrap:balance}
+.hs-swipe{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;outline:0}
+.hs-swipe::-webkit-scrollbar{display:none}
+.hs-track{display:flex;gap:12px;margin:0;padding:4px 22px 14px;list-style:none;width:max-content}
+.hs-slide{flex:none;width:58vw;max-width:270px;scroll-snap-align:center}
+.hs-slide img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 10px 26px rgba(36,36,32,.16);background:#14171F}
+.hs-wl-h{margin:0 0 14px;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.hs-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hs-list li{background:#fff;border:1px solid rgba(36,36,32,.10);border-radius:16px;padding:14px 16px;display:grid;gap:3px}
+.hs-list b{font-size:17px;line-height:1.3;font-weight:700}
+.hs-list span{font-size:15px;line-height:1.4;color:#5A574F}
+.hs-off{font-style:normal;background:#EDC457;color:#3D2E0A;border-radius:7px;padding:1px 7px;white-space:nowrap}
+.hs-fine{margin:12px 0 0;font-size:13px;line-height:1.4;color:#6B6860}
+.hs-go{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:18px;border-radius:999px;background:#FFE450;color:var(--ink4);font-size:17px;font-weight:700;text-decoration:none}
+.hs-go:focus-visible,.hs-foot a:focus-visible,.hs-swipe:focus-visible{outline:3px solid var(--ink4);outline-offset:3px}
+.hs-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:34px;font-size:14px;font-weight:700}
+.hs-foot a{color:var(--ink4);text-decoration:none}.hs-foot span{flex-basis:100%;text-align:center;font-weight:500;font-size:12px;opacity:.75}
+@media (min-width:900px){
+ main.home>section.hs{padding:104px 0 36px}
+ .hs-grid{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"head wl" "swipe wl";column-gap:48px;row-gap:28px;max-width:1280px;margin:0 auto;padding:0 40px;align-items:start}
+ .hs-head{grid-area:head;padding:0}.hs-swipe{grid-area:swipe}.hs-wl{grid-area:wl;padding:0;align-self:center}
+ .hs-track{padding:4px 0 18px}.hs-go{display:inline-flex;padding:0 34px}
+ .hs-foot{max-width:1280px;margin:40px auto 0;padding:0 40px;justify-content:flex-start;gap:28px}.hs-foot span{flex-basis:auto;margin-left:auto;text-align:right}
+}
+</style>
 </head>
 <body>
 <header class="top" id="site-top"></header>
@@ -270,35 +301,50 @@ html.calm-home body,html.calm-home main.home{background:#FBF8EF}
 <div class="drawer" id="site-drawer"></div>
 
 <main class="home">
-<!-- home-calm-03 (owner 12 Dec 2026): two screens, our name, then one line and one button; sky blue wipes up on scroll -->
-<section class="c3" data-ev-sec="hero" data-set="home-calm-03">
-<div class="c3-pin">
-  <div class="c3-s1">
-    <div class="c3-name"><h1 class="c3-mark">Early Bird</h1><span class="c3-arrow" aria-hidden="true">&darr;</span></div>
-  </div>
-  <div class="c3-s2">
-    <div class="c3-blue" aria-hidden="true"><span class="c3-tab">Scroll for more</span></div>
-    <div class="c3-text">
-      <div class="c4-row" aria-hidden="true"><span class="c4-dot r1" style="--fx:-10px;--fy:-330px;--dl:0ms;--dt:2300ms"><img src="/assets/img/home-calm/guest-131-240.webp" srcset="/assets/img/home-calm/guest-131-240.webp 240w, /assets/img/home-calm/guest-131-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r2" style="--fx:10px;--fy:-380px;--dl:550ms;--dt:2900ms"><img src="/assets/img/home-calm/guest-132-240.webp" srcset="/assets/img/home-calm/guest-132-240.webp 240w, /assets/img/home-calm/guest-132-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r3" style="--fx:-10px;--fy:-360px;--dl:1100ms;--dt:2600ms"><img src="/assets/img/home-calm/guest-133-240.webp" srcset="/assets/img/home-calm/guest-133-240.webp 240w, /assets/img/home-calm/guest-133-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r4" style="--fx:10px;--fy:-400px;--dl:1600ms;--dt:3200ms"><img src="/assets/img/home-calm/guest-109-240.webp" srcset="/assets/img/home-calm/guest-109-240.webp 240w, /assets/img/home-calm/guest-109-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r5" style="--fx:-10px;--fy:-370px;--dl:2000ms;--dt:2800ms"><img src="/assets/img/home-calm/guest-117-240.webp" srcset="/assets/img/home-calm/guest-117-240.webp 240w, /assets/img/home-calm/guest-117-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot r6" style="--fx:10px;--fy:-350px;--dl:2400ms;--dt:3000ms"><img src="/assets/img/home-calm/guest-113-240.webp" srcset="/assets/img/home-calm/guest-113-240.webp 240w, /assets/img/home-calm/guest-113-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span></div>
-      <p class="c3-h">Eat out more, for less.</p>
-      <div class="c4-billrow"><div class="receipt c3-bill" role="img" aria-label="Example bill: food $120, Early Bird 50% off minus $60, total $60"><div class="rc"><div class="rc-k">Your bill</div><div class="rc-r"><span>Food</span><b>$120.00</b></div><div class="rc-r rc-eb"><span><img src="/img/bird-white.png" alt="" width="18" height="15">Early Bird<i>50% off</i></span><b>&minus;$60.00</b></div><div class="rc-r rc-t"><span>Total</span><b>$60.00</b></div></div></div><span class="c4-dot sl" style="--fx:-20px;--fy:-560px;--dl:800ms;--dt:3600ms"><img src="/assets/img/home-calm/food-owa-240.webp" srcset="/assets/img/home-calm/food-owa-240.webp 240w, /assets/img/home-calm/food-owa-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot sr" style="--fx:20px;--fy:-600px;--dl:1350ms;--dt:4000ms"><img src="/assets/img/home-calm/food-boa-240.webp" srcset="/assets/img/home-calm/food-boa-240.webp 240w, /assets/img/home-calm/food-boa-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot wl" style="--fx:-20px;--fy:-720px;--dl:1900ms;--dt:4400ms"><img src="/assets/img/home-calm/food-forma-240.webp" srcset="/assets/img/home-calm/food-forma-240.webp 240w, /assets/img/home-calm/food-forma-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span><span class="c4-dot wr" style="--fx:20px;--fy:-520px;--dl:2300ms;--dt:3400ms"><img src="/assets/img/home-calm/food-nuka-240.webp" srcset="/assets/img/home-calm/food-nuka-240.webp 240w, /assets/img/home-calm/food-nuka-480.webp 480w" sizes="(min-width:900px) 104px, 56px" alt="" width="240" height="240" decoding="async"></span></div>
-      <p class="c3-soon">Coming soon to West LA<br>February 2027</p>
-      <a class="c3-go" href="/waitlist/?src=home" data-ev="join-waitlist" data-calm-app>Join the waitlist</a>
+<!-- home-appstore-swipe-01 (owner 17 Dec 2026): "just have the appstore screens of what it is horizontal swipe please and i think we should just have it so we can show what the waitlist is gonna give please" -->
+<section class="hs" data-ev-sec="hero" data-set="home-appstore-swipe-01">
+  <div class="hs-grid">
+    <div class="hs-head">
+      <p class="hs-soon">Coming soon to West LA &middot; February 2027</p>
+      <h1 class="hs-h">Eat out more, for less.</h1>
     </div>
-    <nav class="c3-foot" aria-label="More"><a href="/waitlist/?src=find-a-table">Find a table</a><a href="/restaurants/">Restaurants</a><a href="/faq/">FAQ</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><span>&copy; 2026 NGASSA Holdings, LLC</span></nav>
+    <div class="hs-swipe" role="region" aria-label="The Early Bird app, in its App Store pictures. Swipe sideways to see more." tabindex="0">
+      <ul class="hs-track">
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-01-400.webp" srcset="/assets/img/hero-swipe/shot-01-400.webp 400w, /assets/img/hero-swipe/shot-01-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Eat out more for less: the Early Bird Home page with places near you and their offers"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-02-400.webp" srcset="/assets/img/hero-swipe/shot-02-400.webp 400w, /assets/img/hero-swipe/shot-02-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Find offers near you: the map with offer pins"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-03-400.webp" srcset="/assets/img/hero-swipe/shot-03-400.webp 400w, /assets/img/hero-swipe/shot-03-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Discover what to eat next: the Discover page" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-04-400.webp" srcset="/assets/img/hero-swipe/shot-04-400.webp 400w, /assets/img/hero-swipe/shot-04-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Book your table: a restaurant page with times and offers by day" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-05-400.webp" srcset="/assets/img/hero-swipe/shot-05-400.webp 400w, /assets/img/hero-swipe/shot-05-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="See the menu, get offers: a restaurant's menu with offer prices" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-06-400.webp" srcset="/assets/img/hero-swipe/shot-06-400.webp 400w, /assets/img/hero-swipe/shot-06-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Check in, get your offer: the check-in pass" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-07-400.webp" srcset="/assets/img/hero-swipe/shot-07-400.webp 400w, /assets/img/hero-swipe/shot-07-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Get rewards with your receipts: the Perks page" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-08-400.webp" srcset="/assets/img/hero-swipe/shot-08-400.webp 400w, /assets/img/hero-swipe/shot-08-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Get perks: a free dessert perk pass" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-09-400.webp" srcset="/assets/img/hero-swipe/shot-09-400.webp 400w, /assets/img/hero-swipe/shot-09-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Own a restaurant? Your restaurant, set up in the app" loading="lazy"></li>
+      <li class="hs-slide"><img src="/assets/img/hero-swipe/shot-10-400.webp" srcset="/assets/img/hero-swipe/shot-10-400.webp 400w, /assets/img/hero-swipe/shot-10-800.webp 800w" sizes="(min-width:900px) 270px, 58vw" width="400" height="869" alt="Set your own offers: the restaurant's own home page" loading="lazy"></li>
+      </ul>
+    </div>
+    <div class="hs-wl">
+      <h2 class="hs-wl-h">What joining the waitlist gets you</h2>
+      <ul class="hs-list">
+        <li><b>$10 Early Bird credit</b><span>toward booking fees, for the first 1,000 people.</span></li>
+        <li><b>Offers <i class="hs-off">up to 50% off</i></b><span>food and drink at restaurants in West LA.</span></li>
+        <li><b>Early Bird opens in February 2027</b><span>in West LA.</span></li>
+      </ul>
+      <p class="hs-fine">One booking fee per booking, from $1. You see it before you pay.</p>
+      <a class="hs-go" href="/waitlist/?src=home" data-ev="join-waitlist" data-calm-app>Join the waitlist</a>
+    </div>
   </div>
-</div>
+  <nav class="hs-foot" aria-label="More"><a href="/waitlist/?src=find-a-table">Find a table</a><a href="/restaurants/">Restaurants</a><a href="/faq/">FAQ</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><span>&copy; 2026 NGASSA Holdings, LLC</span></nav>
 </section>
 </main>
 <footer class="site" id="site-foot"></footer>
 
-<script src="/book/config.js?v=20261217bt2"></script>
-<script src="/book/links.js?v=20261217bt2"></script>
+<script src="/book/config.js?v=20261217hs1"></script>
+<script src="/book/links.js?v=20261217hs1"></script>
 <script>/* funnel-utm-01: count home and keep an outside tag (visit.js); not on /?go, which forwards to /book/ and counts there */
-if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261217bt2"; document.body.appendChild(vs); }</script>
-<script type="module" src="/assets/js/shell.js?v=20261217bt2" data-active=""></script>
+if (!/[?&]go\b/.test(location.search)) { var vs = document.createElement("script"); vs.src = "/visit.js?v=20261217hs1"; document.body.appendChild(vs); }</script>
+<script type="module" src="/assets/js/shell.js?v=20261217hs1" data-active=""></script>
 <!-- home-calm-02: the home row script is gone with the row -->
-<script src="/assets/js/ev.js?v=20261217bt2" defer></script>
+<script src="/assets/js/ev.js?v=20261217hs1" defer></script>
 <script data-set="home-calm-03">/* home: scroll drives the sky-blue wipe (--p, 0 to 1); dishes drift in once it is mostly blue */
 (function () {
   var c = document.querySelector(".c3"); if (!c) return;

@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su6";
-import { showRaw } from "../app.js?v=20261218su6";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su7";
+import { showRaw } from "../app.js?v=20261218su7";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su6"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su7"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -324,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261218su6")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261218su7")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -601,7 +601,7 @@ const PH_CSS = `.cm-ph{position:relative;width:${PH_W + 10}px;height:${Math.roun
 .cm-ph-blur{position:absolute;z-index:4;left:0;right:0;bottom:0;height:170px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
 .cm-ph-cap{text-align:center;font-size:13px;color:#5f6673;margin:2px 0 0}
 .cm-ph-credit{text-align:center;font-size:10px;color:#8e9199;margin:2px 0 14px}`;
-const phCss = () => { if (document.getElementById("cm-ph-css")) return; const s = document.createElement("style"); s.id = "cm-ph-css"; s.textContent = PH_CSS + PG_CSS; document.head.appendChild(s); };
+const phCss = () => { if (document.getElementById("cm-ph-css")) return; const s = document.createElement("style"); s.id = "cm-ph-css"; s.textContent = PH_CSS + PG_CSS + OFFER_CSS; document.head.appendChild(s); };
 const SV = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   search: SV('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>'),
@@ -833,6 +833,48 @@ function ticketHtml(setup, name) {
     <div class="cm-kv"><span>When</span><b>${esc(when)}</b></div>${t ? `<div class="cm-kv"><span>Tables</span><b>${t} each time</b></div>` : ""}</div>
     <p class="cm-free"><b>Free.</b> No fees and no card. Guests pay us a small fee for the voucher.</p>`;
 }
+/* resto-preview-12 (owner, 18 Dec, typed: "what is required to show on this page the starting offer and then agree to honor
+   so whats the rest and the look of the card looks rough i want it ui apple ified the black card just looks bad"). Under the
+   phone: only their starting offer, then the agreement. The offer is one light iOS grouped card (the big percent, what it's
+   off, then When / Tables / Cost to you rows with small rounded icons and hairlines); the price still shows before the
+   Terms (owner rule) as the Cost row and the note under the card. The black ticket, the separate "Free." box and the
+   three ticked lines are gone from this page (the manager screen keeps its ticket). */
+const OFFER_CSS = `
+/* resto-preview-14: the heading is a title */
+.of-h.of-set{margin:28px 0 12px;font:700 22px/1.2 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.3px;text-transform:none;color:#1d1d1f}
+.of-h{margin:26px 4px 8px;font:600 13px/1.2 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#6e6e73}
+.of-card{background:#f5f5f7;border-radius:18px;overflow:hidden;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#1d1d1f}
+.of-top{padding:18px 18px 16px}
+.of-pct{display:block;font:700 34px/1.05 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.6px}
+.of-what{margin:6px 0 0;font-size:15px;line-height:1.3;color:#6e6e73}
+.of-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 18px 0 16px}
+/* resto-preview-13: gold is only for the percent; the row icons are iOS system grey */
+.of-ic{flex:none;width:29px;height:29px;border-radius:8px;background:#8e8e93;color:#fff;display:flex;align-items:center;justify-content:center}
+.of-ic svg{width:17px;height:17px}
+.of-rb{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;align-self:stretch;box-shadow:inset 0 .5px 0 #d1d1d6;font-size:16px}
+.of-row:first-of-type .of-rb{box-shadow:none}
+.of-top+.of-row .of-rb{box-shadow:inset 0 .5px 0 #d1d1d6}
+.of-rb span{color:#1d1d1f}.of-rb b{font-weight:400;color:#6e6e73;text-align:right}
+.of-note{margin:8px 4px 0;font-size:13px;line-height:1.35;color:#6e6e73}
+.of-top{box-shadow:none}
+.of-q{margin:30px 0 0;font:700 22px/1.2 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.3px;color:#1d1d1f}
+.of-q+.ob-commit-terms{margin-top:10px}`;
+const OF_ICON = {
+  when: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`,
+  tables: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h17M6 9v9M18 9v9M8.5 13h7"/></svg>`,
+  cost: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>`,
+};
+function startOfferHtml(setup, name) {
+  const w = (setup?.meals || [])[0]; if (!setup || !w) return "";
+  const days = [...(w.weekdays || [])].sort((a, b) => a - b);
+  const when = !days.length || days.length === 7 ? `Every day, ${hrs(w.start, w.end)}` : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
+  const t = w.tables ?? setup.tables;
+  const row = (ic, k, v) => `<div class="of-row"><span class="of-ic">${OF_ICON[ic]}</span><div class="of-rb"><span>${k}</span><b>${esc(v)}</b></div></div>`;
+  return `<p class="of-h of-set">Your starting offer is set</p>
+    <div class="of-card"><div class="of-top"><span class="of-pct">${esc(String(setup.discount))}% off</span><p class="of-what">food and drink at ${esc(name)}</p></div>
+      ${row("when", "When", when)}${t ? row("tables", "Tables", `${t} each time`) : ""}${row("cost", "Cost to you", "Free")}</div>
+    <p class="of-note">Posting your deals on Early Bird is free. No fees and no card. Guests pay Early Bird a small fee for the voucher.</p>`;
+}
 export async function viewCommit(venueId) {
   setTitle("Your commitment");
   const opts = { backHref: `#/biz/confirm/${encodeURIComponent(venueId)}`, label: "Your commitment" };
@@ -877,9 +919,8 @@ export async function viewCommit(venueId) {
   };
   if (c?.role === "manager") return managerScreen();
   const draw = (msg = "", again = false) => {
-    panel(`${phoneHtml(setup, short, c?.venue_address || c?.address || "")}${ticketHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
-      <div class="ob-commit-lines">${COMMIT_LINES.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
-      <p class="ob-commit-q">Do you commit to honoring the deals you set on Early Bird?</p>
+    panel(`${phoneHtml(setup, short, c?.venue_address || c?.address || "")}${startOfferHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
+      <p class="ob-commit-q of-q">Do you commit to honoring the deals you set on Early Bird?</p>
       <p class="ob-commit-terms">Tapping Agree and join means you agree to the <a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">Restaurant Terms</a> and the <a href="${esc(termsHref(PLEDGE_URL))}" target="_blank" rel="noopener">fair-offer promise</a> for ${esc(name)}.</p>
       <div id="cm-msg">${msg}</div>
       <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-go">${again ? "Try again" : "Agree and join"}</button></div>`, { ...opts, noBack: true });   // resto-preview-04: the one control

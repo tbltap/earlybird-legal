@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su7";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su7";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su7";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su8";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su8";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su8";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -294,8 +294,14 @@ export async function viewSignIn(q) {
       try {
         if (st.mode === "in") await Auth.signIn(email, pw);
         else { if (!st.first) { btn.disabled = false; return drawEmail("Please add your first name."); } await Auth.signUp(email, pw, st.first, st.last, next); }
+        // resto-preview-15 (owner 18 Dec: "i want just the pill thing and then in"): restaurant sign-up shows a short pill and goes in
+        if (ownerSetup && st.mode !== "in") toast("Account made. You're in.");
         await done();
-      } catch (err) { drawEmail(err.message, err.code === "confirm_email" ? "ok" : "err"); }
+      } catch (err) {
+        // resto-preview-15: if the email still has to be confirmed, a pill instead of the grey box
+        if (err.code === "confirm_email" && ownerSetup) { drawEmail("", "ok"); toast("Check your email and tap the link. It brings you back here, signed in."); return; }
+        drawEmail(err.message, err.code === "confirm_email" ? "ok" : "err");
+      }
     };
   }
   if (previewCode) { st.e164 = "+15555550123"; drawCode(); }
@@ -351,7 +357,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su7"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su8"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

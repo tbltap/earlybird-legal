@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261218su7");
-const listing = () => import("./listing.js?v=20261218su7");
-const portal = () => import("./portal.js?v=20261218su7");
+const onboarding = () => import("./onboarding.js?v=20261218su8");
+const listing = () => import("./listing.js?v=20261218su8");
+const portal = () => import("./portal.js?v=20261218su8");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -230,6 +230,8 @@ body.eb-setup .survey-choice span{flex:1}body.eb-setup .survey-choice:has(input:
 body.eb-setup .survey-choice input{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;flex:none;border:1.5px solid #14171f;border-radius:50%;background:#fff center/14px no-repeat}
 body.eb-setup .survey-choice input:checked{background-color:#14171f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 body.eb-setup .survey-main[aria-disabled=true]{opacity:.45;cursor:default}
+/* resto-preview-16: the pill sits under the title bar on set-up screens, clear of the pinned button */
+body.eb-setup .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-12px)}body.eb-setup .toast.on{transform:translate(-50%,0)}
 body.eb-setup #bf-head>h1,body.eb-setup #bf-head>.ls-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.eb-setup .ob-results .ls-rrow{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px!important;border:1px solid #e3e5ea!important;border-radius:16px!important;background:#fff!important;margin:10px 0 0!important}
 body.eb-setup .ob-results .ls-rrow>div{flex:1;min-width:0;max-width:none!important;width:auto!important}body.eb-setup .ob-results .bizresult-action{position:static!important;margin:0!important;width:auto!important;transform:none!important}
@@ -375,12 +377,20 @@ export default async function bizRoute(path, q) {
   if (path === "/biz/why") { window.location.assign("/restaurants/"); return; }
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/start" && ["find", "found", "google", "empty"].includes(q.preview)) return (await onboarding()).viewFind(q, true);
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/new" && q.preview === "new") return (await onboarding()).viewNew(q);
+  // resto-preview-15 (owner 18 Dec: "it didnt have the survey first"): signed out, the restaurant questions come before
+  // "Set up your account"; the answers stay in this browser until sign-in (survey.js), then go to the account.
+  if (!Auth.session() && ["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
+    const sv = await import("./survey.js" + new URL(import.meta.url).search);
+    if (!sv.signedOutSurveyDone()) return sv.startSurvey((await onboarding()).panel, () => viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" }), { signedOut: true });
+  }
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
     const next = () => path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
     // like-app-05 (owner 17 Dec: "get them all the way to their first deal as fast as possible"): no questions before Find.
     // The restaurant questions are in the app (RestoFlowSurvey); survey.js stays for now but isn't asked on the web.
+    // resto-preview-15: answers given before sign-up go to the account now.
+    await import("./survey.js" + new URL(import.meta.url).search).then((m) => m.saveSignedOutSurvey()).catch(() => {});
     return next();
   }
   if (path.startsWith("/biz/claim/")) return (await onboarding()).viewClaim(path.slice(11));

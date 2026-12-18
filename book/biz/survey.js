@@ -1,4 +1,5 @@
-// Restaurant survey: collected only after sign-in and kept with that account.
+// Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
+// this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;
 const uses = [
   ["Bring in guests when it's slow", "quiet"],
@@ -44,21 +45,31 @@ const save = (key, answers) => rpc("restaurant_survey_save", { p_answers: toServ
 }).catch(() => {});
 const visited = new Set();
 
-export async function startSurvey(panel, next) {
-  const id = Auth.session()?.user?.id;
+// resto-preview-15 (owner 18 Dec: "it didnt have the survey first"): signed-out answers, in this browser only until sign-in.
+const ANON = "eb.biz.restaurant-survey.signed-out";
+export const signedOutSurveyDone = () => read(ANON) != null;
+export function saveSignedOutSurvey() {
+  const id = Auth.session()?.user?.id, answers = read(ANON);
+  if (!id || !answers) return;
+  remove(ANON); visited.add(id);
+  const key = keyFor(id); write(key, answers); save(key, answers);
+}
+export async function startSurvey(panel, next, opts = {}) {
+  const anon = !!opts.signedOut && !Auth.session();
+  const id = anon ? "signed-out" : Auth.session()?.user?.id;
   if (!id || visited.has(id)) return next();
-  const key = keyFor(id), pending = read(key), route = location.hash;
+  const key = anon ? ANON : keyFor(id), pending = read(key), route = location.hash;
   if (pending) {
     visited.add(id);
-    save(key, pending);
+    if (!anon) save(key, pending);
     return next();
   }
   // A slow or unavailable API must not hold up sign-up.
   let existing;
   try {
-    existing = await Promise.race([rpc("my_restaurant_survey"), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000))]);
+    existing = anon ? null : await Promise.race([rpc("my_restaurant_survey"), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000))]);
   } catch { existing = null; }
-  if (location.hash !== route || Auth.session()?.user?.id !== id) return;
+  if (location.hash !== route || (!anon && Auth.session()?.user?.id !== id)) return;
   if (existing != null) { visited.add(id); return next(); }
 
   const answers = { q1: null, q2: null, q3: null, q4: [], q5: null, q6: null, q7: null };
@@ -74,10 +85,10 @@ export async function startSurvey(panel, next) {
     history.push(current); current = order[order.indexOf(current) + 1]; draw();
   };
   const finish = () => {
-    if (Auth.session()?.user?.id !== id) return;
+    if (!anon && Auth.session()?.user?.id !== id) return;
     visited.add(id);
     write(key, answers);
-    save(key, answers);
+    if (!anon) save(key, answers);
     drawHowItWorks(1);
   };
   function drawHowItWorks(page) {

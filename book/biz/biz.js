@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261217su1");
-const listing = () => import("./listing.js?v=20261217su1");
-const portal = () => import("./portal.js?v=20261217su1");
+const onboarding = () => import("./onboarding.js?v=20261217su2");
+const listing = () => import("./listing.js?v=20261217su2");
+const portal = () => import("./portal.js?v=20261217su2");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -288,7 +288,7 @@ body.eb-setup .rdy-chev{flex:none;width:8px;height:8px;border-right:2px solid #8
 body.eb-setup .rdy-start{flex:none;height:38px;padding:0 18px;border-radius:999px;background:#FFE450;color:#14171f;font-weight:700;font-size:15px;display:flex;align-items:center}
 body.eb-setup .rdy-card{border:1px solid #e3e5ea;border-radius:22px;padding:16px;background:#fff}
 body.eb-setup .rdy-card .btn.lg{width:100%}
-body.eb-setup .ob-acts .btn.line.lg.block{background:#f0f1f4!important;color:#14171f!important;font-weight:600!important}body.eb-setup .rdy-off{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;background:#f0f1f4;color:#5f6673;font-weight:700;font-size:17px;border:0}
+body.eb-setup .btn.line.lg.block{background:#f0f1f4!important;color:#14171f!important;font-weight:600!important}body.eb-setup .rdy-off{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;background:#f0f1f4;color:#5f6673;font-weight:700;font-size:17px;border:0}
 body.eb-setup .rdy-cap{text-align:center;color:#5f6673;font-size:15px;line-height:1.4;margin:10px 0 0}
 body.eb-setup .rdy-card .ob-wait,body.eb-setup .rdy-ok{margin:0}body.eb-setup .rdy-ok{padding:12px 14px;border-radius:14px;background:#EAF5EC;font-size:15px;line-height:1.45}
 body.eb-setup .rdy-card .ob-btn2{width:100%;height:52px;border-radius:999px;border:0;background:#f0f1f4;color:#14171f;font-size:17px;font-weight:600;margin-top:12px;display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -299,7 +299,28 @@ body.eb-setup .ac-owner .ac-form .fine{font-size:11.5px!important;line-height:1.
 body.eb-setup .ac-owner .ac-form .fine a{color:#8a909b}
 body.eb-setup .ac-owner .owner-content>h1{margin-top:14px!important}
 body.eb-setup .ac-ebs{margin:0 0 4px}
-@media (min-width:900px){body.eb-setup .owner-shell,body.eb-setup .ls-panel{padding-top:28px!important}}`;
+@media (min-width:900px){body.eb-setup .owner-shell,body.eb-setup .ls-panel{padding-top:28px!important}}
+body.eb-setup .ls-rlist{gap:10px}
+body.eb-setup .ls-rlist .ls-rrow{background:#fff;border:1px solid #e3e5ea;border-radius:16px;padding:14px 16px;grid-template-columns:1fr auto auto;color:#14171f;text-decoration:none}
+body.eb-setup .ls-rlist .ls-rrow b{font-size:17px;font-weight:600}
+body.eb-setup .ls-rlist .ls-rrow .btn{display:none}
+body.eb-setup .ls-rlist .ls-rrow::after{content:"";width:8px;height:8px;border-right:2px solid #9aa0ab;border-top:2px solid #9aa0ab;transform:rotate(45deg);margin-right:4px}
+body.eb-setup .ls-st{background:#f0f1f4!important;color:#14171f!important;font-weight:600!important}
+body.eb-setup .ls-st.live{background:#e7f6ec!important;color:#1f7a3a!important}
+body.eb-setup .ls-st.bad{background:#fdecec!important;color:#b42318!important}
+body.eb-setup a.link{color:#14171f!important;text-decoration:underline}
+body.eb-setup .pt-app,body.eb-setup .pt-mtop{--paper:#fff;--well:#f5f6f8;--card:#fff;--line:#e3e5ea;--pale:#f0f1f4;--navy:#14171f;--slot:#14171f;--accent:#FFE450;--on-accent:#14171f;--btn:#FFE450;--on-btn:#14171f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif}
+body.eb-setup .pt-app *,body.eb-setup .pt-mtop *{font-family:inherit}
+body.eb-setup .pt-app{background:#fff!important}
+body.eb-setup .pt-card,body.eb-setup .pt-tiles,body.eb-setup .pt-skc{border:1px solid #e3e5ea;border-radius:16px}
+body.eb-setup .pt-chart{background:#f5f6f8;border-radius:16px}
+body.eb-setup .pt-dark{border-radius:16px}
+body.eb-setup .pt-dot{background:#14171f}body.eb-setup .pt-bar i{background:#14171f}
+body.eb-setup .pt-ico.c1{background:#f0f1f4}body.eb-setup .pt-st::before{background:#c7cad1}
+body.eb-setup .biztabs a.on{color:#14171f}
+body.eb-setup .pt-photos{border-radius:16px}body.eb-setup .pt-photos.strong{border:1px solid #e3e5ea}body.eb-setup .pt-photos.strong .pt-photos-ic{background:#f0f1f4;color:#14171f}
+body.eb-setup .pt-app .btn{border-radius:999px}
+body.eb-setup .mg-dot{background:#14171f}body.eb-setup .mg-line.us span{background:#14171f}`;
 export const BACK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
 export function setupMode(on) {
   if (on && !document.getElementById("eb-setup-css")) { const st = document.createElement("style"); st.id = "eb-setup-css"; st.textContent = SETUP_CSS; document.head.appendChild(st); }
@@ -343,7 +364,8 @@ function watchPins() {
   pinObs.observe(document.body, { childList: true, subtree: true });
   pinNow();
 }
-const isSetupPath = (path, q) => /^\/biz\/(start|find|new|claim\/|deal\/|confirm\/|commit\/|ready\/|done\/|o\/|o$)/.test(path) || (path.startsWith("/biz") && !Auth.session())
+// like-app-08e: every restaurant page has the app look, signed in too ("Your restaurants" and a live restaurant's tabs)
+const isSetupPath = (path, q) => path === "/biz" || path.startsWith("/biz/")
   || (path === "/signin" && String(q?.next || "").startsWith("#/biz"));
 const setupFromHash = () => { const h = location.hash.replace(/^#/, ""), [path, qs] = h.split("?"); setupMode(isSetupPath(path || "/", Object.fromEntries(new URLSearchParams(qs || "")))); };
 window.addEventListener("hashchange", setupFromHash);
@@ -529,6 +551,12 @@ export function confirmInline(id, text) { const b = document.getElementById(id);
 
 /* ───────────────────────────── a restaurant: setup or one of the owner tabs ───────────────────────────── */
 export async function viewVenue(venueId, q) {
+  // like-app-08e: a restaurant still setting up opens its app-style page (#/biz/ready/<id>), not the old numbered steps.
+  // Its rows still open the sections here (?open=…); a live or approved restaurant keeps its tabs.
+  if (!q.tab && !q.open) {
+    const ls = await rpc("listing_status", { p_venue: venueId }).catch(() => null);
+    if (ls && !ls.live && ls.status !== "approved") { location.replace(`#/biz/ready/${encodeURIComponent(venueId)}`); return; }
+  }
   if (q.tab === "bookings") return (await portal()).viewBookingsTab(venueId, q);
   if (q.tab === "guests") return (await portal()).viewGuestsTab(venueId, q);
   if (q.tab === "offers") return (await portal()).viewOffersTab(venueId, q);

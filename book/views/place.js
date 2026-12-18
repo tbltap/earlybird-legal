@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261217su3";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261217su3";
-import { loadLeaflet } from "./find.js?v=20261217su3";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261217su3";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261217su4";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261217su4";
+import { loadLeaflet } from "./find.js?v=20261217su4";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261217su4";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -80,7 +80,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261217su3";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261217su4";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });
@@ -202,7 +202,6 @@ export async function viewVenue(slug, q) {
           ${photos.length > 1 ? `<button type="button" class="gal-arrow prev" data-gal="-1" aria-label="Previous photo">&#8249;</button><button type="button" class="gal-arrow next" data-gal="1" aria-label="Next photo">&#8250;</button>${pageDotsHtml(photos.length, "pl-dots")}<span class="pl-count pho" id="pl-count">1/${photos.length}</span>` : ""}`
           : `<div class="pl-art pho" aria-hidden="true"><span>${esc(v.name)}</span></div><div class="np"><img src="${NOT_JOINED_ART}" alt=""><b>No photos yet</b><span>${esc(v.name)} has not added photos. Check back soon.</span></div>`}
         <button type="button" class="pl-heart" id="pl-heart" data-ev="save" aria-label="Save this place" aria-pressed="false">&#9825;</button>
-        ${joined ? "" : notifyBell(v)}
         ${joined ? `<span class="tagtab" id="pl-tag" hidden>Today's deals</span>` : ""}
       </div>
       ${joined ? `<div id="pl-offer"><p class="loading">Checking tables…</p></div><div class="pl-deals pho" id="pl-deals"><p class="loading">Checking tables…</p></div>`

@@ -124,15 +124,19 @@ export async function startSurvey(panel, next) {
           const checked = multi ? selected.includes(option) : selected === option;
           const img = ""; // owner 17 Dec: no pictures on this list (too long)
           return `<label class="survey-choice"><input type="${multi ? "checkbox" : "radio"}" name="answer" value="${esc(option)}" ${checked ? "checked" : ""}><span>${esc(option)}</span>${img}</label>`;
-        }).join("")}</fieldset><button class="btn block survey-main" type="submit">Continue</button></form><button class="survey-skip" type="button" id="survey-skip">Skip</button>`;
+        }).join("")}</fieldset><button class="btn block survey-main" type="submit" ${(multi ? selected.length : selected) ? "" : 'aria-disabled="true"'}>Next</button></form><button class="survey-skip" type="button" id="survey-skip">Skip</button>`;
     }
-    panel(body, { label: "Restaurant survey" });
+    panel(body, { label: "Your restaurant" });   // like-app-03: the app's title (RestoFlowSurvey)
     const bar = document.querySelector(".ls-bar");
     const back = document.createElement("button"); back.type = "button"; back.className = "survey-back"; back.textContent = "← Back";
     back.onclick = () => { if (history.length) { current = history.pop(); draw(); } else { location.hash = "#/biz"; } };
     bar.firstElementChild.replaceWith(back);
     document.querySelectorAll(".survey-choice img").forEach(img => { img.addEventListener("error", () => { img.hidden = true; }); if (img.complete && !img.naturalWidth) img.hidden = true; });
+    // like-app-03: Next looks off until something is picked (Skip is there for no answer)
+    const form = document.getElementById("survey-form");
+    form?.addEventListener("change", () => { const b = form.querySelector(".survey-main"); if (form.querySelector("input:checked")) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true"); });
     document.getElementById("survey-form")?.addEventListener("submit", event => {
+      if (event.currentTarget.querySelector('.survey-main[aria-disabled="true"]')) { event.preventDefault(); return; }
       event.preventDefault();
       const values = [...event.currentTarget.querySelectorAll('input:checked')].map(input => input.value);
       answers[current] = current === "q4" ? values : (values[0] || null);

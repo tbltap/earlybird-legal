@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261217hs1";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261217hs1";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261217hs1";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261217su1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261217su1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261217su1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -176,11 +176,13 @@ export function bindCodeBoxes(onFull) {
 
 export async function viewSignIn(q) {
   const ownerSetup = (q.next || "").startsWith("#/biz");
+  // like-app-08c: opened straight from a link or a reload, the restaurant sign-in still gets the set-up look (biz.js isn't loaded yet on #/signin)
+  if (ownerSetup) import(new URL("../biz/biz.js" + new URL(import.meta.url).search, import.meta.url).href).then((m) => m.setupMode(true)).catch(() => {});
   // An existing restaurant's own pages (Billing from the app's More, a deal, a tab) sign in; only a new listing creates an account.
   const ownerSignIn = q.next === "#/biz" || /^#\/biz\/(v|deal)\//.test(q.next || "");
   // Billing from the app's More opens in Apple's in-app browser, signed out (sub-PM, 30 Nov 2026): say what it is, email first.
   const billingLink = /^#\/biz\/v\/[^?]+\?(?:.*&)?tab=billing(?:&|$)/.test(q.next || "");
-  const ownerTitle = billingLink ? "Sign in to see your billing" : ownerSignIn ? "Sign in to manage your restaurant" : "Create your restaurant account";
+  const ownerTitle = billingLink ? "Sign in to see your billing" : ownerSignIn ? "Sign in to manage your restaurant" : "Set up your account";   // like-app-04 (owner 17 Dec: "set up your account before setting up a restaurant … this account is actually for you")
   // H2: "Create your restaurant account" means create: the email form opens on Create account, with Sign in second.
   const ownerCreate = ownerSetup && !ownerSignIn && !billingLink;
   const previewCode = CFG.env !== "production" && q.preview === "code";
@@ -203,14 +205,16 @@ export async function viewSignIn(q) {
   let tick = null;
   view.cleanup = () => clearInterval(tick);
   const booking = next.startsWith("#/book?");   // the last step of a booking: the table is already held
-  const head = () => `${booking ? '<p class="eyebrow">Last step</p>' : ""}<h1>${ownerSetup ? (st.mode === "up" && !billingLink ? "Create your restaurant account" : ownerCreate && st.mode === "in" ? "Sign in to manage your restaurant" : ownerTitle) : booking ? "Sign in to book" : toLinked ? "Sign in to book your table" : "Sign in or sign up"}</h1>
-    <p class="muted ac-lead">${booking ? "Your table is held. " : ""}${ownerSetup && st.method === "phone" ? "Enter your mobile number. We'll text a code, no password needed." : st.method === "phone" ? "We'll text you a code. New here? An account is made for you. One account for your bookings and credit." : st.mode === "in" ? "Use the email and password you use in the Early Bird app." : "Create a free account. It works in the Early Bird app too."}</p>${booking ? `<p class="small" style="margin:8px 0 0"><a class="link" href="${esc(next)}">‹ Back to your booking</a></p>` : ""}`;
+  const head = () => `${booking ? '<p class="eyebrow">Last step</p>' : ""}<h1>${ownerSetup ? (st.mode === "up" && !billingLink ? "Set up your account" : ownerCreate && st.mode === "in" ? "Sign in to manage your restaurant" : ownerTitle) : booking ? "Sign in to book" : toLinked ? "Sign in to book your table" : "Sign in or sign up"}</h1>
+    <p class="muted ac-lead">${booking ? "Your table is held. " : ""}${ownerSetup && st.method === "phone" ? "Then you'll add your restaurant." : st.method === "phone" ? "We'll text you a code. New here? An account is made for you. One account for your bookings and credit." : st.mode === "in" ? "Use the email and password you use in the Early Bird app." : "Create a free account. It works in the Early Bird app too."}</p>${booking ? `<p class="small" style="margin:8px 0 0"><a class="link" href="${esc(next)}">‹ Back to your booking</a></p>` : ""}`;
   const legal = `<p class="fine" style="margin:12px 0 0">By continuing you accept the <a href="../terms.html" target="_blank" rel="noopener">Terms</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
   // phone sign-in only (Twilio toll-free verification, 23 Nov 2026): the SMS consent line (owner: minimum wording, 23 Nov)
   const legalSms = `<p class="fine" style="margin:12px 0 0">Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="../terms.html" target="_blank" rel="noopener">Terms</a> and <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>`;
   // restaurant-signin-02 (owner, 6 Dec 2026: "look professional"): on a computer the restaurant sign-in sits beside a quiet photo panel
   const ownerSide = `<aside class="ac-side"><div class="ac-side-in"><p class="ac-side-eb">Early Bird for restaurants</p><p class="ac-side-h">Your offers, bookings and billing, in one place.</p></div></aside>`;
-  const frame = (inner) => { if (ownerSetup) { showPage(inner, { size: "ac-owner" }); document.querySelector(".owner-shell.ac-owner")?.insertAdjacentHTML("afterbegin", ownerSide); return; } ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
+  const frame = (inner) => { if (ownerSetup) { showPage(inner, { size: "ac-owner" }); document.querySelector(".owner-shell.ac-owner")?.insertAdjacentHTML("afterbegin", ownerSide);
+    // like-app-03: the set-up screens' top bar (back + title in one row), as on Find and the questions
+    document.querySelector(".owner-shell.ac-owner .owner-content")?.insertAdjacentHTML("afterbegin", `<div class="ebs-bar ac-ebs"><a class="ebs-back" href="/restaurants/" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="ebs-title">Your restaurant</p></div>`); return; } ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
   const msgHtml = (m, k) => (m ? `<div class="notice ${(k || "err") === "err" ? "gold" : ""} ac-msg" role="alert">${esc(m)}</div>` : "");
   // "Sign in with Face ID" (account-safe-01): only where this device can do it and the switch is on
   const pkOk = await canUsePasskeys(), pkWord = passkeyWord();
@@ -222,10 +226,10 @@ export async function viewSignIn(q) {
     st.method = "phone"; st.step = 0;
     frame(`${head()}${msgHtml(msg, kind)}${pkHtml()}
       <div class="panel ac-form"><form id="pf" novalidate>
-        <label class="field"><span>Phone number</span><input id="p-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="(310) 555-0101 or +1" value="${esc(st.phone)}"></label>
-        <button class="btn lg" id="p-go" type="submit">${ownerSetup ? "Text me a code" : "Next"}</button>
+        <label class="field"><span${ownerSetup ? ' class="ebs-sr"' : ""}>${ownerSetup ? "Mobile number" : "Phone number"}</span><input id="p-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="${ownerSetup ? "Mobile number" : "(310) 555-0101 or +1"}" value="${esc(st.phone)}"></label>
+        <button class="btn lg" id="p-go" type="submit">${ownerSetup ? "Continue with your number" : "Next"}</button>
         ${legalSms}</form></div>
-      <p class="ac-note"><button class="linklike" type="button" id="use-email">Use email and password instead</button></p>`);
+      <p class="ac-note"><button class="linklike" type="button" id="use-email">${ownerSetup ? "Use email" : "Use email and password instead"}</button></p>`);
     document.getElementById("use-email").onclick = () => { st.method = "email"; drawEmail(); };
     bindPk((m) => drawPhone(m));
     document.getElementById("pf").onsubmit = async (e) => {
@@ -347,7 +351,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261217hs1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261217su1"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

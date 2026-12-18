@@ -174,12 +174,181 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261217hs1");
-const listing = () => import("./listing.js?v=20261217hs1");
-const portal = () => import("./portal.js?v=20261217hs1");
+const onboarding = () => import("./onboarding.js?v=20261217su1");
+const listing = () => import("./listing.js?v=20261217su1");
+const portal = () => import("./portal.js?v=20261217su1");
 
 /* ───────────────────────────── entry ───────────────────────────── */
+// like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
+// footer comes up … you have the logo twice on the same screen"): the set-up screens (sign-in, the questions, Find your
+// restaurant, the offer) run in an app mode: no site header, footer, logo or legal row; a top bar like the app's (back
+// chevron + title in one row); white everywhere; main buttons yellow and at the bottom with the safe area; system font.
+const SETUP_CSS = `.eb-setup{background:#fff!important}
+body.eb-setup #site-top,body.eb-setup #site-foot,body.eb-setup #dhead,body.eb-setup #dfoot,body.eb-setup .ob-top,body.eb-setup .ob-foot,body.eb-setup .ls-bgpage,body.eb-setup .ls-dim,body.eb-setup .owner-brand,body.eb-setup .owner-shell>.legal,body.eb-setup .ls-foot,body.eb-setup .ac-side{display:none!important}
+body.eb-setup main,body.eb-setup main button,body.eb-setup main input,body.eb-setup main select{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif}
+body.eb-setup main#app{padding:0!important;margin:0!important;max-width:none!important;background:#fff}
+body.eb-setup .owner-shell,body.eb-setup main>.col{max-width:460px!important;width:100%;margin:0 auto!important;padding:0 22px!important;min-height:100dvh;background:#fff;display:flex;flex-direction:column;grid-template-columns:none!important}
+body.eb-setup .owner-content{flex:1;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.ebs-bar{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 0 4px}
+.ebs-back{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(20,23,31,.10);display:grid;place-items:center;color:#14171f;border:0;cursor:pointer;text-decoration:none}
+.ebs-back svg{width:18px;height:18px}
+.ebs-title{flex:1;min-width:0;margin:0;font-size:20px;font-weight:700;letter-spacing:-.3px;color:#14171f;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.eb-setup .ls-scene{background:#fff!important;min-height:100dvh;padding:0!important;display:block}
+body.eb-setup .ls-panel{position:static!important;inset:auto!important;transform:none!important;max-width:460px;width:100%;margin:0 auto;box-shadow:none!important;border:0!important;border-radius:0!important;background:#fff!important;padding:env(safe-area-inset-top) 22px calc(14px + env(safe-area-inset-bottom))!important;min-height:100dvh;display:flex;flex-direction:column;max-height:none!important;overflow:visible!important}
+body.eb-setup .ls-bar{padding:0!important;margin:0 0 6px!important;border:0!important}
+body.eb-setup .ob-body{flex:1;display:flex;flex-direction:column}
+body.eb-setup .ob-body>form{flex:1;display:flex;flex-direction:column}
+body.eb-setup .ob-body h1,body.eb-setup .dsw h1.q,body.eb-setup .ac-owner h1{font-size:28px!important;font-weight:800!important;letter-spacing:-.8px!important;line-height:1.15!important;color:#14171f;margin:10px 0 6px!important}
+body.eb-setup .survey-main{margin-top:auto!important;position:sticky;bottom:calc(48px + env(safe-area-inset-bottom));z-index:2}
+body.eb-setup .survey-skip{position:sticky;bottom:env(safe-area-inset-bottom);background:#fff;width:100%;min-height:44px;z-index:2}
+body.eb-setup .btn.block,body.eb-setup .survey-main,body.eb-setup .eck-save,body.eb-setup .dsw .btn,body.eb-setup .ac-owner .btn.lg{height:52px;border-radius:999px!important;background:#FFE450!important;color:#14171f!important;border:0!important;font-weight:700!important;font-size:17px!important;box-shadow:none!important}
+body.eb-setup .dshead{min-height:56px;margin:0 0 4px!important;padding:0!important;border:0!important}
+body.eb-setup .dsbrand img{display:none}
+body.eb-setup .dsbrand{font-size:20px;font-weight:700;color:#14171f;letter-spacing:-.3px}
+body.eb-setup .dsw .foot{position:sticky;bottom:0;background:rgba(255,255,255,.96);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.eb-setup .eck-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.eb-setup .ac-owner{background:#fff!important}
+body.eb-setup .ac-owner .ac-form{background:#fff!important;border:1px solid #e3e5ea!important;border-radius:18px!important;box-shadow:none!important;padding:18px 16px 16px!important}
+body.eb-setup .ac-owner .ac-form .field input{border-radius:14px!important;border:0!important;background:#f2f3f5!important;height:52px;font-size:17px!important}
+body.eb-setup .ac-owner .ac-form .btn.lg,body.eb-setup .ac-owner .ac-form #v-go{border-radius:999px!important;background:#FFE450!important;color:#14171f!important;font-weight:700!important;font-size:17px!important}
+body.eb-setup .ac-owner .ac-form .btn.lg:disabled,body.eb-setup .ac-owner .ac-form #v-go:disabled{background:#FFE450!important;color:#14171f!important;opacity:.45}
+body.eb-setup .ac-owner .ac-form .btnrow .btn,body.eb-setup .ac-owner .ac-pk .btn,body.eb-setup .ac-owner .boxes span{border-color:#e3e5ea!important;border-radius:14px!important}
+body.eb-setup .ac-owner .ac-msg{border-radius:14px!important;border-left:0!important;background:#f2f3f5!important;color:#14171f!important}
+
+body.eb-setup .survey-back{font-size:0!important;flex:none;width:40px;height:40px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314171f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 2px 10px rgba(20,23,31,.10);border:0;padding:0;cursor:pointer}
+body.eb-setup .stepnum,body.eb-setup .hiw-d,body.eb-setup .ls-lead[data-set]{display:none!important}
+body.eb-setup .ob-body a.link,body.eb-setup .ob-body .link b{color:#14171f!important}
+body.eb-setup .ac-owner .ac-lead{font-size:15px;color:#5f6673}
+body.eb-setup h1,body.eb-setup .ebs-title{text-wrap:balance}
+.ebs-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.eb-setup .survey-progress{margin:2px 0 0!important}body.eb-setup .survey-progress span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.eb-setup .survey-progress progress{display:block;width:100%;height:4px;border:0;border-radius:2px;background:#e3e5ea;-webkit-appearance:none;appearance:none;overflow:hidden}
+body.eb-setup .survey-progress progress::-webkit-progress-bar{background:#e3e5ea;border-radius:2px}body.eb-setup .survey-progress progress::-webkit-progress-value{background:#14171f;border-radius:2px}
+body.eb-setup .survey-choices{border:0;padding:0;margin:4px 0 0;display:flex;flex-direction:column;gap:10px}
+body.eb-setup .survey-choice{display:flex!important;flex-direction:row-reverse;align-items:center;gap:12px;padding:14px 16px!important;border-radius:14px!important;background:#f2f3f5!important;border:1px solid #e3e5ea!important;font-size:17px;font-weight:500;color:#14171f;cursor:pointer;margin:0!important}
+body.eb-setup .survey-choice span{flex:1}body.eb-setup .survey-choice:has(input:checked){border:2px solid #14171f!important;padding:13px 15px!important}
+body.eb-setup .survey-choice input{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;flex:none;border:1.5px solid #14171f;border-radius:50%;background:#fff center/14px no-repeat}
+body.eb-setup .survey-choice input:checked{background-color:#14171f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+body.eb-setup .survey-main[aria-disabled=true]{opacity:.45;cursor:default}
+body.eb-setup #bf-head>h1,body.eb-setup #bf-head>.ls-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.eb-setup .ob-results .ls-rrow{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px!important;border:1px solid #e3e5ea!important;border-radius:16px!important;background:#fff!important;margin:10px 0 0!important}
+body.eb-setup .ob-results .ls-rrow>div{flex:1;min-width:0;max-width:none!important;width:auto!important}body.eb-setup .ob-results .bizresult-action{position:static!important;margin:0!important;width:auto!important;transform:none!important}
+body.eb-setup .ob-results .ls-rrow b{font-size:17px;font-weight:600;color:#14171f}body.eb-setup .ob-results .ls-rrow .small{font-size:13px;color:#5f6673}
+body.eb-setup .bizresult-action,.ebs-pill{flex:none;display:inline-flex!important;align-items:center;height:36px!important;padding:0 14px!important;border-radius:999px!important;background:#14171f!important;color:#fff!important;border:0!important;font-size:14px!important;font-weight:600!important;white-space:nowrap}
+body.eb-setup .ob-credit{margin:8px 0 0!important;font-size:12px}
+.ebs-add{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border:2px solid #14171f;border-radius:16px;margin:10px 0 0;text-decoration:none;color:#14171f}
+.ebs-add span:first-child{display:flex;flex-direction:column;gap:2px}.ebs-add b{font-size:17px;font-weight:600}.ebs-add small{font-size:13px;color:#5f6673}
+body.eb-setup .linkbtn.link,body.eb-setup .ob-body .linkbtn{color:#14171f!important;font-weight:600;text-decoration:underline}
+body.eb-setup #bf-manual{margin:14px 0 0!important;font-size:15px;color:#5f6673}body.eb-setup #bf-manual a{color:#14171f;font-weight:600}
+.ob-done h1,.ob-done h2{font-size:28px;font-weight:800;letter-spacing:-.8px;margin:10px 0 14px;color:#14171f}
+.ob-dealcard{border:1px solid #e3e5ea;border-radius:14px;padding:12px 14px;margin:0 0 16px}.ob-dealcard .eck-lab{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#5f6673}.ob-dealline{margin:0;font-size:16px;font-weight:600;color:#14171f;line-height:1.4}
+.ob-commit-lines{border:1px solid #e3e5ea;border-radius:16px;padding:14px;margin:0 0 18px;display:flex;flex-direction:column;gap:10px}
+.ob-commit-lines p{margin:0;display:flex;gap:10px;font-size:16px;line-height:1.4;color:#14171f}.ob-commit-lines p::before{content:"";flex:none;width:14px;height:14px;margin-top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B6B33' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.ob-commit-q{font-size:22px;font-weight:700;letter-spacing:-.3px;line-height:1.25;color:#14171f;margin:0 0 10px}.ob-commit-terms{font-size:13px;line-height:1.45;color:#5f6673;margin:0}.ob-commit-terms a{color:#14171f;font-weight:600}
+.ob-commit-foot{position:sticky;bottom:0;background:rgba(255,255,255,.97);padding:12px 0 calc(6px + env(safe-area-inset-bottom));margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ob-commit-foot .btn.lg{width:100%}body.eb-setup .ob-commit-foot .ob-btn2{width:100%;height:52px;border-radius:999px;border:0;background:#f0f1f4;color:#14171f;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+body.eb-setup .ob-wait{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#f0f1f4;color:#14171f;font-size:15px;line-height:1.45}.ob-commit-foot .linkbtn{min-height:44px}
+/* like-app-08: the main button pinned at the bottom (watchPins) */
+body.eb-setup .ebs-grow{display:flex!important;flex-direction:column!important;flex:1 0 auto}
+body.eb-setup .ls-card.ebs-grow,body.eb-setup main.ebs-grow{min-height:calc(100dvh - 64px)}
+body.eb-setup .ebs-pin{position:sticky;bottom:0;z-index:6;margin-top:auto!important;background:#fff;padding:12px 0 calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body.eb-setup .ebs-pin>.btn,body.eb-setup .ebs-pin>button.btn,body.eb-setup .ebs-pin>.eck-foot{width:100%;margin:0!important}
+body.eb-setup .ebs-pin .eck-foot{position:static!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+body.eb-setup .ebs-pin>p{margin:0;text-align:center}
+body.eb-setup .ls-panel:has(.ebs-pin) .ls-foot{display:none}
+/* like-app-07c (s584 shots): the restaurant page on the app's grey, white cards, name + ✕ in one row; the commitment's ticket */
+body.eb-setup.rdy-grey,body.eb-setup.rdy-grey main#app,body.eb-setup.rdy-grey .ls-panel{background:#F2F2F7!important}
+body.eb-setup.rdy-grey .ls-bar{display:none!important}
+body.eb-setup .rdy-head{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+body.eb-setup .rdy-head h1{flex:1;margin:0;font-size:32px;font-weight:800;letter-spacing:-.6px;line-height:1.1;color:#14171f}
+body.eb-setup .rdy-x{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:#14171f;text-decoration:none;font-size:20px}
+body.eb-setup .rdy-strip{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#EAF5EC;color:#1B6B33;font-size:14px;font-weight:600}
+body.eb-setup .rdy-strip.wait{background:#fff;color:#14171f;font-weight:500}
+body.eb-setup .rdy-line{margin:0 4px 16px;color:#5f6673;font-size:15px;line-height:1.45}body.eb-setup .rdy-line.mgr{color:#14171f}
+body.eb-setup.rdy-grey .rdy-list,body.eb-setup.rdy-grey .rdy-card{border:0}
+body.eb-setup .cm-ticket{background:#1c1c1e;color:#fff;border-radius:22px;padding:16px 16px 6px;margin:0 0 12px}
+body.eb-setup .cm-pct{display:inline-block;background:#EDC457;color:#1e1b19;font-weight:800;font-size:22px;letter-spacing:-.4px;padding:2px 8px;border-radius:8px}
+body.eb-setup .cm-what{margin:6px 0 10px;font-size:21px;font-weight:700;line-height:1.25}
+body.eb-setup .cm-kv{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.16);padding:11px 0;font-size:15px}
+body.eb-setup .cm-kv span{color:rgba(255,255,255,.7)}body.eb-setup .cm-kv b{font-weight:600;text-align:right}
+body.eb-setup .cm-free{border:1px solid #e3e5ea;border-radius:16px;padding:14px;margin:0 0 12px;font-size:14px;line-height:1.45;color:#14171f}
+body.eb-setup .ob-commit-terms a{text-decoration:none}
+body.eb-setup .rdy-top{margin:2px 0 16px;padding:12px 14px;border-radius:14px;background:#EAF5EC;color:#14171f;font-size:15px;line-height:1.45}
+body.eb-setup .rdy-top.wait{background:#f0f1f4}
+body.eb-setup .rdy-lab{font-size:13px;font-weight:600;letter-spacing:.07em;color:#5f6673;margin:0 4px 8px}
+body.eb-setup .rdy-list{border:1px solid #e3e5ea;border-radius:22px;padding:4px 16px;margin:0 0 14px;background:#fff}
+body.eb-setup .rdy-row{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 0;color:#14171f;text-decoration:none}
+body.eb-setup .rdy-row+.rdy-row{border-top:1px solid #e3e5ea}
+body.eb-setup .rdy-dot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #C9CDD6;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+body.eb-setup .rdy-row.ok .rdy-dot{background:#1B6B33;border-color:#1B6B33}
+body.eb-setup .rdy-row.ok .rdy-dot::after{content:"";width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
+body.eb-setup .rdy-txt{flex:1;min-width:0}body.eb-setup .rdy-txt b{display:block;font-size:17px;font-weight:600}
+body.eb-setup .rdy-txt span{display:block;font-size:14px;color:#5f6673;line-height:1.35;margin-top:1px}
+body.eb-setup .rdy-chev{flex:none;width:8px;height:8px;border-right:2px solid #8a909c;border-top:2px solid #8a909c;transform:rotate(45deg);margin-right:4px}
+body.eb-setup .rdy-start{flex:none;height:38px;padding:0 18px;border-radius:999px;background:#FFE450;color:#14171f;font-weight:700;font-size:15px;display:flex;align-items:center}
+body.eb-setup .rdy-card{border:1px solid #e3e5ea;border-radius:22px;padding:16px;background:#fff}
+body.eb-setup .rdy-card .btn.lg{width:100%}
+body.eb-setup .ob-acts .btn.line.lg.block{background:#f0f1f4!important;color:#14171f!important;font-weight:600!important}body.eb-setup .rdy-off{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;background:#f0f1f4;color:#5f6673;font-weight:700;font-size:17px;border:0}
+body.eb-setup .rdy-cap{text-align:center;color:#5f6673;font-size:15px;line-height:1.4;margin:10px 0 0}
+body.eb-setup .rdy-card .ob-wait,body.eb-setup .rdy-ok{margin:0}body.eb-setup .rdy-ok{padding:12px 14px;border-radius:14px;background:#EAF5EC;font-size:15px;line-height:1.45}
+body.eb-setup .rdy-card .ob-btn2{width:100%;height:52px;border-radius:999px;border:0;background:#f0f1f4;color:#14171f;font-size:17px;font-weight:600;margin-top:12px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ob-doneline{font-size:17px;line-height:1.45;color:#14171f;margin:0 0 18px}.ob-done .btn.lg{margin-top:10px}
+.ob-minimap{height:170px;border-radius:14px;overflow:hidden;border:1px solid #e3e5ea;background:#f2f3f5}.ob-pinbox{margin:10px 0 16px}body.eb-setup .price-opt:has(input:checked){border-color:#14171f!important;box-shadow:none!important}body.eb-setup .price-opt input{accent-color:#14171f}.ob-pinbox p{margin:6px 0 0}
+body.eb-setup .ac-owner .ac-form{border:0!important;padding:0!important;background:none!important}
+body.eb-setup .ac-owner .ac-form .fine{font-size:11.5px!important;line-height:1.45;color:#8a909b!important;margin:12px 2px 0!important}
+body.eb-setup .ac-owner .ac-form .fine a{color:#8a909b}
+body.eb-setup .ac-owner .owner-content>h1{margin-top:14px!important}
+body.eb-setup .ac-ebs{margin:0 0 4px}
+@media (min-width:900px){body.eb-setup .owner-shell,body.eb-setup .ls-panel{padding-top:28px!important}}`;
+export const BACK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
+export function setupMode(on) {
+  if (on && !document.getElementById("eb-setup-css")) { const st = document.createElement("style"); st.id = "eb-setup-css"; st.textContent = SETUP_CSS; document.head.appendChild(st); }
+  document.body.classList.toggle("eb-setup", !!on);
+  if (on) watchPins();
+}
+// like-app-08 (owner 17 Dec ~7:35 PM): "the main button pinned at the bottom on every step". Each set-up screen draws its own
+// button (the sign-in in account.js, the offer in dealsetup.js), so one watcher pins them after each draw: the button (with
+// what must stay next to it: the SMS consent under "Continue with your number", "Skip for now") moves into a bar stuck to the
+// bottom, and the screen grows so a short screen puts it at the bottom too. The restaurant page (a page, not a step) isn't pinned.
+const PIN_UNITS = [
+  ["#p-go", (b) => [b, ...[...b.parentElement.children].slice([...b.parentElement.children].indexOf(b) + 1)]],   // + SMS consent
+  ["#a-go", (b) => [b]],
+  [".ob-body form button[type=submit].btn.lg", (b) => [b]],   // Claim / Add the restaurant
+  [".eck-foot", (b) => [b]],   // Check your offer: Save + Skip; quiet grid: Save + It changes
+  ["#cf-next", (b) => [b]], ["#cf-later", (b) => [b.closest("p") || b]],   // Confirm it's you
+  ["#ol-find", (b) => [b]], ["#ol-yes", (b) => [b]], ["#ol-done", (b) => [b]],   // owner link
+];
+let pinObs = null, pinQueued = false;
+function pinNow() {
+  pinQueued = false;
+  if (!document.body.classList.contains("eb-setup")) return;
+  document.querySelectorAll(".ob-commit-foot:not(.ebs-pin)").forEach((f) => { f.classList.add("ebs-pin"); grow(f); });   // already a bottom bar
+  for (const [sel, unit] of PIN_UNITS) {
+    document.querySelectorAll(sel).forEach((b) => {
+      if (b.closest(".ebs-pin") || b.closest(".rdy-card")) return;
+      const nodes = unit(b).filter(Boolean), bar = document.createElement("div");
+      bar.className = "ebs-pin"; nodes[0].before(bar); nodes.forEach((n) => bar.appendChild(n)); grow(bar);
+    });
+  }
+}
+function grow(el) {   // every box from the bar up to the screen's own column stretches, so the bar can sit at the bottom
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    p.classList.add("ebs-grow");
+    if (p.matches(".ls-panel, .ls-card, main")) break;
+  }
+}
+function watchPins() {
+  if (pinObs) return;
+  pinObs = new MutationObserver(() => { if (!pinQueued) { pinQueued = true; setTimeout(pinNow, 0); } });
+  pinObs.observe(document.body, { childList: true, subtree: true });
+  pinNow();
+}
+const isSetupPath = (path, q) => /^\/biz\/(start|find|new|claim\/|deal\/|confirm\/|commit\/|ready\/|done\/|o\/|o$)/.test(path) || (path.startsWith("/biz") && !Auth.session())
+  || (path === "/signin" && String(q?.next || "").startsWith("#/biz"));
+const setupFromHash = () => { const h = location.hash.replace(/^#/, ""), [path, qs] = h.split("?"); setupMode(isSetupPath(path || "/", Object.fromEntries(new URLSearchParams(qs || "")))); };
+window.addEventListener("hashchange", setupFromHash);
 export default async function bizRoute(path, q) {
+  setupMode(isSetupPath(path, q));
   if (path === "/biz") return (await onboarding()).viewBizHome();
   if (path === "/biz/why") { window.location.assign("/restaurants/"); return; }
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/start" && ["find", "found", "google", "empty"].includes(q.preview)) return (await onboarding()).viewFind(q, true);
@@ -188,9 +357,18 @@ export default async function bizRoute(path, q) {
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
     const next = () => path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
-    return (await import("./survey.js?v=20261217hs1")).startSurvey(ob.panel, next);
+    // like-app-05 (owner 17 Dec: "get them all the way to their first deal as fast as possible"): no questions before Find.
+    // The restaurant questions are in the app (RestoFlowSurvey); survey.js stays for now but isn't asked on the web.
+    return next();
   }
   if (path.startsWith("/biz/claim/")) return (await onboarding()).viewClaim(path.slice(11));
+  // like-app-05: after the first offer, "Confirm it's you" (the proof photo), then the done screen
+  if (path.startsWith("/biz/confirm/")) return (await onboarding()).viewConfirm(path.slice(13));
+  if (path.startsWith("/biz/commit/")) return (await onboarding()).viewCommit(path.slice(12));
+  // like-app-07b: an owner link (eatearlybird.com/o/<code> → #/biz/o/<code>, 1114), after sign-in like every set-up page
+  if (path === "/biz/o" || path.startsWith("/biz/o/")) return (await onboarding()).viewOwnerLink(path.slice(7));
+  if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
+  if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.
   if (path.startsWith("/biz/deal/")) return (await import("./dealsetup.js" + new URL(import.meta.url).search)).default(path.slice(10), q, { upload, note, errText, back });

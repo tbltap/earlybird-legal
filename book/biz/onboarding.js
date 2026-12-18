@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote } from "./biz.js?v=20261217hs1";
-import { showRaw } from "../app.js?v=20261217hs1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261217su1";
+import { showRaw } from "../app.js?v=20261217su1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261217hs1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261217su1"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -33,19 +33,22 @@ const setStep = (n) => {
   const s = document.getElementById("ob-step"); if (s) s.textContent = `Step ${n} · ${STEPS[n - 1]}`;
 };
 // The slide-in panel over a dimmed restaurants page. simp-web-biz-01 (simp-08): no "Fill your empty tables" promise.
-export function panel(body, { step = 0, backHref = "", label = "List your restaurant", compact = "" } = {}) {
+export function panel(body, { step = 0, backHref = "", label = "Your restaurant", compact = "", closeHref = "" } = {}) {
   ensureCss();
+  document.body.classList.remove("rdy-grey");   // like-app-07c: only the restaurant page is on grey
   showRaw(`${topBar()}<main class="ob ls-scene">
     <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Pick your times. Guests book your tables for up to 50% off.</p>
       <p class="lead">You set the offer, the times and how many tables.</p>
       <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
     <div class="ls-dim"></div>
     <section class="ls-panel" aria-label="${esc(label)}">
-      <div class="ls-bar">${backHref ? `<a class="ls-back" href="${backHref}">← Back</a>` : "<span></span>"}${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}<a class="ls-x" href="/restaurants/" aria-label="Close">✕</a></div>
+      <div class="ls-bar ebs-bar">${backHref ? `<a class="ebs-back" href="${backHref}" aria-label="Back">${BACK_SVG}</a>` : `<a class="ebs-back" href="${closeHref || "/restaurants/"}" aria-label="Close">✕</a>`}<p class="ebs-title">${esc(label)}</p>${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}</div>
       ${step && !compact ? progressHtml(step) : ""}
       <div class="ob-body">${body.includes("<h2") ? body.replace("<h2", "<h1").replace(/<\/h2>/, "</h1>") : `<h1 class="ob-sr">${esc(label)}</h1>${body}`}</div>
       <p class="ls-foot small muted"><a class="link" href="/restaurants/contact/">Rather talk to us?</a></p>
     </section></main>${foot}`);
+  // like-app-04: the top bar already says it; the same words again as a heading go to screen readers only
+  { const h = document.querySelector(".ob-body > h1"); if (h && h.textContent.trim() === label) h.classList.add("ebs-sr"); }
 }
 // The sign-in card: one rounded card under a minimal bar.
 function cardPage(body, { one = true, cls = "" } = {}) {
@@ -125,6 +128,20 @@ let joinLinked = null;
 const linkJoin = (fromLink = false) => { const j = readJoin(); if (!Auth.session() || (!j && !fromLink)) return Promise.resolve(null);
   return (joinLinked ||= rpc("restaurant_join_link", j ? { p_join: j.id, p_token: j.token } : { p_join: null, p_token: null })
     .catch(() => { joinLinked = null; return null; })); };
+// like-app-04 (owner 17 Dec: "if it doesn't pull up, you can add it manually"): one short line under the search and results.
+const MANUAL_LINE = `Not showing up? <a class="link" href="#/biz/new">Add it manually</a>`;
+// like-app-04 (owner: "it should also pull the location"): results near them, as the app sends its location. The browser's
+// location when they allow it (asked once, 5 s at most); otherwise Los Angeles, where Early Bird is now.
+const NEAR_FALLBACK = { lat: 34.0522, lng: -118.2437 };
+let nearP = null, nearNow = null;
+// search never waits for the location prompt: it uses the location once known, Los Angeles until then
+export const nearSoFar = () => nearNow || NEAR_FALLBACK;
+export const nearMe = () => nearP ||= new Promise((res) => {
+  if (!navigator.geolocation) return res(NEAR_FALLBACK);
+  const t = setTimeout(() => res(NEAR_FALLBACK), 5000);
+  navigator.geolocation.getCurrentPosition((p) => { clearTimeout(t); nearNow = { lat: p.coords.latitude, lng: p.coords.longitude }; res(nearNow); },
+    () => { clearTimeout(t); res(NEAR_FALLBACK); }, { timeout: 5000, maximumAge: 600000 });
+});
 export async function restaurantFunction(body) {
   const token = await Auth.token();
   const res = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/find-restaurant`, {
@@ -151,26 +168,27 @@ export async function viewFind(q, onboarding = false) {
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || readJoin()?.name || "";
   const preview = CFG.env !== "production" ? PREVIEW_SEARCH[q.preview] : null;
   const startQuery = preview?.q || q.q || "";
-  panel(`<div id="bf-head"><h2>Find your restaurant</h2><details class="hiw-d" data-set="restaurant-pitch-message-01" style="margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--muted)"><summary style="cursor:pointer">Early Bird brings more guests through your door in the windows you choose. <b style="color:var(--ink);font-weight:600">How it works</b></summary><p style="margin:6px 0 0">You set how many tables, which times, and the offer. A small offer plus more guests can turn capacity you aren’t using into profit.</p></details><p class="ls-sub">Search Early Bird and Google Maps. If it isn't there, you can add it manually.</p>
+  panel(`<div id="bf-head"><h2>Find your restaurant</h2>
     <label class="ls-f ob-search">${ic("search")}<input id="bf-q" type="search" placeholder="Restaurant name and city" aria-label="Restaurant name and city" autocomplete="off" value="${esc(startQuery)}"></label></div>
     <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>
-    <p class="small ls-or" id="bf-manual">Not there? <a class="link" href="#/biz/new">Add it manually</a></p>`,
-    { step: 1, backHref: "#/biz" });
+    <p class="small ls-or" id="bf-manual">${MANUAL_LINE}</p>`,
+    { step: 1, backHref: "#/biz", label: "Find your restaurant" });
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0;
   const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? "disabled" : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
-    <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? "Has an owner" : r.my_claim ? esc(r.my_claim === "pending" ? "Claim sent" : r.my_claim) : "This is mine") : "Add it"}${kind === "add" ? `<small>${r.autofill?.source === "google" ? "Google Maps" : "Venuu"}</small>` : ""}</span></button>`;
+    <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? "Has an owner" : r.my_claim ? esc(r.my_claim === "pending" ? "Claim sent" : r.my_claim) : "That's mine") : r.autofill?.source === "google" ? "This is us" : "Add it"}</span></button>`;
   const renderResults = (data, noteText = "") => {
     const ours = data.early_bird || [], others = [...(data.venuu || []), ...(data.google || [])];
     if (!ours.length && !others.length) {
-      manual.hidden = true;
-      out.innerHTML = `<div class="ls-note ob-empty"><p><b>We couldn't find that restaurant</b></p><p class="small">We checked Early Bird${data.google_enabled === false ? "" : " and Google Maps"}. Try its full name and city, or add it manually.</p><a class="btn line block" href="#/biz/new">Add restaurant manually</a></div>${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
-      out.querySelector("a")?.addEventListener("click", clearPrefill);
+      manual.hidden = false; manual.innerHTML = MANUAL_LINE; manual.querySelector("a")?.addEventListener("click", clearPrefill);
+      out.innerHTML = `<p class="small muted ob-empty">Nothing found for “${esc(inp.value.trim())}”.</p>${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
       return;
     }
     manual.hidden = false;
+    // like-app-01: the app's last row, "Add “…”" with "Takes a minute: the address and you're on."
+    manual.innerHTML = MANUAL_LINE; manual.querySelector("a")?.addEventListener("click", clearPrefill);
     out.innerHTML = `${ours.length ? `<p class="eyebrow ob-src">On Early Bird</p>${ours.map((r, i) => resultRow(r, "claim", i)).join("")}` : ""}
-      ${others.length ? `<p class="eyebrow ob-src">Not on Early Bird yet</p>${others.map((r, i) => resultRow(r, "add", i)).join("")}<p class="fine muted ob-credit">Results from ${esc(data.attribution || (data.google?.length ? "Google Maps" : "Venuu"))}</p>` : ""}
+      ${others.length ? `${(data.venuu || []).length ? `<p class="eyebrow ob-src">Not on Early Bird yet</p>` : ""}${others.map((r, i) => resultRow(r, "add", i)).join("")}<p class="fine muted ob-credit">Results from ${esc(data.attribution || (data.google?.length ? "Google Maps" : "Venuu"))}</p>` : ""}
       ${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
     out.querySelectorAll('[data-kind="claim"]').forEach((b) => { b.onclick = () => claimSheet(ours[+b.dataset.i]); });
     out.querySelectorAll('[data-kind="add"]').forEach((b) => { b.onclick = async () => {
@@ -186,10 +204,10 @@ export async function viewFind(q, onboarding = false) {
   const search = async () => {
     const term = inp.value.trim(), my = ++seq;
     if (term.length < 2) { out.innerHTML = ""; manual.hidden = false; return; }
-    out.innerHTML = '<p class="loading">Searching Early Bird and Google Maps…</p>';
+    out.innerHTML = '<p class="loading">Searching…</p>';
     if (preview) { if (my === seq) renderResults(preview); return; }
     let data, noteText = "";
-    try { data = await restaurantFunction({ action: "search", q: term }); }
+    try { const at = nearSoFar(); data = await restaurantFunction({ action: "search", q: term, lat: at.lat, lng: at.lng }); }
     catch (e) {
       const rows = await rpc("claimable_venues", { p_query: term, p_limit: 20 }).catch(() => []);
       data = { early_bird: rows, venuu: [], google: [], google_enabled: false }; noteText = e.message;
@@ -198,7 +216,8 @@ export async function viewFind(q, onboarding = false) {
   };
   inp.oninput = () => { clearTimeout(t); t = setTimeout(search, 220); };
   manual.querySelector("a").onclick = clearPrefill;
-  inp.focus(); if (inp.value) search();
+  nearMe();   // ask for the location as the page opens, so the first search is already near them
+  inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} if (inp.value) search();
   // The claim form takes the panel's place as step 2 ("About you"); "Back to the search" brings the search back.
   const sheetOpen = (on) => { document.getElementById("bf-head").hidden = on; document.querySelector(".ob-next").hidden = on; setStep(on ? 2 : 1); if (on) manual.hidden = true; };
   function claimSheet(r) {
@@ -224,7 +243,7 @@ export async function viewFind(q, onboarding = false) {
         const c = await rpc("start_venue_claim", { p_venue: r.id, p_name: name, p_role: role });
         try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
         clearJoin();
-        go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`);
+        go(c.status === "approved" && c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/confirm/${c.venue_id}`, c.status === "approved" ? { first: "1" } : {});
       } catch (err) { try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); e.target.querySelector('button[type="submit"]').disabled = false; }
     };
   }
@@ -251,10 +270,10 @@ export async function viewNew(q = {}) {
       <label class="ls-f"><span class="ob-lab">Address</span><input id="bn-a" maxlength="400" autocomplete="street-address" placeholder="Street, city, state, ZIP" value="${esc(prefill?.address || "")}" required></label>
       <label class="ls-f"><span class="ob-lab">Your name</span><input id="bn-n" maxlength="120" autocomplete="name" value="${esc(myName)}" required></label>
       <fieldset class="ob-seg"><legend class="ob-lab">You are the</legend><label class="price-opt"><input type="radio" name="bn-role" value="owner" checked><span>Owner</span></label><label class="price-opt"><input type="radio" name="bn-role" value="manager"><span>Manager</span></label></fieldset>
-      <details class="ob-optional" ${prefill?.phone || prefill?.website ? "open" : ""}><summary>Phone and website (optional)</summary><label class="ls-f"><span class="ob-lab">Restaurant phone</span><input id="bn-p" type="tel" maxlength="32" autocomplete="tel" value="${esc(prefill?.phone || "")}"></label><label class="ls-f"><span class="ob-lab">Website</span><input id="bn-w" type="url" maxlength="300" placeholder="https://" value="${esc(prefill?.website || "")}"></label></details>
+      <input id="bn-p" type="hidden" value="${esc(prefill?.phone || "")}"><input id="bn-w" type="hidden" value="${esc(prefill?.website || "")}">
       ${setupAcknowledgements("bn")}
       <div id="bn-msg"></div><button class="btn lg block" type="submit">Add the restaurant</button></form>`,
-    { step: 2, backHref: "#/biz/start" });
+    { step: 2, backHref: "#/biz/start", label: prefill ? "Confirm your restaurant" : "Add your restaurant" });
   document.getElementById("bn").onsubmit = async (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById("bn-msg"), btn = e.target.querySelector("button");
@@ -270,12 +289,14 @@ export async function viewNew(q = {}) {
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
       try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
+      // hours-web-01 (owner 17 Dec: "have the hours and the days that they're open come from that"): Google's opening hours
+      // go to "Which days are you open?" (dealsetup.js), where the owner checks them; kept in this tab only until then
+      if (c.venue_id && Array.isArray(prefill?.hours) && prefill.hours.length) { try { sessionStorage.setItem(`eb.gh.${c.venue_id}`, JSON.stringify(prefill.hours)); } catch { /* private browser */ } }
       clearPrefill(); clearJoin();
-      const next = c.venue_id ? `/biz/deal/${c.venue_id}` : `/biz/claim/${c.id}`;
-      // H5: the address didn't place on the map. Say so now and let the owner put the pin on their door (the app's
-      // "Is the pin on your door?", api.set_venue_location), instead of finding out at Send.
-      if (!pos && c.venue_id) return pinPanel(c.venue_id, v("bn-a"), () => go(next));
-      go(next);
+      // like-app-05: straight to the first offer. No pin step on the web (owner 17 Dec): an address that didn't place on the
+      // map gets its pin in the app ("Is the pin on your door?") before it can go live.
+      if (c.venue_id) return go(`/biz/deal/${c.venue_id}`, { first: "1" });
+      go(`/biz/claim/${c.id}`);
     } catch (err) { try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); btn.disabled = false; }
   };
 }
@@ -293,7 +314,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261217hs1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261217su1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -467,6 +488,272 @@ export async function viewClaim(id) {
     try { await rpc("withdraw_venue_claim", { p_claim: c.id }); navigate("#/biz"); }
     catch (err) { toast(friendly(err)); }
   };
+}
+
+/* ───────────────────── like-app-05: "Confirm it's you", then the done screen ───────────────────── */
+// Owner, 17 Dec 2026 (voice): "the minimum things required to be able to set up their deal, and then verify them on the back
+// end… okay, confirm yourself. We'll look at your information, we'll verify you. And then it's going to be live. And as
+// soon as we launch… we'll send customers." The proof photo is the claim's (add_claim_document, as "Show that you run it").
+// A claim that is already approved (their phone matched the restaurant's) skips it.
+const myClaimFor = async (venueId) => (await myClaims()).filter((x) => x.venue_id === venueId && x.status !== "withdrawn")
+  .sort((a, b) => (a.status === "approved" ? -1 : 0) - (b.status === "approved" ? -1 : 0))[0] || null;
+export async function viewConfirm(venueId) {
+  setTitle("Confirm it's you");
+  const opts = { backHref: `#/biz/deal/${encodeURIComponent(venueId)}?first=1`, label: "Confirm it's you" };
+  panel(`<p class="loading">Loading…</p>`, opts);
+  const c = await myClaimFor(venueId);
+  if (!c || c.status !== "pending") return afterConfirm(venueId);
+  const docs = c.documents || [];
+  panel(`<p class="ob-claimname">${esc(c.venue_name || "Your restaurant")}</p>
+    <p class="ls-sub">Add a photo that shows you run it: a license, permit, tax filing, or a bill or lease with the restaurant's name and address.</p>
+    ${docsHtml(c)}
+    ${docs.length ? `<button class="btn lg block" type="button" id="cf-next">Continue</button>` : `<p class="center small"><button class="linkbtn link" type="button" id="cf-later">I'll do it later</button></p>`}`, opts);
+  wireDocUpload(c, () => viewConfirm(venueId));
+  const n = document.getElementById("cf-next") || document.getElementById("cf-later");
+  if (n) n.onclick = () => afterConfirm(venueId);
+}
+// like-app-06: an offer kept from "Check your offer" goes to "Your commitment"; none (skipped, or a claim that can't set one
+// yet) goes to the done screen
+const firstSetup = (venueId) => { try { return JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { return null; } };
+const afterConfirm = (venueId) => navigate(firstSetup(venueId) ? `#/biz/commit/${venueId}` : `#/biz/ready/${venueId}`);
+
+/* ───────────────── like-app-06: "Your commitment", the last step (app s581, RFCommitScreen / RFCommitWords) ───────────────── */
+// Owner, 17 Dec: the commitment comes last. "I commit" = api.go_live_when_ready(venue, offer, Terms version), the app's call:
+// an owner of the restaurant now accepts the Restaurant Terms (api.accept_restaurant_terms, the same record the Terms box's
+// tick writes) and sends the offer; a claim still being checked keeps the tick (version + time) and the offer, and both go
+// in when it is approved (0916). This replaces the Terms box that came up on the offer's Save.
+const COMMIT_LINES = ["You commit to honoring the deals you set on Early Bird.", "We’ll market you to guests.", "You’ll give guests the offers you say you’ll give them."];
+const PLEDGE_URL = "https://eatearlybird.com/restaurant-terms.html#4-the-fair-deal-pledge-and-honouring-bookings";
+// like-app-07c: the app's ClaimTicket ("40% off" / "food and drink at X" / When / Tables) and its "Free." card (s584 shot)
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function ticketHtml(setup, name) {
+  const w = (setup?.meals || [])[0]; if (!setup || !w) return "";
+  const days = [...(w.weekdays || [])].sort((a, b) => a - b);
+  const when = !days.length || days.length === 7 ? `Every day, ${hrs(w.start, w.end)}` : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
+  const t = w.tables ?? setup.tables;
+  return `<div class="cm-ticket"><span class="cm-pct">${esc(String(setup.discount))}% off</span><p class="cm-what">food and drink at ${esc(name)}</p>
+    <div class="cm-kv"><span>When</span><b>${esc(when)}</b></div>${t ? `<div class="cm-kv"><span>Tables</span><b>${t} each time</b></div>` : ""}</div>
+    <p class="cm-free"><b>Free.</b> No fees and no card. Guests pay us a small fee for the voucher.</p>`;
+}
+export async function viewCommit(venueId) {
+  setTitle("Your commitment");
+  const opts = { backHref: `#/biz/confirm/${encodeURIComponent(venueId)}`, label: "Your commitment" };
+  const setup = firstSetup(venueId);
+  if (!setup) return navigate(`#/biz/ready/${venueId}`);
+  panel(`<p class="loading">Loading…</p>`, opts);
+  const c = await myClaimFor(venueId);
+  const name = c?.venue_name || "your restaurant";
+  let deal = ""; try { deal = sessionStorage.getItem(`eb.firstdeal.${venueId}`) || ""; } catch { /* private browser */ }
+  const short = c?.venue_name || "this restaurant";
+  // like-app-06b: a manager gets the app's manager screen (s581 RFGoLiveStep, -restoStep golive-manager), not a refusal
+  const managerScreen = (msg = "") => {
+    panel(`${ticketHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
+      <p class="ob-wait">Only the owner can put ${esc(short)} live. They accept the terms in one tap.</p>
+      <div id="cm-msg">${msg}</div>
+      <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-link">Send the owner a link</button><button class="ob-btn2" type="button" id="cm-done">Done</button></div>`, opts);
+    const lb = document.getElementById("cm-link");
+    lb.onclick = async () => {
+      lb.disabled = true;
+      const say = (t) => { document.getElementById("cm-msg").innerHTML = `<p class="ob-wait">${esc(t)}</p>`; lb.disabled = false; };
+      let text = null;
+      try { text = (await rpc("owner_link_create", { p_venue: venueId }))?.share_text || null; }
+      catch (e) {
+        // the app's words; a server without owner links (404 / PGRST202) falls back as the app does
+        if (e?.status === 404 || /PGRST202/.test(e?.code || "")) return say(`Ask the owner to sign up on Early Bird and find ${short}.`);
+        const s = String(e?.code || e?.message || e);
+        return say(/already_owner/.test(s) ? `You're an owner of ${short}. Close this and open it again to go live.`
+          : /already_claimed/.test(s) ? `${short} has an owner now. They can put it live.`
+          : /too_many_links/.test(s) ? "That's enough links for today. Send the one you made." : errText(e));
+      }
+      if (!text) return say(`Ask the owner to sign up on Early Bird and find ${short}.`);
+      lb.disabled = false;
+      try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+      try { await navigator.clipboard.writeText(text); toast("Link copied. Send it to the owner."); } catch { say(text); }
+    };
+    // Done: the offer is kept as a draft where the server allows it (a manager's offer; the owner puts it live)
+    document.getElementById("cm-done").onclick = async () => {
+      await rpc("quick_deal", { p_venue: venueId, p_setup: setup }).catch(() => null);
+      try { sessionStorage.setItem(`eb.ownerneeded.${venueId}`, "1"); } catch { /* private browser */ }
+      navigate(`#/biz/ready/${venueId}`);
+    };
+  };
+  if (c?.role === "manager") return managerScreen();
+  const draw = (msg = "", again = false) => {
+    panel(`${ticketHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
+      <div class="ob-commit-lines">${COMMIT_LINES.map((l) => `<p>${esc(l)}</p>`).join("")}</div>
+      <p class="ob-commit-q">Do you commit to honoring the deals you set on Early Bird?</p>
+      <p class="ob-commit-terms">Tapping I commit means you agree to the <a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">Restaurant Terms</a> and the <a href="${esc(termsHref(PLEDGE_URL))}" target="_blank" rel="noopener">fair-offer promise</a> for ${esc(name)}.</p>
+      <div id="cm-msg">${msg}</div>
+      <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-go">${again ? "Try again" : "I commit"}</button><button class="linkbtn link" type="button" id="cm-later">Not yet</button></div>`, opts);
+    document.getElementById("cm-later").onclick = () => navigate(`#/biz/v/${venueId}`);
+    const b = document.getElementById("cm-go");
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = "One moment…";
+      try {
+        await rpc("go_live_when_ready", { p_venue: venueId, p_setup: setup, p_terms_version: c?.terms_current_version || TERMS_VERSION });
+        try { sessionStorage.removeItem(`eb.firstsetup.${venueId}`); sessionStorage.setItem(`eb.committed.${venueId}`, "1"); } catch { /* private browser */ }
+        navigate(`#/biz/ready/${venueId}`);
+      } catch (e) {
+        // a manager: only the owner accepts the Terms (as the Terms box said)
+        if (/owners_only|not_owner|owner_only/.test(String(e?.code || e?.message || e))) return managerScreen();
+        draw(errNote(e), true);
+      }
+    };
+  };
+  draw();
+}
+/* ───────────────── like-app-07b: an owner link (1114), the app's RFOwnerCodeSheet (s584 RestoFlowPage.swift) ───────────────── */
+// A manager's "Send the owner a link" gives https://eatearlybird.com/o/<code>; 404.html sends it here. The words are the
+// app's: "Have an owner code?" (type it), then "Is it yours?" (who set it up), "Yes, it's mine" = api.owner_link_accept, which
+// starts the owner's OWN claim (checked the usual way: number match, or one photo on "Confirm it's you"). The link approves nothing.
+export async function viewOwnerLink(raw) {
+  const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const ask = (err = "") => {
+    setTitle("Have an owner code?");
+    panel(`<p style="margin:0 0 14px;font-size:16px;line-height:1.45;color:#5f6673">Type the code from the link you were sent.</p>
+      <label class="ls-f"><span class="ob-lab">Code</span><input id="ol-code" value="${esc(code)}" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" style="letter-spacing:2px;font-weight:600"></label>
+      <div id="ol-msg">${err ? `<p class="ob-wait">${esc(err)}</p>` : ""}</div>
+      <button class="btn lg block" type="button" id="ol-find" style="margin-top:16px">Find it</button>`, { label: "Have an owner code?", closeHref: "#/biz" });
+    const f = document.getElementById("ol-code"), b = document.getElementById("ol-find");
+    const clean = () => f.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const on = () => { const ok = clean().length >= 6; b.disabled = !ok; b.setAttribute("aria-disabled", String(!ok)); };
+    f.oninput = on; on();
+    b.onclick = () => { const c = clean(); if (c.length < 6) return; if (c === code) viewOwnerLink(c); else navigate(`#/biz/o/${c}`); };
+  };
+  if (code.length < 6) return ask();
+  setTitle("Is it yours?");
+  panel(`<p class="loading">Loading…</p>`, { label: "Is it yours?", closeHref: "#/biz" });
+  let l;
+  try { l = await rpc("owner_link_view", { p_code: code }); }
+  catch (e) {
+    const s = String(e?.code || e?.message || e);
+    return ask(e?.status === 404 || /PGRST202/.test(e?.code || "") ? "Owner codes aren't on yet. Find your restaurant by name instead."
+      : /link_not_found/.test(s) ? "We couldn't find that code. Check it and try again." : errText(e));
+  }
+  const p = await rpc("profile").catch(() => ({}));
+  const myName = [p?.first_name, p?.last_name].filter(Boolean).join(" ").replace(/^(Early Bird diner|Guest)$/, "");
+  const who = l.from_name || "Someone";
+  const line = { open: `${who} set up ${l.venue_name} on Early Bird. Is it yours?`, used: "That code was already used.",
+    expired: `That code ran out. Ask ${who} for a new one.`, own_link: "That's your own code. Send it to the owner." }[l.state] || `${l.venue_name} has an owner now.`;
+  const draw = (err = "") => {
+    panel(`<div class="ob-dealcard"><p class="ob-dealline">${esc(l.venue_name)}</p>${l.venue_address ? `<p class="small muted" style="margin:2px 0 0">${esc(l.venue_address)}</p>` : ""}
+        <p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:${l.state === "open" ? "#14171f" : "#B3261E"}">${esc(line)}</p></div>
+      ${l.state === "open" && !myName ? `<label class="ls-f"><span class="ob-lab">Your name</span><input id="ol-name" autocomplete="name" maxlength="120"></label>` : ""}
+      <div id="ol-msg">${err ? `<p class="ob-wait">${esc(err)}</p>` : ""}</div>
+      ${l.state === "open" ? `<button class="btn lg block" type="button" id="ol-yes" style="margin-top:16px">Yes, it's mine</button>` : `<a class="btn lg block" id="ol-done" href="#/biz" style="margin-top:16px">Done</a>`}`, { label: "Is it yours?", closeHref: "#/biz" });
+    const y = document.getElementById("ol-yes"); if (!y) return;
+    y.onclick = async () => {
+      const name = myName || (document.getElementById("ol-name")?.value || "").trim();
+      if (!name) return draw("Add your name.");
+      y.disabled = true; y.textContent = "One moment…";
+      try {
+        const c = await rpc("owner_link_accept", { p_code: code, p_name: name });
+        // their own claim: a number match approves it at once; otherwise one photo on "Confirm it's you"
+        navigate(c?.status === "approved" ? `#/biz/ready/${l.venue_id}` : `#/biz/confirm/${l.venue_id}`);
+      } catch (e) {
+        const s = String(e?.code || e?.message || e);
+        draw(/link_used/.test(s) ? "That code was already used." : /link_expired/.test(s) ? "That code ran out. Ask for a new one."
+          : /already_yours/.test(s) ? "This restaurant is already yours." : /own_link/.test(s) ? "That's your own code. Send it to the owner."
+          : /already_claimed/.test(s) ? `${l.venue_name} has an owner now.` : errText(e));
+      }
+    };
+  };
+  draw();
+}
+
+/* ───────────────── like-app-07: the restaurant's own page, as the app's (s584 RFReadyStep + RFReadyList) ───────────────── */
+// Owner, 17 Dec: "here's your restaurant's page, like add photo, so that you see there's some stuff that still needs to be
+// filled out, but we have you going for advertising to guests nearby." It replaces "Your deal is saved". The list reads what
+// the app's reads (api.onboarding_state and api.page_gaps, 0915; api.venue_profile for the line about you). The words are the
+// app's; the top line is the owner's (the month only: the live site says February 2027).
+const DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const clock = (hhmm) => { const [h, m] = String(hhmm || "0:0").split(":").map(Number); return { h12: ((h + 11) % 12) + 1, m, pm: h >= 12 }; };
+const hrs = (a, b) => { const x = clock(a), y = clock(b), t = (c) => `${c.h12}${c.m ? `:${String(c.m).padStart(2, "0")}` : ""}`;
+  return x.pm === y.pm ? `${t(x)}–${t(y)} ${y.pm ? "pm" : "am"}` : `${t(x)} ${x.pm ? "pm" : "am"}–${t(y)} ${y.pm ? "pm" : "am"}`; };
+// the app's offer line (RFReadyList.offerLine / when): "40% off, Tue–Sat 2–5 pm, 3 tables"
+export function offerLine(setup) {
+  const w = (setup?.meals || [])[0]; if (!setup || !w) return "";
+  const days = [...(w.weekdays || [])].map((d) => (d + 6) % 7).sort((a, b) => a - b);   // Monday first
+  const names = days.map((d) => DAY3[(d + 1) % 7]);
+  const run = days.length > 2 && days[days.length - 1] - days[0] === days.length - 1;
+  const when = !days.length || days.length === 7 ? `every day ${hrs(w.start, w.end)}` : `${run ? `${names[0]}–${names[names.length - 1]}` : names.join(", ")} ${hrs(w.start, w.end)}`;
+  const t = w.tables ?? setup.tables;
+  return `${setup.discount}% off, ${when}${t ? `, ${t} table${t === 1 ? "" : "s"}` : ""}`;
+}
+// the app's quiet-times line (RFWeekGrid.quietest): the longest quiet run shared by the most days, "Tue–Thu 2–5 pm".
+// Cells as save_quiet_hours keeps them: d 1–7 (Mon = 1), h 0–23, kind "quiet".
+const QD = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export function quietest(cells) {
+  const q = new Set((cells || []).filter((x) => x.kind === "quiet").map((x) => x.d * 24 + x.h)), runs = {};
+  for (let d = 1; d <= 7; d++) {
+    let best = null, s = null;
+    for (let h = 0; h <= 24; h++) {
+      if (h < 24 && q.has(d * 24 + h)) { if (s == null) s = h; }
+      else if (s != null) { if (!best || h - s > best[1] - best[0]) best = [s, h]; s = null; }
+    }
+    if (best) (runs[best.join("-")] ||= { s: best[0], e: best[1], days: [] }).days.push(d);
+  }
+  const top = Object.values(runs).sort((a, b) => b.days.length * (b.e - b.s) - a.days.length * (a.e - a.s))[0];
+  if (!top) return null;
+  const n = top.days.map((d) => QD[d]), together = top.days.length > 2 && top.days[top.days.length - 1] - top.days[0] === top.days.length - 1;
+  const hh = (h) => `${String(h % 24).padStart(2, "0")}:00`;
+  return `${together ? `${n[0]}–${n[n.length - 1]}` : n.join(", ")} ${hrs(hh(top.s), hh(top.e))}`;
+}
+const listOf = (a) => (a.length < 2 ? a[0] || "" : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+export async function viewReady(venueId) {
+  setTitle("Your restaurant");
+  const opts = { label: "Your restaurant", closeHref: "#/biz" };
+  panel(`<p class="loading">Loading…</p>`, opts);
+  const [c, st, gaps, prof] = await Promise.all([myClaimFor(venueId), rpc("onboarding_state", { p_venue: venueId }).catch(() => null),
+    rpc("page_gaps", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]);
+  const ss = (k) => { try { return sessionStorage.getItem(`eb.${k}.${venueId}`); } catch { return null; } };
+  const sec = st?.sections || {};
+  const name = c?.venue_name || prof?.name || "Your restaurant";
+  const pending = c?.status === "pending", verified = c?.status === "approved";
+  const manager = c?.role === "manager" || ss("ownerneeded") === "1";
+  const kept = (() => { try { return JSON.parse(ss("firstsetup") || "null"); } catch { return null; } })();
+  const offer = sec.offer?.data || kept;
+  const committed = !!sec.golive || ss("committed") === "1";
+  const canAdd = gaps ? gaps.can_add_now !== false : !pending;
+  // the top line: what they're set up for (owner), or for a manager, that the owner still has to commit (coordinator, 17 Dec)
+  // like-app-07c (s584 shots): the app's check strip first ("✓ Checked. X is yours." once the claim is approved; "A person is
+  // checking your photo…" once a photo is in), then the owner's line, as plain words under it
+  const strip = verified ? `<p class="rdy-strip">✓ Checked. ${esc(name)} is yours.</p>`
+    : pending && (c?.documents || []).length ? `<p class="rdy-strip wait">A person is checking your photo. We'll let you know, usually within a day.</p>` : "";
+  const top = strip + (manager ? `<p class="rdy-line mgr">Your offer is saved. It goes live once the owner accepts the terms.</p>`
+    : committed ? `<p class="rdy-line">You're set up to be shown to guests nearby. ${verified ? "" : "We'll check your details and verify you. "}When we launch in February, we'll send you guests.</p>`
+      : `<p class="rdy-line">${verified ? "" : "We'll check your details and verify you. "}When we launch in February, we'll send you guests.</p>`);
+  // "Photos and menu", the app's line
+  const photos = gaps?.photos || 0, dishes = gaps?.menu_items || 0;
+  const have = [photos ? `${photos} photo${photos === 1 ? "" : "s"}` : "", dishes ? `${dishes} dish${dishes === 1 ? "" : "es"}` : ""].filter(Boolean).join(", ");
+  const need = [photos ? "" : "a photo", dishes ? "" : "your menu", (prof?.description || "").trim() ? "" : "one line about you"].filter(Boolean);
+  const pageDone = !need.length;
+  const pageLine = pageDone ? (have || "Done") : !canAdd ? (have ? `${have}. You can change them once you're approved.` : "Opens once you're approved.")
+    : `${have ? `${have}. ` : ""}Still needed: ${listOf(need)}.`;
+  const rows = [
+    { id: "quiet", title: "Quiet times", line: sec.quiet ? (sec.quiet.data?.source === "varies" ? "Changes week to week" : quietest(sec.quiet.data?.cells) || "Saved") : "Optional. Helps us suggest an offer.", done: !!sec.quiet, href: `#/biz/deal/${venueId}?open=quiet` },
+    // the costs screen is in the app only (the web's old costs step was retired with incentive-simple-01)
+    { id: "costs", title: "What dishes cost you", line: sec.costs ? (sec.costs.data?.default_pct != null ? `About ${sec.costs.data.default_pct}% of the menu price` : "Saved") : "Optional. In the Early Bird app.", done: !!sec.costs, href: "" },
+    { id: "offer", title: "Your offer", line: offer ? offerLine(offer) : "The % off and when.", done: !!offer, href: offer ? `#/biz/v/${venueId}?open=deal` : `#/biz/deal/${venueId}?first=1` },
+    { id: "photos", title: "Photos and menu", line: pageLine, done: pageDone, href: canAdd ? `#/biz/v/${venueId}?open=page` : "" }];
+  if (pending && !(c?.documents || []).length) rows.push({ id: "proof", title: "Show it's yours", line: "One photo of a bill or license, before guests can see you.", done: false, href: `#/biz/confirm/${venueId}` });
+  // the first REQUIRED thing they can do now gets "Start" (quiet times and costs are optional)
+  const next = rows.find((r) => !r.done && r.href && (r.id === "offer" || r.id === "photos" || r.id === "proof"))?.id;
+  const row = (r) => `<${r.href ? `a href="${esc(r.href)}"` : "div"} class="rdy-row${r.done ? " ok" : ""}" data-row="${r.id}"><span class="rdy-dot" aria-hidden="true"></span>
+    <span class="rdy-txt"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>${r.id === next ? `<span class="rdy-start">Start</span>` : r.href ? `<span class="rdy-chev" aria-hidden="true"></span>` : ""}</${r.href ? "a" : "div"}>`;
+  // the app's last card: the commitment (owner), the owner link (manager), or "Ready" once committed
+  const card = committed && !manager ? `<p class="rdy-ok">Ready. ${verified ? "Once you're live, this list goes away." : `You go live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.`}</p>`
+    : manager ? `<p class="ob-wait">Only the owner can put ${esc(name)} live. They accept the terms in one tap.</p><a class="ob-btn2" href="#/biz/commit/${esc(venueId)}">Send the owner a link</a>`
+      : offer ? `<a class="btn lg block" id="rdy-commit" href="#/biz/commit/${esc(venueId)}">Last step: your commitment</a><p class="rdy-cap">${pending ? `We put you live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.` : "Once you're live, this list goes away."}</p>`
+        : `<span class="rdy-off" aria-disabled="true">Last step: your commitment</span><p class="rdy-cap">Opens when your offer is in.</p>`;
+  panel(`<div class="rdy-head"><h2>${esc(name)}</h2><a class="rdy-x" href="#/biz" aria-label="Close">✕</a></div>${top}
+    <p class="rdy-lab">GET READY FOR GUESTS · ${rows.filter((r) => r.done).length} OF ${rows.length}</p>
+    <div class="rdy-list">${rows.map(row).join("")}</div>
+    <div class="rdy-card">${card}</div>`, opts);
+  document.body.classList.add("rdy-grey");
+  // the commitment reads the offer this tab kept; after a reload it comes from the server's kept copy
+  const cm = document.getElementById("rdy-commit");
+  if (cm && !kept && offer) cm.onclick = () => { try { sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(offer)); } catch { /* private browser */ } };
 }
 
 // The terms come from the server (owner, 22 Nov 2026: "shouldnt the terms be independant from the build??"): the claim

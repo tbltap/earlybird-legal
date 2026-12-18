@@ -5,8 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261217hs1";
-import { errNote } from "./biz.js?v=20261217hs1";   // first-incentive-web-02
+import { termsGate, withTerms } from "./onboarding.js?v=20261217su1";
+import { errNote, BACK_SVG } from "./biz.js?v=20261217su1";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -102,7 +102,7 @@ const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
     <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261217hs1";
+const CSS_HREF = "/assets/css/listing.css?v=20261217su1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -115,10 +115,13 @@ export default async function dealSetup(venueId, q, h) {
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
-  if (!document.querySelector('link[href^="/assets/css/find.css"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261217hs1"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
+  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261217su1"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261217su1"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
+  // like-app-05: the web sign-up's first offer (?first=1): only the offer on "Check your offer" (no quiet times, no hours
+  // edit); Save and Skip go on to "Confirm it's you"
+  const first = q?.first === "1";
   if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
   const hoursKnown = Object.keys(data.hours || {}).length > 0;   // first-incentive-web-02: the question first; days only with no hours
   if (S.step < 2) S.step = hoursKnown ? 2 : 1;
@@ -127,6 +130,17 @@ export default async function dealSetup(venueId, q, h) {
   const pct = () => S.plan.discount ?? (pctChoices(ls).includes(ls.discount) ? ls.discount : 50);
   const scope = () => "bill";   // food-and-drink-web-01: always food and drink
   const hoursOf = (d) => { const x = (S.plan.hours || {})[d] || data.hours[d]; if (!x) return [660, 1320]; const o = mins(x[0]); let c = mins(x[1]); if (c <= o) c = 1439; return [o, c]; };
+  // hours-web-01 (owner 17 Dec): no hours saved yet, but Google Maps had them when the restaurant was added (onboarding.js):
+  // "Which days are you open?" starts on them; Next saves them as the opening hours (od-137, as a change made here does).
+  const gHours = (() => { try { return JSON.parse(sessionStorage.getItem(`eb.gh.${venueId}`) || "null"); } catch { return null; } })();
+  if (!hoursKnown && !S.plan.hours && !S.plan.open_days && Array.isArray(gHours) && gHours.length) {
+    const h = {};
+    gHours.forEach((x) => { if (x && x.d >= 0 && x.d <= 6 && /^\d\d:\d\d$/.test(x.o || "") && /^\d\d:\d\d$/.test(x.c || "") && !h[x.d]) h[x.d] = [x.o, x.c]; });
+    if (Object.keys(h).length) {
+      S.plan.hours = h; S.plan.open_days = Object.keys(h).map(Number).sort((a, b) => a - b);
+      S.hoursDirty = true; S.hoursDays = new Set(S.plan.open_days); S.fromGoogle = true;
+    }
+  }
   if (!S.plan.open_days) S.plan.open_days = Object.keys(data.hours || {}).length ? Object.keys(data.hours).map(Number).sort() : [0, 1, 2, 3, 4, 5, 6];
   const open = () => [...S.plan.open_days].sort((a, b) => a - b);
   const windows = () => (S.plan.windows || []).map((w) => ({ ...w, weekdays: w.weekdays.filter((d) => open().includes(d)) })).filter((w) => w.weekdays.length);
@@ -155,6 +169,7 @@ export default async function dealSetup(venueId, q, h) {
       open().forEach((d) => { const mine = S.hoursDays?.has(+d) ? (S.plan.hours || {})[d] : null; out[d] = mine ? [[mine[0], mine[1]]] : cur[d]?.length ? cur[d] : data.hours?.[d] ? [[data.hours[d][0], data.hours[d][1]]] : [["11:00", "22:00"]]; });
       if (Object.keys(out).length) await rpc("owner_set_hours", { p_venue: venueId, p_hours: out });
       S.hoursDirty = false;
+      try { sessionStorage.removeItem(`eb.gh.${venueId}`); } catch { /* private browser */ }   // hours-web-01
     } catch (e) { /* older server */ }
   };
   const save = async () => { S.plan.step = S.step; try { data = await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }); } catch (e) { S.msg = errText(e); } await saveHours(); };
@@ -193,10 +208,15 @@ export default async function dealSetup(venueId, q, h) {
 
   function preview() {
     if (S.step === 0) return "";
-    const bits = [dayList(open())], ws = windows();
+    // hours-web-01 (owner 17 Dec, after Skip: "it says 50% off food and drink every day. I don't think that that's correct"):
+    // the line says only what was chosen. The percent once picked (or on the review, where it's picked); the days once
+    // their hours are known or they set them. Nothing chosen yet = no line.
+    const pctOn = S.plan.discount != null || S.step >= 7, daysOn = hoursKnown || S.fromGoogle || S.hoursDirty || S.step >= 2;
+    const bits = daysOn ? [dayList(open())] : [], ws = windows();
     if (ws.length) bits.push(ws.slice(0, 2).map(winLabel).join(" & ") + (ws.length > 2 ? ` +${ws.length - 2}` : ""));
     if (S.step >= 6) bits.push(`${tables()} tables`);
-    return `<p class="prev"><b>${pct()}% ${esc(scopeWords(scope()))}</b>${esc(bits.join(" · "))}</p>`;
+    if (!pctOn && !bits.length) return "";
+    return `<p class="prev">${pctOn ? `<b>${pct()}% ${esc(scopeWords(scope()))}</b>` : ""}${esc(bits.join(" · "))}</p>`;
   }
   // ai-menu-read-01 = B (owner, 30 Nov 2026): a menu, menu page or cost file is read by AI only with the restaurant's
   // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
@@ -211,11 +231,13 @@ export default async function dealSetup(venueId, q, h) {
   function body() {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
     switch (S.step) {
+      case CHECK: return checkBody();   // like-app-01
+      case QUIET: return quietGridBody();   // quiet01
       case 0: return pickBody();   // incentive-simple-01
-      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong. Guests see these hours too." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
+      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong. Guests see these hours too." : S.fromGoogle ? "Hours are from Google Maps. Change them here if they're wrong. Guests see these hours too." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
         <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>
         <div class="crd hrs">${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? `<select class="hr" data-day="${k}" data-w="0" aria-label="${d} opens">${opts(o, 300, 840)}</select>–<select class="hr" data-day="${k}" data-w="1" aria-label="${d} closes">${opts(c, o + 60, 1410)}</select>` : `<span class="closed">Closed</span>`}</span></div>`; }).join("")}</div>
-        ${foot("Next", null, open().length > 0)}`;
+        ${S.ret === CHECK ? foot("Use these hours", "Back", open().length > 0) : foot("Next", "Skip for now", open().length > 0)}`;
       case 2: return quietBody();
       case 3: return menuBody();
       case 4: return costBody();
@@ -231,7 +253,7 @@ export default async function dealSetup(venueId, q, h) {
     return `<h1 class="q">How much off?</h1><p class="sub">Guests get this much off at the times you pick. You can change it any time.</p>
       <div class="pills" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => `<button type="button" class="pill pk" data-p="${n}" aria-pressed="${pct() === n}">${n}% off</button>`).join("")}</div>
       <p class="sub small" style="margin-top:14px">${esc(scopeHint())}</p>
-      ${foot("Next")}`;
+      ${foot("Next", "Skip for now")}`;
   }
   // first-incentive-web-02: the question first; the incentive is filled in from the answer on the next screen.
   const fitDays = (c) => (c.days || open()).filter((d) => open().includes(d) && fits(c, d));
@@ -267,7 +289,7 @@ export default async function dealSetup(venueId, q, h) {
     const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261217hs1" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
+        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261217su1" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
     return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
@@ -276,7 +298,7 @@ export default async function dealSetup(venueId, q, h) {
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="field"><span>From</span><select id="fi-start" aria-label="From">${opts(oc.start, 300, 1380)}</select></label><label class="field"><span>To</span><select id="fi-end" aria-label="To">${opts(oc.end, 330, 1410)}</select></label><button type="button" class="btn sm" id="fi-add" style="width:auto">Add these times</button></div>
         ${mine.map((w, i) => `<div class="kv"><span>${dayList(w.weekdays)}, ${winLabel(w)}</span><button type="button" class="later fi-rm" data-i="${i}" style="width:auto">Remove</button></div>`).join("")}</div>`
         : big("other", "plus", "Other times", mine.length ? mine.map((w) => `${dayList(w.weekdays)}, ${winLabel(w)}`).join(" · ") : "Pick your own days and times", mine.length > 0)}
-      ${foot("Next", null, windows().length > 0)}`;
+      ${foot("Next", "Skip for now", windows().length > 0)}`;
   }
   function quietBody() {
     const mode = S.plan.busy_mode || "same";   // incentive-simple-01: straight to the times
@@ -493,14 +515,194 @@ export default async function dealSetup(venueId, q, h) {
     return out;
   }
 
+  // ── like-app-01 (owner 17 Dec: "the set up on the website i want to be the same as how it looks in the app"): a first offer
+  // is the app's one screen, "Check your offer" (RestoFlowOffer.swift + IncentiveForm): the % off (25–50, 40 to start, as the
+  // app), When (11 am–12 pm, 2–5 pm, 5–6 pm, Pick a time), Days, Tables at this price, Guests per table, Save, Skip for now.
+  // Their opening hours (saved, or Google Maps' from "Confirm your restaurant") set the days it starts on and show above it.
+  // Saves as the review step does (save_deal_setup, then quick_deal behind the Terms). An offer already saved, or a live
+  // restaurant, keeps the old steps.
+  const CHECK = 8;
+  const PRESET_TIMES = [[660, 720], [840, 1020], [1020, 1080]];
+  const range = (s, e) => { const t = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}`; }, ap = (m) => (Math.floor(m / 60) % 24 < 12 ? "am" : "pm"); return ap(s) === ap(e) ? `${t(s)}–${t(e)} ${ap(e)}` : `${t(s)} ${ap(s)}–${t(e)} ${ap(e)}`; };
+  const hoursList = () => { const out = []; for (let d = 0; d < 7; d++) { const x = (S.plan.hours || {})[d] || (data.hours || {})[d]; if (x && open().includes(d)) { const o = mins(x[0]); let c = mins(x[1]); if (c <= o) c += 1440; out.push({ d, o, c }); } } return out; };
+  const hoursShown = () => hoursKnown || S.fromGoogle;
+  const hourLines = () => {
+    // like-app-03: one time format, the app's (IncentiveDraft.range: "11:30 am–9 pm", "2–5 pm")
+    const h = hoursList(), order = [1, 2, 3, 4, 5, 6, 0], text = (d) => { const x = h.find((y) => y.d === d); return x ? range(x.o % 1440, x.c % 1440 || 1440) : "Closed"; };
+    const out = []; let i = 0;
+    while (i < 7) { let j = i; while (j + 1 < 7 && text(order[j + 1]) === text(order[i])) j++; out.push(`${i === j ? SHORT[order[i]] : `${SHORT[order[i]]}–${SHORT[order[j]]}`}: ${text(order[i])}`); i = j + 1; }
+    return out;
+  };
+  const ckInit = () => {
+    if (S.ck) return;
+    let s = 840, e = 1020, days = [0, 1, 2, 3, 4, 5, 6];
+    if (hoursShown()) {
+      const h = hoursList(), fits = (d, a, b) => h.some((x) => x.d === d && x.o <= a && x.c >= b), od = [...new Set(h.map((x) => x.d))];
+      let ds = od.filter((d) => fits(d, s, e));
+      if (!ds.length && h.length) { const f = [...h].sort((a, b) => a.d - b.d || a.o - b.o)[0], s2 = Math.ceil(f.o / 30) * 30, e2 = Math.min(s2 + 120, Math.floor(Math.min(f.c, 1410) / 30) * 30); if (e2 > s2) { s = s2; e = e2; ds = od.filter((d) => fits(d, s, e)); } }
+      days = ds.length ? ds : od.length ? od : days;
+    }
+    S.ck = { pct: S.plan.discount ?? 40, s, e, days: days.sort(), tables: 3, party: 6, custom: false };
+  };
+  function checkBody() {
+    ckInit();
+    // like-app-08 (owner 17 Dec ~7:35 PM): the first offer asks "When are your slow days or times?": set them now (the quiet
+    // grid, then back here) or set it later (a reminder 2 weeks before launch). Placeholder words until the app's come.
+    const slowAsk = () => `<div class="eck-slow"><p class="eck-slow-q">When are your slow days or times?</p>
+      ${S.quietSaved ? `<p class="eck-slow-s">${esc(S.quietSaved)} <button type="button" class="eck-link" id="ck-slow-now">Change</button></p>`
+        : `<div class="eck-row eck-slow-pick"><button type="button" class="eck-pill" id="ck-slow-now" aria-pressed="false">Set them now</button><button type="button" class="eck-pill" id="ck-slow-later" aria-pressed="${S.slowLater ? "true" : "false"}">Set it later</button></div>
+        ${S.slowLater ? `<p class="eck-slow-s">We'll remind you 2 weeks before launch.</p>` : ""}`}</div>`;
+    const c = S.ck, isPreset = PRESET_TIMES.some(([a, b]) => a === c.s && b === c.e) && !c.custom;
+    const dot = (cls, attr, on, label, aria) => `<button type="button" class="eck-dot ${cls}" ${attr} aria-pressed="${on}" ${aria ? `aria-label="${aria}"` : ""}>${label}</button>`;
+    const stepper = (id, val, lo, hi, prefix = "") => `<span class="eck-step"><button type="button" class="eck-pm" data-s="${id}" data-d="-1" aria-label="One less" ${val <= lo ? "disabled" : ""}>−</button><b>${prefix ? `<small>${prefix}</small>` : ""}<i>${val}</i></b><button type="button" class="eck-pm" data-s="${id}" data-d="1" aria-label="One more" ${val >= hi ? "disabled" : ""}>+</button></span>`;
+    const bad = c.e <= c.s;
+    return `<div class="eck">
+      ${hoursShown() ? `<div class="eck-hours"><p class="eck-lab">YOUR HOURS · ${hoursKnown ? "FROM YOUR LISTING" : "FROM GOOGLE MAPS"}</p>${hourLines().map((l) => `<p class="eck-hl">${esc(l)}</p>`).join("")}<p class="eck-note">Check the days and time for your offer below.${first ? "" : ` <button type="button" class="eck-link" id="ck-hours">Change hours</button>`}</p></div>` : ""}
+      ${first ? slowAsk() : ""}${first ? "" : `<div class="eck-quiet"><span><b class="eck-lab">QUIET TIMES</b><small>${S.quietSaved ? esc(S.quietSaved) : "Optional. When do tables sit empty?"}</small></span><button type="button" class="eck-pill" id="ck-quiet">${S.quietSaved ? "Change" : "Set them"}</button></div>`}
+      <p class="eck-lab eck-c">OFF FOOD AND DRINK</p>
+      <div class="eck-big" aria-live="polite">${c.pct}%</div>
+      <div class="eck-row eck-c" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => dot("eck-p", `data-p="${n}"`, c.pct === n, n, `${n}% off`)).join("")}</div>
+      <p class="eck-lab">WHEN</p>
+      <div class="eck-row eck-when" role="group" aria-label="When">${PRESET_TIMES.map(([a, b]) => `<button type="button" class="eck-pill eck-t" data-a="${a}" data-b="${b}" aria-pressed="${isPreset && c.s === a && c.e === b}">${range(a, b)}</button>`).join("")}<button type="button" class="eck-pill" id="ck-own" aria-pressed="${!isPreset}">${isPreset ? "Pick a time" : range(c.s, c.e)}</button></div>
+      ${!isPreset ? `<div class="eck-row" style="gap:10px;align-items:end"><label class="field"><span>From</span><select id="ck-from" aria-label="From">${opts(c.s, 300, 1380)}</select></label><label class="field"><span>To</span><select id="ck-to" aria-label="To">${opts(c.e, 330, 1410)}</select></label></div>` : ""}
+      <p class="eck-lab">DAYS</p>
+      <div class="eck-row eck-days" role="group" aria-label="Days">${[1, 2, 3, 4, 5, 6, 0].map((k) => dot("eck-d", `data-d="${k}"`, c.days.includes(k), SHORT[k], DAYS[k])).join("")}</div>
+      <div class="eck-line"><p class="eck-lab">TABLES AT THIS PRICE</p>${stepper("tables", c.tables, 1, 50)}</div>
+      <div class="eck-line"><p class="eck-lab">GUESTS PER TABLE</p>${stepper("party", c.party, 1, 12, "Up to")}</div>
+      ${bad ? `<div class="msg">That time ends before it starts. Pick an end after ${esc(time12(hhmm(c.s)))}.</div>` : ""}
+      ${S.msg ? note(S.msg) : ""}
+      <div class="eck-foot"><button class="eck-save" type="button" id="ck-save" ${bad || !c.days.length ? "disabled" : ""}>Save</button><button type="button" class="eck-link eck-skip" id="ck-skip">Skip for now</button></div></div>`;
+  }
+  function wireCheck($, all) {
+    const c = S.ck;
+    all(".eck-p").forEach((b) => (b.onclick = () => { c.pct = +b.dataset.p; S.plan.discount = c.pct; draw(); }));
+    all(".eck-t").forEach((b) => (b.onclick = () => { c.s = +b.dataset.a; c.e = +b.dataset.b; c.custom = false; S.msg = ""; draw(); }));
+    const own = $("ck-own"); if (own) own.onclick = () => { c.custom = true; draw(); };
+    const f = $("ck-from"), t = $("ck-to");
+    if (f) f.onchange = () => { c.s = +f.value; if (c.e <= c.s) c.e = Math.min(c.s + 60, 1410); draw(); };
+    if (t) t.onchange = () => { c.e = +t.value; draw(); };
+    all(".eck-d").forEach((b) => (b.onclick = () => { const d = +b.dataset.d; c.days = c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d].sort(); draw(); }));
+    all(".eck-pm").forEach((b) => (b.onclick = () => { const k = b.dataset.s, lim = k === "tables" ? [1, 50] : [1, 12]; c[k] = Math.min(lim[1], Math.max(lim[0], c[k] + +b.dataset.d)); draw(); }));
+    const h = $("ck-hours"); if (h) h.onclick = () => { S.ret = CHECK; S.step = 1; S.msg = ""; draw(); };
+    if ($("ck-slow-now")) $("ck-slow-now").onclick = () => { S.msg = ""; S.slowLater = false; S.step = QUIET; draw(); window.scrollTo(0, 0); };
+    if ($("ck-slow-later")) $("ck-slow-later").onclick = () => { S.slowLater = !S.slowLater; draw(); };
+    if ($("ck-quiet")) $("ck-quiet").onclick = () => { S.msg = ""; S.step = QUIET; draw(); window.scrollTo(0, 0); };
+    $("ck-skip").onclick = async () => { S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours
+    $("ck-save").onclick = () => busy("Saving your offer…", async () => {
+      const meal = c.s < 660 ? "breakfast" : c.s < 960 ? "lunch" : "dinner";
+      const win = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables };
+      const setup = { meals: [win], closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !c.days.includes(d)), requirements: [], conditions: CONDITIONS,
+        discount: c.pct, ...(approved ? {} : { scope: scope() }), max_party: c.party };
+      S.plan.windows = [{ meal, start: win.start, end: win.end, weekdays: win.weekdays }]; S.plan.discount = c.pct; S.plan.tables = c.tables;
+      S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null);
+      await saveHours();   // the hours shown above (Google Maps') become their opening hours, as "Which days are you open?" does
+      if (first) {
+        // like-app-06 (owner 17 Dec, app s581): the Terms and sending the offer are "Your commitment", the last step
+        // (api.go_live_when_ready, as the app's "I commit"). Here the offer is only kept: this tab, plus the plan above.
+        const dl = [1, 2, 3, 4, 5, 6, 0].filter((d) => c.days.includes(d)).map((d) => SHORT[d]).join(", ");
+        try {
+          sessionStorage.setItem(`eb.firstdeal.${venueId}`, `${c.pct}% off food and drink · ${dl} · ${range(c.s, c.e)} · ${c.tables} table${c.tables === 1 ? "" : "s"}`);
+          sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup));
+        } catch { /* private browser */ }
+        return navigate(`#/biz/confirm/${venueId}`);
+      }
+      await withTerms(venueId, async () => {
+        try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
+        catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }   // a manager can't set guests per table
+      });
+      toast("Offer saved.");
+      navigate(`#/biz/v/${venueId}?saved=1`);
+    });
+  }
+  const CK_CSS = `.eck{max-width:460px;margin:0 auto;padding-bottom:8px}.eck-lab{font-size:12px;font-weight:700;letter-spacing:.06em;color:#5f6673;margin:14px 0 7px}
+.eck-c{text-align:center;justify-content:center}.eck-big{margin:2px auto 10px;width:max-content;padding:2px 16px;border-radius:14px;background:#EDC457;color:#1e1b19;font-weight:800;font-size:46px;letter-spacing:-1.2px;line-height:1.1}
+.eck-row{display:flex;gap:8px;flex-wrap:wrap}.eck-dot{width:40px;height:40px;border-radius:50%;border:0;background:#f0f1f4;color:#14171f;font-weight:600;font-size:15px;cursor:pointer}
+.eck-dot[aria-pressed=true]{background:#14171f;color:#fff}.eck-pill{height:42px;padding:0 16px;border-radius:999px;border:1px solid #e3e5ea;background:#fff;color:#14171f;font-weight:600;font-size:15px;cursor:pointer}
+.eck-pill[aria-pressed=true]{background:#14171f;color:#fff;border-color:#14171f}.eck-line{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.eck-line .eck-lab{margin:0}
+.eck-step{display:flex;align-items:center;gap:10px}.eck-step b{display:flex;align-items:baseline;justify-content:center;gap:4px;width:76px;font-weight:800}.eck-step b i{font-style:normal;font-size:26px;line-height:1}.eck-step small{font-size:14px;font-weight:600;color:#5f6673}
+.eck-when{flex-wrap:nowrap;gap:6px}.eck-when .eck-pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;height:40px;white-space:nowrap}
+.eck-days{flex-wrap:nowrap;justify-content:space-between;gap:4px}.eck-days .eck-dot{width:46px;height:40px;border-radius:20px;font-size:13px;font-weight:700}
+.eck-pm{width:40px;height:40px;border-radius:50%;border:1px solid #e3e5ea;background:#fff;font-size:22px;line-height:1;cursor:pointer}.eck-pm:disabled{opacity:.35}
+.eck-hours{border:1px solid #e3e5ea;border-radius:14px;padding:10px 12px;margin-top:4px}.eck-hours .eck-lab{margin:0 0 6px;font-size:11px}.eck-hl{margin:0;font-weight:600;font-size:14px;color:#14171f}
+.eck-note{margin:6px 0 0;font-size:12px;color:#5f6673}.eck-link{background:none;border:0;padding:0;color:#14171f;font-weight:600;text-decoration:underline;cursor:pointer;font-size:inherit}
+.eck-foot{position:sticky;bottom:0;background:rgba(255,255,255,.97);box-shadow:0 -1px 0 #eceef2;padding:10px 0 4px;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.eck-save{width:100%;height:52px;border-radius:999px;border:0;background:#FFE450;color:#14171f;font-weight:700;font-size:17px;cursor:pointer}.eck-save:disabled{opacity:.45}
+.eck-skip{font-size:14px;min-height:44px}
+.eck-slow{border:1px solid #e3e5ea;border-radius:14px;padding:12px;margin:10px 0 4px}.eck-slow-q{margin:0 0 10px;font-size:17px;font-weight:700;color:#14171f}
+.eck-slow-pick .eck-pill{flex:1}.eck-pill[aria-pressed=true]{background:#14171f;color:#fff;border-color:#14171f}.eck-slow-s{margin:10px 0 0;font-size:14px;color:#5f6673}
+.eck-quiet{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e3e5ea;border-radius:14px;padding:10px 12px;margin-top:10px}.eck-quiet span{display:flex;flex-direction:column}.eck-quiet b.eck-lab{margin:0 0 2px;font-size:11px}.eck-quiet small{font-size:12px;color:#5f6673}.eck-quiet .eck-pill{height:36px;font-size:14px}
+.eq-t{font-size:28px;font-weight:800;letter-spacing:-.8px;color:#14171f;margin:6px 0 0;line-height:1.15}.eq-sub{font-size:15px;color:#5f6673;margin:6px 0 0}
+.eq-grid{display:grid;grid-template-columns:46px repeat(7,1fr);gap:4px;margin-top:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.eq-day{text-align:center;font-size:11px;font-weight:600;color:#14171f;display:flex;flex-direction:column;justify-content:flex-end;min-height:26px}.eq-day small{font-size:8.5px;font-weight:500;color:#9aa0aa}.eq-shut{color:#9aa0aa}
+.eq-h{font-size:11px;font-weight:600;color:#5f6673;display:flex;align-items:center;height:30px;white-space:nowrap}
+.eq-c{height:30px;border-radius:6px;background:#fff;border:1.5px solid #cfd3da;box-sizing:border-box;cursor:pointer}.eq-c.eq-on{background:#14171f;border-color:#14171f}
+.eq-c.eq-x{border:0;cursor:default;background:repeating-linear-gradient(135deg,#eef0f3 0 4px,#f7f8fa 4px 8px)}
+.eq-key{display:flex;gap:16px;margin:12px 0 0 50px;font-size:12px;color:#5f6673}.eq-key span{display:flex;align-items:center;gap:6px}.eq-key .eq-c{display:inline-block;width:18px;height:14px;border-radius:4px}`;
+  // quiet01 (owner 17 Dec 2026, "When are you quiet?": "the days of the week at the top … fill by just clicking and then
+  // dragging your finger over … the days are the x-axis, the time of day is the y-axis. And then have a button for 'it
+  // changes'"): the app's grid (RestoFlowQuiet.swift). Mon–Sun across, hours down with am/pm, only the hours they're open
+  // (11 am–10 pm when none are known), closed days grey. Tap toggles; press and drag paints (from an empty hour fills, from a
+  // filled one clears), pointer events so a finger and a mouse both work. Saves save_quiet_hours (d 1–7 Mon = 1, h, quiet);
+  // "It changes week to week" saves source "varies" (1109; a server without it refuses, and it just goes back).
+  const QUIET = 9;
+  const QD = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [7, "Sun"]];
+  const qLabel = (h) => (h === 0 ? "12 am" : h < 12 ? `${h} am` : h === 12 ? "12 pm" : `${h - 12} pm`);
+  const qHours = () => { const h = hoursShown() ? hoursList() : []; if (!h.length) return [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]; const a = Math.max(0, Math.floor(Math.min(...h.map((x) => x.o)) / 60)), b = Math.min(23, Math.floor((Math.max(...h.map((x) => x.c)) - 1) / 60)); return Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i); };
+  const qOpen = (d, hr) => { const h = hoursShown() ? hoursList() : []; if (!h.length) return true; const wd = d % 7, s0 = hr * 60, e0 = s0 + 60; return h.some((x) => (x.d === wd && x.o < e0 && x.c > s0) || (x.d === (wd + 6) % 7 && x.c > 1440 && x.c - 1440 > s0)); };
+  function quietGridBody() {
+    S.qg ||= new Set();
+    const rows = qHours(), dayOpen = (d) => rows.some((h) => qOpen(d, h));
+    return `<div class="eck eq"><h1 class="eq-t">When are you quiet?</h1><p class="eq-sub">Drag your finger over the hours that are usually quiet. Tap one to change it.</p>
+      ${hoursShown() ? `<p class="eck-note">Only the hours you're open${hoursKnown ? "" : ", from Google Maps"}.</p>` : ""}
+      <div class="eq-grid" id="eq-grid" role="grid" aria-label="Quiet hours, days across, times down">
+        <span></span>${QD.map(([d, n]) => `<span class="eq-day${dayOpen(d) ? "" : " eq-shut"}">${n}${dayOpen(d) ? "" : "<small>Closed</small>"}</span>`).join("")}
+        ${rows.map((h) => `<span class="eq-h">${qLabel(h)}</span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? (S.qg.has(k) ? " eq-on" : "") : " eq-x"}" data-k="${on ? k : ""}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : ", closed"}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}
+      </div>
+      <div class="eq-key" aria-hidden="true"><span><i class="eq-c eq-on"></i>Quiet</span><span><i class="eq-c"></i>Open</span>${hoursShown() ? `<span><i class="eq-c eq-x"></i>Closed</span>` : ""}</div>
+      ${S.msg ? note(S.msg) : ""}
+      <div class="eck-foot"><button class="eck-save" type="button" id="eq-save" ${S.qg.size ? "" : "disabled"}>Save my quiet times</button><button type="button" class="eck-link eck-skip" id="eq-varies">It changes week to week</button></div></div>`;
+  }
+  function wireQuiet($) {
+    const g = $("eq-grid"), save = $("eq-save");
+    let mode = null;
+    const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains("eq-c") && el.dataset.k ? el : null; };
+    const paint = (el) => { const k = +el.dataset.k; if (mode === "fill") S.qg.add(k); else S.qg.delete(k); el.classList.toggle("eq-on", mode === "fill"); el.setAttribute("aria-selected", String(mode === "fill")); save.disabled = !S.qg.size; };
+    g.addEventListener("pointerdown", (e) => { const el = cellAt(e); if (!el) return; e.preventDefault(); mode = S.qg.has(+el.dataset.k) ? "clear" : "fill"; try { g.setPointerCapture(e.pointerId); } catch (_) {} paint(el); });
+    g.addEventListener("pointermove", (e) => { if (!mode) return; const el = cellAt(e); if (el) paint(el); });
+    const end = () => { mode = null; };
+    g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+    const back = () => { if (fromReady) return navigate(`#/biz/ready/${venueId}`); S.msg = ""; S.step = CHECK; draw(); window.scrollTo(0, 0); };
+    const tb = $("eq-top-back"); if (tb) tb.onclick = back;
+    save.onclick = () => busy("Saving your quiet times…", async () => {
+      const cells = [...S.qg].sort((a, b) => a - b).map((k) => ({ d: Math.floor(k / 24), h: k % 24, kind: "quiet" }));
+      await rpc("save_quiet_hours", { p_venue: venueId, p_cells: cells, p_source: "tapped" });
+      S.quietSaved = `${S.qg.size} quiet hour${S.qg.size === 1 ? "" : "s"} saved`; toast("Quiet times saved."); back();
+    });
+    $("eq-varies").onclick = () => busy("Saving…", async () => {
+      try { await rpc("save_quiet_hours", { p_venue: venueId, p_cells: [], p_source: "varies" }); S.quietSaved = "Changes week to week"; }
+      catch (e) { if (!/bad_source|no_quiet_hours/.test(String(e?.code || e?.message || e))) throw e; }
+      back();
+    });
+  }
+  if (!document.getElementById("css-ck")) { const st = document.createElement("style"); st.id = "css-ck"; st.textContent = CK_CSS; document.head.appendChild(st); }
+  if (!approved && !(S.plan.windows || []).length && ls.setup_source !== "saved" && (q?.step == null || q.step === "")) S.step = CHECK;
+  // like-app-07: "Quiet times" on the restaurant page opens the grid here; Back and Save go back to that page
+  const fromReady = q?.open === "quiet";
+  if (fromReady) S.step = QUIET;
+
   const total = () => (hoursKnown ? 2 : 3);   // first-incentive-web-02: the question, then the incentive (days first with no hours)
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
+    if (S.step === CHECK || S.step === QUIET) {   // like-app-02: the app's top bar (back chevron + title), no logo, no ✕
+      show(`<div class="ebs-bar">${S.step === QUIET ? `<button type="button" class="ebs-back" id="eq-top-back" aria-label="Back to your offer">${BACK_SVG}</button>` : `<a class="ebs-back" href="#/biz/v/${esc(venueId)}" aria-label="Back to your listing">${BACK_SVG}</a>`}<p class="ebs-title">${S.step === QUIET ? "Your quiet times" : "Check your offer"}</p></div>${body()}`);
+      if (!S.busy) wire();
+      return;
+    }
     show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-sky.png?v=20261214yellow1" alt="">Set your offer</span></div>
+        <div class="dsmid"><span class="dsbrand"><img src="../img/bird-sky.png?v=20261214yellow1" alt="">${S.step === CHECK ? "Check your offer" : S.step === QUIET ? "Your quiet times" : "Set your offer"}</span></div>
         <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
-      <div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total()}" aria-valuenow="${part()}" aria-label="Your offer, part ${part()} of ${total()}">${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
-      <div class="dsstep">Your offer · ${part()} of ${total()}</div>
+      ${S.step === CHECK || S.step === QUIET ? "" : `<div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total()}" aria-valuenow="${part()}" aria-label="Your offer, part ${part()} of ${total()}">${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
+      <div class="dsstep">Your offer · ${part()} of ${total()}</div>`}
       ${body()}`);
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
@@ -510,6 +712,12 @@ export default async function dealSetup(venueId, q, h) {
     const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
     on("ds-back", () => { S.msg = ""; S.readFail = false; if (S.sub) { S.sub = null; } else if (S.step === 2 && S.plan.busy_mode && S.plan.busy_mode !== "same") { S.plan.busy_mode = null; } else S.step = S.step === 7 ? 2 : S.step - 1; draw(); });
     const go = $("ds-go"), later = $("ds-later");
+    // hours-web-01 (owner 17 Dec: "there should be a way to like skip"): leave for the listing with no offer saved; the
+    // answers so far stay in the setup (save_deal_setup), nothing goes to quick_deal
+    const skip = async () => { S.msg = ""; S.hoursDirty = false; await save(); navigate(`#/biz/v/${venueId}`); };   // skipped hours aren't saved as opening hours
+    if (later && (S.step === 0 || S.step === 1 || (S.step === 2 && (S.plan.busy_mode || "same") === "same"))) later.onclick = skip;
+    if (S.step === CHECK) return wireCheck($, all);   // like-app-01
+    if (S.step === QUIET) return wireQuiet($);   // quiet01
     if (S.step === 0) {   // incentive-simple-01
       all(".pk").forEach((b) => (b.onclick = () => { S.plan.discount = +b.dataset.p; draw(); }));
       all(".sk").forEach((b) => (b.onclick = () => { S.plan.scope = b.dataset.s; draw(); }));
@@ -520,6 +728,7 @@ export default async function dealSetup(venueId, q, h) {
       all(".hr").forEach((sel) => (sel.onchange = () => { const d = sel.dataset.day, [o, c] = hoursOf(+d), v = +sel.value; S.plan.hours = { ...(S.plan.hours || data.hours || {}), [d]: sel.dataset.w === "0" ? [hhmm(v), hhmm(Math.max(c, v + 60))] : [hhmm(o), hhmm(v)] }; S.hoursDirty = true; (S.hoursDays ||= new Set()).add(+d); draw(); }));
       go.onclick = next;
     }
+    if (S.step === 1 && S.ret === CHECK) { go.onclick = async () => { await saveHours(); S.ret = null; S.step = CHECK; S.ck = null; draw(); }; if (later) later.onclick = () => { S.ret = null; S.step = CHECK; draw(); }; }   // like-app-01: back to Check your offer
     if (S.step === 2) {
       all(".big[data-a]").forEach((b) => (b.onclick = () => {
         const a = b.dataset.a;
@@ -551,7 +760,7 @@ export default async function dealSetup(venueId, q, h) {
         if (!r.ok) throw new Error(r.reason === "not_a_sales_report" ? "That doesn't look like a sales report. Try an export of sales by hour or by order time." : "We couldn't read that file. Try a CSV or Excel export.");
         data = r.setup; S.rec = r.recommendation; S.plan.busy_mode = "pos"; if (r.recommendation?.windows_source === "sales") S.plan.windows = r.recommendation.windows; S.msg = "";
       }); };
-      if (later) later.onclick = () => {
+      if (later && S.plan.busy_mode && S.plan.busy_mode !== "same") later.onclick = () => {   // hours-web-01: "same" = Skip for now
         if (!S.plan.busy_mode) { S.plan.busy_mode = "same"; if (!windows().length) setChip(CHIPS[3], true, open()); }
         else S.plan.busy_mode = S.plan.busy_mode === "pos" ? "same" : "pos";
         if (S.plan.busy_mode === "pos" && data.sales_profile) loadRec().then(draw);
@@ -669,7 +878,7 @@ export default async function dealSetup(venueId, q, h) {
     }
   }
 
-  if (S.step >= 5) await loadRec();
+  if (S.step >= 5 && S.step !== CHECK && S.step !== QUIET) await loadRec();
   if (S.step === 2 && S.plan.busy_mode === "pos" && data.sales_profile) await loadRec();
   draw();
   // terms-at-deal-01: making a deal is when the restaurant agrees to the current Terms, with the price shown. Closing the

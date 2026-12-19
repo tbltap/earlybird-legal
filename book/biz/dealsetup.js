@@ -5,8 +5,8 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261218su15";
-import { errNote, BACK_SVG } from "./biz.js?v=20261218su15";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms } from "./onboarding.js?v=20261218su16";
+import { errNote, BACK_SVG } from "./biz.js?v=20261218su16";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -161,7 +161,7 @@ const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check
     ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
     <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
 
-const CSS_HREF = "/assets/css/listing.css?v=20261218su15";
+const CSS_HREF = "/assets/css/listing.css?v=20261218su16";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
@@ -174,7 +174,7 @@ export default async function dealSetup(venueId, q, h) {
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
-  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su15"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su15"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
+  if (!document.querySelector('link[href^="/assets/css/find.css?v=20261218su16"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261218su16"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
@@ -354,7 +354,7 @@ export default async function dealSetup(venueId, q, h) {
     const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su15" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
+        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261218su16" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
     return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
@@ -822,11 +822,19 @@ export default async function dealSetup(venueId, q, h) {
     const end = () => { mode = null; };
     g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
     const back = () => { if (fromReady) return navigate(`#/biz/ready/${venueId}`); S.msg = ""; S.step = CHECK; draw(); window.scrollTo(0, 0); };
+    // resto-preview-29 (sim run 18 Dec: Mon–Fri afternoons marked, the offer still said 2–5 pm every day): the offer below takes
+    // the days that have a quiet hour (grid d 1–7, Mon = 1; the offer's days are 0 = Sunday) and runs from the first quiet hour
+    // to the end of the last. Only while setting up; they can still change it on "Check your offer".
+    const quietToOffer = () => {
+      const qc = [...S.qg]; if (!qc.length || approved || fromReady) return;
+      ckInit(); const hs = qc.map((k) => k % 24), s = Math.min(...hs) * 60, e = Math.min(24 * 60 - 1, (Math.max(...hs) + 1) * 60);
+      S.ck = { ...S.ck, s, e, days: [...new Set(qc.map((k) => Math.floor(k / 24) % 7))].sort((a, b) => a - b), custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
+    };
     const tb = $("eq-top-back"); if (tb) tb.onclick = back;
     save.onclick = () => busy("Saving your quiet times…", async () => {
       const cells = [...S.qg].sort((a, b) => a - b).map((k) => ({ d: Math.floor(k / 24), h: k % 24, kind: "quiet" }));
       await rpc("save_quiet_hours", { p_venue: venueId, p_cells: cells, p_source: S.qSrc === "pos" ? "pos" : "tapped" });   // resto-preview-25
-      S.quietSaved = `${S.qg.size} quiet hour${S.qg.size === 1 ? "" : "s"} saved`; toast("Quiet times saved."); back();
+      S.quietSaved = `${S.qg.size} quiet hour${S.qg.size === 1 ? "" : "s"} saved`; toast("Quiet times saved."); quietToOffer(); back();
     });
     $("eq-varies").onclick = () => busy("Saving…", async () => {
       try { await rpc("save_quiet_hours", { p_venue: venueId, p_cells: [], p_source: "varies" }); S.quietSaved = "Changes week to week"; }

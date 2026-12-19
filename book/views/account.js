@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su15";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su15";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su15";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su16";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su16";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su16";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -227,9 +227,10 @@ export async function viewSignIn(q) {
     frame(`${head()}${msgHtml(msg, kind)}${pkHtml()}
       <div class="panel ac-form"><form id="pf" novalidate>
         <label class="field"><span${ownerSetup ? ' class="ebs-sr"' : ""}>${ownerSetup ? "Mobile number" : "Phone number"}</span><input id="p-num" type="tel" inputmode="tel" autocomplete="tel" placeholder="${ownerSetup ? "Mobile number" : "(310) 555-0101 or +1"}" value="${esc(st.phone)}"></label>
+        ${ownerSetup ? `<p class="ac-note ebs-email"><button class="linklike" type="button" id="use-email">Use email instead</button></p>` : ""}<!-- resto-preview-29 -->
         <button class="btn lg" id="p-go" type="submit">${ownerSetup ? "Continue with your number" : "Next"}</button>
         ${legalSms}</form></div>
-      <p class="ac-note"><button class="linklike" type="button" id="use-email">${ownerSetup ? "Use email" : "Use email and password instead"}</button></p>`);
+      ${ownerSetup ? "" : `<p class="ac-note"><button class="linklike" type="button" id="use-email">Use email and password instead</button></p>`}`);
     document.getElementById("use-email").onclick = () => { st.method = "email"; drawEmail(); };
     bindPk((m) => drawPhone(m));
     document.getElementById("pf").onsubmit = async (e) => {
@@ -389,7 +390,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su15"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su16"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];

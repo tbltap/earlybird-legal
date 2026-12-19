@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su15";
-import { showRaw } from "../app.js?v=20261218su15";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261218su16";
+import { showRaw } from "../app.js?v=20261218su16";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,7 +14,7 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su15"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261218su16"; document.head.appendChild(l);
 };
 ensureCss();
 const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
@@ -245,7 +245,7 @@ export async function viewFind(q, onboarding = false) {
       e.preventDefault();
       const name = document.getElementById("bc-name").value.trim(), role = document.querySelector('input[name="bc-role"]:checked').value, msg = document.getElementById("bc-msg");
       if (!name) { msg.innerHTML = note("Add your name."); return; }
-      if (!document.getElementById("bc-rights").checked) { msg.innerHTML = note("Confirm the statement to continue."); return; }
+      if (!document.getElementById("bc-rights").checked) { rightsNote(msg, "bc-rights"); return; }   // resto-preview-29
       e.target.querySelector('button[type="submit"]').disabled = true;
       try {
         const j0 = readJoin();
@@ -289,7 +289,7 @@ export async function viewNew(q = {}) {
     const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById("bn-msg"), btn = e.target.querySelector("button");
     const miss = !v("bn-v") ? ["bn-v", "Add the restaurant's name."] : !v("bn-a") ? ["bn-a", "Add the restaurant's address."] : !v("bn-n") ? ["bn-n", "Add your name."] : null;
     if (miss) { msg.innerHTML = note(miss[1]); document.getElementById(miss[0]).focus(); return; }
-    if (!document.getElementById("bn-rights").checked) { msg.innerHTML = note("Confirm the statement to continue."); return; }
+    if (!document.getElementById("bn-rights").checked) { rightsNote(msg, "bn-rights"); return; }   // resto-preview-29
     btn.disabled = true; msg.innerHTML = note("Adding it…", "info");
     const pos = prefill?.lat != null && prefill?.lng != null ? { lat: prefill.lat, lng: prefill.lng } : await geocode(v("bn-a"));
     try {
@@ -324,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261218su15")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261218su16")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -383,6 +383,13 @@ export function pinSheet(venueId, address) {
 
 // The tick before a claim (never pre-ticked). No Terms here (terms-at-deal-01): they come with the first deal, price shown.
 // Its own words are also the checkbox's accessible name (run 3: it was read out as "on").
+// resto-preview-29 (sim run 18 Dec): the "tick the box" message goes right under the box, scrolled into view
+const rightsNote = (msg, id) => {
+  msg.innerHTML = ""; const b = document.getElementById(id), l = b?.closest("label"); document.getElementById(`${id}-need`)?.remove();
+  l?.insertAdjacentHTML("afterend", `<div id="${id}-need">${note("Tick this box to go on. It says you own or manage this restaurant.")}</div>`);
+  l?.scrollIntoView({ block: "center", behavior: "smooth" });
+  b?.addEventListener("change", () => document.getElementById(`${id}-need`)?.remove(), { once: true });
+};
 const RIGHTS_LINE = "I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.";
 export function setupAcknowledgements(pre) {
   return `<div class="setup-ack ob-ack">
@@ -1027,6 +1034,8 @@ export function offerLine(setup) {
 // the app's quiet-times line (RFWeekGrid.quietest): the longest quiet run shared by the most days, "Tue–Thu 2–5 pm".
 // Cells as save_quiet_hours keeps them: d 1–7 (Mon = 1), h 0–23, kind "quiet".
 const QD = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// resto-preview-29: "5 quiet hours, including Wed–Fri 3–4 pm" (the longest run alone read as if it were all they marked)
+const quietLine = (cells) => { const n = (cells || []).filter((x) => x.kind === "quiet").length, t = quietest(cells); return !n ? "Saved" : `${n} quiet hour${n === 1 ? "" : "s"}${t ? `, including ${t}` : ""}`; };
 export function quietest(cells) {
   const q = new Set((cells || []).filter((x) => x.kind === "quiet").map((x) => x.d * 24 + x.h)), runs = {};
   for (let d = 1; d <= 7; d++) {
@@ -1075,7 +1084,7 @@ export async function viewReady(venueId) {
   const pageLine = pageDone ? (have || "Done") : !canAdd ? (have ? `${have}. You can change them once you're approved.` : "Opens once you're approved.")
     : `${have ? `${have}. ` : ""}Still needed: ${listOf(need)}.`;
   const rows = [
-    { id: "quiet", title: "Quiet times", line: sec.quiet ? (sec.quiet.data?.source === "varies" ? "Changes week to week" : quietest(sec.quiet.data?.cells) || "Saved") : "Optional. Helps us suggest an offer.", done: !!sec.quiet, href: `#/biz/deal/${venueId}?open=quiet` },
+    { id: "quiet", title: "Quiet times", line: sec.quiet ? (sec.quiet.data?.source === "varies" ? "Changes week to week" : quietLine(sec.quiet.data?.cells)) : "Optional. Helps us suggest an offer.", done: !!sec.quiet, href: `#/biz/deal/${venueId}?open=quiet` },
     // the costs screen is in the app only (the web's old costs step was retired with incentive-simple-01)
     { id: "costs", title: "What dishes cost you", line: sec.costs ? (sec.costs.data?.default_pct != null ? `About ${sec.costs.data.default_pct}% of the menu price` : "Saved") : "Optional. In the Early Bird app.", done: !!sec.costs, href: "" },
     { id: "offer", title: "Your offer", line: offer ? offerLine(offer) : "The % off and when.", done: !!offer, href: offer ? `#/biz/v/${venueId}?open=deal` : `#/biz/deal/${venueId}?first=1` },

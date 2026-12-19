@@ -8,7 +8,7 @@ const uses = [
   ["Fill slower hours while staff are already on the clock", "quiet"],
   ["Bring in more regulars, with perks to come back at full price", "perks"],
   ["Learn what our guests like, and send offers to guests who'd like us", "numbers"],
-  ["Set a deal right now when we're slow", "now"],
+  ["Post a deal on the spot, the moment it goes quiet", "now"],   // resto-preview-29: was "Set a deal right now when we're slow"
   ["Plan ahead for hours we expect to be slow or light on reservations", "scheduled"],
 ];
 const questions = {
@@ -17,7 +17,8 @@ const questions = {
   q3: ["Do you ever need to fill last-minute cancellations or no-shows?", ["Often", "Sometimes", "Rarely", "Never"]],
   q4: ["How might you use Early Bird?", uses.map(x => x[0])],
   q5: ["Which are you most interested in?", []],
-  q6: ["How do you plan offers today?", ["I know yield management", "I want to see which offers would pay off", "I'm data focused", "Back of a napkin", "It's routine for me now", "Just post on Instagram stories", "Outdoor signage", "Flyers"]],
+  q6: ["How do you plan or promote offers today?",   // resto-preview-29: the answers mix planning and promoting
+    ["I know yield management", "I want to see which offers would pay off", "I'm data focused", "Back of a napkin", "It's routine for me now", "Just post on Instagram stories", "Outdoor signage", "Flyers"]],
   q7: ["About how much of each menu dollar goes to food cost?", ["Under 30¢", "About 30¢", "Over 30¢", "I don't know"]],
 };
 // The server's answer codes (api.restaurant_survey_save, 1103), in the same order as the options above.
@@ -26,6 +27,9 @@ const codes = {
   q4: ["a", "b", "c", "d", "e", "f", "g", "h"],
   q6: ["yield_management", "pay_off", "data_focused", "napkin", "routine", "instagram_stories", "outdoor_signage", "flyers"], q7: ["under_30", "about_30", "over_30", "dont_know"],
 };
+// resto-preview-29 (sim run 18 Dec): "Fill slower hours…" said the same as "Bring in guests when it's slow": not shown (its server
+// code stays, so the codes still line up). "Which are you most interested in?" (q5) isn't asked any more: one list, one tap.
+const HIDE = new Set(["Fill slower hours while staff are already on the clock"]);
 const code = (q, text) => codes[q === "q5" ? "q4" : q][questions[q === "q5" ? "q4" : q][1].indexOf(text)];
 // Skipped questions are left out; answers go as codes.
 const toServer = (a) => {
@@ -74,6 +78,7 @@ export async function startSurvey(panel, next, opts = {}) {
 
   const answers = { q1: null, q2: null, q3: null, q4: [], q5: null, q6: null, q7: null };
   let current = "q1", history = [];
+  const orderNow = () => ["q1", "q2", ...(answers.q2 === "No" ? [] : ["q3"]), "q4", "q6", "q7", "end"];   // resto-preview-29
   const advance = () => {
     if (current === "q4") {
       if (!answers.q4.includes(answers.q5)) answers.q5 = null;
@@ -81,15 +86,16 @@ export async function startSurvey(panel, next, opts = {}) {
     }
     // owner 17 Dec: no reservations, so don't ask about last-minute cancellations or no-shows
     if (current === "q2" && answers.q2 === "No") answers.q3 = null;
-    const order = ["q1", "q2", ...(answers.q2 === "No" ? [] : ["q3"]), "q4", ...(answers.q4.length > 1 ? ["q5"] : []), "q6", "q7", "end"];
-    history.push(current); current = order[order.indexOf(current) + 1]; draw();
+    // resto-preview-29: no q5, and no summary page: after the last question comes "What you control"
+    const order = orderNow(), nxt = order[order.indexOf(current) + 1];
+    history.push(current); if (nxt === "end") return finish(); current = nxt; draw();
   };
   const finish = () => {
     if (!anon && Auth.session()?.user?.id !== id) return;
     visited.add(id);
     write(key, answers);
     if (!anon) save(key, answers);
-    drawHowItWorks(1);
+    drawHowItWorks(2);   // resto-preview-29: "How it works" said what /restaurants already said
   };
   function drawHowItWorks(page) {
     const pages = {
@@ -100,27 +106,28 @@ export async function startSurvey(panel, next, opts = {}) {
       ]],
       2: ["What you control", [
         ["Flexible offers", "Create, adjust, activate, or pause offer times throughout the day as customer volume changes."],
-        ["Customer vouchers", "Guests pay Early Bird a small fee to secure their offer."],
-        ["Secure redemption", "Vouchers must be activated on-site and cannot be redeemed through screenshots."],
-        ["Dine-in exclusively", "Offers apply to reasonable quantities of food and beverages corresponding to the party size selected."],
-        ["Minimal staff involvement", "No additional check-in procedures. Staff simply honor the agreed discount when the guest pays."],
-        ["Restaurant dashboard", "Manage offers and view purchased and redeemed vouchers from any phone or computer."],
+        // resto-preview-29: plain words (no "vouchers", "redemption")
+        ["Free for you", "Guests pay Early Bird a small booking fee. You pay nothing."],
+        ["Only at your tables", "Guests check in at your restaurant to get the offer. A screenshot won't work."],
+        ["Dine-in only", "The offer covers a normal amount of food and drink for the party size they booked."],
+        ["Nothing new for staff", "No extra steps. Staff take the % off when the guest pays."],
+        ["See it all in one place", "Change your offers and see who booked, from any phone or computer."],
       ]],
     };
     const [title, items] = pages[page];
     setTitle(title);
-    panel(`<div class="survey-progress how-progress"><span>Step ${page} of 2</span><progress max="2" value="${page}" aria-label="How it works progress">${page} of 2</progress></div><h2>${esc(title)}</h2><div class="how-items">${items.map(([heading, line]) => `<section><h2>${esc(heading)}</h2><p>${esc(line)}</p></section>`).join("")}</div><button class="btn block survey-main" type="button" id="how-next">${page === 1 ? "Next" : "Set up my restaurant"}</button><button class="survey-skip" type="button" id="how-skip">Skip, set up my restaurant</button>`, { label: title });
+    panel(`<div class="survey-progress how-progress"><span>Before you start</span><progress max="1" value="1" aria-label="Before you start">1 of 1</progress></div><h2>${esc(title)}</h2><div class="how-items">${items.map(([heading, line]) => `<section><h2>${esc(heading)}</h2><p>${esc(line)}</p></section>`).join("")}</div><button class="btn block survey-main" type="button" id="how-next">${page === 1 ? "Next" : "Set up my restaurant"}</button>`, { label: title });   // resto-preview-29: no "Skip, set up my restaurant" right under "Set up my restaurant"
     const back = document.createElement("button"); back.type = "button"; back.className = "survey-back"; back.textContent = "← Back";
-    back.onclick = () => { if (page === 1) draw(); else drawHowItWorks(1); };
+    back.onclick = () => { if (history.length) current = history.pop(); draw(); };   // resto-preview-29: back to the last question
     document.querySelector(".ls-bar").firstElementChild.replaceWith(back);
     document.getElementById("how-next").onclick = () => { if (page === 1) drawHowItWorks(2); else next(); };
-    document.getElementById("how-skip").onclick = next;
     const heading = document.querySelector(".ob-body h1"); heading?.setAttribute("tabindex", "-1"); heading?.focus();
   }
   function draw() {
     setTitle(current === "end" ? "Here's what we'll help you with" : questions[current][0]);
-    const number = current === "end" ? 7 : Number(current.slice(1));
-    const line = `<div class="survey-progress"><span>Question ${number} of 7</span><progress max="7" value="${number}" aria-label="Survey progress">${number} of 7</progress></div>`;
+    // resto-preview-29: count the questions this restaurant actually gets (no reservations = no no-shows question)
+    const ord = orderNow().filter((x) => x !== "end"), number = Math.max(1, ord.indexOf(current) + 1), of = ord.length;
+    const line = `<div class="survey-progress"><span>Question ${number} of ${of}</span><progress max="${of}" value="${number}" aria-label="Survey progress">${number} of ${of}</progress></div>`;
     let body;
     if (current === "end") {
       const chosen = [...answers.q4];
@@ -128,7 +135,7 @@ export async function startSurvey(panel, next, opts = {}) {
       body = `${line}<h2>Here's what we'll help you with</h2>${chosen.length ? `<ul class="survey-summary">${chosen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<button class="btn block survey-main" type="button" id="survey-next">Continue</button><button class="survey-skip" type="button" id="survey-skip">Skip</button>`;
     } else {
       const [title, options] = questions[current];
-      const choices = current === "q5" ? answers.q4 : options;
+      const choices = (current === "q5" ? answers.q4 : options).filter((o) => !HIDE.has(o));
       const multi = current === "q4", selected = answers[current];
       body = `${line}<h2 id="survey-title" tabindex="-1">${esc(title)}</h2>${multi || current === "q5" ? `<p class="ls-sub">Pick ${multi ? "all that apply" : "one"}.</p>` : ""}
         <form id="survey-form"><fieldset class="survey-choices" aria-labelledby="survey-title">${choices.map((option, i) => {
@@ -146,6 +153,11 @@ export async function startSurvey(panel, next, opts = {}) {
     // like-app-03: Next looks off until something is picked (Skip is there for no answer)
     const form = document.getElementById("survey-form");
     form?.addEventListener("change", () => { const b = form.querySelector(".survey-main"); if (form.querySelector("input:checked")) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true"); });
+    // resto-preview-29 (sim run 18 Dec): a one-answer question goes on by itself after the tap (no Next to find)
+    if (form && current !== "q4") {
+      form.classList.add("survey-one");
+      form.addEventListener("change", () => { const v = form.querySelector("input:checked")?.value; if (!v) return; answers[current] = v; form.querySelectorAll("input").forEach((i) => { i.disabled = !i.checked; }); setTimeout(advance, 260); });
+    }
     document.getElementById("survey-form")?.addEventListener("submit", event => {
       if (event.currentTarget.querySelector('.survey-main[aria-disabled="true"]')) { event.preventDefault(); return; }
       event.preventDefault();

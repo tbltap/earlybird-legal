@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261218su15";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261218su15";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261218su15";
-import { viewVenue } from "./views/place.js?v=20261218su15";
+import { renderShell } from "./shell.js?v=20261218su16";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261218su16";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261218su16";
+import { viewVenue } from "./views/place.js?v=20261218su16";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261218su15"), bookings: () => import("./views/bookings.js?v=20261218su15"), account: () => import("./views/account.js?v=20261218su15") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261218su16"), bookings: () => import("./views/bookings.js?v=20261218su16"), account: () => import("./views/account.js?v=20261218su16") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -407,7 +407,7 @@ export async function route() {
     if (path.startsWith("/invite/")) return await viewInvite(decodeURIComponent(path.slice(8)));
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     // person-links-01: "Who opened your link" (staff only; the server checks)
-    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261218su15")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
+    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261218su16")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
     if (await inviteFirst(path)) return;   // invite-only-book-02: not in yet → the invite gate first
     if (Auth.session() && store.get(IKEY)) claimInvite();

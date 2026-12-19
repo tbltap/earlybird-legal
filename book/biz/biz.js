@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261218su15");
-const listing = () => import("./listing.js?v=20261218su15");
-const portal = () => import("./portal.js?v=20261218su15");
+const onboarding = () => import("./onboarding.js?v=20261218su16");
+const listing = () => import("./listing.js?v=20261218su16");
+const portal = () => import("./portal.js?v=20261218su16");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -239,11 +239,12 @@ body.eb-setup .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;trans
 .ebs-steps b{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);min-width:10px;border-radius:999px;background:#14171f;transition:width .55s cubic-bezier(.2,.8,.2,1)}
 .ebs-steps b::after{content:"";position:absolute;left:4px;right:4px;top:2px;height:2px;border-radius:999px;background:rgba(255,255,255,.28)}
 .ebs-steps i.e b{display:none}
-.ebs-steps i.pop{animation:ebsPop .42s cubic-bezier(.3,1.6,.5,1)}
 @keyframes ebsPop{0%{transform:scaleY(1)}35%{transform:scaleY(1.45)}100%{transform:scaleY(1)}}
 .ebs-steps .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.eb-setup.ebs-steps-on .survey-progress,body.eb-setup.ebs-steps-on .dsbar,body.eb-setup.ebs-steps-on .dsstep,body.eb-setup.ebs-steps-on #ob-step{display:none!important}
-@media (prefers-reduced-motion:reduce){.ebs-steps b{transition:none}.ebs-steps i.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.ebs-steps b{transition:none}}
+/* resto-preview-28: one bar for the whole set-up, a little taller, filling smoothly */
+.ebs-one i{height:8px}.ebs-one b{min-width:8px;transition:width .7s cubic-bezier(.25,.8,.25,1)}
 /* resto-preview-20 (owner 18 Dec: "some sort of like pay off for restraunts? And the number left?"): a count line under the
    bars, a reward card when a part's bar fills, and the chef bird finish. Dark on light, gold only on "% off". */
 .ebs-count{margin:-8px 0 12px;font-size:12.5px;line-height:1.3;color:#6b7280;font-weight:600;letter-spacing:.01em}
@@ -360,7 +361,23 @@ body.eb-setup .pt-ico.c1{background:#f0f1f4}body.eb-setup .pt-st::before{backgro
 body.eb-setup .biztabs a.on{color:#14171f}
 body.eb-setup .pt-photos{border-radius:16px}body.eb-setup .pt-photos.strong{border:1px solid #e3e5ea}body.eb-setup .pt-photos.strong .pt-photos-ic{background:#f0f1f4;color:#14171f}
 body.eb-setup .pt-app .btn{border-radius:999px}
-body.eb-setup .mg-dot{background:#14171f}body.eb-setup .mg-line.us span{background:#14171f}`;
+body.eb-setup .mg-dot{background:#14171f}body.eb-setup .mg-line.us span{background:#14171f}
+/* resto-preview-29: one step on its own while setting up (listing.js FOCUS) */
+body.eb-setup .lp-fbar{display:flex;align-items:center;gap:14px;margin:4px 0 6px}body.eb-setup .lp-fbar h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
+body.eb-setup .lp-focus>.lp-sub{margin:0 0 14px;color:#5b6170}
+body.eb-setup .lp-focus .lp-check,body.eb-setup .lp-focus .lp-hero,body.eb-setup .lp-focus>.msg,body.eb-setup .lp-focus .lp-card,body.eb-setup .lp-focus .lp-sec,body.eb-setup .lp-focus>p.small{display:none}
+body.eb-setup .lp-focus.f-page #s-page,body.eb-setup .lp-focus.f-page #s-menu,body.eb-setup .lp-focus.f-menu #s-page,body.eb-setup .lp-focus.f-menu #s-menu,body.eb-setup .lp-focus.f-deal #s-deal{display:block;border:1px solid #e3e5ea;border-radius:16px;margin:0 0 14px}
+body.eb-setup .lp-focus .pt-photos{display:none}body.eb-setup .lp-focus .lp-sec>summary .n{display:none}body.eb-setup .lp-focus .lp-sec>summary{pointer-events:none}
+body.eb-setup .lp-focus .btn{background:#fff;color:#14171f;border:1.5px solid #d8dce4;box-shadow:none}
+body.eb-setup .lp-focus .btn:hover,body.eb-setup .lp-focus .btn:active{background:#f5f6f8;color:#14171f}
+body.eb-setup .lp-focus .btn.lp-done{height:52px;border:0;border-radius:999px;background:#FFE450;color:#14171f;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;margin:22px 0 8px}
+/* resto-preview-29: the questions */
+body.eb-setup #survey-title:focus,body.eb-setup .ob-body h1:focus,body.eb-setup .ob-body h2:focus{outline:none}
+body.eb-setup .survey-one .survey-main{display:none!important}
+body.eb-setup .survey-main[aria-disabled=true]{opacity:1;background:#f1f2f4!important;color:#9aa0aa!important}
+body.eb-setup #survey-form,body.eb-setup .how-items{padding-bottom:84px}
+body.eb-setup .survey-main{box-shadow:0 0 0 14px #fff,0 18px 0 14px #fff}
+`;
 export const BACK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
 export function setupMode(on) {
   if (on && !document.getElementById("eb-setup-css")) { const st = document.createElement("style"); st.id = "eb-setup-css"; st.textContent = SETUP_CSS; document.head.appendChild(st); }
@@ -432,102 +449,62 @@ function sbWhere() {
   if (path.startsWith("/biz/ready/") || path.startsWith("/biz/done/")) return [6, 0];
   return null;
 }
+// resto-preview-28 (owner 18 Dec 2026: "REMOVE THE CHAPTERS FROM THE QUESTIONAIRES HAVE ONE BAR AND THE FILLING UP STUFF PLEASE
+// I WANT ONE NICE BAR PLEASE"): one bar for the whole set-up, no chapter pieces, no pop and no card when a part ends. It fills
+// smoothly from where you were to where you are. Each part takes a share of the bar by about how long it takes (SB_MIN).
 const sbW = (f) => `${((SB_START + (1 - SB_START) * Math.min(1, Math.max(0, f))) * 100).toFixed(1)}%`;
-let sbQueued = false;
+const sbSum = (a) => a.reduce((x, y) => x + y, 0);
+const sbAll = (part, frac) => (sbSum(SB_MIN.slice(0, part)) + SB_MIN[part] * Math.min(1, Math.max(0, frac))) / sbSum(SB_MIN);
+const SB_MS = 700;
+let sbQueued = false, sbRun = null;   // the fill under way: { from, to, t0 }
 function sbDraw() {
   sbQueued = false;
   if (!document.body.classList.contains("eb-setup")) return;
   const host = document.querySelector(".ebs-bar, .ls-panel > .ls-bar, .dshead");
   const at = host && sbWhere();
   if (!at || at[0] > 5) { document.body.classList.remove("ebs-steps-on"); if (sbWhere()?.[0] === 6) sbFinish(); return; }   // resto-preview-20: the finish
-  const [part, frac] = at, key = `${part}:${frac.toFixed(3)}`;
+  const [part, frac] = at, all = sbAll(part, frac), key = all.toFixed(4);
   const old = host.nextElementSibling?.classList.contains("ebs-steps") ? host.nextElementSibling : null;
   if (old && old.dataset.key === key) return;
   let prev = null; try { prev = JSON.parse(sessionStorage.getItem(SB_KEY) || "null"); } catch { /* storage may be off */ }
   try { sessionStorage.setItem(SB_KEY, JSON.stringify({ part, frac })); } catch { /* storage may be off */ }
-  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  // resto-preview-20: a screen that draws twice (Loading…, then the page) keeps the hand-over that started under the first draw
-  let carry = 0;
-  if (!calm && sbAnim && sbAnim.part === part && prev?.part === part && Date.now() - sbAnim.t0 < 900) { carry = Date.now() - sbAnim.t0; prev = sbAnim.prev; }
-  const fwd = prev && !calm && (prev.part < part || (prev.part === part && prev.frac < frac));
-  if (fwd && prev.part < part && !carry) sbAnim = { prev, part, t0: Date.now() };
-  const from = (k) => !fwd ? null : k < prev.part ? "100%" : k === prev.part ? sbW(prev.frac) : null;
-  const bar = document.createElement("div");
-  bar.className = "ebs-steps"; bar.dataset.key = key;
-  bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "1"); bar.setAttribute("aria-valuemax", String(SB_PARTS.length));
-  bar.setAttribute("aria-valuenow", String(part + 1)); bar.setAttribute("aria-label", `Set-up, part ${part + 1} of ${SB_PARTS.length}: ${SB_PARTS[part]}`);
-  bar.innerHTML = SB_PARTS.map((_, k) => {
-    const next = fwd && prev.part < part && k === part;   // the part that starts after the pop: empty until then
-    const w0 = from(k) ?? (k < part ? "100%" : k === part && !next ? sbW(frac) : "0%");
-    return `<i class="${(k > part && !(fwd && k <= prev.part)) || next ? "e" : ""}"><b style="--w:${w0}"></b></i>`;
-  }).join("");
+  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, now = Date.now();
+  // a screen that draws twice (Loading…, then the page) carries on the fill that started under the first draw
+  let from = null, ms = SB_MS;
+  if (!calm && sbRun && Math.abs(sbRun.to - all) < 1e-6 && now - sbRun.t0 < SB_MS) {
+    from = sbRun.from + (sbRun.to - sbRun.from) * ((now - sbRun.t0) / SB_MS); ms = SB_MS - (now - sbRun.t0);
+  } else if (!calm && prev && Number.isFinite(prev.part) && prev.part <= 5) {
+    const was = sbAll(prev.part, prev.frac); if (was < all) { from = was; sbRun = { from, to: all, t0: now }; }
+  }
+  const pct = Math.round(all * 100), bar = document.createElement("div");
+  bar.className = "ebs-steps ebs-one"; bar.dataset.key = key;
+  bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
+  bar.setAttribute("aria-valuenow", String(pct)); bar.setAttribute("aria-label", `Set-up, ${pct}% done`);
+  bar.innerHTML = `<i><b style="--w:${sbW(from ?? all)}"></b></i>`;
   if (old) old.replaceWith(bar); else host.insertAdjacentElement("afterend", bar);
   document.body.classList.add("ebs-steps-on");
-  // resto-preview-20: the count line under the bars
+  // resto-preview-20: the count line under the bar (resto-preview-28: no "Part 3 of 6", only what is left)
   const cnt = bar.nextElementSibling?.classList.contains("ebs-count") ? bar.nextElementSibling : document.createElement("p");
   cnt.className = "ebs-count"; cnt.textContent = sbCount(part, frac); if (!cnt.isConnected) bar.insertAdjacentElement("afterend", cnt);
-  if (sbCard && !sbCard.el.isConnected && Date.now() < sbCard.until) cnt.insertAdjacentElement("afterend", sbCard.el);   // resto-preview-22: a redraw keeps the reward card
-  if (!fwd) return;
-  const seg = [...bar.children];
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (prev.part < part) {
-      // finish the part that was going: it fills, pops, and then this part's bar starts and grows
-      const done = seg[prev.part]; done.firstChild.style.setProperty("--w", "100%");
-      for (let k = prev.part + 1; k < part; k++) seg[k].firstChild.style.setProperty("--w", "100%");
-      setTimeout(() => { done.classList.add("pop"); }, Math.max(0, 520 - carry));   // resto-preview-20: carry = time already run
-      if (!carry) setTimeout(() => sbPay(prev.part, bar), 700);   // resto-preview-20: the reward for the part just done
-      setTimeout(() => { seg[part].classList.remove("e"); requestAnimationFrame(() => requestAnimationFrame(() => seg[part].firstChild.style.setProperty("--w", sbW(frac)))); }, Math.max(60, 900 - carry));
-    } else seg[part].firstChild.style.setProperty("--w", sbW(frac));
-  }));
+  if (from == null) return;
+  const b = bar.firstChild.firstChild; b.style.transitionDuration = `${Math.max(120, Math.round(ms))}ms`;
+  requestAnimationFrame(() => requestAnimationFrame(() => b.style.setProperty("--w", sbW(all))));
 }
 // resto-preview-20 (owner 18 Dec 2026: "The progress bar can we get some sort of like pay off for restraunts? And the number
 // left?"): a count line under the bars ("Part 3 of 6 · 3 more after this · about 4 min"; in Questions, the questions left), a
 // reward card when a part's bar fills (after its pop), matching the part, and the app's RestoFlow ending: the chef bird,
 // cheering, on a cream page that rises ("You're live!" once live; "You're all set!" while we still check the photo).
-let sbAnim = null;   // the last hand-over: { prev, part, t0 }
-let sbCard = null;   // resto-preview-22: the reward card on screen: { el, until }
 const SB_MIN = [2, 1, 1, 2, 1, 1];   // about how many minutes each part takes
 function sbCount(part, frac) {
+  const mins = Math.max(1, Math.round(sbSum(SB_MIN.slice(part)) - SB_MIN[part] * frac));
   if (part === 0) {
     const prog = document.querySelector(".survey-progress progress"), how = !!document.querySelector(".how-progress");
     const n = Number(prog?.value) || 1, max = Number(prog?.max) || 7, left = max - n;
-    return `Part 1 of ${SB_PARTS.length} · ${how ? "How it works" : left > 0 ? `${left} question${left === 1 ? "" : "s"} left` : "Last question"}`;
+    return `${how ? "How it works" : left > 0 ? `${left} question${left === 1 ? "" : "s"} left` : "Last question"} · about ${mins} min to go`;
   }
-  const more = SB_PARTS.length - 1 - part, mins = Math.max(1, Math.round(SB_MIN.slice(part).reduce((a, b) => a + b, 0) - SB_MIN[part] * frac));
-  return `Part ${part + 1} of ${SB_PARTS.length} · ${more ? `${more} more after this` : "Last part"} · about ${mins} min`;
+  return `About ${mins} min to go`;
 }
 const sbVenue = () => decodeURIComponent(location.hash.replace(/^#/, "").split("?")[0].split("/")[3] || "");
-const sbPhoto = (p) => { const ph = (p?.photos || []).find((x) => x?.is_cover) || (p?.photos || [])[0]; return String((typeof ph === "string" ? ph : ph?.url) || ""); };
-const sbImg = (u, alt = "") => u ? `<img src="${esc(u)}" alt="${esc(alt)}" onerror="this.remove()">` : "";
-async function sbPay(done, bar) {
-  const vid = sbVenue();
-  const prof = (done === 2 || done === 3) && vid ? await rpc("venue_profile", { p_venue: vid }).catch(() => null) : null;
-  const name = prof?.name || "", photo = sbPhoto(prof);
-  let icon = "✓", title = "", line = "", extra = "";
-  if (done === 0) { title = "Questions done"; line = "Thanks. We'll aim your offer at your quiet times."; }
-  else if (done === 1) { title = "You're in"; line = "Your account is ready. Next, your restaurant."; }
-  else if (done === 2) { title = "Found you"; line = name || "Your restaurant is on Early Bird now."; if (photo) icon = sbImg(photo); }
-  else if (done === 3) {
-    let deal = ""; try { deal = sessionStorage.getItem(`eb.firstdeal.${vid}`) || ""; } catch { /* private browser */ }
-    const [pct, days, range] = deal.split(" · ");
-    title = "Your offer is ready"; line = "This is how guests will see it.";
-    extra = `<div class="ebs-mini"><span class="mp">${sbImg(photo) || esc((name || "?").charAt(0))}</span><span style="min-width:0"><span class="mn">${esc(name || "Your restaurant")}</span>
-      <span class="md">${esc(pct || "Your offer")}</span><span class="mt">${esc([days, range].filter(Boolean).join(" · "))}</span></span></div>`;
-  }
-  else if (done === 4) { title = "Photo sent"; line = "A person at Early Bird checks it. One step left."; }
-  else return;
-  // the screen may have drawn again (Loading…, then the page): use the bar that is on screen now
-  if (!bar.isConnected) bar = document.querySelector(".ebs-steps"); if (!bar) return;
-  const after = bar.nextElementSibling?.classList.contains("ebs-count") ? bar.nextElementSibling : bar;
-  after.parentElement?.querySelectorAll(":scope > .ebs-pay").forEach((x) => x.remove());
-  const card = document.createElement("div");
-  card.className = "ebs-pay"; card.setAttribute("role", "status");
-  card.innerHTML = `<span class="pi" aria-hidden="true">${icon}</span><span class="pt"><b>${esc(title)}</b><small>${esc(line)}</small>${extra}</span>`;
-  after.insertAdjacentElement("afterend", card);
-  requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("in")));
-  const ms = done === 3 ? 7000 : 5000; sbCard = { el: card, until: Date.now() + ms };   // resto-preview-22
-  setTimeout(() => { card.classList.add("out"); setTimeout(() => { card.remove(); if (sbCard?.el === card) sbCard = null; }, 600); }, ms);
-}
 const SB_BIRD = `<svg viewBox="-6 -14 112 112" role="img" aria-label="Chef bird cheering"><g fill="#553A27"><polygon points="16,54 25,74 7,74" transform="rotate(-100 16 64)"/></g>
   <rect x="43" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/><rect x="57" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/>
   <ellipse cx="24" cy="34" rx="8" ry="15" fill="#553A27" transform="rotate(-35 24 49)"/>

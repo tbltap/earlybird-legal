@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261218su15";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261218su16";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261218su15";
-import * as Portal from "./portal.js?v=20261218su15";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261218su16";
+import * as Portal from "./portal.js?v=20261218su16";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261218su15"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261218su16"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -23,6 +23,8 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const DAY1 = ["S", "M", "T", "W", "T", "F", "S"];
 const MEALS = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" };
 const TIMES = Array.from({ length: 72 }, (_, i) => { const m = 6 * 60 + i * 15; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; });
+// resto-preview-29: the steps a set-up checklist row can open on their own, and their titles
+const FOCUS = { page: "Photos and menu", menu: "Photos and menu", deal: "Your offer" };
 const hv = (id, tab, extra = "") => `#/biz/v/${esc(id)}${tab ? `?tab=${tab}` : ""}${extra}`;
 
 /* ───────────────────────────── the frame: the portal's own (W7) when it exists, else a small one ───────────────────────────── */
@@ -61,7 +63,8 @@ export async function viewSetup(venueId, q) {
   catch (e) { return page(`${back("#/biz", "Your restaurants")}<div class="lp">${errNote(e)}</div>`); }
   const claim = claimFor(claims, venueId) || {};
   // terms-at-deal-01: the listing never asks for the Terms (they come with the deal: Send, Save and the deal setup).
-  ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms");
+  // resto-preview-29 (owner 18 Dec: listing is free): no "A card on file for billing" row or step, ever
+  ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms" && c.key !== "card");
   const S = { setup: normSetup(ls.setup), dirty: false };
   // A new restaurant can set everything up while its claim waits for the document (0153): don't show it as verified yet.
   if (claim.status === "pending") ls.checklist = (ls.checklist || []).map((c) => (c.key === "verified" ? { ...c, done: false } : c));
@@ -116,6 +119,12 @@ export async function viewSetup(venueId, q) {
     ${steps.map(([, html], i) => html(i + 1)).join("")}
     ${live ? `<p class="center" style="margin-top:20px"><a class="btn line" href="#/r/id:${esc(venueId)}">See your page as diners do</a></p>` : ""}`;
   if (live) page(frame(venueOf(venueId, ls, prof), "page", "Set up your listing", body));
+  // resto-preview-29 (sim run 18 Dec): while setting up, a row on the checklist (#/biz/ready) opens ONE step here, in the
+  // set-up look, with Back and Done to the checklist. No pills, no other numbered boxes, no billing, no Send (that is the
+  // commitment page). The other sections stay in the page, hidden, so their wiring is untouched.
+  else if (FOCUS[q.open]) page(`<div class="lp-fbar">${back(`#/biz/ready/${encodeURIComponent(venueId)}`, "Back to your checklist")}<h1>${esc(FOCUS[q.open])}</h1></div>
+    <div class="lp lp-focus f-${esc(q.open)}"><p class="lp-sub">${esc(ls.venue_name || prof.name)}</p>${body}
+    <a class="btn lg block lp-done" href="#/biz/ready/${encodeURIComponent(venueId)}">Done</a></div>`);
   else page(`${back("#/biz", "Your restaurants")}<div class="lp"><div class="lp-title"><div><h1>${esc(ls.venue_name || prof.name)}</h1><p class="lp-sub">${esc(prof.address || "")}</p></div></div>${body}</div>`);
   wireDocUpload(claim, () => viewVenue(venueId, q));
   wireDeal(venueId, S, ls);
@@ -133,6 +142,7 @@ export async function viewSetup(venueId, q) {
   if (q.open) {   // errfirst-web-01: a "do this first" button lands here with the step open
     const d = document.getElementById(`s-${q.open}`);
     if (d) { d.open = true; d.style.scrollMarginTop = "72px"; requestAnimationFrame(() => d.scrollIntoView({ block: "start" })); }
+    if (FOCUS[q.open] && !live) { const m = document.getElementById("s-menu"); if (m && (q.open === "page" || q.open === "menu")) m.open = true; window.scrollTo(0, 0); }   // resto-preview-29
   }
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
   // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.

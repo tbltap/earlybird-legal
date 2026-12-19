@@ -3,19 +3,19 @@
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261218su13";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=20261218su14";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261218su13";
-import * as Portal from "./portal.js?v=20261218su13";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=20261218su14";
+import * as Portal from "./portal.js?v=20261218su14";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
 // The layout file loads once, the first time one of these screens draws.
 const ensureCss = () => {
   if (document.getElementById("css-listing")) return;
-  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261218su13"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = "/assets/css/listing.css?v=20261218su14"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -182,7 +182,7 @@ function mealRow(m, i) {
     <div class="dealtop"><select class="d-meal" aria-label="Meal">${Object.entries(MEALS).map(([k, l]) => `<option value="${k}" ${k === m.meal ? "selected" : ""}>${l}</option>`).join("")}</select>
       <button class="linkbtn d-rm" type="button" aria-label="Remove this time window">Remove</button></div>
     <div class="dealgrid"><label>From<select class="d-start">${timeOpts(m.start)}</select></label><label>Last booking<select class="d-end">${timeOpts(m.end)}</select></label>
-      <label>Tables<input class="d-tables" type="number" min="1" max="5" inputmode="numeric" value="${m.tables}"></label></div>
+      <label>Tables<input class="d-tables" type="number" min="1" max="50" inputmode="numeric" value="${m.tables}"></label></div>
     <div class="daychips" role="group" aria-label="Days">${DAY1.map((d, k) => `<button type="button" class="daychip ${m.weekdays.includes(k) ? "on" : ""}" data-k="${k}" aria-pressed="${m.weekdays.includes(k)}" aria-label="${DAYS[k]}">${d}</button>`).join("")}</div>
     <p class="small muted d-sum"></p></div>`;
 }
@@ -238,7 +238,7 @@ function dealHtml(s, ls) {
 function readDeal(S) {
   const s = S.setup;
   s.meals = [...document.querySelectorAll("#d-meals .dealrow")].map((row) => ({ meal: row.querySelector(".d-meal").value, start: row.querySelector(".d-start").value, end: row.querySelector(".d-end").value,
-    tables: Math.min(Math.max(parseInt(row.querySelector(".d-tables").value, 10) || 1, 1), 5), weekdays: [...row.querySelectorAll(".daychip.on")].map((b) => +b.dataset.k) }));
+    tables: Math.min(Math.max(parseInt(row.querySelector(".d-tables").value, 10) || 1, 1), 50), weekdays: [...row.querySelectorAll(".daychip.on")].map((b) => +b.dataset.k) }));
   s.closed_days = [...document.querySelectorAll("#d-closed .daychip.on")].map((b) => +b.dataset.k);
   const list = (v) => v.split(",").map((x) => x.trim()).filter(Boolean);
   if (document.getElementById("d-drink")) s.requirements = reqsFromPick(readPick("d"), S.reqsBefore ?? (S.reqsBefore = s.requirements));
@@ -273,7 +273,7 @@ function wireDeal(venueId, S, ls) {
   document.getElementById("d-add").onclick = () => {
     readDeal(S); const used = new Set(S.setup.meals.flatMap((m) => m.weekdays));
     const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => !S.setup.closed_days.includes(d) && !used.has(d));
-    box.insertAdjacentHTML("beforeend", mealRow({ meal: "dinner", start: "17:00", end: "18:30", tables: 2, weekdays: days.length ? days : [] }, box.children.length));
+    box.insertAdjacentHTML("beforeend", mealRow({ meal: "dinner", start: "17:00", end: "18:30", tables: 10, weekdays: days.length ? days : [] }, box.children.length));
     wireRows(); refresh();
   };
   // the impact of the chosen items (api.offer_impact, 0275): against one drink, labelled an estimate

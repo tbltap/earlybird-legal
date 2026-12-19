@@ -174,9 +174,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261218su14");
-const listing = () => import("./listing.js?v=20261218su14");
-const portal = () => import("./portal.js?v=20261218su14");
+const onboarding = () => import("./onboarding.js?v=20261218su15");
+const listing = () => import("./listing.js?v=20261218su15");
+const portal = () => import("./portal.js?v=20261218su15");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the

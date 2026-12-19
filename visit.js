@@ -64,6 +64,33 @@
     }).catch(function () {});
   } catch (e) { /* private mode or old browser: no count */ }
 })();
+// person-links-01 (owner 18 Dec 2026: "A LINK TO KNOW IF A SPECIFIC PERSON VIEWED IT"): after a person link
+// (eatearlybird.com/go/<code>, made on #/people), each page this browser opens in the next 7 days is noted for that link:
+// the page's path only, with the same random device id. Not for any other link (the server says stop and we forget it).
+(function () {
+  try {
+    var C = window.EB_CONFIG || {};
+    if (!/(^|\.)eatearlybird\.com$/.test(location.hostname) && C.env !== "local-test") return;
+    var pl = JSON.parse(localStorage.getItem("eb.web.plink") || "null");
+    if (!pl || !pl.c || Date.now() - pl.at > 7 * 864e5) { localStorage.removeItem("eb.web.plink"); return; }
+    var dev = localStorage.getItem("eb.web.device"); if (!dev) return;
+    var url = C.url || "https://xopcdblqmmrvyocqomqz.supabase.co", key = C.key || "sb_publishable_TW9FPHv3ijsOZx4QPTIsdA_hSWFafW4";
+    var last = "";
+    var send = function () {
+      var h = (location.hash.split("?")[0] || "").split("/").slice(0, 3).join("/");
+      var path = (location.pathname + (h && h !== "#/" ? h : "")).slice(0, 120);
+      if (path === last || /^\/go\//.test(path)) return; last = path;
+      fetch(url + "/rest/v1/rpc/link_page", {
+        method: "POST", keepalive: true,
+        headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+        body: JSON.stringify({ p_code: pl.c, p_device: dev, p_path: path })
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) { if (r && r.stop) { try { localStorage.removeItem("eb.web.plink"); } catch (e) {} window.removeEventListener("hashchange", send); } }, function () {});
+    };
+    send();
+    window.addEventListener("hashchange", send);
+  } catch (e) { /* private mode: nothing noted */ }
+})();
 // posthog-web01 (owner, 11 Dec 2026): PostHog page and tap counts, in assets/js/ph.js (Privacy v2.27). It checks Do Not
 // Track / GPC and the host itself; loaded once per page.
 (function () {

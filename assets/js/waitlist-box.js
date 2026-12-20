@@ -1,7 +1,7 @@
 /* contact-pretick-01 (owner, 4 Dec 2026): "Email me launch news and deals" starts ticked; show my name stays unticked; no SMS. */
 /* waitlist-box-01 (owner via coordinator, 3 Dec 2026: "Yes, build it").
    One waitlist box for Find before launch, the home page and /waitlist/. It replaces the flat yellow box:
-   - the reward as a gradient ticket ($10 Early Bird credit, first 1,000). No "credits left" line: the server gives no
+   - (the $10 waitlist credit ticket was removed 19 Dec 2026, no-intro-offer-02: the offer ended). No "credits left" line: the server gives no
      total (waitlist_stats only shows a city's count from 50 people), and we never show a made-up number;
    - "Be first in West LA" (west-la-01, 7 Dec 2026; no-date-01, 4 Dec 2026: no countdown chip and no date shown to guests);
    - first name + email + Join inline, the same waitlist_join call and opt-in rules as /waitlist/ (the server needs a
@@ -33,7 +33,7 @@
   var BIRD = "/assets/img/bird-mark-gradient-192.png?v=20261211sky1";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   /* phone-code-01 (1104, owner 17 Dec 2026: "phone required"): first name, email and mobile number; the number is checked with a texted code before joining. */
-  var LEGAL = 'By joining you agree to the <a href="/terms.html#waitlist-credit">Waitlist credit terms</a> and our <a href="/privacy.html">Privacy Policy</a>. One credit per person. No cash value. Early Bird is a trade name of NGASSA Holdings, LLC.';
+  var LEGAL = 'By joining you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>. Early Bird is a trade name of NGASSA Holdings, LLC.';
   var ERR = {
     invalid_name: "Please enter your first name, using letters only.",
     invalid_email: "Please check your email address.",
@@ -161,7 +161,7 @@
           '<label class="wlb-in" for="' + id + '-phone"><span class="wlb-vh">Mobile number</span><input type="tel" id="' + id + '-phone" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="20" required placeholder="Mobile number"></label>' +   // phone-code-01 (1104)
           '<button class="btn wlb-go" type="submit">Join the waitlist</button>' +
         "</div>" +
-        '<p class="wlb-credit">The first 1,000 people get $10 Early Bird credit toward booking fees.</p>' + more +
+        more +
         '<label class="wlb-check" for="' + id + '-news"><input type="checkbox" id="' + id + '-news" name="marketing" checked><span>Email me new deals</span></label>' +
         '<div class="wlb-msg" role="alert"></div>' +
         '<p class="wlb-fine">Deals are on food and drink. Booking fee applies.</p>' +
@@ -310,17 +310,11 @@
         '<p class="wlb-fine">Didn\'t get our email? Write to <a href="mailto:support@eatearlybird.com">support@eatearlybird.com</a>.</p>';
     } else {
       r = r || {};
-      var money = "$" + Math.round((r.credit_cents || 1000) / 100), cap = Number(r.cap || 1000).toLocaleString("en-US");
       h = '<p class="wlb-ok">' + ico("check") + "<b>You're on the list.</b></p>" +
-        (r.in_first ? '<p class="wlb-big">Your ' + money + " credit is saved for you.</p>" : "") +
         (r.position >= 500 ? '<p class="wlb-pos">#' + esc(Number(r.position).toLocaleString("en-US")) + " in line" + (r.city !== "other" && r.city_name ? " for " + esc(r.city_name) : "") + "</p>" : "") +
         (r.test ? '<span class="wlb-test">Test entry: not counted</span>' : "") +
-        '<p class="wlb-fine">' + (r.in_first
-          ? "You're one of the first " + cap + ". The credit goes into the Early Bird account that uses this email" + (phone ? " or phone number" : "") +
-            ", on 18 January 2027. Use it by " + esc(dayFull(r.credit_until)) + ". It's for booking fees and has no cash value."
-          : "The " + money + " credit is for the first " + cap + " people, and those places are taken. You keep your place in line.") + "</p>" +
         '<p class="wlb-lead">We\'ve emailed you a confirmation from hello@eatearlybird.com.</p>' +
-        '<div class="wlb-acts"><button class="btn line" type="button" data-wlb-share data-ev="share">Tell a friend</button><a class="wlb-terms" href="/terms.html#waitlist-credit">Waitlist credit terms</a></div>';
+        '<div class="wlb-acts"><button class="btn line" type="button" data-wlb-share data-ev="share">Tell a friend</button></div>';
     }
     d.innerHTML = h;
     var sh = d.querySelector("[data-wlb-share]");

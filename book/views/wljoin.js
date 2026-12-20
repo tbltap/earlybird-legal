@@ -8,14 +8,14 @@
 // account adds its number with a code to the SAME account (phone_change), never a second one.
 // Safety: the SMS hook's caps (2 codes a number a day on the web), Supabase's per-address limits and 10-minute codes, a
 // 30-second resend timer, the waitlist's own throttle for email, a hidden field and a minimum fill time. Nothing goes in a URL.
-import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261218su16";
-import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261218su16";
+import { Auth, deviceId, friendly, rpc } from "../core.js?v=20261219nio1";
+import { bindCodeBoxes, codeBoxesHtml, e164, prettyPhone } from "./account.js?v=20261219nio1";
 // PHONE_ON: the phone-code path (switch; apply.py sets it). Off = the email sign-up only.
 const PHONE_ON = true;
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // The same words as the waitlist box and /waitlist/ (contact-pretick-01, 0608 settings): recorded with the tick by the server.
-const LEGAL = 'By joining you agree to the <a href="/terms.html#waitlist-credit">Waitlist credit terms</a> and our <a href="/privacy.html">Privacy Policy</a>. One credit per person. No cash value. Early Bird is a trade name of NGASSA Holdings, LLC.';
+const LEGAL = 'By joining you agree to our <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>. Early Bird is a trade name of NGASSA Holdings, LLC.';
 // The sign-in code line Twilio approved (toll-free verification, 23 Nov 2026), word for word as iOS 4bb5615 and /book sign-in.
 const SMS_LINE = 'Early Bird will text a one-time sign-in code to this number, 1 message per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you accept the Early Bird <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.';
 const MKT_WORDS = "Email me launch news and deals";

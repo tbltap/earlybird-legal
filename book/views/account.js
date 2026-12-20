@@ -1,7 +1,7 @@
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261218su16";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261218su16";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261218su16";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=20261219nio1";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=20261219nio1";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=20261219nio1";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -138,7 +138,7 @@ export async function viewInvite(raw) {
   }
   store.set(IKEY, p.code || code);
   const head = `<div class="gate"><div class="invite-bird">${ic("bird")}</div><h1 class="display">${esc(p.from_name || "A friend")} invited you</h1>
-    <p class="invite-msg">${esc(p.message || (p.friend_fee_cap_cents ? `Get ${dollars(p.friend_fee_cap_cents)} off your first 2 booking fees, in total. Book within 3 days.` : "Get your first 2 booking fees covered. Book within 3 days."))}</p>
+    <p class="invite-msg">${esc(p.message || "Make your account and book an early table.")}</p>
     <p class="muted">Book a table and get up to 50% off.</p></div>`;
   if (Auth.session()) {
     plainPage(`${head}<p class="loading center">Adding it to your account…</p>`);
@@ -390,7 +390,7 @@ async function accountSafe({ owner, then }) {
 /* ───────────────────────────── account frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-account")) return;
-  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261218su16"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-account"; l.rel = "stylesheet"; l.href = "/assets/css/account.css?v=20261219nio1"; document.head.appendChild(l);
 };
 const NAV = [["profile", "#/account", "Profile"], ["saved", "#/account/saved", "Saved"], ["credit", "#/account/credit", `${CREDIT}`],
   ["invite", "#/account/invite", "Invite friends"], ["notifications", "#/account/notifications", "Notifications"], ["bookings", "#/bookings", "My bookings"], ["help", "../support.html", "Help"]];
@@ -487,7 +487,7 @@ export async function viewAccount() {
     <section class="ac-sec" id="news-card" hidden></section>
     <section class="ac-sec"><h2>More</h2><div class="ac-links">
       <a href="#/account/saved"><b>Saved</b><span class="muted small">Places and dishes you hearted</span></a>
-      <a href="#/account/invite"><b>Invite friends</b><span class="muted small">Their first fee is free</span></a>
+      <a href="#/account/invite"><b>Invite friends</b><span class="muted small">Get credit when they book</span></a>
       <a href="#/account/notifications"><b>Notifications</b><span class="muted small">What we tell you, and when</span></a>
       ${"" /* simp-web-book-02 (simp-48): no AI bookings row */}
       <a href="../support.html"><b>Help</b><span class="muted small">Answers, and how to reach us</span></a></div></section>
@@ -609,15 +609,15 @@ async function viewInviteFriends() {
   setTitle("Invite friends");
   const r = await rpc("my_referrals", { p_device: deviceId });
   if (!r?.enabled) return acPage("invite", `<h1>Invite friends</h1><p class="muted ac-lead">Invites are off right now.</p>`);
-  const link = r.link || "", fee = r.friend_fee_cap_cents, ref = r.referrer_cents;
-  acPage("invite", `<h1>Invite friends</h1><div class="panel ac-form ac-gap"><h3>Your friend gets ${fee ? dollars(fee) + " " : ""}off their first 2 booking fees, in total, and you get ${ref ? dollars(ref) + " of " : ""}${r.referrer_kind === "credit" ? esc(CREDIT) : "a reward"}.</h3>
-    <p class="muted">Share your link. Your friend uses their credit within 3 days. You get your reward when they book in their first 3 days. It's taken back if that booking is cancelled, refunded or a no-show.</p>
+  const link = r.link || "", ref = r.referrer_cents;
+  acPage("invite", `<h1>Invite friends</h1><div class="panel ac-form ac-gap"><h3>You get ${ref ? dollars(ref) + " of " : ""}${r.referrer_kind === "credit" ? esc(CREDIT) : "a reward"} when a friend you invite books.</h3>
+    <p class="muted">Share your link. You get your reward when they book in their first 3 days. It's taken back if that booking is cancelled, refunded or a no-show.</p>
     <label class="field"><span>Your invite link</span><input id="inv-link" readonly value="${esc(link)}"></label>
     <div class="btnrow ac-gap"><button class="btn" id="inv-copy" type="button">Copy my invite link</button>${navigator.share ? '<button class="btn line" id="inv-share" type="button">Share</button>' : ""}</div></div>
     ${r.earned_cents ? `<p class="ac-gap">You've earned <b>${money(r.earned_cents)}</b> from ${r.counts?.paid || 0} friend${(r.counts?.paid || 0) === 1 ? "" : "s"}.</p>` : ""}
-    <section class="ac-sec"><h2>How it works</h2><ol class="steps-list"><li><div><b>Send your link</b><span class="muted">By text, email or any app.</span></div></li><li><div><b>They book a table</b><span class="muted">Their first 2 booking fees are on us, up to $10 in total.</span></div></li><li><div><b>You get credit</b><span class="muted">It pays booking fees only.</span></div></li></ol>${r.monthly_cap ? `<p class="fine ac-gap">Up to ${r.monthly_cap} friends a month.</p>` : ""}</section>`);
+    <section class="ac-sec"><h2>How it works</h2><ol class="steps-list"><li><div><b>Send your link</b><span class="muted">By text, email or any app.</span></div></li><li><div><b>They book a table</b><span class="muted">In their first 3 days.</span></div></li><li><div><b>You get credit</b><span class="muted">It pays booking fees only.</span></div></li></ol>${r.monthly_cap ? `<p class="fine ac-gap">Up to ${r.monthly_cap} friends a month.</p>` : ""}</section>`);
   document.getElementById("inv-copy").onclick = async () => { try { await navigator.clipboard.writeText(link); toast("Copied."); } catch { document.getElementById("inv-link").select(); } };
-  const sh = document.getElementById("inv-share"); if (sh) sh.onclick = () => navigator.share({ title: "Early Bird", text: "Get your first Early Bird booking fee free:", url: link }).catch(() => {});
+  const sh = document.getElementById("inv-share"); if (sh) sh.onclick = () => navigator.share({ title: "Early Bird", text: "Join me on Early Bird:", url: link }).catch(() => {});
 }
 
 // Notifications: the app's push choices (api.push_preferences / save_push_preferences) and restaurant messages (api.message_prefs).

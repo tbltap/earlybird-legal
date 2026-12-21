@@ -100,7 +100,7 @@ export const AREA_PHOTOS = { "new-york": { by: "Kidfly182", lic: "CC0" }, "los-a
 export const areaPhoto = (c) => (c && AREA_PHOTOS[c.slug] ? { url: `../img/areas/${c.slug}.jpg`, ...AREA_PHOTOS[c.slug] } : null);
 export const heroAttrs = (c) => { const p = areaPhoto(c); return p ? ` hasphoto" style="--areaimg:url('${p.url}')` : ""; };
 export const photoCredit = (c) => { const p = areaPhoto(c); return p ? `<a class="photocredit" href="../img/areas/CREDITS.md" target="_blank" rel="noopener">Photo: ${esc(p.by)}, ${esc(p.lic)}</a>` : ""; };
-export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>One small booking fee per booking, from $1. Deals are on food and drink. Any deal rule shows before you book.</span></li></ul>`;
+export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>One small booking fee per booking. You see it before you pay. Deals are on food and drink. Any deal rule shows before you book.</span></li></ul>`;
 export async function refreshTestBar() {
   const bar = document.getElementById("testbar");
   try {

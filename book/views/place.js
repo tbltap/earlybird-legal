@@ -435,7 +435,7 @@ export async function viewVenue(slug, q) {
       ${fr.length ? `<div class="pl-slots">${all.map((s) => s.left > 0
         ? `<div class="pl-slot${sel && sel.time === s.time ? " on" : ""}" data-t="${s.time}"><span class="deal">${chip(s)}</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· ${left(s.left)}${tierLeft(s)}</span></span><a class="btn line sm" href="${href(day.date, s)}" data-ev="book_time">Book</a></div>`
         : `<div class="pl-slot full"><span class="notyet">Full</span><span><span class="tm">${esc(time12(s.time))}</span> <span class="left">· no tables left</span></span><span></span></div>`).join("")}</div>` : ""}
-      <p class="fine" style="margin-top:12px">${rule ? `The percent is ${esc(offWord(deal))}. ${esc(rule)}` : "The percent is off food and drink."} Tables for 1 to ${maxD}. One small booking fee per booking, from $1, holds your table; you see it before you pay.</p>`;
+      <p class="fine" style="margin-top:12px">${rule ? `The percent is ${esc(offWord(deal))}. ${esc(rule)}` : "The percent is off food and drink."} Tables for 1 to ${maxD}. One small booking fee per booking holds your table; you see it before you pay.</p>`;
     bind();
     el.querySelectorAll("[data-di]").forEach((b) => (b.onclick = () => { F.di = +b.dataset.di; F.sel = null; drawFc(); }));
     el.querySelectorAll("[data-t]").forEach((b) => (b.onclick = (e) => { if (e.target.closest("a")) return; F.sel = b.dataset.t; drawFc(); }));

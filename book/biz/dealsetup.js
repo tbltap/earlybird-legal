@@ -611,6 +611,21 @@ export default async function dealSetup(venueId, q, h) {
     while (i < 7) { let j = i; while (j + 1 < 7 && text(order[j + 1]) === text(order[i])) j++; out.push(`${i === j ? SHORT[order[i]] : `${SHORT[order[i]]}–${SHORT[order[j]]}`}: ${text(order[i])}`); i = j + 1; }
     return out;
   };
+  // fit-save-web-01: the first tables at the offer's percent, the ones after that lower (0813, 1265). c.first: undefined = not asked
+  // here (nothing is sent), 0 = off. The lower percent: at least 5 points less, never under 10%.
+  function keptSetup() { try { return JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { return null; } }
+  const laterOf = (c) => Math.max(10, Math.min(c.later ?? Math.max(30, c.pct - 20), c.pct - 5));
+  const drops = (c) => c.first > 0 && laterOf(c) < c.pct && c.tables > c.first;
+  const firstKeys = (c) => (c.first == null ? {} : c.first > 0 && c.pct > 10 ? { first_tables: Math.min(c.first, 10), later_percent: laterOf(c) } : { first_tables: 0 });
+  const firstCard = (c, stepper) => {
+    if (c.first == null || c.pct <= 10) return "";
+    const on = c.first > 0, n = Math.min(c.first, c.tables), many = (k) => `${k} table${k === 1 ? "" : "s"}`;
+    const words = !on ? `Every table gets ${c.pct}% off.` : !drops(c) ? (c.tables === 1 ? `Your table gets ${c.pct}% off.` : `All ${many(c.tables)} get ${c.pct}% off.`)
+      : `${n === 1 ? "The first table booked each time gets" : `The first ${many(n)} booked each time get`} ${c.pct}% off. After that, ${laterOf(c)}% off.`;
+    return `<div class="eck-ft"><label class="eck-sw"><span><b>More off for your first tables</b><small aria-live="polite">${words}${drops(c) ? `<br>Guests who come right now get ${c.pct}%.` : ""}</small></span><input type="checkbox" role="switch" id="ck-ft" ${on ? "checked" : ""}></label>
+      ${on ? `<div class="eck-line"><p class="eck-lab">FIRST TABLES</p>${stepper("first", n, 1, Math.min(10, c.tables))}</div>` : ""}
+      ${on && drops(c) ? `<div class="eck-line"><label class="eck-lab" for="ck-later">AFTER THAT</label><select id="ck-later">${Array.from({ length: (c.pct - 10) / 5 }, (_, i) => c.pct - 5 - i * 5).map((p) => `<option value="${p}" ${p === laterOf(c) ? "selected" : ""}>${p}% off</option>`).join("")}</select></div>` : ""}</div>`;
+  };
   const ckInit = () => {
     if (S.ck) return;
     // resto-preview-23: coming back to change it, the saved offer is filled in (time, days, percent, tables, guests per table)
@@ -619,6 +634,7 @@ export default async function dealSetup(venueId, q, h) {
       let kept = null; try { kept = JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { /* private browser */ }
       const s0 = mins(w0.start), e0 = mins(w0.end), km = kept?.meals?.[0];
       S.ck = { pct: S.plan.discount ?? kept?.discount ?? 40, s: s0, e: e0, days: [...(w0.weekdays || [])].sort(), tables: S.plan.tables || km?.tables || 10,
+        ...(Number.isInteger(kept?.first_tables) ? { first: kept.first_tables, later: kept.later_percent } : {}),
         party: kept?.max_party || 8, custom: !PRESET_TIMES.some(([a, b]) => a === s0 && b === e0) };
       return;
     }
@@ -629,7 +645,7 @@ export default async function dealSetup(venueId, q, h) {
       if (!ds.length && h.length) { const f = [...h].sort((a, b) => a.d - b.d || a.o - b.o)[0], s2 = Math.ceil(f.o / 30) * 30, e2 = Math.min(s2 + 120, Math.floor(Math.min(f.c, 1410) / 30) * 30); if (e2 > s2) { s = s2; e = e2; ds = od.filter((d) => fits(d, s, e)); } }
       days = ds.length ? ds : od.length ? od : days;
     }
-    S.ck = { pct: S.plan.discount ?? 40, s, e, days: days.sort(), tables: 10, party: 8, custom: false };   // resto-preview-27 (owner 18 Dec: "Default to 8 guests and 10 offers for the quantity"; was 3 tables, up to 6 guests)
+    S.ck = { pct: S.plan.discount ?? 40, s, e, days: days.sort(), tables: 10, party: 8, custom: false, ...(S.fit || {}), fromCheck: !!S.fit };   // fit-save-web-01: S.fit first · resto-preview-27 (owner 18 Dec: "Default to 8 guests and 10 offers for the quantity"; was 3 tables, up to 6 guests)
   };
   function checkBody() {
     ckInit();
@@ -646,6 +662,7 @@ export default async function dealSetup(venueId, q, h) {
     return `<div class="eck">
       ${hoursShown() ? `<div class="eck-hours"><p class="eck-lab">YOUR HOURS · ${hoursKnown ? "FROM YOUR LISTING" : "FROM GOOGLE MAPS"}</p>${hourLines().map((l) => `<p class="eck-hl">${esc(l)}</p>`).join("")}<p class="eck-note">Check the days and time for your offer below.${first ? "" : ` <button type="button" class="eck-link" id="ck-hours">Change hours</button>`}</p></div>` : ""}
       ${first ? slowAsk() : ""}${first ? "" : `<div class="eck-quiet"><span><b class="eck-lab">QUIET TIMES</b><small>${S.quietSaved ? esc(S.quietSaved) : "Optional. When do tables sit empty?"}</small></span><button type="button" class="eck-pill" id="ck-quiet">${S.quietSaved ? "Change" : "Set them"}</button></div>`}
+      ${c.fromCheck ? `<p class="eck-fit">From the check you did. You can change everything.</p>` : ""}
       <p class="eck-lab eck-c">OFF FOOD AND DRINK</p>
       <div class="eck-big" aria-live="polite">${c.pct}%</div>
       <div class="eck-row eck-c" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => dot("eck-p", `data-p="${n}"`, c.pct === n, n, `${n}% off`)).join("")}</div>
@@ -655,7 +672,8 @@ export default async function dealSetup(venueId, q, h) {
       ${cfgNow?.arrive_by_window === true ? `<p class="eck-note">Guests can arrive any time until the offer ends.</p>` : ""}
       <p class="eck-lab">DAYS</p>
       <div class="eck-row eck-days" role="group" aria-label="Days">${[1, 2, 3, 4, 5, 6, 0].map((k) => dot("eck-d", `data-d="${k}"`, c.days.includes(k), SHORT[k], DAYS[k])).join("")}</div>
-      <div class="eck-line"><p class="eck-lab">TABLES AT THIS PRICE</p>${stepper("tables", c.tables, 1, 50)}</div>
+      <div class="eck-line"><p class="eck-lab">${c.first == null ? "TABLES AT THIS PRICE" : "TABLES EACH TIME"}</p>${stepper("tables", c.tables, 1, 50)}</div>
+      ${firstCard(c, stepper)}
       <div class="eck-line"><p class="eck-lab">GUESTS PER TABLE</p>${stepper("party", c.party, 1, 12, "Up to")}</div>
       ${bad ? `<div class="msg">That time ends before it starts. Pick an end after ${esc(time12(hhmm(c.s)))}.</div>` : ""}
       ${S.msg ? note(S.msg) : ""}
@@ -663,14 +681,18 @@ export default async function dealSetup(venueId, q, h) {
   }
   function wireCheck($, all) {
     const c = S.ck;
-    all(".eck-p").forEach((b) => (b.onclick = () => { c.pct = +b.dataset.p; S.plan.discount = c.pct; draw(); }));
-    all(".eck-t").forEach((b) => (b.onclick = () => { c.s = +b.dataset.a; c.e = +b.dataset.b; c.custom = false; S.msg = ""; draw(); }));
-    const own = $("ck-own"); if (own) own.onclick = () => { c.custom = true; draw(); };
+    const changed = (f) => (...a) => { c.fromCheck = false; f(...a); };   // fit-save-web-01: the line about the check goes after a change
+    const ft = $("ck-ft"), lt = $("ck-later");
+    if (ft) ft.onchange = changed(() => { c.first = ft.checked ? Math.min(3, c.tables) : 0; draw(); $("ck-ft")?.focus({ preventScroll: true }); });
+    if (lt) lt.onchange = changed(() => { c.later = +lt.value; draw(); $("ck-later")?.focus({ preventScroll: true }); });
+    all(".eck-p").forEach((b) => (b.onclick = () => { c.fromCheck = false; c.pct = +b.dataset.p; S.plan.discount = c.pct; draw(); }));
+    all(".eck-t").forEach((b) => (b.onclick = () => { c.fromCheck = false; c.s = +b.dataset.a; c.e = +b.dataset.b; c.custom = false; S.msg = ""; draw(); }));
+    const own = $("ck-own"); if (own) own.onclick = () => { c.fromCheck = false; c.custom = true; draw(); };
     const f = $("ck-from"), t = $("ck-to");
     if (f) f.onchange = () => { c.s = +f.value; if (c.e <= c.s) c.e = Math.min(c.s + 60, 1410); draw(); };
     if (t) t.onchange = () => { c.e = +t.value; draw(); };
-    all(".eck-d").forEach((b) => (b.onclick = () => { const d = +b.dataset.d; c.days = c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d].sort(); draw(); }));
-    all(".eck-pm").forEach((b) => (b.onclick = () => { const k = b.dataset.s, lim = k === "tables" ? [1, 50] : [1, 12]; c[k] = Math.min(lim[1], Math.max(lim[0], c[k] + +b.dataset.d)); draw(); }));
+    all(".eck-d").forEach((b) => (b.onclick = () => { c.fromCheck = false; const d = +b.dataset.d; c.days = c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d].sort(); draw(); }));
+    all(".eck-pm").forEach((b) => (b.onclick = () => { c.fromCheck = false; const k = b.dataset.s, lim = k === "tables" ? [1, 50] : k === "first" ? [1, Math.min(10, c.tables)] : [1, 12]; c[k] = Math.min(lim[1], Math.max(lim[0], (k === "first" ? Math.min(c.first, c.tables) : c[k]) + +b.dataset.d)); draw(); }));
     const h = $("ck-hours"); if (h) h.onclick = () => { S.ret = CHECK; S.step = 1; S.msg = ""; draw(); };
     if ($("ck-slow-now")) $("ck-slow-now").onclick = () => { S.msg = ""; S.slowLater = false; S.step = QUIET; draw(); window.scrollTo(0, 0); };
     if ($("ck-slow-later")) $("ck-slow-later").onclick = () => { S.slowLater = !S.slowLater; draw(); };
@@ -680,7 +702,7 @@ export default async function dealSetup(venueId, q, h) {
       const meal = c.s < 660 ? "breakfast" : c.s < 960 ? "lunch" : "dinner";
       const win = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables };
       const setup = { meals: [win], closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !c.days.includes(d)), requirements: [], conditions: CONDITIONS,
-        discount: c.pct, ...(approved ? {} : { scope: scope() }), max_party: c.party };
+        discount: c.pct, ...(approved ? {} : { scope: scope() }), max_party: c.party, ...firstKeys(c) };   // fit-save-web-01: firstKeys
       S.plan.windows = [{ meal, start: win.start, end: win.end, weekdays: win.weekdays }]; S.plan.discount = c.pct; S.plan.tables = c.tables;
       S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null);
       await saveHours();   // the hours shown above (Google Maps') become their opening hours, as "Which days are you open?" does
@@ -689,7 +711,7 @@ export default async function dealSetup(venueId, q, h) {
         // (api.go_live_when_ready, as the app's "I commit"). Here the offer is only kept: this tab, plus the plan above.
         const dl = [1, 2, 3, 4, 5, 6, 0].filter((d) => c.days.includes(d)).map((d) => SHORT[d]).join(", ");
         try {
-          sessionStorage.setItem(`eb.firstdeal.${venueId}`, `${c.pct}% off food and drink · ${dl} · ${range(c.s, c.e)} · ${c.tables} table${c.tables === 1 ? "" : "s"}`);
+          sessionStorage.setItem(`eb.firstdeal.${venueId}`, `${c.pct}% off${drops(c) ? `, then ${laterOf(c)}% off` : ""} food and drink · ${dl} · ${range(c.s, c.e)} · ${c.tables} table${c.tables === 1 ? "" : "s"}`);
           sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup));
         } catch { /* private browser */ }
         return navigate(`#/biz/confirm/${venueId}`);
@@ -716,6 +738,10 @@ export default async function dealSetup(venueId, q, h) {
 .eck-foot{position:sticky;bottom:0;background:rgba(255,255,255,.97);box-shadow:0 -1px 0 #eceef2;padding:10px 0 4px;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .eck-save{width:100%;height:52px;border-radius:999px;border:0;background:#FFE450;color:#14171f;font-weight:700;font-size:17px;cursor:pointer}.eck-save:disabled{opacity:.45}
 .eck-skip{font-size:14px;min-height:44px}
+.eck-fit{margin:12px 0 0;padding:12px;border-radius:14px;background:#f2f2f7;font-size:14px;font-weight:600;color:#14171f;text-align:center}
+.eck-ft{background:#f2f2f7;border-radius:16px;padding:14px;margin-top:14px}.eck-sw{display:flex;align-items:center;gap:14px;cursor:pointer}.eck-sw span{flex:1;min-width:0}.eck-sw b{display:block;font-size:16px;font-weight:600;color:#14171f}.eck-sw small{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:#5f6673}
+.eck-sw input{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:16px;background:#e3e3e8;position:relative;cursor:pointer;transition:background .2s}.eck-sw input::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}.eck-sw input:checked{background:#34c759}.eck-sw input:checked::after{transform:translateX(20px)}.eck-sw input:focus-visible{outline:2px solid #14171f;outline-offset:2px}
+.eck-ft .eck-lab{white-space:nowrap}.eck-ft select{width:auto;min-width:112px;height:40px;border:0;border-radius:10px;background:#fff;color:#14171f;font-size:16px;font-weight:600;font-family:inherit;padding:0 10px}@media(prefers-reduced-motion:reduce){.eck-sw input,.eck-sw input::after{transition:none}}
 .eck-slow{border:1px solid #e3e5ea;border-radius:14px;padding:12px;margin:10px 0 4px}.eck-slow-q{margin:0 0 10px;font-size:17px;font-weight:700;color:#14171f}
 .eck-slow-pick .eck-pill{flex:1}.eck-pill[aria-pressed=true]{background:#14171f;color:#fff;border-color:#14171f}.eck-slow-s{margin:10px 0 0;font-size:14px;color:#5f6673}
 .eck-quiet{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e3e5ea;border-radius:14px;padding:10px 12px;margin-top:10px}.eck-quiet span{display:flex;flex-direction:column}.eck-quiet b.eck-lab{margin:0 0 2px;font-size:11px}.eck-quiet small{font-size:12px;color:#5f6673}.eck-quiet .eck-pill{height:36px;font-size:14px}
@@ -830,7 +856,7 @@ export default async function dealSetup(venueId, q, h) {
     const quietToOffer = () => {
       const qc = [...S.qg]; if (!qc.length || approved || fromReady) return;
       ckInit(); const hs = qc.map((k) => k % 24), s = Math.min(...hs) * 60, e = Math.min(24 * 60 - 1, (Math.max(...hs) + 1) * 60);
-      S.ck = { ...S.ck, s, e, days: [...new Set(qc.map((k) => Math.floor(k / 24) % 7))].sort((a, b) => a - b), custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
+      S.ck = { ...S.ck, fromCheck: false, s, e, days: [...new Set(qc.map((k) => Math.floor(k / 24) % 7))].sort((a, b) => a - b), custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
     };
     const tb = $("eq-top-back"); if (tb) tb.onclick = back;
     save.onclick = () => busy("Saving your quiet times…", async () => {
@@ -852,6 +878,24 @@ export default async function dealSetup(venueId, q, h) {
   const fromReady = q?.open === "quiet";
   if (fromReady) S.step = QUIET;
 
+  // fit-save-web-01: a first offer with nothing saved yet starts from the restaurant check's suggestion (api.my_restaurant_fit_check).
+  // The app's rules (fitoffer02, RFFitCheck.fill). No answer in 3 seconds, or anything missing, old, strange or for another
+  // restaurant: the screen starts as before.
+  const fitFill = (r) => {
+    const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi, days = (Date.now() - Date.parse(r?.saved_at)) / 864e5;
+    if (!r || typeof r !== "object" || !int(r.suggested_offer, 10, 50) || !int(r.suggested_tables, 1, 20) || !(days > -2 && days <= 90)) return null;
+    if (r.venue_id != null && String(r.venue_id).toLowerCase() !== String(venueId).toLowerCase()) return null;
+    const pct = Math.floor(r.suggested_offer / 5) * 5, f = { pct, first: Math.min(r.suggested_tables, 10), tables: r.suggested_tables, later: Math.max(30, pct - 20) };
+    if (r.suggested_next_offer != null || r.suggested_next_tables != null) {
+      if (!int(r.suggested_next_offer, 10, r.suggested_offer - 1) || !int(r.suggested_next_tables, 1, 20)) return null;
+      f.later = Math.floor(r.suggested_next_offer / 5) * 5; f.tables += r.suggested_next_tables;
+    }
+    return pctChoices(ls).includes(pct) ? f : null;
+  };
+  if (!approved && !(S.plan.windows || []).length && S.plan.discount == null && !keptSetup()) {
+    const r = await Promise.race([import("./survey.js" + new URL(import.meta.url).search).then((m) => m.saveFitCheck?.()).then(() => rpc("my_restaurant_fit_check", { p_venue: venueId })), new Promise((ok) => setTimeout(ok, 3000, null))]).catch(() => null);
+    S.fit = fitFill(r);
+  }
   const total = () => (hoursKnown ? 2 : 3);   // first-incentive-web-02: the question, then the incentive (days first with no hours)
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {

@@ -51,8 +51,23 @@ const visited = new Set();
 
 // resto-preview-15 (owner 18 Dec: "it didnt have the survey first"): signed-out answers, in this browser only until sign-in.
 const ANON = "eb.biz.restaurant-survey.signed-out";
+// fit-save-web-01 (owner, 21 Dec: "save their answers ... so when they create the account we know their numbers"): the numbers of
+// the check on /restaurants/fit/, kept in this browser by its button, go to the account after sign-in (api.restaurant_fit_check_save,
+// 1264) and leave the browser. Broken, or older than 30 days: removed, never sent. Any other error: kept for the next visit.
+const FIT = "eb.biz.fit-check";
+let fitSaving = null;
+export function saveFitCheck() {
+  let raw = null; try { raw = localStorage.getItem(FIT); } catch { /* Storage may be unavailable. */ }
+  if (raw == null) return Promise.resolve();
+  const a = read(FIT), age = Date.now() - Date.parse(a?.at);
+  if (!a || typeof a !== "object" || a.v !== 1 || !(age > -2 * 864e5 && age <= 30 * 864e5)) { remove(FIT); return Promise.resolve(); }
+  if (!Auth.session()?.user?.id) return Promise.resolve();
+  const gone = () => { try { if (localStorage.getItem(FIT) === raw) localStorage.removeItem(FIT); } catch { /* Storage may be unavailable. */ } };
+  return fitSaving ||= rpc("restaurant_fit_check_save", { p_answers: a }).then(gone, (e) => { if (e?.code === "invalid_answers") gone(); }).finally(() => { fitSaving = null; });
+}
 export const signedOutSurveyDone = () => read(ANON) != null;
 export function saveSignedOutSurvey() {
+  saveFitCheck();   // fit-save-web-01
   const id = Auth.session()?.user?.id, answers = read(ANON);
   if (!id || !answers) return;
   remove(ANON); visited.add(id);

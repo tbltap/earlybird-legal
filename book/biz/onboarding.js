@@ -841,7 +841,7 @@ function ticketHtml(setup, name) {
   const when = !days.length || days.length === 7 ? `Every day, ${hrs(w.start, w.end)}` : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
   const t = w.tables ?? setup.tables;
   return `<div class="cm-ticket"><span class="cm-pct">${esc(String(setup.discount))}% off</span><p class="cm-what">food and drink at ${esc(name)}</p>
-    <div class="cm-kv"><span>When</span><b>${esc(when)}</b></div>${t ? `<div class="cm-kv"><span>Tables</span><b>${t} each time</b></div>` : ""}</div>
+    <div class="cm-kv"><span>When</span><b>${esc(when)}</b></div>${t ? `<div class="cm-kv"><span>Tables</span><b>${t} each time</b></div>` : ""}${firstTablesLine(setup, t) ? `<div class="cm-kv"><span>First tables</span><b>${esc(firstTablesLine(setup, t))}</b></div>` : ""}</div>
     <p class="cm-free"><b>Free.</b> No fees and no card. Guests pay us a small fee for the voucher.</p>`;
 }
 /* resto-preview-12 (owner, 18 Dec, typed: "what is required to show on this page the starting offer and then agree to honor
@@ -875,6 +875,8 @@ const OF_ICON = {
   tables: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h17M6 9v9M18 9v9M8.5 13h7"/></svg>`,
   cost: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>`,
 };
+// fit-save-web-01: "3 at 50% off, then 30%" when the first tables get more (0813, 1265); "" = one percent for every table
+const firstTablesLine = (setup, t) => { const n = setup?.first_tables, l = setup?.later_percent; return Number.isInteger(n) && n > 0 && Number.isInteger(l) && l < setup.discount && t > n ? `${n} at ${setup.discount}% off, then ${l}%` : ""; };
 function startOfferHtml(setup, name) {
   const w = (setup?.meals || [])[0]; if (!setup || !w) return "";
   const days = [...(w.weekdays || [])].sort((a, b) => a - b);
@@ -883,7 +885,7 @@ function startOfferHtml(setup, name) {
   const row = (ic, k, v) => `<div class="of-row"><span class="of-ic">${OF_ICON[ic]}</span><div class="of-rb"><span>${k}</span><b>${esc(v)}</b></div></div>`;
   return `<p class="of-h of-set">Your starting offer is set</p>
     <div class="of-card"><div class="of-top"><span class="of-pct">${esc(String(setup.discount))}% off</span><p class="of-what">food and drink at ${esc(name)}</p></div>
-      ${row("when", "When", when)}${t ? row("tables", "Tables", `${t} each time`) : ""}${row("cost", "Cost to you", "Free")}</div>
+      ${row("when", "When", when)}${t ? row("tables", "Tables", `${t} each time`) : ""}${firstTablesLine(setup, t) ? row("tables", "First tables", firstTablesLine(setup, t)) : ""}${row("cost", "Cost to you", "Free")}</div>
     <p class="of-note">Posting your deals on Early Bird is free. No fees and no card. Guests pay Early Bird a small fee for the voucher.</p>`;
 }
 export async function viewCommit(venueId) {
@@ -1029,7 +1031,7 @@ export function offerLine(setup) {
   const run = days.length > 2 && days[days.length - 1] - days[0] === days.length - 1;
   const when = !days.length || days.length === 7 ? `every day ${hrs(w.start, w.end)}` : `${run ? `${names[0]}–${names[names.length - 1]}` : names.join(", ")} ${hrs(w.start, w.end)}`;
   const t = w.tables ?? setup.tables;
-  return `${setup.discount}% off, ${when}${t ? `, ${t} table${t === 1 ? "" : "s"}` : ""}`;
+  return `${setup.discount}% off${firstTablesLine(setup, t) ? `, then ${setup.later_percent}%` : ""}, ${when}${t ? `, ${t} table${t === 1 ? "" : "s"}` : ""}`;
 }
 // the app's quiet-times line (RFWeekGrid.quietest): the longest quiet run shared by the most days, "Tue–Thu 2–5 pm".
 // Cells as save_quiet_hours keeps them: d 1–7 (Mon = 1), h 0–23, kind "quiet".

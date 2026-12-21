@@ -16,7 +16,8 @@ header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; jus
          padding-top: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .brand { font-weight: 700; font-size: 18px; color: var(--navy); text-decoration: none; display: flex; align-items: center; gap: 8px; }
 .logo { width: 76px; height: auto; display: block; }
-@media (prefers-color-scheme: dark) { .logo { width: 60px; border-radius: 13px; } }
+@media (prefers-color-scheme: dark) { header { --ink: #1b2233; --muted: #5d6678; --line: #fff; --link: #1f4fa8;
+  background: #fff; box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax); } }
 .sun { width: 18px; height: 9px; border-radius: 18px 18px 0 0; background: var(--gold); display: inline-block; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; }
 nav a { color: var(--muted); text-decoration: none; }

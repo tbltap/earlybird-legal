@@ -226,11 +226,13 @@ const fillNowHtml = (venue) => `<section class="pt-card" id="fn-card" style="mar
     <h3 style="margin-bottom:4px">Fill tables now</h3>
     <p class="small muted" style="margin:0">Tables empty right now? Add a time that starts now.</p>
     <div id="fn-body"><p class="small muted">Loading…</p></div></section>`;
+// biz-card-rule-01 (21 Dec 2026): the card words follow the server's card rule (restaurant_pricing.card_needed), not the checklist row alone.
+export const cardRule = (vid) => rpc("restaurant_pricing", { p_venue: vid }).then((r) => r?.card_needed === true).catch(() => false);
 async function wireFillNow(vid, venue) {
   const body = document.getElementById("fn-body");
   if (!body) return;
-  const [ls, vd, nt] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_deal", { p_venue: vid }).catch(() => null),
-    rpc("now_tables", { p_venue: vid }).catch(() => null)]);
+  const [ls, vd, nt, needCard] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_deal", { p_venue: vid }).catch(() => null),
+    rpc("now_tables", { p_venue: vid }).catch(() => null), cardRule(vid)]);
   if (!body.isConnected) return;   // the page moved on while these loaded
   if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your offer first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
   const pcts = (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50).sort((a, b) => a - b);
@@ -239,7 +241,7 @@ async function wireFillNow(vid, venue) {
   const canMerge = nt?.can_merge === true;   // 0631 live: "Add more tables now"; before it the weekly time just shows (showUsual)
   const adding = !!usual && canMerge;
   // w-biz-15: no card on file = guests can't book (booking.bookable_needs_card); the listing's 'card' row says so
-  const noCard = !!venue.noCard || (ls?.checklist || []).some((c) => c.key === "card" && !c.done);
+  const noCard = needCard && (!!venue.noCard || (ls?.checklist || []).some((c) => c.key === "card" && !c.done));
   const st = { pct: pcts.includes(vd.discount) ? vd.discount : (pcts.includes(30) ? 30 : pcts[0]),
     tables: adding ? Math.min(5, (+usual.tables || 1) + 1) : 2, mins: 60 };
   const msg = (m, k = "err") => { const el = body.querySelector("#fn-msg"); if (el) el.innerHTML = note(m, k); };
@@ -250,7 +252,7 @@ async function wireFillNow(vid, venue) {
       ${fnRow("For how long?", fnSeg("mins", FN.mins, st.mins))}
       ${adding ? `<p class="small muted" style="margin:12px 0 0">Your usual ${+usual.tables || ""} offer table${+usual.tables === 1 ? "" : "s"} run until ${esc(time12(usual.end))}. Add more now: the tables you pick here run instead, until they end. Then your usual tables come back.</p>` : ""}
       <div id="fn-msg" style="margin-top:12px"></div>
-      ${noCard ? `<p class="small" style="margin-top:12px">No card is needed. If these won't turn on, contact Early Bird. <a href="#/biz/v/${esc(vid)}?tab=billing">See billing</a></p>` : ""}
+      ${noCard ? `<p class="small" style="margin-top:12px">Guests can't book until you add a card. <a href="#/biz/v/${esc(vid)}?tab=billing">Add a card</a></p>` : ""}
       <div class="pt-btns" style="margin-top:14px"><button class="btn" type="button" id="fn-go" ${noCard ? "disabled" : ""}>${adding ? "Add more tables now" : "Go live now"}</button></div>`;
     body.querySelectorAll(".fn-seg").forEach((g) => g.querySelectorAll("button").forEach((b) => { b.onclick = () => { st[g.dataset.name] = +b.dataset.v; draw(); }; }));
     body.querySelector("#fn-go").onclick = (e) => goLive(e.target);
@@ -384,10 +386,11 @@ export async function viewBookingsTab(vid, q) {
 // "Your listing isn't live yet: <the next step>" for a restaurant that isn't live, from listing_status (the setup page's call).
 const NEXT_STEP = { verified: "add a photo of your ownership document", document: "add a photo of your ownership document",
   deal: "set your days, times and tables", page: "add a photo and a short description to your page", pledge: "agree to the fair-offer promise and send it",
-  review: "agree to the fair-offer promise and send it", card: "contact Early Bird to finish your setup (no card is needed)" };
+  review: "agree to the fair-offer promise and send it", card: "add a card, so guests can book" };
 async function nextStepLine(vid) {
-  const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null);
+  const [ls, needCard] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), cardRule(vid)]);
   if (!ls || ls.live) return "";
+  if (!needCard) ls.checklist = (ls.checklist || []).filter((c) => c.key !== "card");   // biz-card-rule-01
   let step;
   if (ls.status === "submitted") step = ls.checking?.message || "we're checking it";
   else {
@@ -401,7 +404,7 @@ async function nextStepLine(vid) {
   step = String(step).replace(/\.$/, "");
   // H3-1: the card is still to do even while the wait line talks about ownership: say it, with its link.
   const card = (ls.checklist || []).some((c) => c.key === "card" && !c.done) && step !== NEXT_STEP.card && window.EB_FEATURES?.billing
-    ? `${/\bcard\b/i.test(step) ? "" : " No card is needed."} <a class="link" href="#/biz/v/${esc(vid)}?tab=billing">See billing</a>` : "";
+    ? `${/\bcard\b/i.test(step) ? "" : " You also need to add a card."} <a class="link" href="#/biz/v/${esc(vid)}?tab=billing">Add a card</a>` : "";
   return `<div class="msg info pt-notlive" role="status"><b>Your listing isn't live yet:</b> ${esc(step.charAt(0).toLowerCase() + step.slice(1))}.${card} <a class="link" href="#/biz/v/${esc(vid)}">Finish setting up</a></div>`;
 }
 
@@ -471,7 +474,7 @@ export async function viewBillingTab(vid, q) {
   // form (billing card_setup, confirmSetup, card_save), never Stripe Checkout, so billing v28 checks every new card with a
   // $5 hold it releases at once. A place whose card failed, expired or is missing gets a plain "Update card" prompt.
   const paygPlan = (r.plans || []).find((p) => p.key === "per_seated_diner");
-  const showBox = !!window.EB_FEATURES?.cardBox && r.can_manage && (card || current || paygPlan?.available);   // biz-offer-words-02: restaurants are free; EB_FEATURES.cardBox = true brings the card box back
+  const showBox = (!!window.EB_FEATURES?.cardBox || r.card_needed === true) && r.can_manage && (card || current || paygPlan?.available);   // biz-offer-words-02: restaurants are free; EB_FEATURES.cardBox = true brings the card box back
   const goWords = card ? "Replace card" : "Add a card";
   const now = new Date();
   const expired = card?.exp_year && card?.exp_month && (card.exp_year < now.getFullYear() || (card.exp_year === now.getFullYear() && card.exp_month < now.getMonth() + 1));
@@ -482,7 +485,7 @@ export async function viewBillingTab(vid, q) {
   const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`;
   showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
     ${tiles(items)}
-    <div class="pt-two"><div class="pt-card"><h3>Listing is free</h3><p class="small">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p></div></div>
+    <div class="pt-two"><div class="pt-card"><h3>Listing is free</h3><p class="small">${r.card_needed === true ? "No fees and no monthly plan. Guests can book once there's a card on file." : "No fees, no card, no monthly plan."} Guests pay Early Bird a small fee for the voucher.</p></div></div>
     <div id="billing-msg"></div>
     ${showBox ? `<div class="pt-card pt-replace" id="card-replace"><h3>${card ? "Your card" : "Add a card"}</h3><p class="small">${card ? `${esc(cardName)}. Your new card replaces this one.` : "Your card pays your monthly bill."}</p>
       <p class="small muted">We check a new card with a $5 hold and release it right away. You aren't charged.</p>

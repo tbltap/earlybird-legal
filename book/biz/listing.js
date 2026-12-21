@@ -58,13 +58,13 @@ export async function viewSetup(venueId, q) {
   if (t === "pause") return viewPauseTab(venueId, q);
   setTitle("Set up your listing");
   loadingPage(venueId, "Loading your restaurant…");
-  let ls, prof, claims;
-  try { [ls, prof, claims] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId }), myClaims()]); }
+  let ls, prof, claims, needCard;
+  try { [ls, prof, claims, needCard] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId }), myClaims(), Portal.cardRule(venueId)]); }
   catch (e) { return page(`${back("#/biz", "Your restaurants")}<div class="lp">${errNote(e)}</div>`); }
   const claim = claimFor(claims, venueId) || {};
   // terms-at-deal-01: the listing never asks for the Terms (they come with the deal: Send, Save and the deal setup).
-  // resto-preview-29 (owner 18 Dec: listing is free): no "A card on file for billing" row or step, ever
-  ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms" && c.key !== "card");
+  // resto-preview-29 (owner 18 Dec: listing is free): no "A card on file for billing" row or step while the server's card rule is off (biz-card-rule-01)
+  ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms" && (c.key !== "card" || needCard));
   const S = { setup: normSetup(ls.setup), dirty: false };
   // A new restaurant can set everything up while its claim waits for the document (0153): don't show it as verified yet.
   if (claim.status === "pending") ls.checklist = (ls.checklist || []).map((c) => (c.key === "verified" ? { ...c, done: false } : c));
@@ -86,9 +86,9 @@ export async function viewSetup(venueId, q) {
       + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">${/\bcard\b/i.test(ls.checking?.message || "") ? "" : ""}<a class="link" href="${hv(venueId, "billing")}">See billing</a></p>` : "")
     : ls.status === "sent_back" ? hero("back", "info", "Early Bird asked for a change", `Early Bird asked for a change: ${ls.note || "see below."}`)
     : live && !ls.live ? hero("back", "info", "Your listing is paused", "Guests can't see or book your tables right now.")   // live-web-01
-      + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">No card is needed. <a class="link" href="${hv(venueId, "billing")}">See billing</a></p>` : "")
-    : live && cardOpen(ls) && window.EB_FEATURES?.billing ? hero("back", "info", "Your listing is live", "No card is needed. If guests can't book, contact Early Bird.")   // w-biz-15
-      + `<p class="small"><a class="link" href="${hv(venueId, "billing")}">See billing</a></p>`
+      + (cardOpen(ls) && window.EB_FEATURES?.billing ? `<p class="small">Guests can't book until you add a card. <a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>` : "")
+    : live && cardOpen(ls) && window.EB_FEATURES?.billing ? hero("back", "info", "Add a card to take bookings", "Your listing is ready, but guests can't book until there's a card on file.")   // w-biz-15
+      + `<p class="small"><a class="link" href="${hv(venueId, "billing")}">Add a card</a></p>`
     : live ? hero("live", "check", "Your listing is live", "Your listing is live for diners. Changes to days, times and tables apply at once.") : "";
   const secHtml = (key, n, title, body, open) => `<details class="lp-sec" id="s-${key}" ${open ? "open" : ""}><summary><span class="n ${done[key] ? "ok" : ""}">${done[key] ? ic("check") : n}</span><b>${title}</b></summary><div class="body">${body}</div></details>`;
   const firstOpen = (ls.checklist || []).find((c) => !c.done)?.key;
@@ -100,7 +100,7 @@ export async function viewSetup(venueId, q) {
   const rowAt = (k) => { const i = (ls.checklist || []).findIndex((c) => c.key === k); return i < 0 ? 999 : i; };
   const steps = [
     [rowAt("document"), (n) => secHtml("document", n, "Show that you run it", verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
-    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "Listing is free"), `<p class="small">${done.card ? "Your card is on file. " : ""}Listing is free. No fees, no card, no monthly plan.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "See billing"}</a></div>` : ""}`, firstOpen === "card")]] : []),
+    ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || "Listing is free"), `<p class="small">${done.card ? "Your card is on file." : "Add a card, so guests can book."} Listing is free: no fees and no monthly plan.</p>${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? "See billing" : "Add a card"}</a></div>` : ""}`, firstOpen === "card")]] : []),
     [rowAt("deal"), (n) => secHtml("deal", n, "Your offer", dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
     [rowAt("page"), (n) => secHtml("page", n, "Your page: photos and description", `<div id="pt-photos-slot"></div>${pageHtml(prof)}${hoursCardHtml()}`, firstOpen === "page")],
     [rowAt("page") + 0.5, (n) => menuSection(n)],
@@ -637,7 +637,7 @@ async function viewMenuTab(venueId, q) {
 /* ── the fair-deal promise and sending ── */
 const BLOCK = { setup_needed: "Set your days, times and tables.", menu_needed: "Add and confirm your menu with prices.", page_needed: "Add a photo and a short description on your page.",
   location_needed: "Put a pin on your door on the map, so guests can find you.", document_needed: "Add a photo of your ownership document.", verified_needed: "Show that you run the restaurant.",
-  card_needed: "Contact Early Bird to finish your setup (no card is needed)." };
+  card_needed: "Add a card, so guests can book." };
 // errfirst-web-01: each "Before you send it" line links to the step where it gets done.
 const BSTEP = { setup_needed: "deal", day_without_tables: "deal", menu_needed: "menu", page_needed: "page", document_needed: "document", verified_needed: "document", card_needed: "card" };
 // H3-1: the card is still to do (the server's 'card' row, or its card_needed reason), whatever the wait line says.
@@ -647,12 +647,12 @@ function sendHtml(ls, venueId) {
   // terms_required isn't a blocker here: Send asks for the Terms itself, in the pop-up (terms-at-deal-01)
   const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => ({ t: b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b, s: BSTEP[b] })).filter((b) => b.t);
   // selfserve-golive-01 (owner "Yes, go live automatically", 0485): the only thing left can be the card for billing.
-  if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? `<p class="small">No card is needed. If it doesn't go live soon, contact Early Bird.</p>` : ""}`;
+  if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || "Sent. We're checking it now.")}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? `<p class="small">Add a card, so guests can book.</p>` : ""}`;
   if (ls.live || ls.status === "approved") return `<p class="small">Sent and approved. ${pl.agreed ? "The fair-offer promise covers your offer as it is." : "If you change what each diner orders or the conditions, check the box again when you save."}</p>${pledgeBox(pl, ls.venue_name)}`;
   return `${pledgeBox(pl, ls.venue_name)}
     ${blockers.length ? `<div class="msg info"><b>Before you send it:</b><ul class="bizblock">${blockers.map((b) => `<li>${b.s ? `<a class="link" href="#/biz/v/${esc(venueId)}?open=${b.s}" data-errstep="${b.s}">${esc(b.t)}</a>` : esc(b.t)}</li>`).join("")}</ul>${(ls.blockers || []).includes("location_needed") ? `<div class="btnrow"><button class="btn line sm" type="button" id="p-pin">Put the pin on the map</button></div>` : ""}</div>` : ""}
     <div id="p-msg"></div><button class="btn" type="button" id="p-go" ${blockers.length ? "disabled" : ""}>Send it</button>
-    <p class="small muted">When you send it, we check it automatically. It goes live by itself as soon as every step is done. No card is needed.</p>`;
+    <p class="small muted">When you send it, we check it automatically. It goes live by itself as soon as every step is done.${cardOpen(ls) ? " That includes a card." : " No card is needed."}</p>`;
 }
 const pledgeBox = (pl, name) => (pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-offer promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
   <label class="check" for="p-ok"><input type="checkbox" id="p-ok" name="p-ok" required aria-labelledby="p-ok-l"><span id="p-ok-l">${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, name || "our restaurant"))}</span></label>

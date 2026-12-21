@@ -172,7 +172,8 @@ export default async function dealSetup(venueId, q, h) {
   let data, ls;
   let thVd = null;   // od170-web-tick-02: venue_deal for the tick; a failed call = no tick
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
-  try { [data, ls, thVd, prof] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]); }
+  let cfgNow = null;   // biz-card-rule-01: the server's config; the arrive line shows only while its arrival switch is on
+  try { [data, ls, thVd, prof, cfgNow] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null), (window.EB_EARLY?.config || rpc("config")).catch(() => null)]); }
   catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
   if (!document.querySelector('link[href^="/assets/css/find.css?v=20261220bls1"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261220bls1"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
@@ -355,7 +356,7 @@ export default async function dealSetup(venueId, q, h) {
     const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
         <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
         <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261220bls1" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
-    return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.</p>
+    return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.${cfgNow?.arrive_by_window === true ? " Guests can arrive any time until the offer ends." : ""}</p>
       ${shiftRow}
       ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
       ${S.otherOpen ? `<div class="crd fi-other" style="padding:16px 20px"><b>Other times</b>
@@ -651,6 +652,7 @@ export default async function dealSetup(venueId, q, h) {
       <p class="eck-lab">WHEN</p>
       <div class="eck-row eck-when" role="group" aria-label="When">${PRESET_TIMES.map(([a, b]) => `<button type="button" class="eck-pill eck-t" data-a="${a}" data-b="${b}" aria-pressed="${isPreset && c.s === a && c.e === b}">${range(a, b)}</button>`).join("")}<button type="button" class="eck-pill" id="ck-own" aria-pressed="${!isPreset}">${isPreset ? "Pick a time" : range(c.s, c.e)}</button></div>
       ${!isPreset ? `<div class="eck-row" style="gap:10px;align-items:end"><label class="field"><span>From</span><select id="ck-from" aria-label="From">${opts(c.s, 300, 1380)}</select></label><label class="field"><span>To</span><select id="ck-to" aria-label="To">${opts(c.e, 330, 1410)}</select></label></div>` : ""}
+      ${cfgNow?.arrive_by_window === true ? `<p class="eck-note">Guests can arrive any time until the offer ends.</p>` : ""}
       <p class="eck-lab">DAYS</p>
       <div class="eck-row eck-days" role="group" aria-label="Days">${[1, 2, 3, 4, 5, 6, 0].map((k) => dot("eck-d", `data-d="${k}"`, c.days.includes(k), SHORT[k], DAYS[k])).join("")}</div>
       <div class="eck-line"><p class="eck-lab">TABLES AT THIS PRICE</p>${stepper("tables", c.tables, 1, 50)}</div>

@@ -70,7 +70,7 @@ export const ERRS = {
   no_rules: "Set up your offer first: the days, times and tables.",
   setup_needed: "Set your days, times and tables first.",
   document_needed: "Add a photo of your ownership document first.",
-  card_needed: "No card is needed. Contact Early Bird to finish your setup.",
+  card_needed: "Add a card first, so guests can book.",
   deal_not_live: "Your listing needs to be live first.",
   terms_update_required: "The Restaurant Terms changed. Read and accept them first.",
 };
@@ -86,7 +86,7 @@ export const ERR_STEP = {
   pledge_required: ["Go to Agree and send", "pledge"], bad_pledge: ["Go to Agree and send", "pledge"],
   location_needed: ["Put the pin on the map", "pledge"],
   document_needed: ["Add your ownership document", "document"],
-  card_required: ["Contact Early Bird", "contact"], card_needed: ["Contact Early Bird", "contact"],
+  card_required: ["Contact Early Bird", "contact"], card_needed: ["Add a card", "billing"],
   terms_required: ["Read and accept the Terms", "terms"], terms_update_required: ["Read and accept the Terms", "terms"],
 };
 const vidNow = () => (/^#\/biz\/(?:v|deal)\/([^/?#]+)/.exec(location.hash) || [])[1] || "";

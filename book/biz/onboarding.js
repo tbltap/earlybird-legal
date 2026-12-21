@@ -3,8 +3,8 @@
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261220wlo1";
-import { showRaw } from "../app.js?v=20261220wlo1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261220bls1";
+import { showRaw } from "../app.js?v=20261220bls1";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -14,16 +14,16 @@ export const TERMS_VERSION = "2026-11-28.earlybird-restaurant-v7"; // fallback o
 // The layout file loads once, the first time any of these screens (or the terms box on the listing page) draws.
 export const ensureCss = () => {
   if (document.getElementById("css-onboard")) return;
-  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261220wlo1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261220bls1"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/bird-sky.png?v=20261214yellow3" alt="" width="34" height="28">Early Bird <small>for restaurants</small></a>`;
+const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"> <small>for restaurants</small></a>`;
 const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
-  <nav class="nav" aria-label="For restaurants"><a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">FAQ</a><a href="/restaurants/contact/">Talk to us</a></nav>
+  <nav class="nav" aria-label="For restaurants"><a href="/restaurants/contact/">Talk to us</a></nav>
   <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;
 const minBar = () => `<header class="ls-min ob-top"><div class="wrap">${LOGO}<a class="btn line sm" href="/restaurants/contact/">Need help?</a></div></header>`;
 const foot = `<footer class="ob-foot"><div class="wrap foot-low">${LOGO.replace(" <small>for restaurants</small>", "")}
-  <a href="/restaurants/how-it-works/">How it works</a><a href="/restaurants/faq/">Restaurant FAQ</a><a href="/restaurants/contact/">Talk to us</a><a href="../restaurant-terms.html">Restaurant Terms</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div></footer>`;
+  <a href="/restaurants/contact/">Talk to us</a><a href="../restaurant-terms.html">Restaurant Terms</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div></footer>`;
 // The live flow's steps: find → you (name, role, ticks) → proof → set up the listing. Round 3: no "of 4" and no 4-dot bar.
 // A new restaurant goes from step 2 straight to the deal setup and the listing page (their own screens and counters), so
 // "Step 2 of 4" never reached 3 or 4. The label now says only the step it is on: "Step 2 · About you".
@@ -324,7 +324,7 @@ export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261220wlo1")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=20261220bls1")).loadLeaflet(); }
   catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

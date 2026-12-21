@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261220wlo1";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261220wlo1";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261220wlo1";
-import { viewVenue } from "./views/place.js?v=20261220wlo1";
+import { renderShell } from "./shell.js?v=20261220bls1";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261220bls1";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261220bls1";
+import { viewVenue } from "./views/place.js?v=20261220bls1";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261220wlo1"), bookings: () => import("./views/bookings.js?v=20261220wlo1"), account: () => import("./views/account.js?v=20261220wlo1") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261220bls1"), bookings: () => import("./views/bookings.js?v=20261220bls1"), account: () => import("./views/account.js?v=20261220bls1") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -151,52 +151,16 @@ export async function drawChrome(path) {
   const on = (k) => ((k === "home" && (path === "/" || path.startsWith("/r/"))) || (k === "bookings" && path.startsWith("/booking")) || (k === "account" && path.startsWith("/account")) ? ' class="on"' : "");
   const pill = (k, href, icon, label, cls = "") => `<a href="${href}" class="hpill ${cls}"${on(k)}>${ic(icon)}<span>${label}</span></a>`;
   head.innerHTML = `<div class="dh-in">
-    <a class="dlogo" href="../?about" aria-label="Early Bird home"><img src="../img/bird-mark-gradient.png?v=20261214yellow1" alt="" width="29" height="24"><span>Early Bird</span></a>
-    ${`<div class="hsearch" id="hsearch">${ic("search")}<input id="hs" type="search" placeholder="Search restaurants" autocomplete="off" aria-label="Search restaurants"><div id="hs-list" class="hs-list" role="listbox" hidden></div></div>
-      <label class="hcity">${ic("pin")}<select id="hcity" aria-label="City"><option>City</option></select></label>`}
-    <nav class="hnav" aria-label="Main">${pill("home", "#/", "home", "Home")}${pill("bookings", signedIn ? "#/bookings" : "#/signin", "cal", "Bookings")}${signedIn ? pill("account", "#/account", "person", "Profile") : pill("account", "#/signin", "person", "Sign in")}
-      <a class="hpill ghost" href="../#how">${ic("help")}<span>How it works</span></a></nav></div>`;
-  foot.innerHTML = `<div class="df-in"><div class="df-cols">
-      <div><h3>Diners</h3><p>Book a table and get up to 50% off. A small booking fee holds it.</p><a class="dbtn" href="#/">Find a table</a></div>
-      <div><h3>Restaurants</h3><p>Listing is free. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p><a class="dbtn ghost" href="../restaurants/contact/">List your restaurant</a> <a class="dbtn ghost" href="../restaurants/">Learn more</a></div>
-      <div><h3>Get the app</h3><p>Early Bird for iPhone: your bookings and ${esc(CREDIT)} in your pocket.</p><a class="dbtn ghost" href="../?about#get">Learn more</a></div>
-    </div>${legal}</div>`;
-  // city picker
-  loadCities().then(() => {
-    const sel = document.getElementById("hcity"); if (!sel) return;
-    sel.innerHTML = (S.city ? "" : '<option value="" selected>Choose a city</option>') + S.cities.map((c) => `<option value="${esc(c.slug)}" ${c.slug === S.city?.slug ? "selected" : ""}>${esc(c.name)}</option>`).join("");
-    sel.onchange = () => { const c = S.cities.find((x) => x.slug === sel.value); if (!c) return; setCity(c); go("/", { city: c.slug }); };
-  }).catch(() => {});
-  // type-ahead search: restaurant names (api.suggest), opens the restaurant page
-  const hs = document.getElementById("hs"), list = document.getElementById("hs-list");
-  let t = null, seq = 0;
-  const close = () => { list.hidden = true; };
-  hs.addEventListener("input", () => {
-    clearTimeout(t);
-    const q = hs.value.trim();
-    if (q.length < 2) return close();
-    t = setTimeout(async () => {
-      const my = ++seq;
-      const rows = await rpc("suggest", { p_q: q, p_lat: S.city?.lat ?? null, p_lng: S.city?.lng ?? null }).catch(() => []);
-      if (my !== seq) return;
-      const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
-      list.innerHTML = rows.length ? rows.map((r) => `<a role="option" href="#/r/id:${esc(r.id)}"><b>${esc(r.name).replace(re, "<mark>$1</mark>")}</b><span>${esc(r.area || "")}</span></a>`).join("")
-        : `<div class="hs-empty">No restaurants match “${esc(q)}”.</div>`;
-      list.hidden = false;
-    }, 180);
-  });
-  hs.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { close(); hs.blur(); }
-    if (e.key === "Enter") { e.preventDefault(); const first = list.querySelector("a"); if (first) location.hash = first.getAttribute("href"); else go("/", { city: S.city?.slug || "", q: hs.value.trim() }); close(); }
-  });
-  list.addEventListener("click", () => { close(); hs.value = ""; });
-  document.addEventListener("click", (e) => { if (!e.target.closest("#hsearch")) close(); });
+    <a class="dlogo" href="/" aria-label="Early Bird home"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"></a>
+    <nav class="hnav" aria-label="Main">${pill("bookings", signedIn ? "#/bookings" : "#/signin", "cal", "Bookings")}${signedIn ? pill("account", "#/account", "person", "Profile") : pill("account", "#/signin", "person", "Sign in")}</nav></div>`;
+  foot.innerHTML = `<div class="df-in">${legal}</div>`;
+
 }
 /* Partner status comes from the backend's is_partner flag (opted_in_at); until it is set, a venue is not a partner. */
 export const SUPPORT = "support@eatearlybird.com";
 export const isPartner = (v) => v?.is_partner === true;
 export const legalLinks = `<div class="legal"><a href="../legal.html">Legal</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>`;
-export const ownerBrand = `<a class="owner-brand" href="#/biz" aria-label="Early Bird for restaurants"><img src="../img/bird-sky.png?v=20261214yellow1" alt="" width="38" height="32"><span>Early Bird</span></a>`;
+export const ownerBrand = `<a class="owner-brand" href="#/biz" aria-label="Early Bird for restaurants"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:92px;height:auto;display:block"><span></span></a>`;
 export const isOwnerFlow = () => { const { path, q } = parseHash(); return path.startsWith("/biz") || (path === "/signin" && String(q.next || "").startsWith("#/biz")); };
 export const topbar = (right = "") => `<div class="wash"><div class="col"><div class="topbar${right ? "" : " empty"}">${right}</div></div></div>`;
 export const showPage = (inner, { wash = true, right = "", size = "" } = {}) => {
@@ -407,7 +371,7 @@ export async function route() {
     if (path.startsWith("/invite/")) return await viewInvite(decodeURIComponent(path.slice(8)));
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     // person-links-01: "Who opened your link" (staff only; the server checks)
-    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261220wlo1")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
+    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261220bls1")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
     if (await inviteFirst(path)) return;   // invite-only-book-02: not in yet → the invite gate first
     if (Auth.session() && store.get(IKEY)) claimInvite();

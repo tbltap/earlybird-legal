@@ -1,8 +1,8 @@
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261220wlo1";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261220wlo1";
-import { loadLeaflet } from "./find.js?v=20261220wlo1";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261220wlo1";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=20261220bls1";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=20261220bls1";
+import { loadLeaflet } from "./find.js?v=20261220bls1";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=20261220bls1";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => `<button type="button" class="pvlink" data-ev="notify" data-notify="${esc(v.id)}" aria-pressed="${!!v.notify_subscribed}" title="Get notified when ${esc(v.name || "this restaurant")} has a deal">${ic("bell")}<span>${v.notify_subscribed ? "We'll tell you" : "Notify me"}</span></button>`;
@@ -51,7 +51,7 @@ export const pvFoods = (v, n) => { const h = pvHero(v)?.url, f = foodShots(v).fi
 document.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-notify]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
-  if (!Auth.session()) { if (b.dataset.pre != null) { location.href = `/app/?src=${encodeURIComponent(("notify-" + b.dataset.pre).slice(0, 60))}`; return; } return navigate(`#/signin?next=${encodeURIComponent(location.hash || "#/")}`); }
+  if (!Auth.session()) { if (b.dataset.pre != null) { location.href = `/?src=${encodeURIComponent(("notify-" + b.dataset.pre).slice(0, 60))}`; return; } return navigate(`#/signin?next=${encodeURIComponent(location.hash || "#/")}`); }
   const on = b.getAttribute("aria-pressed") !== "true";
   b.disabled = true;
   try {
@@ -80,7 +80,7 @@ function ensureCss() {
   cssReady = new Promise((res) => {
     let l = document.getElementById("pl-css");
     if (l) return res();
-    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261220wlo1";
+    l = document.createElement("link"); l.id = "pl-css"; l.rel = "stylesheet"; l.href = "/assets/css/place.css?v=20261220bls1";
     l.onload = l.onerror = () => res(); document.head.appendChild(l);
     setTimeout(res, 1500);
   });

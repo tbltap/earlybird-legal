@@ -2,16 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found | Early Bird</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Early Bird</title>
+<meta name="description" content="Early Bird">
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://eatearlybird.com/">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261214yellow1"><link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261214yellow1">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261214yellow1">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261214yellow1">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261220wlo1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261220wlo1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261220wlo1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261220bls1"><link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261220bls1">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261220bls1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261220bls1">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta property="og:url" content="https://eatearlybird.com/">
+<meta property="og:title" content="Early Bird"><meta property="og:description" content="Early Bird">
+<meta property="og:image" content="https://eatearlybird.com/img/share-logo.png?v=20261220bls1"><meta name="twitter:card" content="summary_large_image">
 <script>
 // Restaurant links (https://eatearlybird.com/v/<slug>, the ones restaurants share and the iPhone app opens) land on the
 // restaurant's page in the web booking app.
@@ -69,7 +71,7 @@
   } else if (/^\/e(\/|$)/.test(location.pathname)) location.replace("/book/#/");
 })();
 </script>
-<script src="/book/config.js?v=20261220wlo1"></script>
+<script src="/book/config.js?v=20261220bls1"></script>
 <script>
 // Tagged links for posts and ads (https://eatearlybird.com/go/<code>, made in the app's admin, migration 0204). On an
 // iPhone with the app, the link opens the app instead and this page never loads. Here: count the tap with the
@@ -101,7 +103,7 @@
     // go-restaurants-path (8 Dec 2026): a restaurant link can name one restaurant page, e.g. west-la for the outreach emails;
     // only a plain slug is used, anything else falls back to /restaurants/.
     if (r && r.destination === "restaurants") return /^[a-z0-9-]{1,40}$/.test(String(r.path || "")) ? "/restaurants/" + r.path + "/" : "/restaurants/";
-    if (r && r.destination === "app") return "/app/?src=app-link";
+    if (r && r.destination === "app") return "/?src=app-link";
     return "/book/";
   };
   var dev = null;
@@ -125,23 +127,18 @@
     .then(function (r) { go(dest(r)); }, function () { go("/book/"); });
 })();
 </script>
-<style>html.going main{display:none}html.going body:after{content:"Opening Early Bird…";display:block;margin:30vh auto;text-align:center;color:#0f2a43}</style>
-<script src="/book/links.js?v=20261220wlo1"></script>
+<style>html.going .b{display:none}</style>
+<style>
+html,body{height:100%}body{margin:0;background:#fff;color:#111;font:13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.b{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;box-sizing:border-box;padding:24px 20px max(20px,env(safe-area-inset-bottom))}
+.b main{flex:1;display:flex;align-items:center;justify-content:center}
+.b h1{margin:0;line-height:0}.b h1 img{width:min(62vw,340px);height:auto;display:block}
+.b footer{text-align:center}.b footer a{color:#6b6b6b;text-decoration:none;display:inline-block;padding:10px 9px}.b footer a:hover{text-decoration:underline}
+</style>
 </head>
-<body>
-<header class="top" id="site-top"></header>
-<div class="drawer" id="site-drawer"></div>
-<main><div class="wrap g404">
-  <img class="art" src="/assets/img/generated/bird-404.svg" alt="">
-  <div class="oops s15-oops"><i>i</i><div class="s15-t"><h1>We couldn't find that page.</h1><p>Try the <a href="/">home page</a>.</p></div></div>
+<body><div class="b">
+<main><h1><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="340" height="135"></h1></main>
+<footer><nav aria-label="Links"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></nav></footer>
 </div>
-<section class="fusp gusp"><div class="wrap"><div class="usp">
-  <div><i>%</i><span>Up to<br>50% off</span></div>
-  <div><i>1–8</i><span>Tables for<br>1 to 8 people online</span></div>
-  <div><i>✓</i><span>Check in yourself,<br>no codes</span></div>
-</div></div></section>
-</main>
-<footer class="site" id="site-foot"></footer>
-<script type="module" src="/assets/js/shell.js?v=20261220wlo1"></script>
 </body>
 </html>

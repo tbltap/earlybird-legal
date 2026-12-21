@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
-  var SKEY = "eb.web.session", APP_LINK = "https://eatearlybird.com/app/?src=puck";   // waitlist-only-01 (owner 17 Dec 2026)
+  var SKEY = "eb.web.session", APP_LINK = "https://eatearlybird.com/?src=puck";   // waitlist-only-01 (owner 17 Dec 2026)
   // a function: on venuu.menu its links point at eatearlybird.com (ebu, below)
   function smsLine() { return 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a> and <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>.'; }
 
@@ -260,7 +260,6 @@
     h = '<div class="pk-grid"><div class="pk-id">' + h + '<div class="pk-under">' +   // owner, 30 Nov: no Early Bird mark at the top of the listing (the footer keeps it)
 
       (addr ? '<p class="muted addr">' + esc(addr) + "</p>" : "") + checkInBox() +
-      (v.page && !ON_VM ? '<a class="link seeus" href="/restaurant/' + encodeURIComponent(v.slug) + '/">See ' + esc(v.name) + " on Early Bird</a>" : "") +
       '</div></div><div class="pk-main">' + menu();
     // puck-web-01 (coordinator, 3 Dec 2026): Venuu is its own app; on eatearlybird.com no rewards / receipt section and no perks bar
     if (ON_VM) h += '<section id="rewards" class="rewards">' + rewards(v) + "</section>";
@@ -276,11 +275,11 @@
     BAR.hidden = true;   // puck-web-02 (coordinator, 3 Dec 2026): no "Restaurant perks" bar anywhere
   }
   function footer(v, addr) {
-    var mainLinks = ON_VM ? "" : '<a href="/">Early Bird home</a><a href="/app/?src=find-a-table">Find a table</a><a href="/restaurants/">For restaurants</a>';
+    var mainLinks = ON_VM ? "" : '<a href="/">Early Bird home</a>';
     var helpTarget = ON_VM ? ' target="_blank" rel="noopener"' : "";
     var location = v && addr ? '<div class="fvenue"><span>' + esc(v.name) + '</span><address>' + esc(addr) + '</address></div>' : "";
     return '<footer class="pk-foot"><div class="finner"><div class="ftop"><div class="fidentity">' +
-      '<div class="fmark"><img src="' + ebu("/img/bird-white.png?v=20261208lc1") + '" alt="" width="26" height="22"><span>Early Bird</span></div>' +
+      '<div class="fmark"><img src="' + ebu("/img/logo-icon.svg?v=20261220bls1") + '" alt="Early Bird" width="60" height="60" style="width:60px;height:60px;border-radius:13px"></div>' +
       location + '</div><nav class="flinks" aria-label="Footer">' + mainLinks +
       '<a href="' + ebu("/support.html") + '"' + helpTarget + '>Help</a>' +
       '<a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a>' +
@@ -310,7 +309,7 @@
     };
     CAROUSEL = setInterval(tick, 5000);
   }
-  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/bird-mark-gradient.png?v=20261214yellow1") + '" alt="" width="29" height="24">Early Bird</div>'; }
+  function brand() { return '<div class="pk-brand"><img src="' + ebu("/img/logo-boxes.svg?v=20261220bls1") + '" alt="Early Bird" width="76" height="30" style="width:76px;height:auto"></div>'; }
 
   // Check-in without the app (owner, 30 Nov 2026: "if u scan a puck and dont have the app i want our cookies to do the check in
   // from that or for the menu scan"): the sign-in stays in this browser (eb.web.session), so a later scan finds the booking.

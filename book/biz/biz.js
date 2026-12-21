@@ -49,7 +49,7 @@ export const ERRS = {
   invalid_instagram: "That Instagram name doesn't look right.",
   description_too_long: "Shorten the description a little.",
   file_not_found: "The photo didn't upload. Try again.",
-  bad_meals: "Check the times: each meal needs at least one day, and the last booking can't be before the first.",
+  bad_meals: "Check the times: each meal needs at least one day, and the offer can't end before it starts.",
   overlapping_windows: "Two of your offer times overlap on the same day. They can touch, like 5:00–6:00 and 6:00–7:00, but not overlap.",
   overlap: "That time overlaps another offer time that day. Pick another time.",
   bad_time: "Pick times on the quarter-hour, like 5:00, 5:15, 5:30 or 5:45, with the end after the start.",

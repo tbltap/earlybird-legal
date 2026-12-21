@@ -191,7 +191,7 @@ function mealRow(m, i) {
   return `<div class="dealrow" data-i="${i}">
     <div class="dealtop"><select class="d-meal" aria-label="Meal">${Object.entries(MEALS).map(([k, l]) => `<option value="${k}" ${k === m.meal ? "selected" : ""}>${l}</option>`).join("")}</select>
       <button class="linkbtn d-rm" type="button" aria-label="Remove this time window">Remove</button></div>
-    <div class="dealgrid"><label>From<select class="d-start">${timeOpts(m.start)}</select></label><label>Last booking<select class="d-end">${timeOpts(m.end)}</select></label>
+    <div class="dealgrid"><label>From<select class="d-start">${timeOpts(m.start)}</select></label><label>Offer ends<select class="d-end">${timeOpts(m.end)}</select></label>
       <label>Tables<input class="d-tables" type="number" min="1" max="50" inputmode="numeric" value="${m.tables}"></label></div>
     <div class="daychips" role="group" aria-label="Days">${DAY1.map((d, k) => `<button type="button" class="daychip ${m.weekdays.includes(k) ? "on" : ""}" data-k="${k}" aria-pressed="${m.weekdays.includes(k)}" aria-label="${DAYS[k]}">${d}</button>`).join("")}</div>
     <p class="small muted d-sum"></p></div>`;
@@ -256,10 +256,14 @@ function readDeal(S) {
   const pe = document.getElementById("d-pct"); if (pe) s.discount = +pe.value;   // reverse-happy-hour
   return s;
 }
+// offer-ends-web-01 (owner 21 Dec 2026, "take the last table off"): the last table of an offer, as the server sells it (1256) and the app says it
+// (OfferLastTable). Tables run every 30 minutes from the start; with the arrival switch on, none at the exact end. One time: that one.
+const lastTable = (start, end, off) => { const n = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5), s = n(start), e = n(end); if (e <= s) return start;
+  let l = s + Math.floor((e - s) / 30) * 30; if (off && l === e) l -= 30; return `${String(Math.floor(l / 60)).padStart(2, "0")}:${String(l % 60).padStart(2, "0")}`; };
 function dealProblem(s) {
   if (!s.meals.length) return "Add at least one time window.";
   if (s.meals.some((m) => !m.weekdays.length)) return "Each time window needs at least one day.";
-  if (s.meals.some((m) => m.end < m.start)) return "The last booking can't be before the first.";
+  if (s.meals.some((m) => m.end < m.start)) return "The offer can't end before it starts.";
   const open = [0, 1, 2, 3, 4, 5, 6].filter((d) => !s.closed_days.includes(d));
   if (!open.length) return "Open at least one day.";
   if (s.meals.some((m) => m.weekdays.some((d) => s.closed_days.includes(d)))) return "A day marked closed can't also have tables.";
@@ -269,9 +273,10 @@ function dealProblem(s) {
 }
 function wireDeal(venueId, S, ls) {
   const box = document.getElementById("d-meals"); if (!box) return;
+  let cfgNow = null; rpc("config").then((c) => { cfgNow = c || {}; refresh(); }).catch(() => {});   // offer-ends-web-01: no last table line until the switch is known
   const refresh = () => {
     const s = readDeal(S);
-    document.querySelectorAll("#d-meals .dealrow").forEach((row, i) => { const m = s.meals[i]; if (m) row.querySelector(".d-sum").textContent = `${m.tables} ${m.tables === 1 ? "table" : "tables"} between ${time12(m.start)} and ${time12(m.end)}, ${m.weekdays.length === 7 ? "every day" : m.weekdays.length ? m.weekdays.map((d) => DAYS[d].slice(0, 3)).join(", ") : "no days chosen yet"}.`; });
+    document.querySelectorAll("#d-meals .dealrow").forEach((row, i) => { const m = s.meals[i]; if (m) row.querySelector(".d-sum").textContent = `${m.tables} ${m.tables === 1 ? "table" : "tables"} between ${time12(m.start)} and ${time12(m.end)}, ${m.weekdays.length === 7 ? "every day" : m.weekdays.length ? m.weekdays.map((d) => DAYS[d].slice(0, 3)).join(", ") : "no days chosen yet"}.${cfgNow && m.end >= m.start ? ` Last table ${time12(lastTable(m.start, m.end, cfgNow.arrive_by_window === true))}.` : ""}`; });
     const p = dealProblem(s); document.getElementById("d-days").innerHTML = p ? `<span class="warn">${esc(p)}</span>` : `<span class="okt">${ic("check")}Every open day has tables.</span>`;
   };
   const wireRows = () => {

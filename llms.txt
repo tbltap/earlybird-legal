@@ -1,10 +1,10 @@
 # Early Bird
 
-> Early Bird (https://eatearlybird.com) lists restaurants in Los Angeles and New York. At a restaurant that has joined Early Bird, you get up to 50% off food and drink when you book one of its Early Bird tables. Some deals have a rule; the deal shows it before you book. One small booking fee per booking, from $1, holds the table. The other restaurants listed here have no active Early Bird deals right now. Early Bird is coming soon to West LA in February 2027; join the waitlist at https://eatearlybird.com/waitlist/.
+> Early Bird (https://eatearlybird.com) lists restaurants in Los Angeles and New York. At a restaurant that has joined Early Bird, you get up to 50% off food and drink when you book one of its Early Bird tables. Some deals have a rule; the deal shows it before you book. One small booking fee per booking, from $1, holds the table. The other restaurants listed here have no active Early Bird deals right now. Early Bird is coming soon to West LA in February 2027.
 
 ## Key pages
 
-- [Join the waitlist](https://eatearlybird.com/waitlist/): Early Bird is coming soon to West LA, February 2027
+- [Coming soon](https://eatearlybird.com/app/): Early Bird is coming soon to West LA, February 2027
 - [Restaurants in New York](https://eatearlybird.com/new-york/)
 - [Restaurant deals in Los Angeles](https://eatearlybird.com/los-angeles/)
 - [For restaurants](https://eatearlybird.com/restaurants/): Listing is free. No fees, no card, no monthly plan.

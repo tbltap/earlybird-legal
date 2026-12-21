@@ -1,10 +1,10 @@
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261219nio1";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261219nio1";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=20261220wlo1";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=20261220wlo1";
 // prelisted-web-02: inSM = the date label only for Santa Monica places
-import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261219nio1";
+import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=20261220wlo1";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile-480.webp", "new-york": "/assets/img/generated/city-new-york-tile-480.webp" };   // speed-01
@@ -15,10 +15,7 @@ export function ensureCss(href) {
   if ([...document.styleSheets].some((s) => (s.href || "").endsWith(href)) || document.querySelector(`link[data-ensure="${href}"]`)) return;
   const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.dataset.ensure = href; document.head.appendChild(l);
 }
-ensureCss("/assets/css/find.css?v=20261219nio1");
-// waitlist-box-01: the shared waitlist box (Find before launch, home, /waitlist/): its CSS, and its script once
-ensureCss("/assets/css/waitlist-box.css?v=20261219nio1");
-if (!document.querySelector("script[data-wlbox-js]")) { const s = document.createElement("script"); s.src = "/assets/js/waitlist-box.js?v=20261219nio1"; s.defer = true; s.dataset.wlboxJs = ""; document.head.appendChild(s); }
+ensureCss("/assets/css/find.css?v=20261220wlo1");
 
 /* ───────────────────────────── state and parameters ───────────────────────────── */
 export const H = { q: "", near: null, cuisines: [], areas: [], prices: [], sort: "featured", date: "", time: "", now: false, map: false, meal: "dinner", diners: 2, disc: 0, rows: [], offset: 0, more: false, loading: false, sel: "" };
@@ -197,7 +194,6 @@ export async function viewHome(q) {
           <div class="r"><button class="btn navy sm" type="button" id="f-save" data-ev="filter">Save</button></div></div>
       </div></div>
     </div>
-    ${preOpen() ? EXPLORE_WL : ""}
     ${chips.length ? `<div class="chiprow">${chips.map(([k, v, t]) => `<span class="chipx">${esc(t)}<button type="button" data-rm="${k}" data-v="${esc(v)}" aria-label="Remove ${esc(t)}">${I_X}</button></span>`).join("")}</div>` : ""}
     ${H.time ? `<div class="chosen"><span class="tg2">${H.date ? esc(dayWord(H.date, city.timezone)) : "Any day"}</span><span class="tg2">${tm(H.time)}</span><span class="tg2">${H.diners} ${H.diners === 1 ? "person" : "people"}</span><a href="#" id="chg-time">Change</a></div>` : ""}
     <div id="listview"${H.map ? " hidden" : ""}><div id="results">${skeleton()}</div><div class="more"><button class="btn line" id="more" type="button" hidden data-ev="more">Show more</button></div></div>
@@ -205,7 +201,6 @@ export async function viewHome(q) {
   </div>${"" /* simp-web-book-02 (simp-15): no bottom bands */}</main>
   <div class="sheet-bg" id="cities"><div class="sheet wide" role="dialog" aria-label="Select a city"><div class="head"><h3>Select a city</h3><button class="x" type="button" data-close aria-label="Close">✕</button></div>${citiesHtml(city)}</div></div>`);
   wireFind(city);
-  if (preOpen()) mountExploreWaitlist();
   const cuP = rpc("cuisines", { p_lat: city.lat, p_lng: city.lng, p_radius_km: city.radius_km || 25 }).catch(() => []);
   cuP.then((cs) => { CU = cs; drawCuisineOptions(); });
   await (H.now ? loadDealsNow() : loadResults(false));
@@ -300,22 +295,16 @@ export async function loadResults(append) {
     const b = document.getElementById("results"); if (b) b.innerHTML = `<div class="fempty g11empty"><b>We couldn't load places.</b><p>${esc(friendly(e))} <a href="#/" onclick="location.reload()">Try again</a>.</p></div>`;
   } finally { H.loading = false; }
 }
-// no-percent-01 (owner via coordinator, 4 Dec 2026): before launch, under the search: "explore places near you and join
-// the waitlist". The button opens the existing sign-up (/waitlist/), so the form and its consent ticks are the same.
-const EXPLORE_WL = `<section class="exwl" id="exwl" data-set="waitlist-account-01"><div class="exwl-h"><h2>Explore places near you</h2><p>Join the waitlist with your phone number: it's also your Early Bird account.</p></div><div class="exwl-body"><a class="btn" href="/waitlist/?src=find" data-ev="join">Join the waitlist</a></div></section>`;
-// waitlist-account-01: the inline sign-up (phone code = their real account; email = the waitlist only), loaded only before launch
-const mountExploreWaitlist = () => { const el = document.getElementById("exwl"); if (!el) return;
-  import("./wljoin.js?v=20261219nio1").then((m) => m.mountWaitlist(el, S.city && S.city.slug === "new-york" ? "new-york" : "santa-monica")).catch(() => {}); };
-// launch-waitlist-01 (owner, 3 Dec 2026): before launch, no deals yet = say the launch is coming and ask for the waitlist
+// launch-waitlist-01 (owner, 3 Dec 2026): before launch, no deals yet = say the launch is coming
 const launchSoon = () => Date.now() < Date.UTC(2027, 1, 1, 8);
 // deals-video-01 (owner, 3 Dec 2026): the App Store search video above it; loads when near, pauses off screen, poster only
 // with reduced motion
-const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261219nio1" poster="/assets/video/deals-board-poster.webp?v=20261219nio1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: Dine out more often with offers up to 50% off at restaurants near you"></video></figure>`;
+const DEALS_VIDEO = `<figure class="deals-video" data-set="deals-video-01"><video data-deals-video data-src="/assets/video/deals-board.mp4?v=20261220wlo1" poster="/assets/video/deals-board-poster.webp?v=20261220wlo1" muted loop playsinline preload="none" width="1200" height="800" aria-label="Early Bird: Dine out more often with offers up to 50% off at restaurants near you"></video></figure>`;
 const wireDealsVideo = (root) => { const v = root?.querySelector("video[data-deals-video]"); if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const go = () => { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); };
   if (!("IntersectionObserver" in window)) return go();
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? go() : v.getAttribute("src") && v.pause())), { rootMargin: "200px 0px" }).observe(v); };
-const launchBox = (near) => `<p class="count">Places on Early Bird${near}</p>`;   // no-percent-01: the waitlist is under the search now
+const launchBox = (near) => `<p class="count">Places on Early Bird${near}</p>`;
 function drawResults() {
   const box = document.getElementById("results"); if (!box) return;
   const joined = H.rows.filter((v) => !isPreview(v) && discOk(v)), notYet = H.rows.filter((v) => isPreview(v) && !H.disc);
@@ -406,7 +395,7 @@ export async function loadDealsNow() {
    Owner, 22 Nov 2026: "just show in the booking thing on web but plug the app download". The post's photo and title, its
    restaurants as the usual result cards with times (same booking flow), and a slim "Get the app" card. The tap itself is
    counted by 404.html before it sends the visitor here. */
-export const APP_BETA = "/waitlist/?src=app-button";   // waitlist-only-01 (name kept for importers)
+export const APP_BETA = "/app/?src=app-button";   // waitlist-only-01 (name kept for importers)
 export const appPlug = () => `<aside class="appplug"><span class="ap-bird">${ic("bird")}</span><div><b>Get the Early Bird app</b><span>Book in two taps. Your bookings and credit in one place.</span></div>
     <a class="badge" href="${APP_BETA}" target="_blank" rel="noopener" data-ev="get-app" style="display:inline-block;line-height:0;padding:10px 0;flex:none"><img src="/assets/img/badges/app-store.svg" alt="Download on the App Store" width="120" height="40" style="height:40px;width:auto;display:block"></a></aside>`;
 // The link in the Instagram bio (eatearlybird.com/go/<bio code> → #/posts/<bio code>, 0221 link_bio): the recent posts as

@@ -2,8 +2,8 @@
 // #/people, Early Bird staff only (the server checks: api.admin_person_link_make / api.admin_person_links, migration 1181).
 // Type a name, tap Make link, send the link yourself. The list shows who opened theirs: first and last time, how many times,
 // and the pages they looked at. The link is eatearlybird.com/go/<7 random letters>: no name in it, and the site looks the same.
-import { Auth, rpc } from "../core.js?v=20261219nio1";
-import { esc, setTitle, showRaw } from "../app.js?v=20261219nio1";
+import { Auth, rpc } from "../core.js?v=20261220wlo1";
+import { esc, setTitle, showRaw } from "../app.js?v=20261220wlo1";
 
 const CSS = `.pl{max-width:560px;margin:0 auto;padding:24px 20px 60px;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#14171f}
 .pl h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}.pl .sub{color:#5b6170;margin:0 0 20px}
@@ -34,7 +34,7 @@ const pageName = (p) => {
   if (r === "/" || r === "/book/" || r === "/book" || r === "/book/#/") return "Find a table";
   if ((m = r.match(/#\/r\/([a-z0-9-]+)/))) return `Restaurant: ${m[1].replace(/-/g, " ")}`;
   if (r.startsWith("/restaurants")) return "For restaurants";
-  if (r.startsWith("/waitlist")) return "Get the app";
+  if (r.startsWith("/waitlist") || r.startsWith("/app")) return "Get the app";
   if (r.includes("#/biz")) return "Restaurant sign-up";
   if (r.includes("#/book")) return "Booking a table";
   if ((m = r.match(/^\/restaurant\/([a-z0-9-]+)/))) return `Restaurant page: ${m[1].replace(/-/g, " ")}`;

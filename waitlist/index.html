@@ -2,73 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Get up to 50% off food and drink nearby · Early Bird</title>
-<meta name="description" content="Dine out more often with offers up to 50% off. Join the waitlist.">
-<link rel="canonical" href="https://eatearlybird.com/waitlist/">
-<meta name="theme-color" content="#F5F6F9">
-<meta property="og:title" content="Get up to 50% off food and drink nearby · Early Bird">
-<meta property="og:description" content="Dine out more often with offers up to 50% off. Join the waitlist.">
-<meta property="og:image" content="https://eatearlybird.com/assets/img/generated/area-santa-monica-6.jpg">
-<meta property="og:url" content="https://eatearlybird.com/waitlist/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Early Bird"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261214yellow1"><link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261214yellow1">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=20261214yellow1">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261214yellow1">
-<link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261219nio1">
-<link rel="stylesheet" href="/assets/css/shell.css?v=20261219nio1">
-<link rel="stylesheet" href="/assets/css/find.css?v=20261219nio1">
-<link rel="stylesheet" href="/assets/css/waitlist-box.css?v=20261219nio1">
-<link rel="stylesheet" href="/assets/css/static.css?v=20261219nio1">
-<style>
-/* Diner waitlist (waitlist set, 3 Dec 2026; waitlist-box-01: the shared box). Scoped to .wl. */
-.wl{padding:clamp(20px,4vw,56px) 0 clamp(56px,8vw,112px)}
-.wl [data-wlbox]{margin:0}
-.wl-feed{margin-top:34px;max-width:30em}
-.wl-feed h3{font-family:var(--sans);font-size:15px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.wl-feed ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.wl-feed li{display:flex;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.wl-feed li span{color:var(--muted);font-size:14px;white-space:nowrap}
-.wl-feed[hidden]{display:none}
-</style>
-<meta name="eb-page" content="waitlist">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming soon | Early Bird</title>
+<meta name="description" content="Early Bird is coming to West LA in February 2027.">
+<link rel="canonical" href="https://eatearlybird.com/app/">
+<script>location.replace("/app/" + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=/app/"></noscript>
 </head>
-<body>
-<header class="top" id="site-top"></header>
-<div class="drawer" id="site-drawer"></div>
-
-<main class="wl"><div class="wrap">
-  <div data-wlbox data-city="santa-monica" data-more data-h1 data-set="waitlist-box-01"><h1>Join the waitlist</h1><p>Early Bird opens in West LA in February 2027, with offers up to 50% off food and drink.</p></div>
-  <div class="wl-feed" id="wl-feed" hidden><h3>Recently joined</h3><ul id="wl-feed-list"></ul></div>
-</div></main>
-
-<footer class="site" id="site-foot"></footer>
-
-<script src="/book/config.js?v=20261219nio1"></script>
-<script src="/book/links.js?v=20261219nio1"></script>
-<script type="module" src="/assets/js/shell.js?v=20261219nio1" data-active=""></script>
-<script>
-// waitlist-box-01: the form is the shared box (assets/js/waitlist-box.js); this page adds the recently-joined list
-(function () {
-  var C = window.EB_CONFIG || {};
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var ago = function (t) {
-    var m = Math.max(0, Math.round((Date.now() - new Date(t).getTime()) / 60000));
-    return m < 15 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago";
-  };
-  fetch(C.url + "/rest/v1/rpc/waitlist_feed", { method: "POST", headers: { apikey: C.key, Authorization: "Bearer " + C.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" }, body: JSON.stringify({ p_limit: 8 }) })
-    .then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
-      if (!list || list.length < 8) return;   // invite-only-book-05: no thin list (owner: low numbers not showing)
-      document.getElementById("wl-feed-list").innerHTML = list.map(function (x) {
-        return "<li><b>" + esc(x.name) + (x.city ? " · " + esc(x.city) : "") + "</b><span>" + esc(ago(x.at)) + "</span></li>";
-      }).join("");
-      document.getElementById("wl-feed").hidden = false;
-    }).catch(function () {});
-})();
-</script>
-<script src="/visit.js?v=20261219nio1" defer></script>
-<script src="/assets/js/waitlist-box.js?v=20261219nio1" defer></script>
-<script src="/assets/js/ev.js?v=20261219nio1" defer></script>
-</body>
+<body><p><a href="/app/">Early Bird</a></p></body>
 </html>

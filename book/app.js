@@ -1,12 +1,12 @@
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261219nio1";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261219nio1";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261219nio1";
-import { viewVenue } from "./views/place.js?v=20261219nio1";
+import { renderShell } from "./shell.js?v=20261220wlo1";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261220wlo1";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261220wlo1";
+import { viewVenue } from "./views/place.js?v=20261220wlo1";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261219nio1"), bookings: () => import("./views/bookings.js?v=20261219nio1"), account: () => import("./views/account.js?v=20261219nio1") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=20261220wlo1"), bookings: () => import("./views/bookings.js?v=20261220wlo1"), account: () => import("./views/account.js?v=20261220wlo1") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -310,7 +310,7 @@ async function inviteFirst(path) {
 // "Have a code?". After a good code: a white sheet rises over the dimmed photo with the photoreal hummingbird bringing the $10
 // (the picture runs to the sheet's right edge so the arm leaves it), "You're in.", who invited you, the credit, one button.
 // The words sit at the bottom; the message line has a fixed height, so the button never moves. Styles: /assets/css/invite-gate.css.
-// Also waitlist-email-match-01 (folded in): signed in with no email -> "Joined the waitlist with your email? Add it here".
+// Also waitlist-email-match-01 (folded in): signed in with no email -> "Signed up with your email? Add it here".
 const IG_PHOTO = `<div class="dB-photo"><img src="/assets/img/generated/story-dinner-530.jpg" alt="" width="1600" height="1200"></div>`;
 function igShell(inner, ok = false) {
   return `<div class="dB${ok ? " dB-ok" : ""}">${IG_PHOTO}${ok ? `<div class="dB-sheet"><div class="dB-col">${inner}</div></div>` : `<div class="dB-scrim"><div class="dB-col">${inner}</div></div>`}</div>`;
@@ -331,8 +331,8 @@ function drawGate(note = "", accepted = null) {
       + `<label class="d-field"><span class="d-lab">Invite code</span><input id="ig-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>`
       + `<button class="d-btn" id="ig-go" type="button">Continue</button>`
       + `<p class="d-msg" id="ig-msg" role="alert">${esc(note)}</p>`
-      + `<p class="d-link">${signedIn ? "" : `<a id="ig-signin" href="${signin}">Sign in</a><span aria-hidden="true"> · </span>`}<a id="ig-waitlist" href="/waitlist/">Join the waitlist</a></p>`
-      + (signedIn && !Auth.session()?.user?.email ? `<p class="d-link d-match">Joined the waitlist with your email? <a id="ig-addemail" href="#">Add it here</a></p>` : "");
+      + `<p class="d-link">${signedIn ? "" : `<a id="ig-signin" href="${signin}">Sign in</a>`}</p>`
+      + (signedIn && !Auth.session()?.user?.email ? `<p class="d-link d-match">Signed up with your email? <a id="ig-addemail" href="#">Add it here</a></p>` : "");
   showPage(igShell(inner, !!accepted));
   const o = document.getElementById("ig-other");
   if (o) o.onclick = (e) => { e.preventDefault(); sstore.set(GKEY, null); drawGate(); };
@@ -355,7 +355,7 @@ function drawGate(note = "", accepted = null) {
     } catch (x) { drawGate(friendly(x)); }
   };
 }
-// waitlist-email-match-01: add the email someone joined the waitlist with (GoTrue email_change + 6-digit code, as in
+// waitlist-email-match-01: add the email someone signed up with (GoTrue email_change + 6-digit code, as in
 // "Keep your account safe"), then back through the gate: 0826's is_admitted matches a let-in entry by confirmed email.
 function drawGateEmail(step = "email", email = "", msg = "") {
   setTitle("Add your email");
@@ -363,7 +363,7 @@ function drawGateEmail(step = "email", email = "", msg = "") {
     ? `<h1 class="d-big">Check your email.</h1><p class="d-small d-sub">We sent a 6-digit code to <b>${esc(email)}</b>.</p>`
       + `<label class="d-field"><span class="d-lab">The 6-digit code</span><input id="ig-ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go" placeholder="6-digit code"></label>`
       + `<button class="d-btn" id="ig-ego" type="button">Confirm</button>`
-    : `<h1 class="d-big">Add your email.</h1><p class="d-small d-sub">The one you joined the waitlist with. We'll send it a code.</p>`
+    : `<h1 class="d-big">Add your email.</h1><p class="d-small d-sub">The one you signed up with. We'll send it a code.</p>`
       + `<label class="d-field"><span class="d-lab">Your email</span><input id="ig-email" type="email" inputmode="email" autocomplete="email" value="${esc(email)}" enterkeyhint="go" placeholder="you@example.com"></label>`
       + `<button class="d-btn" id="ig-ego" type="button">Send code</button>`)
     + `<p class="d-msg" role="alert">${esc(msg)}</p><p class="d-link"><a id="ig-eback" href="#">Back</a></p>`;
@@ -407,7 +407,7 @@ export async function route() {
     if (path.startsWith("/invite/")) return await viewInvite(decodeURIComponent(path.slice(8)));
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     // person-links-01: "Who opened your link" (staff only; the server checks)
-    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261219nio1")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
+    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261220wlo1")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
     if (await inviteFirst(path)) return;   // invite-only-book-02: not in yet → the invite gate first
     if (Auth.session() && store.get(IKEY)) claimInvite();

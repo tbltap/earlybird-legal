@@ -8,19 +8,18 @@ const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;
 export const LOGO = "/img/bird-sky.png?v=20261214yellow1";
 // Top bar and drawer links. FAQ and Stories point at the pages that exist today (see the foundation report).
 export const NAV = [
-  { key: "find", href: "/waitlist/?src=find-a-table", label: "Find a table" },
+  { key: "find", href: "/app/?src=find-a-table", label: "Find a table" },
   { key: "faq", href: "/faq/", label: "FAQ" },   // simp-web-guest-01 (simp-13): no Stories link
 ];
 export const DRAWER = [
-  { key: "find", href: "/waitlist/?src=find-a-table", label: "Find a table" },
-  { key: "waitlist", href: "/waitlist/?src=menu", label: "Join the waitlist" },   // live-walk-02 (G3)
+  { key: "find", href: "/app/?src=find-a-table", label: "Find a table" },
   { key: "bookings", href: "/book/#/bookings", label: "My bookings" },
   { key: "account", href: "/book/#/account", label: "Your account" },
   { key: "faq", href: "/faq/", label: "FAQ" },   // simp-web-guest-01 (simp-13): no Stories link
   { key: "restaurants", href: "/restaurants/", label: "For restaurants" },
 ];
 export const FOOT_LINKS = [
-  { href: "/waitlist/?src=find-a-table", label: "Find a table" },
+  { href: "/app/?src=find-a-table", label: "Find a table" },
   { href: "/book/#/bookings", label: "My bookings" },
   { href: "/book/#/account", label: "Your account" },
   { href: "/faq/", label: "FAQ" },
@@ -38,7 +37,7 @@ export function topBarHtml({ active = "" } = {}) {
   <nav class="nav" aria-label="Main">${NAV.map((n) => `<a href="${n.href}"${on(n.key)}>${escHtml(n.label)}</a>`).join("")}</nav>
   <div class="right">
     <a class="btn line sm hide-sm" href="/restaurants/">For restaurants</a>
-    <a class="btn sm" href="/waitlist/?src=find-a-table">Find a table</a>
+    <a class="btn sm" href="/app/?src=find-a-table">Find a table</a>
     <button class="burger" type="button" data-shell-open aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
   </div>
 </div>`;
@@ -46,7 +45,7 @@ export function topBarHtml({ active = "" } = {}) {
 
 export function drawerHtml() {
   return `${DRAWER.map((n) => `<a href="${n.href}">${escHtml(n.label)}</a>`).join("")}
-  <a class="btn block" href="/waitlist/?src=find-a-table">Find a table</a>`;
+  <a class="btn block" href="/app/?src=find-a-table">Find a table</a>`;
 }
 
 // App Store / Google Play badges. Official files when assets/img/badges/ has them, else a labelled slot. (app-store-live-01: no "beta")
@@ -58,15 +57,15 @@ export function badgesHtml(links = (typeof window !== "undefined" && window.EB_L
     + (img ? `<img src="${img}" alt="${escHtml(label)}" height="${h}" style="height:${h}px;width:auto;${h > 40 ? `margin:-${(h - 40) / 2}px 0` : ""}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : "")
     + `<span class="badge-slot" style="width:${w}px;height:40px"${img ? " hidden" : ""}>${escHtml(slot)}</span></a>`;
   // app-store-live-01 (owner 8 Dec 2026): the iPhone app is on the App Store
-  // waitlist-only-01 (owner 17 Dec 2026: "i dont want people getting the app but i do want the waitlist"): no store badges
-  return `<div class="badges"><a class="btn sm" href="/waitlist/?src=app-button">Join the waitlist</a></div>`;
+  // waitlist-off-01 (owner 20 Dec 2026): no store badges and no waitlist button until the app opens
+  return "";
 }
 
 // Footer city tabs: each city from `cities`, its areas that have restaurants (most first), each opening Find filtered to it.
 export function footerCitiesHtml(cities = []) {
   if (!cities.length) return "";
   const areas = (c) => (c.areas || []).filter((a) => Number(a.venues) > 0).sort((x, y) => y.venues - x.venues || String(x.name).localeCompare(y.name)).slice(0, AREAS_PER_CITY);
-  const find = () => "/waitlist/?src=find-a-table";
+  const find = () => "/app/?src=find-a-table";
   return `<div class="sec-head" style="margin-bottom:0"><h3>Offers near you</h3></div>
   <div class="tabs" role="tablist" style="margin-top:14px">${cities.map((c, i) => `<button class="chip${i ? "" : " on"}" type="button" role="tab" aria-selected="${!i}" data-shell-city="${escHtml(c.slug)}">${escHtml(c.name)}</button>`).join("")}</div>
   ${cities.map((c, i) => `<div class="foot-grid foot-city" data-city="${escHtml(c.slug)}"${i ? " hidden" : ""}>
@@ -92,7 +91,7 @@ export function footerHtml({ cities = [] } = {}) {
       <div class="foot-apps">${badgesHtml()}</div>
     </div>
     <nav class="ft-cols" aria-label="Footer">
-      ${col("Guests", [["/waitlist/?src=find-a-table", "Find a table"], ["/book/#/bookings", "My bookings"], ["/book/#/account", "Your account"]])}
+      ${col("Guests", [["/app/?src=find-a-table", "Find a table"], ["/book/#/bookings", "My bookings"], ["/book/#/account", "Your account"]])}
       ${col("Restaurants", [["/restaurants/", "For restaurants"], ["/restaurants/", "How it works"], ["/restaurants/faq/", "Restaurant FAQ"], ["/restaurants/contact/", "Contact us"]])}
       ${col("Help", [["/faq/", "FAQ"], ["/support.html", "Support"], ["/terms.html", "Terms"], ["/privacy.html", "Privacy"]])}
     </nav>

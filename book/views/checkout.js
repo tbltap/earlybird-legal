@@ -1,14 +1,14 @@
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261219nio1";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261219nio1";
-import { previewHtml } from "./place.js?v=20261219nio1";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261219nio1";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=20261220wlo1";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=20261220wlo1";
+import { previewHtml } from "./place.js?v=20261220wlo1";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=20261220wlo1";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.
 function ensureCss() {
   if (document.getElementById("ck-css")) return;
-  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261219nio1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "ck-css"; l.rel = "stylesheet"; l.href = "/assets/css/checkout.css?v=20261220wlo1"; document.head.appendChild(l);
 }
 // The dimmed page behind the panel: the restaurant's own name, address and photo (desktop only; hidden on phones).
 const bgHtml = (v) => { if (!v) return ""; const img = cardPhoto(v);
@@ -94,7 +94,7 @@ export async function viewCheckout(q) {
         + `<div class="ck-acts"><button class="btn lg" id="inv-use" type="button">Use code</button></div>`
       : `<div class="ck-acts"><a class="btn lg" href="#/signin?next=${encodeURIComponent(location.hash)}">Sign in to use an invite</a></div>`;
     scene(v, `${gateHtml("Early Bird is invite-only for now", `<p class="lead">Look around as much as you like. To claim a deal or book a table, you need an invite from someone who's already in.</p>`)}${box}`
-      + `<p class="fine"><b>How to get in:</b> ask a friend who's in for their invite link (each person has 3), or <a class="link" href="/waitlist/">join the waitlist</a>. We let people in from the waitlist, first come, first served.</p>`,
+      + `<p class="fine"><b>How to get in:</b> ask a friend who's in for their invite link (each person has 3).</p>`,
       sideHtml(v, wantedWhen()), "Invite-only");
     const b = document.getElementById("inv-use"), c = document.getElementById("inv-code");
     if (c) c.onkeydown = (k) => { if (k.key === "Enter") b?.click(); };

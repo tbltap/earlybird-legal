@@ -104,7 +104,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="k" type="button" data-back>Back</button></section>
 <section id="r"><h1 tabindex="-1" id="rh">Your restaurant has great potential for contribution margin</h1><p class="s" id="rs">That’s what you keep after food, once your busy hours have paid for staff and rent.</p>
 <p class="lb" style="color:#6b6b6b">Offer at quiet times</p>
-<div class="sg j ph-no-capture" role="group" aria-label="Offer at quiet times"><button type="button" data-o="25">25%</button><button type="button" data-o="35">35%</button><button type="button" data-o="50" aria-pressed="true">50%</button></div>
+<div class="sg j ph-no-capture" role="group" aria-label="Offer at quiet times"><button type="button" data-o="30">30%</button><button type="button" data-o="40">40%</button><button type="button" data-o="50" aria-pressed="true">50%</button></div>
 <div class="two ph-no-capture"><div class="wd"><h3 id="kt">Typical tables</h3><p id="kn">at full price</p><div class="mg" id="km">4%</div><p>profit margin</p>
 <div class="bar" aria-hidden="true"><i class="fo" id="kf" style="width:30%"></i><i class="st" id="ks" style="width:66%"></i><i class="ex" id="kk" style="width:4%"></i></div>
 <div class="rw"><i class="of"></i><span>Offer</span><b>None</b></div><div class="rw"><i class="fo"></i><span>Food</span><b id="d1">$30</b></div><div class="rw"><i class="st"></i><span>Staff, rent</span><b id="d2">$66</b></div><div class="rw kp"><i class="ex"></i><span>You keep</span><b id="d3">$4</b></div></div>
@@ -115,6 +115,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <p class="s" id="mp" style="margin-top:6px;font-size:15px">Example: food 30%, prime cost 60%, profit 4%. Card fees and supplies aren’t counted.</p>
 <h2>What we’d suggest for you</h2>
 <p class="s">Don’t run the same offer all the time. Start higher to fill the first tables, then let it drop so you keep more.</p>
+<p class="s" id="hs" style="margin-top:10px"></p>
 <div class="v g ph-no-capture"><div class="tr"><div><b>First 3 tables</b><span>The highest offer, to fill the room</span></div><strong id="h1">50% off</strong></div>
 <div class="bar tb" aria-hidden="true"><i class="ex" id="hb" style="width:20%"></i></div><p class="yn" id="hk">You keep $20 of every $100</p>
 <div class="tr" style="margin-top:22px"><div><b>Next 2 tables</b><span>It drops by itself, so you keep more</span></div><strong id="l1">30% off</strong></div>
@@ -126,7 +127,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <li><b>Go at your staff’s pace</b><span id="g3"></span></li></ul>
 <h2>Now play with your numbers</h2>
 <div class="v g ph-no-capture"><div><span class="yr gl" id="yt">+$6,040</span></div><div><b style="font-size:17px">a year in bottom line profit</b><div id="yn" style="font-size:15px">from just 1 extra table a day</div></div>
-<div class="j"><p class="lb">Your offer</p><div class="sg" role="group" aria-label="Your offer"><button type="button" data-o="25">25%</button><button type="button" data-o="35">35%</button><button type="button" data-o="50" aria-pressed="true">50%</button></div>
+<div class="j"><p class="lb">Your offer</p><div class="sg" role="group" aria-label="Your offer"><button type="button" data-o="30">30%</button><button type="button" data-o="40">40%</button><button type="button" data-o="50" aria-pressed="true">50%</button></div>
 <p class="lb ln"><label for="ao">Average order per table</label><b id="av">$100</b></p><input type="range" id="ao" min="20" max="400" step="10" value="100" aria-valuetext="$100">
 <p class="lb">Extra tables a day</p><div class="nb" role="group" aria-label="Extra tables a day"><button type="button" data-n="1" aria-pressed="true"><em id="n1">$6k</em><i style="height:12.4px"></i><span id="t1">1</span></button><button type="button" data-n="2" aria-pressed="false"><em id="n2">$12.1k</em><i style="height:24.7px"></i><span id="t2">2</span></button><button type="button" data-n="3" aria-pressed="false"><em id="n3">$18.1k</em><i style="height:37.1px"></i><span id="t3">3</span></button><button type="button" data-n="4" aria-pressed="false"><em id="n4">$24.2k</em><i style="height:49.5px"></i><span id="t4">4</span></button><button type="button" data-n="5" aria-pressed="false"><em id="n5">$30.2k</em><i style="height:61.9px"></i><span id="t5">5</span></button></div></div>
 <p class="yn">Counts <b>302 open days</b> a year: closed 1 day a week and on 11 holidays. Added contribution margin at menu prices, after the offer and food.</p></div>
@@ -202,27 +203,30 @@ var f = +A[3] || 30, p = +A[4] || 60, high = f > 35, later = A[7] === "no" || A[
 var P = "Your restaurant has great potential for contribution margin", W = "That’s what you keep after food, once your busy hours have paid for staff and rent.";
 if (A[1] === "yes") { h = later ? P + ", when you’re ready" : P; s = W + (high ? " Your food cost is high, so smaller offers leave you more." : ""); }
 else if (A[1] === "no") { h = "Here’s how it works, just so you know"; s = "If your busy hours covered your fixed and variable costs, your quiet tables could bring in extra profit like this."; }
-else { h = "Your restaurant may have great potential for contribution margin"; s = W + " First check that your busy hours cover them." + (high ? " Your food cost is high, so keep offers small." : ""); }
+else { h = "Your restaurant may have great potential for contribution margin"; s = W + " First check that your busy hours cover them." + (high ? " Your food cost is high, so smaller offers leave you more." : ""); }
 $("rh").textContent = h; $("rs").textContent = s; $("cl").textContent = A[1] === "no" ? "" : C[A[2]]; $("tk").style.display = A[1] === "no" ? "block" : "none";
 var m = margin(), mine = own();
 $("mp").textContent = (+A[3] && +A[4] && mine ? "With your numbers: food " : "With typical numbers where you weren’t sure: food ") + f + "%, prime cost " + p + "%, profit " + m + "%. Card fees and supplies aren’t counted.";
 $("ew").textContent = mine ? "With your profit" : "With a typical profit"; $("em").textContent = 50 - f > m ? "Offers stop at 50%, so even your biggest offer can earn more than a full‑price table." : "With your food cost, any offer below that can earn more than a full‑price table."; $("eq").textContent = "$" + (100 - f - m);
-$("kt").textContent = mine ? "Your tables" : "Typical tables"; $("kn").textContent = mine ? "now" : "at full price"; $("d1").textContent = $("d5").textContent = "$" + f; $("d2").textContent = "$" + (100 - f - m); $("d3").textContent = "$" + m; now = { y: 0, q: 0 }; room(f); wd("kf", f); wd("ks", 100 - f - m); wd("kk", m); $("km").textContent = m + "%"; wd("of", f); suggest(f, m, mine); bill = 100; tabs = start(); $("ao").value = 100; pick(high ? 25 : 50);
+$("kt").textContent = mine ? "Your tables" : "Typical tables"; $("kn").textContent = mine ? "now" : "at full price"; $("d1").textContent = $("d5").textContent = "$" + f; $("d2").textContent = "$" + (100 - f - m); $("d3").textContent = "$" + m; now = { y: 0, q: 0 }; room(f); wd("kf", f); wd("ks", 100 - f - m); wd("kk", m); $("km").textContent = m + "%"; wd("of", f); suggest(f, m, mine); bill = 100; tabs = start(); $("ao").value = 100; sizes(best(f, m)); pick(best(f, m));
 }
 /* the tables their staff can handle (question 6): the five bars, and where to start (5 at most in the first month) */
 var T = { 0: [1, 2, 3, 4, 5], 5: [1, 2, 3, 4, 5], 10: [1, 3, 5, 8, 10], 15: [1, 5, 8, 12, 15], 20: [1, 5, 10, 15, 20] };
 function bars() { return T[A[6]] || T[0]; }
 function start() { return +A[6] ? 5 : 3; }
-/* the highest offer: the biggest one, 50% at most, where a quiet table keeps no less than a full-price table does now */
-function best(f, m) { return Math.min(50, Math.floor((100 - f - Math.max(m, 1)) / 5) * 5); }
-/* the first 3 tables of a time at the highest offer, then it drops by itself: the live default for new offers of 40% or more (0813: 3 tables, then max(30, offer - 20)) */
-function later(b) { return Math.max(30, b - 20); }
+/* the highest offer: the biggest one, 50% at most, where a quiet table keeps at least twice what a full-price table keeps now, and at least $15 of every $100 (card fees and supplies aren't counted) */
+function best(f, m) { return Math.min(50, Math.floor((100 - f - Math.max(2 * m, 15)) / 5) * 5); }
+/* the first 3 tables of a time at the highest offer, then it drops 20 points (saved with their answers for the first offer: 1264, 1265) */
+function later(b) { return b - 20; }
 function suggest(f, m, mine) { var b = best(f, m), l = later(b), k = 100 - b - f, j = 100 - l - f, t = +A[6], us = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
 $("h1").textContent = b + "% off"; $("l1").textContent = l + "% off"; wd("hb", k); wd("lb", j); $("hk").textContent = "You keep $" + k + " of every $100"; $("lk").textContent = "You keep $" + j + " of every $100";
+$("hs").textContent = "We sized this to " + (mine ? "your" : "typical") + " numbers. " + (mine ? "Your full‑price tables keep" : "A typical full‑price table keeps") + " $" + m + " of every $100. These keep $" + k + ", then $" + j + ".";
 $("g2").textContent = "With $100 orders, those 5 tables a day, all booked ahead, could add " + us((3 * k + 2 * j) * 302) + " a year. That’s " + us(2 * (j - k) * 302) + " more than " + b + "% off for all 5." + (A[1] === "yes" ? "" : " That counts on your busy hours covering your costs.");
 $("g3").textContent = t ? "You said they can handle up to " + t + " extra tables. " + (t > 5 ? "Stay at 5 a day for the first month, then add more slowly." : "Start with the first 3, then add the next 2.") : "Not sure how many they can handle? Start with the first 3 only."; }
 function wd(i, n) { $(i).style.width = n + "%"; }
 function press(k, v) { d.querySelectorAll("[data-" + k + "]").forEach(function (x) { x.setAttribute("aria-pressed", String(+x.dataset[k] === v)); }); }
+/* both offer switches show their own plan: the later offer, the middle and the highest */
+function sizes(b) { d.querySelectorAll("[data-o]").forEach(function (x, i) { x.dataset.o = b - 20 + 10 * (i % 3); x.textContent = x.dataset.o + "%"; }); }
 function pick(o) { off = o; press("o", o); offer(); }
 function offer() { /* what one quiet table keeps after the offer and food, then the chosen order and tables a day for a year of open days: 365 - 52 closed days (1 a week) - 11 US federal holidays = 302 */
 var e = 100 - off - (+A[3] || 30), y = bill * e / 100 * 302, us = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };

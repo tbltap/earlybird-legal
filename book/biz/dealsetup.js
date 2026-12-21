@@ -885,7 +885,7 @@ export default async function dealSetup(venueId, q, h) {
     const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi, days = (Date.now() - Date.parse(r?.saved_at)) / 864e5;
     if (!r || typeof r !== "object" || !int(r.suggested_offer, 10, 50) || !int(r.suggested_tables, 1, 20) || !(days > -2 && days <= 90)) return null;
     if (r.venue_id != null && String(r.venue_id).toLowerCase() !== String(venueId).toLowerCase()) return null;
-    const pct = Math.floor(r.suggested_offer / 5) * 5, f = { pct, first: Math.min(r.suggested_tables, 10), tables: r.suggested_tables, later: Math.max(30, pct - 20) };
+    const pct = Math.floor(r.suggested_offer / 5) * 5, f = { pct, first: Math.min(r.suggested_tables, 10), tables: r.suggested_tables, later: Math.max(10, pct - 20) };
     if (r.suggested_next_offer != null || r.suggested_next_tables != null) {
       if (!int(r.suggested_next_offer, 10, r.suggested_offer - 1) || !int(r.suggested_next_tables, 1, 20)) return null;
       f.later = Math.floor(r.suggested_next_offer / 5) * 5; f.tables += r.suggested_next_tables;

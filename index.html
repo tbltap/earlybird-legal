@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="p:domain_verify" content="e555b16f57c0bc667ed70f456f43e9dd"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-itunes-app" content="app-id=6837489878">
 <title>Early Bird</title>
 <meta name="description" content="Early Bird">
 <link rel="canonical" href="https://eatearlybird.com/">
@@ -21,12 +22,67 @@ html,body{height:100%}body{margin:0;background:#fff;color:#111;font:13px/1.4 -ap
 .b main{flex:1;display:flex;align-items:center;justify-content:center}
 .b h1{margin:0;line-height:0}.b h1 img{width:min(62vw,340px);height:auto;display:block}
 .b footer{text-align:center}.b footer a{color:#6b6b6b;text-decoration:none;display:inline-block;padding:10px 9px}.b footer a:hover{text-decoration:underline}
+.b h1{position:relative}.b h1 img{aspect-ratio:1000/395.91}.fl h1 img{opacity:0;animation:fl 0s 3s forwards}@keyframes fl{to{opacity:1}}
+.bd{position:absolute;left:0;top:0;width:100%;height:100%}.bd>div{position:absolute}.bd>div>div{position:absolute;left:0;width:100%;height:50%;visibility:hidden}
+.bd svg{overflow:visible;display:block;width:100%;height:100%}.bd .u{top:0;transform-origin:50% 100%}.bd .d{top:50%;transform-origin:50% 0}.bd .w{top:0;height:100%}
 </style>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fl")</script>
 </head>
 <body><div class="b">
 <main><h1><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="340" height="135"></h1></main>
 <footer><nav aria-label="Links"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></nav></footer>
 </div>
+<script>/* The letter board, as in the app's opening (LetterFlips.swift, motion approved by the owner 20 Dec): every box spins, then the letters settle one at a time.
+Plays once each time the page opens and stays on the name. The still logo is under it: shown with Reduce Motion, without scripts, or once the window changes size.
+Every box sits on whole pixels: in Safari the two halves of a letter were a pixel apart otherwise. */
+(function () {
+var root = document.documentElement, h = document.querySelector("h1"), img = h && h.querySelector("img");
+if (!img || !root.classList.contains("fl")) return;
+var G = {"A":"M62.8 165.2L32 165.2L78.9 29.3L115.9 29.3L162.7 165.2L132 165.2L97.9 60.4L96.8 60.4ZM60.9 111.8L133.6 111.8L133.6 134.2L60.9 134.2Z","B":"M47.4 165.2L47.4 29.3L101.8 29.3Q116.8 29.3 126.8 33.8Q136.8 38.3 141.9 46.1Q146.9 54 146.9 64.1Q146.9 72.1 143.7 78.1Q140.5 84.1 134.9 87.9Q129.4 91.8 122.3 93.4L122.3 94.7Q130.1 95 136.9 99.1Q143.7 103.1 147.9 110.4Q152.2 117.6 152.2 127.7Q152.2 138.4 146.9 146.9Q141.6 155.4 131.2 160.3Q120.8 165.2 105.4 165.2ZM76.1 141.8L99.5 141.8Q111.5 141.8 117.1 137.1Q122.6 132.5 122.6 124.8Q122.6 119.2 119.9 114.8Q117.2 110.5 112.1 108Q107.1 105.6 100.2 105.6L76.1 105.6ZM76.1 86.2L97.4 86.2Q103.3 86.2 107.9 84.1Q112.5 82 115.2 78.2Q117.9 74.3 117.9 68.9Q117.9 61.7 112.7 57.1Q107.5 52.6 98 52.6L76.1 52.6Z","C":"M99.7 167Q81.6 167 67.3 158.8Q53 150.6 44.7 135Q36.4 119.5 36.4 97.4Q36.4 75.1 44.8 59.5Q53.1 43.9 67.5 35.7Q81.8 27.5 99.7 27.5Q111.5 27.5 121.6 30.8Q131.8 34.1 139.6 40.5Q147.4 46.8 152.3 56Q157.2 65.2 158.6 77L129.6 77Q128.8 71.3 126.4 66.9Q123.9 62.4 120.1 59.3Q116.2 56.2 111.3 54.5Q106.3 52.9 100.4 52.9Q89.9 52.9 82 58.1Q74.2 63.3 69.8 73.2Q65.5 83.2 65.5 97.4Q65.5 111.8 69.9 121.7Q74.3 131.6 82.1 136.6Q89.9 141.7 100.2 141.7Q106 141.7 110.9 140.1Q115.8 138.6 119.7 135.7Q123.5 132.7 126.1 128.5Q128.6 124.3 129.6 118.8L158.6 118.8Q157.5 128.2 153.1 136.8Q148.6 145.5 141.1 152.3Q133.5 159.1 123.1 163.1Q112.8 167 99.7 167Z","D":"M89.4 165.2L54 165.2L54 140.6L88.1 140.6Q100.9 140.6 109.7 136.1Q118.4 131.5 122.8 121.9Q127.3 112.3 127.3 97.2Q127.3 82.1 122.8 72.6Q118.4 63 109.7 58.5Q101 54 88.2 54L53.4 54L53.4 29.3L89.8 29.3Q110.3 29.3 125.1 37.5Q139.9 45.6 147.8 60.8Q155.8 76 155.8 97.2Q155.8 118.4 147.8 133.7Q139.9 148.9 125 157.1Q110.1 165.2 89.4 165.2ZM69.9 29.3L69.9 165.2L41.2 165.2L41.2 29.3Z","E":"M51.9 165.2L51.9 29.3L143.5 29.3L143.5 53L80.5 53L80.5 85L138.6 85L138.6 108.2L80.5 108.2L80.5 141.5L143.6 141.5L143.6 165.2Z","F":"M54.4 165.2L54.4 29.3L144.4 29.3L144.4 53L83.1 53L83.1 90.4L138.4 90.4L138.4 113.6L83.1 113.6L83.1 165.2Z","G":"M99.8 167Q80.7 167 66.2 158.6Q51.8 150.1 43.7 134.5Q35.6 118.9 35.6 97.5Q35.6 75.4 44 59.7Q52.5 44.1 66.9 35.8Q81.3 27.5 99.2 27.5Q110.8 27.5 120.7 30.8Q130.6 34.2 138.3 40.3Q146.1 46.5 151 54.8Q155.8 63.2 157.3 73.3L128.2 73.3Q126.8 68.5 124.3 64.7Q121.7 60.9 118.1 58.3Q114.5 55.7 109.9 54.3Q105.2 52.9 99.7 52.9Q89.3 52.9 81.4 58.1Q73.5 63.2 69.1 73.1Q64.7 83 64.7 97.1Q64.7 111.4 69.1 121.3Q73.4 131.2 81.3 136.4Q89.2 141.7 100 141.7Q109.7 141.7 116.6 138.2Q123.5 134.7 127.2 128.3Q130.9 121.9 130.9 113.3L136.7 114.1L101.8 114.1L101.8 92.6L158.6 92.6L158.6 109.7Q158.6 127.5 151.1 140.4Q143.5 153.2 130.2 160.1Q116.9 167 99.8 167Z","H":"M39.5 165.2L39.5 29.3L68.1 29.3L68.1 85.4L126.4 85.4L126.4 29.3L155.1 29.3L155.1 165.2L126.4 165.2L126.4 109.1L68.1 109.1L68.1 165.2Z","I":"M111.6 29.3L111.6 165.2L82.9 165.2L82.9 29.3Z","J":"M93.7 167Q81.5 167 71.1 162.7Q60.8 158.3 54.6 149.4Q48.5 140.6 48.5 127L48.5 125.4L77.1 125.4L77.1 127Q77.1 132.3 79.1 136.2Q81.2 140 85 142Q88.7 144 93.7 144Q99 144 102.8 141.8Q106.5 139.5 108.4 135.1Q110.3 130.6 110.3 124.1L110.3 29.3L138.6 29.3L138.6 124.1Q138.6 137.3 133.2 146.9Q127.7 156.6 117.6 161.8Q107.5 167 93.7 167Z","K":"M44.7 165.2L44.7 29.3L73.3 29.3L73.3 89.3L75.1 89.3L124.1 29.3L158.4 29.3L108.1 90.2L159.1 165.2L124.6 165.2L87.5 109.4L73.3 126.6L73.3 165.2Z","L":"M56 165.2L56 29.3L84.7 29.3L84.7 141.5L143 141.5L143 165.2Z","M":"M23.5 29.3L59 29.3L96.4 120.6L97.9 120.6L135.4 29.3L171 29.3L171 165.2L142.9 165.2L142.9 76.8L141.8 76.8L106.6 164.6L87.5 164.6L52.6 76.5L51.4 76.5L51.4 165.2L23.5 165.2Z","N":"M154.1 29.3L154.1 165.2L129.2 165.2L70.2 79.7L69.1 79.7L69.1 165.2L40.4 165.2L40.4 29.3L65.6 29.3L124.3 114.8L125.4 114.8L125.4 29.3Z","P":"M48.6 165.2L48.6 29.3L102.1 29.3Q117.6 29.3 128.5 35.2Q139.4 41.1 145.1 51.5Q150.9 61.9 150.9 75.4Q150.9 89 145.1 99.3Q139.2 109.6 128.2 115.4Q117.1 121.2 101.4 121.2L67.3 121.2L67.3 98.2L96.7 98.2Q105 98.2 110.5 95.3Q116 92.4 118.6 87.3Q121.3 82.1 121.3 75.4Q121.3 68.6 118.6 63.5Q116 58.5 110.5 55.7Q105 52.9 96.7 52.9L77.3 52.9L77.3 165.2Z","R":"M47.7 165.2L47.7 29.3L101.2 29.3Q116.7 29.3 127.6 34.8Q138.4 40.3 144.2 50.3Q150 60.3 150 73.7Q150 87.3 144.1 97Q138.3 106.7 127.2 111.9Q116.2 117.1 100.5 117.1L64.7 117.1L64.7 94L95.8 94Q104.1 94 109.6 91.7Q115 89.5 117.7 85Q120.4 80.5 120.4 73.7Q120.4 66.9 117.7 62.3Q115 57.7 109.5 55.3Q104.1 52.9 95.7 52.9L76.4 52.9L76.4 165.2ZM123.1 165.2L90.1 103.3L121 103.3L154.8 165.2Z","S":"M98.3 167.1Q81.9 167.1 69.7 162.1Q57.5 157.1 50.7 147.2Q43.9 137.2 43.5 122.5L71.3 122.5Q71.8 129.3 75.3 133.9Q78.8 138.5 84.6 140.8Q90.5 143.1 98 143.1Q105.3 143.1 110.7 141Q116.2 138.8 119.1 135.1Q122.1 131.3 122.1 126.3Q122.1 121.7 119.4 118.6Q116.7 115.6 111.6 113.3Q106.4 111.1 99 109.4L84.1 105.8Q67 101.6 57.1 92.7Q47.2 83.7 47.2 68.6Q47.2 56.3 53.8 47.1Q60.5 37.8 72.1 32.7Q83.8 27.5 98.6 27.5Q113.8 27.5 125.1 32.7Q136.3 37.9 142.7 47.1Q149 56.3 149.2 68.4L121.5 68.4Q120.8 60.4 114.8 56Q108.7 51.5 98.4 51.5Q91.4 51.5 86.6 53.5Q81.7 55.4 79.1 58.9Q76.6 62.4 76.6 66.8Q76.6 71.6 79.5 74.8Q82.4 78 87.3 80.1Q92.2 82.1 98 83.5L110.2 86.5Q119 88.5 126.5 91.8Q133.9 95.2 139.5 100Q145 104.8 148 111.4Q151 117.9 151 126.4Q151 138.8 144.7 148Q138.5 157.2 126.7 162.2Q114.9 167.1 98.3 167.1Z","T":"M41.5 53L41.5 29.3L153.1 29.3L153.1 53L111.5 53L111.5 165.2L83.1 165.2L83.1 53Z","V":"M63.9 29.3L96.7 132.5L98 132.5L130.8 29.3L162.6 29.3L115.8 165.2L78.8 165.2L31.9 29.3Z","W":"M42.9 165.2L4 29.3L35.4 29.3L57.9 123.7L59.1 123.7L83.8 29.3L110.7 29.3L135.4 124L136.6 124L159.1 29.3L190.5 29.3L151.6 165.2L123.6 165.2L97.8 76.4L96.7 76.4L71 165.2Z","X":"M69.4 29.3L96.7 75.7L97.8 75.7L125.3 29.3L157.7 29.3L116.3 97.4L158.7 165.2L125.6 165.2L97.8 118.9L96.7 118.9L68.8 165.2L36 165.2L78.5 97.4L36.8 29.3Z","Y":"M33.3 29.3L65.6 29.3L96.5 87.9L97.8 87.9L128.9 29.3L161.1 29.3L111.5 117.2L111.5 165.2L82.9 165.2L82.9 117.2Z","Z":"M45.3 165.2L45.3 148.2L113.2 53L45.2 53L45.2 29.3L149.2 29.3L149.2 46.4L81.4 141.5L149.4 141.5L149.4 165.2Z"},
+spin = ["_LPWBTKCE", "_HFPVKRXZBA", "_JSLHDGTBJMNR", "_XJHRMBPSGDZNML", "_PMVNHCLRXSPZBTCY", "_HJFKTPWLZMCSDJNWPB", "_GNLXDMHVCRKPLTSGCVNI", "_JGZSFHPCMGTWVNLFXHDWPR", "_PZCMXLVNHZBTMWPLSNGHJVMD"],
+STEP = 50, LEAD = 150, S = 194.55, P = 201.36, W = 1000,
+at0 = h.getBoundingClientRect(), side = 2 * Math.round(S * at0.width / W / 2), gap = Math.max(1, Math.round((P - S) * at0.width / W)),
+x0 = Math.round(at0.left + (at0.width - 5 * side - 4 * gap) / 2) - at0.left, y0 = Math.round(at0.top + (at0.height - 2 * side - gap) / 2) - at0.top;
+var board = document.createElement("div"); board.className = "bd"; board.setAttribute("aria-hidden", "true");
+function part(cls, y, height) {
+return '<div class="' + cls + '"><svg viewBox="0 ' + y + " " + S + " " + height + '" preserveAspectRatio="none"><rect width="195" height="195"/><path fill="#fff"/></svg></div>';
+}
+var boxes = spin.map(function (letters, i) {
+var t = document.createElement("div"), c = i < 5 ? i : i - 5, r = i < 5 ? 0 : 1;
+t.style.cssText = "left:" + (x0 + c * (side + gap)) + "px;top:" + (y0 + r * (side + gap)) + "px;width:" + side + "px;height:" + side + "px;perspective:" + 5 * side + "px";
+t.innerHTML = part("u", 0, S / 2) + part("d", S / 2, S / 2) + part("u", 0, S / 2) + part("d", S / 2, S / 2) + part("w", 0, S);
+board.appendChild(t);
+var p = [].map.call(t.children, function (e) { return { e: e, r: e.querySelector("rect"), p: e.querySelector("path"), l: null }; });
+return { t: t, n: letters.length - 1, letters: letters, up: p[0], down: p[1], fall: p[2], land: p[3], whole: p[4] };
+});
+function letter(q, l) { if (q.l !== l) { q.l = l; q.r.setAttribute("fill", l === "_" ? "#fff" : "#111"); q.e.style.overflow = l === "_" ? "visible" : "hidden"; q.r.setAttribute("transform", l === "_" ? "translate(-3 -3) scale(1.031)" : ""); q.p.setAttribute("d", G[l] || ""); } }
+function show(q, on) { q.e.style.visibility = on ? "visible" : "hidden"; }
+function draw(ms) {
+var at = ms / STEP, landed = true;
+boxes.forEach(function (b) {
+var done = at >= b.n, k = Math.floor(at), f = at - k;
+if (at < 0) { landed = false; [b.up, b.down, b.fall, b.land, b.whole].forEach(function (q) { show(q, false); }); return; }
+show(b.whole, done); show(b.up, !done); show(b.down, !done && k > 0); show(b.fall, !done && f < .5); show(b.land, !done && f >= .5);
+if (done) { letter(b.whole, b.letters[b.n]); return; }
+landed = false;
+letter(b.up, b.letters[k + 1]); letter(b.down, b.letters[k]);
+if (f < .5) { letter(b.fall, b.letters[k]); b.fall.e.style.transform = "rotateX(" + -180 * f + "deg)"; }
+else { letter(b.land, b.letters[k + 1]); b.land.e.style.transform = "rotateX(" + 90 * (1 - Math.min(1, (f - .5) / .44)) + "deg)"; }
+});
+return landed;
+}
+function end() { root.classList.remove("fl"); if (board.parentNode) board.parentNode.removeChild(board); }
+var start = null;
+function frame(now) {
+try { if (start === null) { start = now; setTimeout(function () { draw(1e6); }, 2500); }   // a stalled phone still gets the name
+if (!draw(now - start - LEAD)) requestAnimationFrame(frame); } catch (e) { end(); }
+}
+img.style.animation = "none"; draw(-1); h.appendChild(board);
+var wide = window.innerWidth;   // width only: Safari's bars and the app banner change the height
+window.addEventListener("resize", function () { if (window.innerWidth !== wide) end(); });
+setTimeout(function () { if (start === null && !document.hidden) end(); }, 3000);
+requestAnimationFrame(frame);
+})();</script>
 <script src="/visit.js?v=20261220bls1" defer></script>
 <script src="/assets/js/ev.js?v=20261220bls1" defer></script>
 </body>

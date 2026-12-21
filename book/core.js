@@ -294,7 +294,8 @@ export async function loadCities() {
 export async function loadAvail(ids, meal, diners, from = null) {
   const out = {};
   const rows = await rpc("availability", { p_venues: ids, p_meal: meal, p_days: 8, p_diners: clampParty(diners), ...(from ? { p_from: from } : {}) });
-  rows.forEach((r) => (out[r.venue_id] = r));
+  // now-only-web-01 (1256): a started time the server keeps only for Come now in the app can't be booked here, so no page sees it
+  rows.forEach((r) => { (r.days || []).forEach((d) => { if (d.slots) d.slots = d.slots.filter((s) => s.now_only !== true); }); out[r.venue_id] = r; });
   return out;
 }
 export function checkoutHref(v, deal, date, time, meal, diners) {

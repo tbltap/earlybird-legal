@@ -296,7 +296,7 @@ photos and videos</strong>), and moderation decisions before and after a
 post is public. The copy other people see has location and camera
 details removed. We keep, privately, where and when it was taken and
 details about how it was made (see <strong>Where and when photos were
-taken</strong>). The day it was taken (the date only, not the time) is saved as the visit date of your post and shown on it, and you can change it. A photo or video the check is unsure about
+taken</strong>). The day it was taken (the date only, not the time, and not where) is read on your phone before those details are removed, and saved as the visit date of your post. Only you see it, on your own post and your Been list, never other people on Early Bird, and you can change or remove it. A photo or video the check is unsure about
 is kept on your own profile and isn't shown to anyone else on Early
 Bird; our team can see it only to handle a report or a legal
 request</td>
@@ -470,7 +470,7 @@ that it was created with AI). When you take the photo with the camera in
 our app, and you already allow location, we add your phone's location
 and the time. We also note your phone's location when you post, if you
 allow location.<br><br>
-<strong>Finding the place:</strong> In app versions with the button “Find where this was taken”, we look up the place from a location only when you tap it. The app then sends us the location of the photo or video you picked (for one you just took with our camera, your phone's location, if you allow it), rounded on your phone to about 110 metres. That still shows roughly which block it was on. We use it once to find places nearby, even if you don't post, and we don't save it, with one exception: if the place isn't on Early Bird yet and you post there, we add it as a new place. Its spot on the map comes from your photo's location or the point you pick, and its name is the one you confirm or type. Everyone can then see it as a normal place, without your name or any sign that you added it. Our server logs show that the request was made, with your account, IP address and rough area, for about 7 days. They aren't set up to record the location itself. You can search for the place by name instead. Matching when it was taken to your bookings and receipts happens on your phone. What we keep once you post is separate, and is described above.<br><br>
+<strong>Finding the place:</strong> In app versions with the button “Find where this was taken”, we look up the place from a location only when you tap it. The app then sends us the location of the photo or video you picked (for one you just took with our camera, your phone's location, if you allow it), rounded on your phone to about 110 metres. That still shows roughly which block it was on. We use it once to find places nearby, even if you don't post, and we don't save it, with one exception: if the place isn't on Early Bird yet and you post there, we add it as a new place. Its spot on the map comes from your photo's location or the point you pick, and its name is the one you confirm or type. Everyone can then see it as a normal place, without your name or any sign that you added it. Our server logs show that the request was made, with your account, IP address and rough area, for about 7 days. They aren't set up to record the location itself. You can search for the place by name instead. Matching when it was taken to your bookings and receipts happens on your phone. What we keep once you post is separate, and is described above.<br><br><strong>Scan menu and “Where was it”:</strong> If you use Scan menu, or “Where was it” with a photo you pick, the app sends us the location saved in that photo, exactly as the photo has it (not rounded). We use it to find our places right around it, and our server also sends that point to Google to find restaurants there, so we can suggest which one it was. Only the location is sent, nothing else from the photo, and only for photos (never videos). Our server sends it to Google, so Google doesn't get your name, email, phone number, account or your device's internet address from us. We don't save the point or Google's answer, with one exception: if you pick a place that isn't on Early Bird yet, we add it as a new place and its spot on the map is your photo's location, as described above. If you'd rather not, search for the place by name instead.<br><br>
 <strong>Why:</strong> to match your post to the right place, to check
 that posts and receipts are real and from the place they're tagged to,
 to prevent fraud and fake or AI-made photos, and to improve Early Bird,
@@ -1283,7 +1283,7 @@ don't send it your name, email or phone number.</td>
 </tr>
 <tr>
 <td>Google LLC (Google Maps)</td>
-<td>finding places we don't have. When our own search finds little, what you typed goes to Google with a map point: where your device is if you let the app use your location, otherwise your last known location or the city you chose. We may round that point first, but treat it as your location. If you tap "Search everywhere" when you post a review, what you typed goes to Google without a map point. When a restaurant orders check-in pucks or menu stickers, the address being typed goes to Google too, with a map point, to suggest the full address. Our server sends it, so Google doesn't get your name, email, phone number, account or your device's internet address from us. If you pick a place Google found, we keep only Google's ID for it, and ask Google for its name, address, phone number, opening hours and kind of place when it's shown. Google handles what it gets under its own privacy policy (policies.google.com/privacy).</td>
+<td>finding places we don't have. When our own search finds little, what you typed goes to Google with a map point: where your device is if you let the app use your location, otherwise your last known location or the city you chose. We may round that point first, but treat it as your location. If you tap "Search everywhere" when you post a review, what you typed goes to Google without a map point. When you use Scan menu, or “Where was it” with a photo you pick, the location saved in that photo goes to Google, exactly as the photo has it, to suggest which restaurant it was; nothing else from the photo is sent. When a restaurant orders check-in pucks or menu stickers, the address being typed goes to Google too, with a map point, to suggest the full address. Our server sends it, so Google doesn't get your name, email, phone number, account or your device's internet address from us. If you pick a place Google found, we keep only Google's ID for it, and ask Google for its name, address, phone number, opening hours and kind of place when it's shown. Google handles what it gets under its own privacy policy (policies.google.com/privacy).</td>
 </tr>
 <tr>
 <td>GitHub, Inc.</td>
@@ -1553,7 +1553,10 @@ something public, don't post it. Rankings you made before rankings
 became public stay private until you've seen a notice about this in the
 app, and you can delete them instead. Photos you add of a place are
 public too, without your name, once they pass our check; the first one
-shown may be the place's main picture.</p>
+shown may be the place's main picture. A public photo you post of a dish can also show
+on that place's menu, next to the dish, with your first name and your rating.
+Public photos of a place can also show on its cards on the map and in lists,
+without your name.</p>
 <p><strong>Reviews of places that aren't open on Early Bird.</strong> A restaurant is open on Early Bird once its page there is live, even if nobody from the restaurant has signed up. Every other place isn't, also when we've already prepared a page for it. We're adding a way for a review of any place to show on that place's page with your name. It may not be on yet; this applies once it is. If you post a review with stars and the app tells you, where you post, that it shows on the place's page with your name, anyone can see it there: your first name and last initial, the date, your stars, your service and atmosphere ratings, what you said it's good for and your words. If your review has words, none of it shows until they've passed our check. Ratings you give without being told this still count in the place's score, without your name. If you later change a review somewhere the app doesn't tell you this, your name goes from it until you post it there again. All this also goes for a review of a restaurant that's open on Early Bird when the app tells you this where you post. If you turn off "Show my rating on my posts", your star, service and atmosphere ratings don't show here; a review with words still shows your words and what you said it's good for. You and people you block don't see each other's reviews here while signed in. Anyone can report a review, and one that several signed-in people report is hidden until our team decides. One report of sexual content or a child hides it right away, until our team decides, with the photos that person posted of the same place around the same time; a report on one of those photos hides the review too. If the place later opens on Early Bird, your ratings and reviews of it can move to its page there and count in its score, and your name shows there by the same rule. We mark a review as verified only if it's of a restaurant that's open on Early Bird, and a booking you had there was checked in (by you, with your location or the Venuu check-in puck, or by the restaurant), or we accepted a receipt you sent us from there, in the 90 days before you posted it or up to a day after you posted or last changed it. Reviews of places that aren't open on Early Bird never get that mark.</p>
 <p>We don't sell your personal information and we don't share it for
 cross-context behavioural advertising. Transferring it as part of a sale
@@ -1952,7 +1955,7 @@ on page, scroll depth, buttons tapped, and the form field you left on
 <tr>
 <td>Geolocation data</td>
 <td>precise location to filter results and match area offers (not
-stored), and sent to Google, sometimes rounded first, with a place search when our own search finds little (we don't store it); the location of a photo or video you pick, rounded to about 110 m, if you tap “Find where this was taken”, to suggest the place (used once, not saved); precise location at check-in (not stored); where your phone was
+stored), and sent to Google, sometimes rounded first, with a place search when our own search finds little (we don't store it); the location of a photo or video you pick, rounded to about 110 m, if you tap “Find where this was taken”, to suggest the place (used once, not saved); the exact location saved in a photo you pick in Scan menu or “Where was it”, used by us and sent to Google to suggest the restaurant (not saved, unless you add a new place, whose map spot it becomes); precise location at check-in (not stored); where your phone was
 when you sent a receipt (stored, to check receipts, prevent fraud and
 recommend places near where you eat); where a photo or video you post
 was taken (stored privately, to suggest the place, check posts and
@@ -1991,7 +1994,7 @@ Bird</td>
 <td>Sensitive personal information</td>
 <td>account log-in (phone or email with password or code); precise
 geolocation, including where and when photos you post or receipts you
-send were taken, and the rounded location of a photo or video if you tap “Find where this was taken”; dietary needs and allergies you choose to give</td>
+send were taken, the rounded location of a photo or video if you tap “Find where this was taken”, and the exact location of a photo you pick in Scan menu or “Where was it”; dietary needs and allergies you choose to give</td>
 <td>service providers, to sign you in, filter results near you, match
 area offers, check you in, suggest the place for your post, check posts, check receipts and recommend
 places near where you eat only; restaurants you book (your saved dietary
@@ -2093,7 +2096,7 @@ privacy@eatearlybird.com.</p>
 <p>NGASSA Holdings, LLC, a Delaware limited liability company, 131 Continental Dr, Suite 305, Newark, Delaware 19713, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-22.earlybird-privacy-v2.61</p>
+<p class="version">Version 2026-12-22.earlybird-privacy-v2.62</p>
 </main>
 <footer>
   <p><a href="legal.html">Legal</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></p>

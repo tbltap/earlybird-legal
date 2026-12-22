@@ -195,8 +195,8 @@ d.querySelectorAll(".q,#r").forEach(function (s) { s.classList.toggle("on", s.id
 if (go) { /* the old step fades out where it was while the new one fades in, and the page eases to its new height */
 gh = cur; cur.classList.add("gh"); cur.style.cssText = "position:absolute;left:0;right:0;margin:0;top:" + y0 + "px"; var h1 = box.offsetHeight;
 cur.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }).onfinish = function () { if (gh === cur) unghost(); };
-$(id).animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 90, easing: e, fill: "backwards" });
-box.animate([{ flex: "none", height: h0 + "px" }, { flex: "none", height: h1 + "px" }], { duration: 380, easing: e }); }
+$(id).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 60, easing: "ease-out", fill: "backwards" });
+if (h1 > h0) box.animate([{ flex: "none", height: h0 + "px" }, { flex: "none", height: h1 + "px" }], { duration: 380, easing: e }); else if (h1 < h0) box.animate([{ flex: "none", height: h0 + "px" }, { flex: "none", height: h0 + "px", offset: .55, easing: e }, { flex: "none", height: h1 + "px" }], { duration: 700, easing: "linear" }); }
 if (!quiet) { if (window.scrollY > 0) scrollTo({ top: 0, behavior: go ? "smooth" : "auto" }); d.querySelector("#" + id + " h1").focus({ preventScroll: true }); } }
 function calm() { return !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches; }
 function unghost() { if (!gh) return; gh.getAnimations().forEach(function (a) { a.cancel(); }); gh.querySelectorAll(".cc").forEach(function (x) { x.remove(); }); gh.classList.remove("gh"); gh.style.cssText = ""; gh = null; }

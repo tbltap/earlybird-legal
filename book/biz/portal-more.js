@@ -37,6 +37,8 @@ export default async function viewMore(vid, q) {
 
 /* ───────────────────────────── Results ───────────────────────────── */
 async function viewResults(vid, q) {
+  // offer-case-web-01: the case for a higher offer (offercase.js), its page and the POS page
+  if (q.case || q.pos) { const oc = await import("./offercase.js?v=20261223oc1"); return q.pos ? oc.viewPos(vid) : oc.viewCase(vid); }
   setTitle("Results");
   const period = q.period === "month" ? "month" : "week";
   const toggle = `<div class="pt-seg">${[["week", "Week"], ["month", "Month"]].map(([k, l]) => k === period ? `<span class="on">${l}</span>` : `<a href="#/biz/v/${vid}?tab=results&period=${k}">${l}</a>`).join("")}</div>`;
@@ -71,9 +73,11 @@ async function viewResults(vid, q) {
       kv("Where bookings came from", srcTxt ? esc(srcTxt) : "—")].join(""), { cls: "pt-kvs" })}
     <section class="pt-card"><h3>Last ${rows.length} ${period}s</h3>
       ${kv("Bookings", num(T.bookings))}${kv("Diners seated", num(T.covers))}${kv("No-shows", num(T.no_shows))}${kv("Guests paid for food", dollars(T.food_paid))}${kv("Offer discount given", dollars(T.discount))}</section>
+    <div id="oc-slot"></div>
     ${"" /* proof-matrix-03 (M-CASH-2): Venuu cash hidden (owner 1 Dec), as in the app: no receipts card */}
     <p class="fine">From your Early Bird bookings. Guests paid for food is the food bill after the offer; the estimate of extras uses your menu price.</p>`;
   showPortal(venue, "results", "Results", body, { toggle });
+  import("./offercase.js?v=20261223oc1").then((m) => m.fillCard(vid)).catch(() => document.getElementById("oc-slot")?.remove());
 }
 
 // Words as the app's "Receipts from guests" page (OwnerInsights.swift).

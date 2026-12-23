@@ -925,8 +925,13 @@ export async function viewCommit(venueId) {
       try { await navigator.clipboard.writeText(text); toast("Link copied. Send it to the owner."); } catch { say(text); }
     };
     // Done: the offer is kept as a draft where the server allows it (a manager's offer; the owner puts it live)
-    document.getElementById("cm-done").onclick = async () => {
-      await rpc("quick_deal", { p_venue: venueId, p_setup: setup }).catch(() => null);
+    document.getElementById("cm-done").onclick = async (ev) => {
+      // owner-web-fixes-04 (audit #1): retry without guests per table, as dealsetup.js does; any other error shows and stays here
+      const btn = ev.currentTarget; btn.disabled = true;
+      try {
+        try { await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
+        catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; await rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }
+      } catch (e) { document.getElementById("cm-msg").innerHTML = errNote(e); btn.disabled = false; return; }
       try { sessionStorage.setItem(`eb.ownerneeded.${venueId}`, "1"); } catch { /* private browser */ }
       navigate(`#/biz/ready/${venueId}`);
     };
@@ -1075,7 +1080,7 @@ export async function viewReady(venueId) {
   // checking your photo…" once a photo is in), then the owner's line, as plain words under it
   const strip = verified ? `<p class="rdy-strip">✓ Checked. ${esc(name)} is yours.</p>`
     : pending && (c?.documents || []).length ? `<p class="rdy-strip wait">A person is checking your photo. We'll let you know, usually within a day.</p>` : "";
-  const top = strip + (manager ? `<p class="rdy-line mgr">Your offer is saved. It goes live once the owner accepts the terms.</p>`
+  const top = strip + (manager ? (offer ? `<p class="rdy-line mgr">Your offer is saved. It goes live once the owner accepts the terms.</p>` : "")
     : committed ? `<p class="rdy-line">You're set up to be shown to guests nearby. ${verified ? "" : "We'll check your details and verify you. "}When we launch in February, we'll send you guests.</p>`
       : `<p class="rdy-line">${verified ? "" : "We'll check your details and verify you. "}When we launch in February, we'll send you guests.</p>`);
   // "Photos and menu", the app's line
@@ -1105,7 +1110,7 @@ export async function viewReady(venueId) {
       : offer ? `<a class="btn lg block" id="rdy-commit" href="#/biz/commit/${esc(venueId)}">Last step: your commitment</a><p class="rdy-cap">${pending ? `We put you live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.` : "Once you're live, this list goes away."}</p>`
         : `<span class="rdy-off" aria-disabled="true">Last step: your commitment</span><p class="rdy-cap">Opens when your offer is in.</p>`;
   panel(`<div class="rdy-head"><h2>${esc(name)}</h2><a class="rdy-x" href="#/biz" aria-label="Close">✕</a></div>${top}
-    <p class="rdy-lab">GET READY FOR GUESTS · ${rows.filter((r) => r.done).length} OF ${rows.length}</p>
+    <p class="rdy-lab">GET READY FOR GUESTS · ${rows.filter((r) => r.done).length} OF ${rows.filter((r) => r.id !== "costs" || r.done).length}</p>
     <div class="rdy-list">${rows.map(row).join("")}</div>
     <div class="rdy-card">${card}</div>`, opts);
   document.body.classList.add("rdy-grey");

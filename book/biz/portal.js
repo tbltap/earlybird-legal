@@ -85,7 +85,7 @@ export function portalShell(venue, active, title, body, opts = {}) {
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp">${g ? `<div class="pt-gh">${g}</div>` : ""}
     ${items.filter(([k]) => !(k === "setup" && venue.live)).map(([k, i, l, h]) => `<a href="${h}"${k === active ? ' class="on" aria-current="page"' : ""}>${pic(i)}<span>${esc(l)}</span></a>`).join("")}</div>`).join("");
   const others = venue.others || [];
-  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? "<em>Live</em>" : venue.paused ? `<em style="background:var(--pale);color:inherit">Paused</em>` : ""}`;   // live-web-01
+  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? "<em>Live</em>" : ""}`;   // live-web-01; owner-web-fixes-04 (19): no badge when not live, as the app's sidebar
   const switcher = others.length
     ? `<details class="pt-venue"><summary>${vcard}${pic("down")}</summary><div class="pt-vlist"><span class="small muted">Switch restaurant</span>${others.map((o) => `<a href="#/biz/v/${esc(o.id)}?tab=${esc(active === "setup" ? "bookings" : active)}">${esc(o.name)}</a>`).join("")}<a href="#/biz">All your restaurants</a></div></details>`
     : `<div class="pt-venue">${vcard}</div>`;
@@ -356,8 +356,9 @@ export async function viewBookingsTab(vid, q) {
   if (nowCard) wireFillNow(vid, venue);   // fill-tables-now (0625)
   rpc("venue_deal", { p_venue: vid }).then((vd) => { const el = document.getElementById("th-home-slot"); if (el) el.outerHTML = heldOffNotice(vid, vd); }).catch(() => {});   // od170-web-tick-02
   const redeem = async (code, seated, msgEl) => {
+    const shown = () => msgEl.scrollIntoView({ behavior: "smooth", block: "center" });   // owner-web-fixes-04 (item 17)
     seated = Math.round(Number(seated));
-    if (!Number.isFinite(seated) || seated < 1 || seated > 8) { msgEl.innerHTML = note("Enter 1 to 8 seated diners."); return; }
+    if (!Number.isFinite(seated) || seated < 1 || seated > 8) { msgEl.innerHTML = note("Enter 1 to 8 seated diners."); shown(); return; }
     try {
       let x;
       try { x = await rpc("redeem_booking_seated", { p_venue: vid, p_code: code, p_seated: seated }); }
@@ -365,10 +366,10 @@ export async function viewBookingsTab(vid, q) {
         if (!/redeem_booking_seated|function.*not found|schema cache/i.test(`${e?.code || ""} ${e?.message || ""}`)) throw e;
         x = await rpc("redeem_booking", { p_venue: vid, p_code: code }); // safe during the backend rollout; no restaurant pricing is live yet
       }
-      if (!x.ok) { msgEl.innerHTML = note(x.message || "That code didn't work."); return; }
+      if (!x.ok) { msgEl.innerHTML = note(x.message || "That code didn't work."); shown(); return; }
       toast(x.created ? `${x.booking?.guest || "Guest"} checked in.` : "Already checked in.");
       viewBookingsTab(vid, { ...q, date: x.booking?.date || d });
-    } catch (e) { msgEl.innerHTML = errNote(e); }
+    } catch (e) { msgEl.innerHTML = errNote(e); shown(); }
   };
   // owner (fraud): restaurants never type a seated count; check-in counts the booking's party size
   document.querySelectorAll(".bk-in").forEach((b) => { b.onclick = () => redeem(b.dataset.code, b.dataset.diners, document.getElementById("ci-msg")); });
@@ -455,7 +456,6 @@ export async function viewBillingTab(vid, q) {
   const items = [];   // free-partner-biz-01: no "Current price" tile
   const cardName = card ? `${String(card.brand || "Card").replace(/^./, (x) => x.toUpperCase()).replace(/^Amex$/, "American Express")} •••• ${card.last4 || ""}` : "";
   if (card) items.push(["Card on file", "card", esc(cardName), card.exp_month && card.exp_year ? `Expires ${String(card.exp_month).padStart(2, "0")}/${String(card.exp_year).slice(-2)}` : "", "", ""]);
-  if (current?.key === "per_seated_diner") items.push(["This month", "users", `${month.seated_diners || 0} seated`, money(month.charges_cents || 0), month.pending_diners ? `${month.pending_diners} still being checked` : "", ""]);
   if (r.renews_at) items.push(["Renews", "cal", esc(date(r.renews_at)), "", "", ""]);
   if (r.ends_at) items.push(["Ends", "cal", esc(date(r.ends_at)), "", "", ""]);
   if (plan && plan.status) {     // od-140
@@ -484,15 +484,14 @@ export async function viewBillingTab(vid, q) {
   const fixBox = fix && window.EB_FEATURES?.cardBox ? `<div class="msg err" role="alert">${esc(fix)} <button class="btn" type="button" id="fix-card">${card ? "Update card" : "Add a card"}</button></div>` : "";
   const consent = `<p class="small pt-consent">By adding a card, the restaurant accepts the current <a class="link" href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`;
   showPortal(venue, "billing", "Billing", `${checkoutNote}${fixBox}
-    ${tiles(items)}
+    ${items.length ? tiles(items) : ""}
     <div class="pt-two"><div class="pt-card"><h3>Listing is free</h3><p class="small">${r.card_needed === true ? "No fees and no monthly plan. Guests can book once there's a card on file." : "No fees, no card, no monthly plan."} Guests pay Early Bird a small fee for the voucher.</p></div></div>
     <div id="billing-msg"></div>
     ${showBox ? `<div class="pt-card pt-replace" id="card-replace"><h3>${card ? "Your card" : "Add a card"}</h3><p class="small">${card ? `${esc(cardName)}. Your new card replaces this one.` : "Your card pays your monthly bill."}</p>
       <p class="small muted">We check a new card with a $5 hold and release it right away. You aren't charged.</p>
       ${!card ? consent : ""}<div id="cr-msg"></div><div id="cr-el" class="cr-el" hidden></div>
       <div class="pt-btns"><button class="btn" type="button" id="cr-go">${goWords}</button><button class="btn line" type="button" id="cr-cancel" hidden>${card ? "Keep this card" : "Not now"}</button></div></div>` : ""}
-    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">See your bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>
-    <p class="small muted">By continuing, the restaurant accepts the current <a href="../restaurant-terms.html" target="_blank" rel="noopener">Restaurant Terms</a>.</p>`);
+    <div class="pt-btns">${current && r.can_manage ? `<button class="btn navy" type="button" id="billing-manage">See your bills</button>` : ""}<a class="btn line" href="#/biz/v/${vid}?tab=statement">Monthly statement</a></div>`);
   const msg = document.getElementById("billing-msg");
   // No Remove anywhere: a place always keeps a card (billing card_remove answers card_required). Add or replace =
   // card_setup, Stripe's card form (confirmSetup), card_save. card_save checks the new card with a $5 hold (v28); if the

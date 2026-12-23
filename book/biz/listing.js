@@ -689,7 +689,7 @@ async function loadDeal(venueId) {
   return { ls, prof, vd, cm, S: { setup: normSetup(ls.setup), dirty: false }, live: !!(ls.live || ls.status === "approved") };
 }
 const dealTabs = (venueId, on) => `<div class="lp-seg"><a class="${on === "week" ? "on" : ""}" href="${hv(venueId, "deals")}">Every week</a><a class="${on === "day" ? "on" : ""}" href="${hv(venueId, "deals", "&view=day")}">Day by day</a></div>`;
-const statusCell = (paused, live) => `<div class="st ${paused || !live ? "off" : ""}"><i></i>${!live ? "Not live yet" : paused ? "Paused" : "Live"}</div>`;
+const statusCell = (paused, live, on = live) => `<div class="st ${paused || !on ? "off" : ""}"><i></i>${paused ? "Paused" : on ? "Live" : "Starts when your listing goes live"}</div>`;   // owner-web-fixes-04 (19): the app's words
 
 // od170-web-tick-01 (owner 7 Dec 2026, od-170; server 0743): a deal with its own booking link needs one tick before guests
 // can book it in Early Bird. Shown only when venue_deal has the link AND the tables_held key (no key = older server, no tick).
@@ -724,18 +724,18 @@ async function viewDealsTab(venueId, q) {
     const days = await Promise.all(Array.from({ length: 14 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => null); }));
     const rows = days.filter((x) => x && (x.windows || []).length).flatMap((x) => x.windows.map((w) => ({ date: x.date, ...w })));
     list = rows.length ? rows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(dayLabel(w.date))}${w.one_day ? " (one day only)" : ""}</b><span>${esc(MEALS[w.meal] || "")} · ${esc(time12(w.start))} to ${esc(time12(w.end))}</span></div>
-        <div>${w.discount ? `<span class="deal">${w.discount}% off food and drink</span>` : ""}</div><div><small>Tables</small>${w.tables}</div>${statusCell(w.paused, live)}
+        <div>${w.discount ? `<span class="deal">${w.discount}% off food and drink</span>` : ""}</div><div><small>Tables</small>${w.tables}</div>${statusCell(w.paused, live, !!ls?.live)}
         <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "schedule")}">Change</a></div></div>`).join("") : `<p class="lp-note">No offer in the next two weeks.</p>`;
   } else {
     list = meals.length ? meals.map((m) => `<div class="lp-row"><div class="lp-m"><b>${esc(MEALS[m.meal] || "Offer")}</b><span>${esc(dayNames(m.weekdays))} · ${esc(time12(m.start))} to ${esc(time12(m.end))}</span></div>
-        <div>${pct ? `<span class="deal">${esc(pct)}</span>` : ""}</div><div><small>Tables each time</small>${m.tables}</div>${statusCell(paused, live)}
+        <div>${pct ? `<span class="deal">${esc(pct)}</span>` : ""}</div><div><small>Tables each time</small>${m.tables}</div>${statusCell(paused, live, !!ls?.live)}
         <div class="lp-act"><a class="btn sm line" href="${hv(venueId, "deal")}">Change</a>${live ? `<a class="btn sm line" href="${hv(venueId, "pause")}">${paused ? "Resume" : "Pause"}</a>` : ""}</div></div>`).join("")
       : `<div class="center" style="padding:24px 0"><h3>No offer yet</h3><p class="muted">Pick the times you want to fill. Guests get up to 50% off at the tables you pick.</p><div class="btnrow" style="justify-content:center">${addBtn}</div></div>`;
-    if (meals.length) week = await Promise.all(Array.from({ length: 7 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => ({ date, windows: [] })); }));
+    if (meals.length) week = await Promise.all(Array.from({ length: 7 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => ({ date, windows: [], failed: true })); }));
   }
   const weekRows = week.filter((x) => (x.windows || []).length).map((x) => { const off = x.windows.every((w) => w.paused);
     return `<div class="lp-row"><div class="lp-m"><b>${esc(dayLabel(x.date))}</b><span>${x.windows.map((w) => `${esc(time12(w.start))} to ${esc(time12(w.end))}${w.one_day ? " (this day only)" : ""}`).join(", ")}</span></div>
-      <div></div><div><small>Tables</small>${x.windows.map((w) => w.tables).join(", ")}</div>${statusCell(off, live)}
+      <div></div><div><small>Tables</small>${x.windows.map((w) => w.tables).join(", ")}</div>${statusCell(off, live, !!ls?.live)}
       <div class="lp-act">${live ? `<button class="btn sm line wk-day" type="button" data-date="${esc(x.date)}" data-act="${off ? "resume" : "pause"}">${off ? "Resume" : "Pause"}</button>` : ""}</div></div>`; }).join("");
   // od165-web-02: Your times fine print is simp-42's text (restaurants pick Food only or The whole bill)
   page(frame(venueOf(venueId, ls, prof), "deals", "Offer", `
@@ -743,7 +743,7 @@ async function viewDealsTab(venueId, q) {
     <div class="lp-card"><div class="lp-fh"><h2>Your times</h2>${meals.length || q.view === "day" ? addBtn : ""}</div><div class="lp-rows">${list}</div>
       <p class="lp-fine">Up to 50% off, at the tables and times you pick.</p></div>
     ${heldShown(vd) ? heldHtml(!!vd.tables_held) : "" /* od170-web-tick-01 */}
-    ${week.length ? `<div class="lp-card"><div class="lp-fh"><h2>This week</h2></div><div id="wk-msg"></div><div class="lp-rows">${weekRows || `<p class="lp-note">No offer this week.</p>`}</div></div>` : ""}
+    ${week.length ? `<div class="lp-card"><div class="lp-fh"><h2>This week</h2></div><div id="wk-msg"></div><div class="lp-rows">${weekRows || (week.some((x) => x.failed) ? `<p class="lp-note">Couldn't load this week. <a class="link" href="${hv(venueId, "deals", "&again=" + Date.now())}">Try again</a></p>` : `<p class="lp-note">No offer this week.</p>`)}</div></div>` : ""}
     ${vd ? coverageHtml(vd) : ""}
     ${vd ? '<div id="gs-slot"></div>' : ""}`));
   document.querySelectorAll(".wk-day").forEach((b) => { b.onclick = async () => {
@@ -917,7 +917,7 @@ async function viewScheduleTab(venueId, q) {
       ${(x.windows || []).length ? `<div class="lp-rows">${x.windows.map((w) => `<div class="lp-row"><div class="lp-m"><b>${esc(time12(w.start))} to ${esc(time12(w.end))}</b><span>${esc(MEALS[w.meal] || "")}${w.one_day ? " · this day only" : ""}</span></div>
         <div>${w.discount ? `<span class="deal">${w.discount}% off food and drink</span>` : ""}</div>
         <div><small>Tables each time${w.tables_changed ? " (changed today)" : ""}</small>${live ? `<input class="sc-t" type="number" min="1" max="5" value="${w.tables}" aria-label="Tables each time" style="width:72px;font-size:16px;padding:6px 8px" data-date="${esc(x.date)}" data-meal="${esc(w.meal)}" data-start="${esc(w.start)}" data-was="${w.tables}">` : w.tables}</div>
-        ${statusCell(w.paused, live)}<div class="lp-act">${live ? `<button class="btn sm line sc-tsave" type="button">Save tables</button>` : ""}</div></div>`).join("")}</div>` : `<p class="lp-note">${x.bad ? "Not available for this day." : "No offer on this day."}</p>`}</div>`).join("");
+        ${statusCell(w.paused, live, !!ls?.live)}<div class="lp-act">${live ? `<button class="btn sm line sc-tsave" type="button">Save tables</button>` : ""}</div></div>`).join("")}</div>` : `<p class="lp-note">${x.bad ? "Not available for this day." : "No offer on this day."}</p>`}</div>`).join("");
   page(frame(venueOf(venueId, ls, prof), "schedule", "Schedule", `
     ${bar(`<div class="lp-seg"><a class="${next ? "" : "on"}" href="${hv(venueId, "schedule")}">This week</a><a class="${next ? "on" : ""}" href="${hv(venueId, "schedule", "&week=next")}">Next week</a></div>`, `<a class="btn line sm" href="${hv(venueId, "deals")}">Offers</a>`)}
     <div class="lp-tiles">${tile("Days with an offer", String(days.filter((x) => (x.windows || []).length).length), "of 7")}${tile("Offer times", String(wins.length), next ? "next week" : "this week")}${tile("Paused times", String(wins.filter((w) => w.paused).length), "")}${tile("Most tables", wins.length ? String(Math.max(...wins.map((w) => w.tables))) : "–", "in one window")}</div>

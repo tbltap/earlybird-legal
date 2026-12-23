@@ -409,7 +409,7 @@ export async function route() {
       if (Auth.session()) { Auth.save(null); return route(); } // the session ran out
       return viewSignIn({ next: location.hash || "#/" });      // the server only lets signed-in people see this
     }
-    showPage(`<div class="msg err">${esc(friendly(e))}</div><a class="btn" href="#/">Back to Home</a>`);
+    showPage(`<div class="msg err">${esc(friendly(e))}</div><a class="btn" href="${parseHash().path.startsWith("/biz") ? "#/biz" : "#/"}">Back to Home</a>`);
     console.error(e);
   }
 }

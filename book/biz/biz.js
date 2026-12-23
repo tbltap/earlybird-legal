@@ -546,7 +546,7 @@ window.addEventListener("hashchange", setupFromHash);
 export default async function bizRoute(path, q) {
   setupMode(isSetupPath(path, q));
   if (path === "/biz") return (await onboarding()).viewBizHome();
-  if (path === "/biz/why") { window.location.assign("/restaurants/"); return; }
+  if (path === "/biz/why") { window.location.assign("/about/#restaurants"); return; }
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/start" && ["find", "found", "google", "empty"].includes(q.preview)) return (await onboarding()).viewFind(q, true);
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/new" && q.preview === "new") return (await onboarding()).viewNew(q);
   // resto-preview-15 (owner 18 Dec: "it didnt have the survey first"): signed out, the restaurant questions come before

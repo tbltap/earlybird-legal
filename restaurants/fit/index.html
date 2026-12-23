@@ -764,18 +764,24 @@ document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.
 (function(){
   var q9=document.getElementById("q4"); if(!q9) return;
   var keep=null, pass=false, pn=document.getElementById("pn"), pb=document.getElementById("pb");
-  var FQ='<div class="qh"><h1 tabindex="-1">How familiar are you with contribution margin and incremental revenue?</h1><p class="s">We’ll start your results from there.</p></div><div class="qa">'+
+  var FQ='<div class="qh"><h1 tabindex="-1">How familiar are you with dynamic pricing and incremental revenue?</h1><p class="s">We’ll start your results from there.</p></div><div class="qa">'+
     [["no","Not at all"],["some","I’ve heard of them"],["good","I know them well"],["pro","I’m an expert"]].map(function(x){return '<button class="o" type="button" data-f="'+x[0]+'">'+x[1]+'</button>'}).join("")+
     '<button class="k" type="button" data-fb>Back</button></div>';
-  var bar=function(last){ if(!pn) return; var t=last?"Last one":"1 left"; if(pn.textContent!==t) pn.textContent=t; if(pb){ var N=window.__ebQN||13, v=last?"Question "+N+" of "+N:"Question "+(N-1)+" of "+N; if(pb.getAttribute("aria-valuetext")!==v) pb.setAttribute("aria-valuetext",v); } };
-  if(pn&&window.MutationObserver) new MutationObserver(function(){ if(q9.classList.contains("on")) bar(!!keep); }).observe(pn,{childList:true,characterData:true,subtree:true});
+  /* fit-check-29 (owner 23 Dec): then whether the proposal should include research on dynamic pricing and yield management, and how we help put them in place */
+  var PQ='<div class="qh"><h1 tabindex="-1">Would you like your proposal to include research on how dynamic pricing and yield management work, and how we help you put them in place?</h1></div><div class="qa">'+
+    [["yes","Yes"],["no","No"]].map(function(x){return '<button class="o" type="button" data-p="'+x[0]+'">'+x[1]+'</button>'}).join("")+
+    '<button class="k" type="button" data-pb>Back</button></div>', st=0;
+  var bar=function(s){ if(!pn) return; var t=s>1?"Last one":s?"1 left":"2 left"; if(pn.textContent!==t) pn.textContent=t; if(pb){ var N=(window.__ebQN||13)+1, v="Question "+(N-2+s)+" of "+N; if(pb.getAttribute("aria-valuetext")!==v) pb.setAttribute("aria-valuetext",v); } };
+  if(pn&&window.MutationObserver) new MutationObserver(function(){ if(q9.classList.contains("on")) bar(st); }).observe(pn,{childList:true,characterData:true,subtree:true});
   var put=function(h){ q9.innerHTML=h; if(q9.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches) q9.animate([{opacity:0},{opacity:1}],{duration:280,easing:"ease-out"}); var t=q9.querySelector("h1"); if(t) t.focus({preventScroll:true}); };
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("button");
     if(!b||!q9.contains(b)) return;
-    if(!keep&&b.dataset.q==="4"&&!pass){ e.stopImmediatePropagation(); e.preventDefault(); keep={html:q9.innerHTML,v:b.dataset.v}; put(FQ); bar(true); return; }
-    if(keep&&"fb" in b.dataset){ e.stopImmediatePropagation(); put(keep.html); keep=null; bar(false); return; }
-    if(keep&&b.dataset.f){ e.stopImmediatePropagation(); __ebAns["15"]=b.dataset.f;
+    if(!keep&&b.dataset.q==="4"&&!pass){ e.stopImmediatePropagation(); e.preventDefault(); keep={html:q9.innerHTML,v:b.dataset.v}; st=1; put(FQ); bar(st); return; }
+    if(keep&&"fb" in b.dataset){ e.stopImmediatePropagation(); put(keep.html); keep=null; st=0; bar(st); return; }
+    if(keep&&b.dataset.f){ e.stopImmediatePropagation(); __ebAns["15"]=b.dataset.f; st=2; put(PQ); bar(st); return; }
+    if(keep&&"pb" in b.dataset){ e.stopImmediatePropagation(); st=1; put(FQ); bar(st); return; }
+    if(keep&&b.dataset.p){ e.stopImmediatePropagation(); __ebAns["16"]=b.dataset.p; st=0;
       var k=keep, go=document.createElement("button"); go.type="button"; go.className="o"; go.style.display="none"; go.dataset.q="4"; go.dataset.v=k.v; q9.querySelector(".qa").appendChild(go);
       pass=true; go.click(); pass=false; keep=null;
       setTimeout(function(){ q9.innerHTML=k.html; },900); }
@@ -794,7 +800,7 @@ function build(){
   var hold=document.createElement("div"); hold.hidden=true; hold.className="chold";
   var nav=document.createElement("div"); nav.className="cn"; nav.innerHTML='<button type="button" aria-label="Back">‹</button><button type="button" aria-label="Next">›</button>';
   var rail=document.createElement("div"); rail.className="cr"; rail.setAttribute("role","list");
-  var lead=null; if(!PRO){ lead=document.createElement("div"); lead.className="cld"; start.parentNode.insertBefore(lead,start); }
+  var lead=null; /* fit-check-29: no contribution margin card at the top of the results (owner 23 Dec: simple, not condescending) */
   var cpg=document.createElement("div"); cpg.className="cpg"; cpg.innerHTML='<div class="lt"><span>Your plan</span><b></b></div><div class="lb"><i></i></div>';
   start.parentNode.insertBefore(cpg,start); start.parentNode.insertBefore(nav,start); start.parentNode.insertBefore(rail,start); start.parentNode.insertBefore(hold,start);
   groups.forEach(function(g){ g.box=document.createElement("div"); g.nodes.forEach(function(n){g.box.appendChild(n)}); hold.appendChild(g.box); });

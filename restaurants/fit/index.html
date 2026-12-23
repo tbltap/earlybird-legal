@@ -122,7 +122,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="10" data-v="200">More than 150</button>
 <button class="o" type="button" data-q="10" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q11"><div class="qh"><h1 tabindex="-1">When would you ideally like to see more people coming through the door?</h1><p class="s">Tap or drag over those hours. Each day can be different. Your offers run then.</p></div><div class="qa">
+<section class="q ph-no-capture" id="q11"><div class="qh"><h1 tabindex="-1">When would you ideally like to see more people coming through the door?</h1><p class="s">Most restaurants have slow times, when tables sit empty and the staff are already working. Tap or drag over yours. Each day can be different. Your offers run then.</p></div><div class="qa">
 <p class="qx" id="qge"></p>
 <div class="qg" id="qg" role="group" aria-label="Quiet hours, Monday to Sunday, 7 am to 11 pm"></div>
 <p class="qx" id="qgt" aria-live="polite"></p>
@@ -166,7 +166,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="9" data-v="ok">I wouldn’t be opposed</button>
 <button class="o" type="button" data-q="9" data-v="op">I would be opposed</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section id="r"><h1 tabindex="-1" id="rh">Your restaurant has great potential for contribution margin</h1><p class="s" id="rs">That’s what you keep after food, once your busy hours have paid for staff and rent.</p>
+<section id="r"><h1 tabindex="-1" id="rh">Your restaurant has great potential for incremental revenue</h1><p class="s" id="rs">Our goal is to bring you more guests at your slow times, to tables that would otherwise sit empty.</p>
 <h2 id="xh">Every extra table becomes a high‑margin table</h2><p class="s" id="xp">Once your busy hours cover staff and rent, each extra table at a quiet time only adds variable costs, like food and drinks.</p>
 <div class="two ph-no-capture" style="margin-top:14px"><div class="wd"><h3 id="kt">Typical tables</h3><p id="kn">at full price</p><div class="mg" id="km">4%</div><p>profit margin</p>
 <div class="bar" aria-hidden="true"><i class="fo" id="kf" style="width:30%"></i><i class="st" id="ks" style="width:66%"></i><i class="ex" id="kk" style="width:4%"></i></div>
@@ -221,7 +221,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <li><b>Perks for regulars who pay full price</b>Thank your regulars with perks you choose, like a drink on the house, so they keep coming back at full price.</li>
 <li><b>We let you know</b>We count how many guests book with you more than once, and we show you. If too many are repeats, change the times, open fewer tables or pause.</li></ul>
 <h2>You stay in control</h2>
-<ul class="ck"><li><b>Your listing is free</b>It’s yours to run. You choose the times, the tables and the offer.</li>
+<ul class="ck"><li><b>It’s free to list offers</b>We get paid directly by guests when they book. You choose the times, the tables and the offer.</li>
 <li><b>Pause any time</b>Busy week or short on staff? Turn offers off, and back on when you’re ready.</li></ul>
 <div id="tk" style="display:none"><h2>You can still take over your listing</h2>
 <p>When things change, it’s free to list those underutilized tables and cash in on extra revenue.</p></div>
@@ -325,10 +325,10 @@ fi: "Fine dining: keep it discreet with a few tables on your quietest days. Your
 uf: "Ultra fine dining: one or two tables on a quiet day is enough. Offers show in the Early Bird app, and your menu prices stay the same." };
 function result() { if (!A[1]) { A[1] = "yes"; A.n1 = 1; } var q = nameq(), go = $("go"); if (go && go.dataset && go.getAttribute) { var h0 = go.dataset.h || (go.dataset.h = go.getAttribute("href")); go.setAttribute("href", h0 + (q ? "?q=" + encodeURIComponent(q) : "")); }
 var f = +A[3] || 30, p = +A[4] || 60, high = f > 35, later = A[8] === "no" || A[9] === "op", h, s;
-var P = "Your restaurant has great potential for contribution margin", W = "That’s what you keep after food, once your busy hours have paid for staff and rent.";
-if (A[1] === "yes") { h = later ? P + ", when you’re ready" : P; s = "That’s what’s left from a table after its variable costs, like food." + (high ? " Your food cost is high, so smaller offers leave you more." : ""); }
+var P = "Your restaurant has great potential for incremental revenue", W = "Our goal is to bring you more guests at your slow times, to tables that would otherwise sit empty.";
+if (A[1] === "yes") { h = later ? P + ", when you’re ready" : P; s = W + (high ? " Your food cost is high, so smaller offers leave you more." : ""); }
 else if (A[1] === "no") { h = "Here’s how it works, just so you know"; s = "If your busy hours covered your fixed and variable costs, your quiet tables could bring in extra profit like this."; }
-else { h = "Your restaurant may have great potential for contribution margin"; s = W + " First check that your busy hours cover them." + (high ? " Your food cost is high, so smaller offers leave you more." : ""); }
+else { h = "Your restaurant may have great potential for incremental revenue"; s = W + " First check that your busy hours cover staff and rent." + (high ? " Your food cost is high, so smaller offers leave you more." : ""); }
 $("xh").textContent = A[1] === "yes" ? "Every extra table becomes a high‑margin table" : "Once your costs are covered, every extra table becomes a high‑margin table"; $("xp").textContent = (A[1] === "yes" ? "Your busy hours already cover staff and rent, so each" : "When your busy hours cover staff and rent, each") + " extra table at a quiet time only adds variable costs, like food and drinks."; $("rh").textContent = h; $("rs").textContent = s; $("cl").textContent = A[1] === "no" ? "" : C[A[2]]; $("tk").style.display = A[1] === "no" ? "block" : "none";
 var m = margin(), mine = own();
 $("mp").textContent = (+A[3] && +A[4] && mine ? "With your numbers: food " : "With typical numbers where you weren’t sure: food ") + f + "%, prime cost " + p + "%, profit " + m + "%. Card fees and supplies aren’t counted.";

@@ -378,7 +378,7 @@ body.eb-setup .survey-main[aria-disabled=true]{opacity:1;background:#f1f2f4!impo
 body.eb-setup #survey-form,body.eb-setup .how-items{padding-bottom:84px}
 body.eb-setup .survey-main{box-shadow:0 0 0 14px #fff,0 18px 0 14px #fff}
 `;
-export const BACK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
+export const BACK_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
 export function setupMode(on) {
   if (on && !document.getElementById("eb-setup-css")) { const st = document.createElement("style"); st.id = "eb-setup-css"; st.textContent = SETUP_CSS; document.head.appendChild(st); }
   document.body.classList.toggle("eb-setup", !!on);

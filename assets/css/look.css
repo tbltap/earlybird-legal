@@ -1,0 +1,20 @@
+/* look.css (eb-web, 22 Dec 2026): the restaurant check's look for the rest of the site (owner: "exactly what I want for the whole rest of the
+   website, and the owner's portal too, so it's all one cohesive brand"; picked look B, the check). Type, colour and shape only; no content. */
+:root{--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+html,body{background:#FDFDFB}
+body,h1,h2,h3{color:#111}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+h1,h2,.h1like{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif!important;font-stretch:75%!important;font-weight:800!important;text-transform:uppercase;letter-spacing:-.01em!important;line-height:.95!important}
+h1:is(h1,#_lk):not(:has(img)){font-size:clamp(36px,6vw,52px)!important}
+h3,h4{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.01em}
+/* main buttons black, as on the check; :is(...,#_lk) lifts these over the screens' own !important rules */
+:is(.btn,.survey-main,.eck-save,.rdy-start,.lp-done,#v-go,#_lk):not(.white):not(.line):not(.linklike):not(.navy){background:#111!important;color:#fff!important;border-color:#111!important;border-radius:12px!important}
+:is(.btn,#_lk):is(.white,.line){background:#fff!important;color:#111!important;border:1px solid #111!important;border-radius:12px!important}
+:is(:root,body,.pt-mtop,#_lk){--btn:#111;--on-btn:#fff}
+.btn:active{transform:scale(.98)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:8px}
+/* owner screens: card headings, picked choices and the highlighted card, as on the check */
+body.eb-setup .pt-main :is(h2,h3){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;font-stretch:75%;font-weight:800;text-transform:uppercase;line-height:.95;letter-spacing:-.01em}
+body.eb-setup .pt-main h3{font-size:22px}
+:is(.pt-seg,#_lk) button:is(.on,[aria-pressed=true]){background:#111!important;color:#fff!important}
+#fn-card:is(#fn-card,#_lk){border:1px solid #111!important}

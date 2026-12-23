@@ -29,6 +29,7 @@ html,body{height:100%}body{margin:0;background:#fff;color:#111;font:13px/1.4 -ap
 <script>/* home-flip-once-01: the letter board plays when the page is opened, not when coming back to it from our own pages (Back, or the logo on Sign in): there it showed a blank page and the whole flip again. */
 (function(){var own=false,n=null;try{own=!!document.referrer&&new URL(document.referrer).host===location.host}catch(e){}try{n=performance.getEntriesByType("navigation")[0]}catch(e){}
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!own&&!(n&&n.type==="back_forward"))document.documentElement.classList.add("fl")})()</script>
+<link rel="stylesheet" href="/assets/css/look.css?v=20261222lk4">
 </head>
 <body><div class="b">
 <main><h1><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="340" height="135"></h1></main>

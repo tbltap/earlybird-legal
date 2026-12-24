@@ -108,23 +108,23 @@ const MANUAL_LINE = (i18n.phrase("Not showing up?", true) + " <a class=\"link\" 
 // like-app-04 (owner: "it should also pull the location"): results near them, as the app sends its location. The browser's
 // location when they allow it (asked once, 5 s at most); otherwise Santa Monica, where Early Bird launches
 // (resto-find-manual-top-01, owner 18 Dec: a search showed Fullerton, Philadelphia and Cleveland first).
-const NEAR_FALLBACK = { lat: 34.0195, lng: -118.4912 };
 // Google only leans toward the location (a 50 km bias), so a name with no match nearby brings back matches from anywhere
 // in the US. Keep Google's rows within NEAR_KM of the searcher, nearest first. Rows without a position stay, last.
 const NEAR_KM = 80;
 const kmBetween = (a, b) => { const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
-export const nearFirst = (rows, at) => rows.map((r) => { const a = r.autofill || r; const ok = typeof a.lat === "number" && typeof a.lng === "number";
+export const nearFirst = (rows, at) => !at ? rows : rows.map((r) => { const a = r.autofill || r; const ok = typeof a.lat === "number" && typeof a.lng === "number";
   return { r, km: ok ? kmBetween(at, { lat: a.lat, lng: a.lng }) : null }; })
   .filter((x) => x.km == null || x.km <= NEAR_KM).sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9)).map((x) => x.r);
 let nearP = null, nearNow = null;
-// search never waits for the location prompt: it uses the location once known, Los Angeles until then
-export const nearSoFar = () => nearNow || NEAR_FALLBACK;
+// search never waits for the location prompt: it uses the location once known (a live fix the person allowed), none until then
+// (claimsearch-web-01, owner #381: no Los Angeles default)
+export const nearSoFar = () => nearNow;
 export const nearMe = () => nearP ||= new Promise((res) => {
-  if (!navigator.geolocation) return res(NEAR_FALLBACK);
-  const t = setTimeout(() => res(NEAR_FALLBACK), 5000);
+  if (!navigator.geolocation) return res(null);
+  const t = setTimeout(() => res(null), 5000);
   navigator.geolocation.getCurrentPosition((p) => { clearTimeout(t); nearNow = { lat: p.coords.latitude, lng: p.coords.longitude }; res(nearNow); },
-    () => { clearTimeout(t); res(NEAR_FALLBACK); }, { timeout: 5000, maximumAge: 600000 });
+    () => { clearTimeout(t); res(null); }, { timeout: 5000, maximumAge: 600000 });
 });
 export async function restaurantFunction(body) {
   const token = await Auth.token();
@@ -145,6 +145,15 @@ const PREVIEW_SEARCH = {
   google: { q: "Juniper", early_bird: [], venuu: [], google: [{ name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", autofill: { source: "google", source_id: "ChIJpreviewGoogle001", place_id: "ChIJpreviewGoogle001", name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", lat: 34, lng: -118.47 } }], google_enabled: true, attribution: i18n.phrase("Google Maps", false) },
   empty: { q: "Juniper", early_bird: [], venuu: [], google: [], google_enabled: true },
 };
+// claimsearch-web-01: "Juniper, Venice" or "Juniper Los Angeles" -> ["Juniper", "Venice"|"Los Angeles"]; else [text, ""]
+const CITY_TAIL = /\s+(new york( city)?|nyc|los angeles|la|brooklyn|manhattan|queens|santa monica|venice|pasadena|hollywood)$/i;
+export function splitCity(text) {
+  const t = text.trim(), c = t.lastIndexOf(",");
+  if (c > 0 && t.slice(0, c).trim().length >= 2) return [t.slice(0, c).trim(), t.slice(c + 1).trim()];
+  const m = t.match(CITY_TAIL);
+  if (m && t.length - m[0].length >= 2) { const city = m[1].toLowerCase(); return [t.slice(0, t.length - m[0].length).trim(), city === "nyc" ? "New York" : city === "la" ? "Los Angeles" : m[1]]; }
+  return [t, ""];
+}
 export async function viewFind(q, onboarding = false) {
   setTitle(i18n.phrase("Find your restaurant", false));
   linkJoin(!!q.join);
@@ -155,7 +164,8 @@ export async function viewFind(q, onboarding = false) {
   panel(("<div id=\"bf-head\"><h2>" + i18n.phrase("Find your restaurant", true) + "</h2>\n    <label class=\"ls-f ob-search\">" + `${ic("search")}` + "<input id=\"bf-q\" type=\"search\" placeholder=\"" + i18n.phrase("Restaurant name and city", true) + "\" aria-label=\"" + i18n.phrase("Restaurant name and city", true) + "\" autocomplete=\"off\" value=\"" + `${esc(startQuery)}` + "\"></label></div>\n    <p class=\"small ls-or\" id=\"bf-manual\">" + `${MANUAL_LINE}` + "</p>\n    <div id=\"bf-res\" class=\"ls-list ob-results\" aria-live=\"polite\"></div>"),
     { step: 1, backHref: "#/biz", label: i18n.phrase("Find your restaurant", false) });
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
-  let t = null, seq = 0;
+  let t = null, seq = 0, ot = null;
+  const outside = new Map();   // claimsearch-web-01: one outside search per text
   const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? "disabled" : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
     <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? i18n.phrase("Has an owner", true) : r.my_claim ? esc(r.my_claim === "pending" ? i18n.phrase("Claim sent", false) : r.my_claim) : i18n.phrase("That's mine", true)) : r.autofill?.source === "google" ? i18n.phrase("This is us", true) : i18n.phrase("Add it", true)}</span></button>`;
   const renderResults = (data, noteText = "") => {
@@ -169,7 +179,7 @@ export async function viewFind(q, onboarding = false) {
     // like-app-01: the app's last row, "Add “…”" with "Takes a minute: the address and you're on."
     manual.innerHTML = MANUAL_LINE; manual.querySelector("a")?.addEventListener("click", clearPrefill);
     out.innerHTML = `${ours.length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("On Early Bird", true) + "</p>" + `${ours.map((r, i) => resultRow(r, "claim", i)).join("")}`) : ""}
-      ${others.length ? (`${(data.venuu || []).length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("Not on Early Bird yet", true) + "</p>") : ""}` + `${others.map((r, i) => resultRow(r, "add", i)).join("")}` + "<p class=\"fine muted ob-credit\">" + i18n.phrase("Results from %@", true, `${esc(data.attribution || (data.google?.length ? i18n.phrase("Google Maps", false) : "Venuu"))}`) + "</p>") : ""}
+      ${others.length ? (`${(data.venuu || []).length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("Not on Early Bird yet", true) + "</p>") : ""}` + `${others.map((r, i) => resultRow(r, "add", i)).join("")}` + "<p class=\"fine muted ob-credit\">" + (String(data.attribution || "").startsWith("©") ? esc(data.attribution) : i18n.phrase("Results from %@", true, `${esc(data.attribution || (data.google?.length ? i18n.phrase("Google Maps", false) : "Venuu"))}`)) + "</p>") : ""}
       ${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
     out.querySelectorAll('[data-kind="claim"]').forEach((b) => { b.onclick = () => claimSheet(ours[+b.dataset.i]); });
     out.querySelectorAll('[data-kind="add"]').forEach((b) => { b.onclick = async () => {
@@ -183,17 +193,43 @@ export async function viewFind(q, onboarding = false) {
     }; });
   };
   const search = async () => {
-    const term = inp.value.trim(), my = ++seq;
+    const term = inp.value.trim(), my = ++seq; clearTimeout(ot);
     if (term.length < 2) { out.innerHTML = ""; manual.hidden = false; return; }
     out.innerHTML = `<p class="loading">${i18n.ui("Searching…")}</p>`;
     if (preview) { if (my === seq) renderResults(preview); return; }
     let data, noteText = "";
-    try { const at = nearSoFar(); data = await restaurantFunction({ action: "search", q: term, lat: at.lat, lng: at.lng }); }
-    catch (e) {
-      const rows = await rpc("claimable_venues", { p_query: term, p_limit: 20 }).catch(() => []);
-      data = { early_bird: rows, venuu: [], google: [], google_enabled: false }; noteText = e.message;
+    const at = nearSoFar(), [name, city] = splitCity(term);
+    try {   // claimsearch-web-01 (owner #381): our own places first, nothing outside while we have a match
+      let r = await rpc("search_places", { p_query: name, p_lat: at?.lat ?? null, p_lng: at?.lng ?? null, p_city: city || null, p_limit: 8 });
+      if (city && r?.more_needed) r = await rpc("search_places", { p_query: term, p_lat: at?.lat ?? null, p_lng: at?.lng ?? null, p_city: null, p_limit: 8 });   // "Hotel Venice"
+      const places = Array.isArray(r?.places) ? r.places : [];
+      data = { early_bird: places.filter((x) => x.source === "early_bird"), venuu: places.filter((x) => x.source === "directory"), google: [], more: !!r?.more_needed };
+    } catch (_) {   // a server without search_places yet: the old search
+      try { data = await restaurantFunction({ action: "search", q: term, lat: at?.lat ?? null, lng: at?.lng ?? null }); }
+      catch (e) {
+        const rows = await rpc("claimable_venues", { p_query: term, p_limit: 20 }).catch(() => []);
+        data = { early_bird: rows, venuu: [], google: [], google_enabled: false }; noteText = e.message;
+      }
     }
-    if (my === seq) renderResults(data, noteText);
+    if (my !== seq) return;
+    const known = outside.get(term.toLowerCase());
+    if (data.more && known) { renderResults(known, noteText); return; }
+    renderResults(data, noteText);
+    // nothing of ours: one outside search for this text once they stop typing (OpenStreetMap's rules: no search-as-you-type)
+    clearTimeout(ot);
+    if (data.more) ot = setTimeout(async () => {
+      const key = term.toLowerCase();
+      if (my !== seq || outside.has(key)) return;
+      outside.set(key, null);
+      try {
+        const o = await restaurantFunction({ action: "outside_search", q: name, city: city || undefined, lat: at?.lat ?? null, lng: at?.lng ?? null });
+        const rows = (o.places || []).map((p) => ({ name: p.name, address: p.address || "",
+          autofill: { source: p.source, source_id: p.place_id || null, place_id: p.place_id || null, name: p.name, address: p.address || null, lat: p.lat, lng: p.lng } }));
+        const found = { early_bird: [], venuu: [], google: rows, attribution: o.attribution || null };
+        outside.set(key, found);
+        if (my === seq && rows.length) renderResults(found);
+      } catch (_) { /* keep "Nothing found"; "Add it" stays below */ }
+    }, 900);
   };
   inp.oninput = () => { clearTimeout(t); t = setTimeout(search, 220); };
   manual.querySelector("a").onclick = clearPrefill;
@@ -239,7 +275,7 @@ export async function viewNew(q = {}) {
   const p = await rpc("profile").catch(() => ({}));
   const join = readJoin();
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || join?.name || "";
-  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + i18n.phrase("Street, city, state, ZIP", true) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
+  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill?.source === "google" ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + i18n.phrase("Street, city, state, ZIP", true) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
     { step: 2, backHref: "#/biz/start", label: prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false) });
   document.getElementById("bn").onsubmit = async (e) => {
     e.preventDefault();

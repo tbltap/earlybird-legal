@@ -63,10 +63,10 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <main>
 <div class="hb j"><div class="pb" id="pb" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14" aria-valuetext="Question 1 of 14"><i id="pf"></i></div><span id="pn" aria-hidden="true">8 left</span></div>
 <div class="cw" id="cw"><div class="rg"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.915" stroke="#ececec"/><circle id="cf" cx="21" cy="21" r="15.915" stroke="#111" style="stroke-dasharray:0 100;stroke-dashoffset:0"/><circle id="cs" cx="21" cy="21" r="15.915" stroke="#9a9a9a" style="stroke-dasharray:0 100;stroke-dashoffset:0"/><circle id="cm" cx="21" cy="21" r="15.915" stroke="#C9A2FF" style="stroke-dasharray:0 100;stroke-dashoffset:-96"/></svg><div><b id="cn">$100</b></div></div><table><tr id="cr1"><td id="cl1">Every $100 you sell</td><td id="cf1"></td></tr><tr id="cr2" style="display:none"><td><i class="st"></i>Staff</td><td id="cs1"></td></tr><tr id="cr3" style="display:none"><td><i class="re"></i><span id="ct3">Left</span></td><td id="cl3"></td></tr><tr id="cr4" style="display:none"><td><i class="ex"></i><span id="cml">Typical profit</span></td><td id="cm1"></td></tr></table></div>
-<section class="q ph-no-capture" id="q1"><div class="qh"><h1 tabindex="-1">Does the revenue from your busy hours already cover your costs?</h1><p class="s">Fixed costs like rent, and variable costs like staff and food.</p></div><div class="qa">
+<section class="q ph-no-capture" id="q1"><div class="qh"><h1 tabindex="-1">Do your busy hours already cover your costs?</h1><p class="s">Fixed costs like rent, and variable costs like staff and food.</p></div><div class="qa">
 <button class="o" type="button" data-q="1" data-v="yes">Yes</button>
 <button class="o" type="button" data-q="1" data-v="no">Not yet</button>
-<button class="o" type="button" data-q="1" data-v="ns">Not sure</button></div></section>
+<button class="o ns" type="button" data-q="1" data-v="ns">Not sure</button></div></section>
 <section class="q ph-no-capture" id="q2"><div class="qh"><h1 tabindex="-1">What type of restaurant do you have?</h1><p class="s">Pick the closest one.</p></div><div class="qa">
 <button class="o" type="button" data-q="2" data-v="fc">Fast casual</button>
 <button class="o" type="button" data-q="2" data-v="ca">Casual</button>
@@ -79,14 +79,14 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="3" data-v="30">25% to 30%</button>
 <button class="o" type="button" data-q="3" data-v="35">31% to 35%</button>
 <button class="o" type="button" data-q="3" data-v="40">Over 35%</button>
-<button class="o" type="button" data-q="3" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="3" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q4"><div class="qh"><h1 tabindex="-1">What is your prime cost?</h1><p class="s">Food, drink and staff together, as a share of sales. If a $100 order takes $30 of ingredients and $30 of staff pay, it’s 60%.</p></div><div class="qa">
 <button class="o" type="button" data-q="4" data-v="55">55% or less</button>
 <button class="o" type="button" data-q="4" data-v="60">56% to 60%</button>
 <button class="o" type="button" data-q="4" data-v="65">61% to 65%</button>
 <button class="o" type="button" data-q="4" data-v="70">Over 65%</button>
-<button class="o" type="button" data-q="4" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="4" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q5"><div class="qh"><h1 tabindex="-1">What is your profit margin?</h1><p class="s">What you keep from sales once everything is paid. <b id="pt">The typical margin for a full-service restaurant is about 4%.</b></p></div><div class="qa">
 <button class="o" type="button" data-q="5" data-v="-4">0% or less</button>
@@ -94,22 +94,22 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="5" data-v="0">About 4% (typical)</button>
 <button class="o" type="button" data-q="5" data-v="2">About 6%</button>
 <button class="o" type="button" data-q="5" data-v="4">8% or more</button>
-<button class="o" type="button" data-q="5" data-v="ns">Not sure</button>
+<button class="o ns" type="button" data-q="5" data-v="ns">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q6"><div class="qh"><h1 tabindex="-1">How many additional guests could you comfortably serve without adding staff?</h1><p class="s">In tables, in your quiet hours, with the staff already working.</p><div id="q6h"></div></div><div class="qa">
+<section class="q ph-no-capture" id="q6"><div class="qh"><h1 tabindex="-1">How many additional guests could you serve without adding staff?</h1><p class="s">In tables, in your quiet hours, with the staff already working.</p><div id="q6h"></div></div><div class="qa">
 <button class="o" type="button" data-q="6" data-v="5">2 to 5 tables</button>
 <button class="o" type="button" data-q="6" data-v="10">6 to 10 tables</button>
 <button class="o" type="button" data-q="6" data-v="15">11 to 15 tables</button>
 <button class="o" type="button" data-q="6" data-v="20">16 to 20 tables</button>
-<button class="o" type="button" data-q="6" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="6" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q7"><div class="qh"><h1 tabindex="-1">What do guests typically spend when they come in?</h1><p class="s">The average per person, food and drinks, before tax and tip.</p></div><div class="qa">
+<section class="q ph-no-capture" id="q7"><div class="qh"><h1 tabindex="-1">What does a guest usually spend?</h1><p class="s">The average per person, food and drinks, before tax and tip.</p></div><div class="qa">
 <button class="o" type="button" data-q="7" data-v="15">$10 to $20</button>
 <button class="o" type="button" data-q="7" data-v="30">$21 to $40</button>
 <button class="o" type="button" data-q="7" data-v="55">$41 to $70</button>
 <button class="o" type="button" data-q="7" data-v="95">$71 to $120</button>
 <button class="o" type="button" data-q="7" data-v="185">$121 to $250</button>
-<button class="o" type="button" data-q="7" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="7" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q14"><div class="qh"><h1 tabindex="-1">What’s your restaurant called?</h1></div><div class="qa">
 <label class="ql" for="qnm">Restaurant name</label><input class="qi" id="qnm" type="text" maxlength="80" autocomplete="organization" spellcheck="false">
@@ -123,27 +123,27 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="10" data-v="80">61 to 100</button>
 <button class="o" type="button" data-q="10" data-v="125">101 to 150</button>
 <button class="o" type="button" data-q="10" data-v="200">More than 150</button>
-<button class="o" type="button" data-q="10" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="10" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q11"><div class="qh"><h1 tabindex="-1">When would you ideally like to see more people coming through the door?</h1><p class="s">Most restaurants have slow times, when tables sit empty and the staff are already working. Tap or drag over yours. Each day can be different. Your offers run then.</p></div><div class="qa">
+<section class="q ph-no-capture" id="q11"><div class="qh"><h1 tabindex="-1">When do you want more guests coming in?</h1><p class="s">Tap or drag over your slow times, when tables sit empty and the staff are already working. Each day can be different. Your offers run then.</p></div><div class="qa">
 <p class="qx" id="qge"></p>
 <div class="qg" id="qg" role="group" aria-label="Quiet hours, Monday to Sunday, 7 am to 11 pm"></div>
 <p class="qx" id="qgt" aria-live="polite"></p>
 <button class="o qnx" type="button" data-q="11" data-v="" id="qgn">Next</button>
-<button class="o" type="button" data-q="11" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="11" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q17"><div class="qh"><h1 tabindex="-1">Are you more interested in attracting new customers or increasing visit frequency?</h1></div><div class="qa">
+<section class="q ph-no-capture" id="q17"><div class="qh"><h1 tabindex="-1">New customers, or more frequent visits?</h1></div><div class="qa">
 <button class="o" type="button" data-q="17" data-v="new">New customers</button>
 <button class="o" type="button" data-q="17" data-v="freq">Visit frequency</button>
 <button class="o" type="button" data-q="17" data-v="both">Both</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q18"><div class="qh"><h1 tabindex="-1">What would be an exciting enough offer to get someone to try you for the first time?</h1><p class="s">Off food and drink, at the hours you picked.</p></div><div class="qa">
+<section class="q ph-no-capture" id="q18"><div class="qh"><h1 tabindex="-1">What offer would get someone to try you for the first time?</h1><p class="s">Off food and drink, at the hours you picked.</p></div><div class="qa">
 <button class="o" type="button" data-q="18" data-v="20">20%</button>
 <button class="o" type="button" data-q="18" data-v="30">30%</button>
 <button class="o" type="button" data-q="18" data-v="35">35%</button>
 <button class="o" type="button" data-q="18" data-v="40">40%</button>
 <button class="o" type="button" data-q="18" data-v="50">50%</button>
-<button class="o" type="button" data-q="18" data-v="ns">Not sure</button>
+<button class="o ns" type="button" data-q="18" data-v="ns">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q12"><div class="qh"><h1 tabindex="-1">In those hours, how many groups walk in without booking?</h1><p class="s">On a usual day, about how many an hour.</p></div><div class="qa">
 <button class="o" type="button" data-q="12" data-v="none">Almost none</button>
@@ -151,14 +151,14 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="12" data-v="2">2 or 3</button>
 <button class="o" type="button" data-q="12" data-v="5">4 to 6</button>
 <button class="o" type="button" data-q="12" data-v="8">More than 6</button>
-<button class="o" type="button" data-q="12" data-v="ns">Not sure</button>
+<button class="o ns" type="button" data-q="12" data-v="ns">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q13"><div class="qh"><h1 tabindex="-1">How long does a meal usually take?</h1><p class="s">From sitting down to leaving.</p></div><div class="qa">
 <button class="o" type="button" data-q="13" data-v="45">About 45 minutes</button>
 <button class="o" type="button" data-q="13" data-v="60">About an hour</button>
 <button class="o" type="button" data-q="13" data-v="75">About 75 minutes</button>
 <button class="o" type="button" data-q="13" data-v="90">An hour and a half or more</button>
-<button class="o" type="button" data-q="13" data-v="0">Not sure</button>
+<button class="o ns" type="button" data-q="13" data-v="0">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q26"><div class="qh"><h1 tabindex="-1">How long have you been in business?</h1><p class="s">Your restaurant, or you as its owner or operator.</p></div><div class="qa">
 <button class="o" type="button" data-q="26" data-v="u1">Under 1 year</button>
@@ -170,7 +170,7 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="19" data-v="2">1 or 2</button>
 <button class="o" type="button" data-q="19" data-v="34">3 or 4</button>
 <button class="o" type="button" data-q="19" data-v="5">5 or more</button>
-<button class="o" type="button" data-q="19" data-v="ns">Not sure</button>
+<button class="o ns" type="button" data-q="19" data-v="ns">Not sure</button>
 <button class="k" type="button" data-back>Back</button></div></section>
 <section class="q ph-no-capture" id="q20"><div class="qh"><h1 tabindex="-1">What are you doing now to bring in guests?</h1><p class="s" id="q20s">Walk-ins, reservations and dine-in guests. Pick all that apply, then tap the stars for how many guests each one brings in. Your best guess is fine.</p></div><div class="qa">
 <button class="o m hs" type="button" data-m="20" data-v="sm" aria-pressed="false">Social media</button>
@@ -213,10 +213,10 @@ ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:n}li{counter-incremen
 <button class="o" type="button" data-q="24" data-v="quiet">Just more guests in my quiet hours</button>
 <button class="o" type="button" data-q="24" data-v="both">Both</button>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q25"><div class="qh"><h1 tabindex="-1" id="q25t">If we could fill your quiet hours with new guests, how open are you to experimenting, as long as we deliver?</h1><p class="s">0 is not open at all. 10 is very open.</p></div><div class="qa"><div class="sc">
+<section class="q ph-no-capture" id="q25"><div class="qh"><h1 tabindex="-1" id="q25t">How open are you to experimenting, if we fill your quiet hours with new guests?</h1><p class="s">0 is not open at all. 10 is very open.</p></div><div class="qa"><div class="sc">
 <button class="o" type="button" data-q="25" data-v="0">0</button><button class="o" type="button" data-q="25" data-v="1">1</button><button class="o" type="button" data-q="25" data-v="2">2</button><button class="o" type="button" data-q="25" data-v="3">3</button><button class="o" type="button" data-q="25" data-v="4">4</button><button class="o" type="button" data-q="25" data-v="5">5</button><button class="o" type="button" data-q="25" data-v="6">6</button><button class="o" type="button" data-q="25" data-v="7">7</button><button class="o" type="button" data-q="25" data-v="8">8</button><button class="o" type="button" data-q="25" data-v="9">9</button><button class="o" type="button" data-q="25" data-v="10">10</button></div>
 <button class="k" type="button" data-back>Back</button></div></section>
-<section class="q ph-no-capture" id="q8"><div class="qh"><h1 tabindex="-1">Are you looking for ways to have more money left after expenses?</h1><p class="s">What you keep once everything is paid.</p></div><div class="qa">
+<section class="q ph-no-capture" id="q8"><div class="qh"><h1 tabindex="-1">Do you want more money left after expenses?</h1><p class="s">What you keep once everything is paid.</p></div><div class="qa">
 <button class="o" type="button" data-q="8" data-v="yes">Yes</button>
 <button class="o" type="button" data-q="8" data-v="no">No</button>
 <button class="o" type="button" data-q="8" data-v="maybe">Maybe</button>
@@ -380,18 +380,19 @@ function told() { var w = d.getElementById("wt"); if (!w) return; var L = [], la
   w.innerHTML = ""; if (!L.length) return; var h = d.createElement("h2"); h.textContent = "What you told us"; w.appendChild(h);
   L.forEach(function (x) { var p = d.createElement("p"); p.textContent = x; w.appendChild(p); });
   var sl = d.querySelector(".sl"); if (sl) { var sd = sl.querySelectorAll(".sd"); if (has(21, "no") && sd[6]) sl.insertBefore(sd[6], sl.firstChild); } }
-function qfit() { /* fit-check-32: on a phone the hours question fits one screen, so the grid never has to scroll */ var s = d.getElementById("q11"), bk = s && s.querySelector("[data-back]"), g = d.getElementById("qg"); if (!s || !bk || !g || !s.classList.contains("on")) return;
-  s.classList.remove("fit"); s.style.removeProperty("--rh"); var over = bk.getBoundingClientRect().bottom + scrollY - innerHeight + 12; if (over <= 0) return;
+function qover(s, bk) { /* owner-web-fit-questions-01: the grid fits above the bottom bar */ var b = s.qb, a = s.querySelector(".qa"); return b && a ? a.getBoundingClientRect().bottom + scrollY + 10 - (innerHeight - b.offsetHeight) : bk.getBoundingClientRect().bottom + scrollY - innerHeight + 12; }
+function qfit() { /* fit-check-32: on a phone the hours question fits one screen, so the grid never has to scroll */ var s = d.getElementById("q11"), bk = s && (s.qb || s).querySelector("[data-back]"), g = d.getElementById("qg"); if (!s || !bk || !g || !s.classList.contains("on")) return;
+  s.classList.remove("fit"); s.style.removeProperty("--rh"); var over = qover(s, bk); if (over <= 0) return;
   s.classList.add("fit"); var n = g.querySelectorAll("i").length || 16, rh = 28;
-  for (var k = 0; k < 4; k++) { s.style.setProperty("--rh", rh + "px"); over = bk.getBoundingClientRect().bottom + scrollY - innerHeight + 12; if (over <= 0) break; rh = Math.max(16, rh - Math.ceil(over / n)); }
-  s.style.setProperty("--rh", rh + "px"); if (bk.getBoundingClientRect().bottom + scrollY - innerHeight + 12 > 0) rh = 16;
+  for (var k = 0; k < 4; k++) { s.style.setProperty("--rh", rh + "px"); over = qover(s, bk); if (over <= 0) break; rh = Math.max(16, rh - Math.ceil(over / n)); }
+  s.style.setProperty("--rh", rh + "px"); if (qover(s, bk) > 0) rh = 16;
   s.style.setProperty("--rh", rh + "px"); }
 addEventListener("resize", function () { clearTimeout(qfit.t); qfit.t = setTimeout(qfit, 150); });
 var FCW = { q6: [["h1", "additional guests", "more customers"], ["p.s", "Your guests spend", "Your customers spend"]], q20: [["h1", "guests", "customers"]], q21: [["h1", "guests", "customers"]],
   q22: [["p.s", "to dine at", "to eat at"]], q23: [["h1", "ideal guest", "ideal customer"]], q24: [["button.o", "guests", "customers"]] };
 function fcw(id) { /* fit-check-32: fast casual places get counter-service words */ (FCW[id] || []).forEach(function (w) { [].forEach.call(d.querySelectorAll("#" + id + " " + (w[0] === "h1" || w[0] === "p.s" ? ".qh " : ".qa ") + w[0]), function (el) {
     if (!el.dataset.t0 && !el.dataset.f0) el.dataset.f0 = el.textContent; var base = el.dataset.f0 || el.textContent; el.textContent = A[2] === "fc" ? base.split(w[1]).join(w[2]) : base; }); }); }
-function show(id, quiet) { ctx(id); fcw(id); if (id === "q11") setTimeout(qfit, 450); if (id === "q11") qinit(); if (id === "q6") qmini(); if (id === "q25") $("q25t").textContent = (A[2] === "fc" ? function (x) { return x.split("new guests").join("new customers"); } : String)(A[24] === "story" ? "If we could help new guests discover your brand, how open are you to experimenting, as long as we deliver?" : "If we could fill your quiet hours with new guests, how open are you to experimenting, as long as we deliver?"); if (id === "q14" && $("qnm").value === "" && nameq()) { try { var a = JSON.parse(A[14]); $("qnm").value = a[0]; $("qzp").value = a[1]; } catch (x) {} nsync(); } var E = O.filter(function (n) { return !SK(n); }), pos = E.indexOf(+id.slice(1)), w = id === "r" ? 100 : Math.round(100 * (pos + 1) / (E.length + 1)); window.__ebQN = E.length + 1; if (w > wide) $("pf").className = $("pf").className === "g1" ? "g2" : "g1"; wide = w; $("pf").style.width = w + "%"; $("pb").setAttribute("aria-valuenow", w); var k = id === "r" ? -1 : E.length + 1 - pos; $("pn").textContent = k < 0 ? "Done" : k ? k + " left" : "Last one"; $("pb").setAttribute("aria-valuetext", k < 0 ? "Done" : "Question " + (pos + 1) + " of " + (E.length + 2)); var cur = d.querySelector(".q.on,#r.on"), box = d.querySelector("main"), go = !quiet && cur && cur.id !== id && !!cur.animate && !calm(), h0, y0, e = "cubic-bezier(.2,.8,.2,1)";
+function show(id, quiet) { ctx(id); fcw(id); if (id === "q11") setTimeout(qfit, 450); if (id === "q11") qinit(); if (id === "q6") qmini(); if (id === "q25") $("q25t").textContent = (A[2] === "fc" ? function (x) { return x.split("new guests").join("new customers"); } : String)(A[24] === "story" ? "How open are you to experimenting, if we help new guests discover your brand?" : "How open are you to experimenting, if we fill your quiet hours with new guests?"); if (id === "q14" && $("qnm").value === "" && nameq()) { try { var a = JSON.parse(A[14]); $("qnm").value = a[0]; $("qzp").value = a[1]; } catch (x) {} nsync(); } var E = O.filter(function (n) { return !SK(n); }), pos = E.indexOf(+id.slice(1)), w = id === "r" ? 100 : Math.round(100 * (pos + 1) / (E.length + 1)); window.__ebQN = E.length + 1; if (w > wide) $("pf").className = $("pf").className === "g1" ? "g2" : "g1"; wide = w; $("pf").style.width = w + "%"; $("pb").setAttribute("aria-valuenow", w); var k = id === "r" ? -1 : E.length + 1 - pos; $("pn").textContent = k < 0 ? "Done" : k ? k + " left" : "Last one"; $("pb").setAttribute("aria-valuetext", k < 0 ? "Done" : "Question " + (pos + 1) + " of " + (E.length + 2)); var cur = d.querySelector(".q.on,#r.on"), box = d.querySelector("main"), go = !quiet && cur && cur.id !== id && !!cur.animate && !calm(), h0, y0, e = "cubic-bezier(.2,.8,.2,1)";
 unghost(); if (go) { h0 = box.offsetHeight; var pr = $("bd").getBoundingClientRect(), cr = cur.getBoundingClientRect(); y0 = "top:" + (cr.top - pr.top) + "px;left:" + (cr.left - pr.left) + "px;width:" + cr.width + "px"; var cw = $("cw"); if (cur.contains(cw) && cw.classList.contains("fx")) { var cc = cw.cloneNode(true); cc.removeAttribute("id"); cc.classList.add("cc"); cc.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); }); cw.parentNode.insertBefore(cc, cw); } }
 d.querySelectorAll(".q,#r").forEach(function (s) { s.classList.toggle("on", s.id === id); }); $("bd").className = id === "r" ? "b pd" : "b"; circle(id); if (id === "q5") margins();
 if (go) { /* the old step fades out where it was while the new one fades in, and the page eases to its new height */
@@ -415,7 +416,7 @@ function margins() { /* question 5: the typical margin for their type, with choi
 var g = G[A[2]] || G.ca, m = g[2]; $("pt").textContent = "The typical margin for a " + g[0].toLowerCase() + " restaurant is about " + m + "%.";
 d.querySelectorAll("#q5 .o").forEach(function (b) { var o = +b.dataset.v, n = m + o; if (b.dataset.v !== "ns") b.textContent = o === -4 ? n + "% or less" : o === 4 ? n + "% or more" : "About " + n + "%" + (o ? "" : " (typical)"); }); }
 function circle(id) { /* small circle on questions 3 to 6: each cost fills in after its answer */
-var k = { q3: 0, q4: 1, q5: 2 }[id], f = +A[3] || 30, p = +A[4] || 60, m = margin(); $("cw").classList.toggle("fx", k >= 0); if (!(k >= 0)) return; d.querySelector("#" + id + " .s").after($("cw")); $("cw").getBoundingClientRect(); getComputedStyle($("cs")).strokeDasharray; getComputedStyle($("cf")).strokeDasharray; getComputedStyle($("cm")).strokeDasharray;
+var k = { q3: 0, q4: 1, q5: 2 }[id], f = +A[3] || 30, p = +A[4] || 60, m = margin(); if (!$("cw")) return; /* owner-web-fit-questions-02: no chart while the familiarity question is in question 4 */ $("cw").classList.toggle("fx", k >= 0); if (!(k >= 0) || !d.querySelector("#" + id + " .s")) return; d.querySelector("#" + id + " .s").after($("cw")); $("cw").getBoundingClientRect(); getComputedStyle($("cs")).strokeDasharray; getComputedStyle($("cf")).strokeDasharray; getComputedStyle($("cm")).strokeDasharray;
 seg("cm", k > 2 ? m : 0, 100 - m); $("cr4").style.display = k > 2 ? "" : "none"; $("cm1").textContent = "$" + m;
 seg("cf", k ? f : 0, 0); seg("cs", k > 1 ? p - f : 0, k ? f : 0); var left = 100 - (k > 2 ? p + m : k > 1 ? p : k ? f : 0);
 $("cn").textContent = "$" + (k > 2 ? m : left); $("cml").textContent = own() ? "Your profit" : "Typical profit"; $("cl1").innerHTML = k ? '<i class="fo"></i>Food and drink' : "Every $100 you sell"; $("cf1").textContent = k ? "$" + f : "";
@@ -1117,6 +1118,27 @@ function openBox(g){
 new MutationObserver(function(){ if(R.classList.contains("on")) build(); }).observe(R,{attributes:true,attributeFilter:["class"]});
 if(R.classList.contains("on")) build();
 })();
+</script>
+<style>/* owner-web-fit-questions-01: Next and Not sure at the bottom, Back just above; headings higher and smaller */
+.qbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#FDFDFB;padding:6px 20px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(0,0,0,.07)}
+.qbar>[data-back]{display:block;margin:0 auto 6px!important;padding:6px 12px!important;min-height:0!important}
+.qrow{display:flex;gap:8px}
+.qrow>button{flex:1 1 0;display:flex!important;align-items:center;justify-content:center;margin:0!important;height:50px!important;min-height:0!important;padding:0 10px!important;line-height:1.2!important;text-align:center!important}
+@media(max-width:879px){.q.on+.qbar{display:block}body:has(.q.on+.qbar .qrow){padding-bottom:140px}body:has(.q.on+.qbar):not(:has(.q.on+.qbar .qrow)){padding-bottom:76px}
+body:has(.q.on) main{padding-top:8px!important}.qh h1{font-size:28px!important;line-height:1!important;margin-bottom:6px!important}.qh .s{font-size:15px;line-height:1.35}}
+@media(min-width:880px){.qh h1,#q11.fit .qh h1{font-size:clamp(40px,3.6vw,60px)!important;margin-bottom:8px!important}#q11.fit .qh p.s{font-size:clamp(17px,1.3vw,20px);line-height:1.5}
+.q.on>.qh{grid-row:1/span 2}.q.on>.qa{grid-row:1;grid-column:2}
+.q.on>.qbar{display:block;position:sticky;grid-row:2;grid-column:2;align-self:start;margin-top:16px;padding:12px 0 20px;box-shadow:none}.qbar>[data-back]{margin:0 0 8px!important;padding:6px 0!important}}
+</style>
+<script>/* owner-web-fit-questions-01: each question's Next, Not sure and Back move into one bar. On a phone the bar sits just after
+   its question (not inside it), so it stays solid while the questions fade; on a computer it sits in the answer column. */
+(function () { var Q = [], mq = matchMedia("(max-width:879px)");
+  document.querySelectorAll("section.q").forEach(function (s) { var qa = s.querySelector(".qa"); if (!qa) return;
+    var bar = document.createElement("div"), row = document.createElement("div"), bk = qa.querySelector("[data-back]"); bar.className = "qbar"; row.className = "qrow";
+    qa.querySelectorAll(".qnx, .ns").forEach(function (b) { row.appendChild(b); }); if (bk) bar.appendChild(bk); if (row.children.length) bar.appendChild(row);
+    if (bar.children.length) { s.qb = bar; Q.push(s); } });
+  function place() { Q.forEach(function (s) { if (mq.matches) { if (s.nextElementSibling !== s.qb) s.after(s.qb); } else if (s.qb.parentNode !== s) s.appendChild(s.qb); }); }
+  place(); if (mq.addEventListener) mq.addEventListener("change", place); })();
 </script>
 </body>
 </html>

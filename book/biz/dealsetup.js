@@ -26,10 +26,11 @@ const PITCH = (() => {
   const ingredients = food * fc + req * rc + dS * dP * dC + sS * sP * sC;                   // 12.74
   return { pays, keep: pays - ingredients };                                                // keep 9.91 (7.91 after the $2 fee)
 })();
+// offer-min-10 (owner 19 Dec 2026: "lets allow deals as low at 10 percent for owners please"): 10-50, as iOS.
 // reverse-happy-hour (owner, 3 Dec 2026): one percent picker for every-week and one-day tables (25-50, the server's
 // listing_status.offer_discounts), and the scope choice: food only (drinks stay full price; new tables start here) or the
 // whole bill. listing_status.scope (0616) says the current one.
-const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50);
+const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [10, 15, 20, 25, 30, 35, 40, 45, 50]).filter((n) => n >= 10 && n <= 50);
 const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
 const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
 // food-and-drink-web-01 (owner, 8 Dec 2026): every incentive is on food and drink; no Food only / whole bill choice.

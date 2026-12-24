@@ -214,7 +214,7 @@ export function photosCardHtml(s, hrefs = {}) {
 
 /* ───────────────────────────── Fill tables now (0625) ───────────────────────────── */
 // Owner 3 Dec 2026: "the web portal should be able to do now deals". The app's "Now" deal (api.deal_now) from the Today
-// page in a few taps: how much off (25-50, the server's list), how many tables (1-5), for how long (30 / 60 / 90 min).
+// page in a few taps: how much off (10-50, the server's list; offer-min-10, owner 19 Dec), how many tables (1-5), for how long (30 / 60 / 90 min).
 // api.fill_tables_now works out the end in the restaurant's own time (never this computer's clock), calls deal_now
 // (deal_now_merge, where the server has it, when a weekly time is running now: these run instead until they end) and queues
 // the same pushes as the app (people who saved the place or follow its area, with the usual limits). Times are half-hours. The percent comes off what the deal covers: food only unless it is a whole-bill deal.
@@ -235,7 +235,7 @@ async function wireFillNow(vid, venue) {
     rpc("now_tables", { p_venue: vid }).catch(() => null), cardRule(vid)]);
   if (!body.isConnected) return;   // the page moved on while these loaded
   if (!vd || nt?.deal === false) { body.innerHTML = `<p class="small">Set up your offer first. <a href="#/biz/v/${esc(vid)}">Go to your listing</a></p>`; return; }
-  const pcts = (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [25, 30, 35, 40, 45, 50]).filter((n) => n >= 25 && n <= 50).sort((a, b) => a - b);
+  const pcts = (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [10, 15, 20, 25, 30, 35, 40, 45, 50]).filter((n) => n >= 10 && n <= 50).sort((a, b) => a - b);
   const food = (vd.off_types || []).map((t) => String(t).toLowerCase()).includes("drinks");
   const usual = nt?.usual || null;   // a weekly time running now: going live runs these instead until they end (deal_now_merge)
   const canMerge = nt?.can_merge === true;   // 0631 live: "Add more tables now"; before it the weekly time just shows (showUsual)

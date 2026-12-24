@@ -74,7 +74,7 @@ export const Auth = {
       return s && s.url === CFG.url ? s : null;
     } catch { return null; }
   },
-  save(s) { store.set(SKEY, s ? JSON.stringify({ ...s, url: CFG.url }) : null); },
+  save(s) { store.set(SKEY, s ? JSON.stringify({ ...s, url: CFG.url }) : null); if (s) queueMicrotask(sendLanguage); },   // global11g
   // Stay signed in (owner, 21 Nov: "have cookies so they stay signed in"): the session lives in this browser's local storage
   // until the diner signs out. The short-lived access token is renewed quietly with the refresh token whenever it is near
   // its end; one tab renews at a time (Web Locks) and every tab re-reads the stored session, so two tabs never spend the
@@ -407,7 +407,7 @@ export const GUEST_REFUSALS = {
 export async function guestFinish(id, token, d, wallet) {
   const t = (x) => String(x || "").trim().slice(0, 120) || null;
   const body = { action: "guest_finish", booking_id: id, guest_token: token, rules_ack: true,
-    contact: { name: (wallet?.name || d.name || "").trim() || undefined, phone: normalisePhone(wallet?.phone || d.phone) || undefined, email: (wallet?.email || d.email || "").trim() || undefined },
+    contact: { name: (wallet?.name || d.name || "").trim() || undefined, phone: normalisePhone(wallet?.phone || d.phone) || undefined, email: (wallet?.email || d.email || "").trim() || undefined, locale: i18n.language },   // global11g: texts in their language
     details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request), health_consent: !!(d.healthOk || d.healthTick) },
     ...(d.news === undefined ? {} : { email_news: !!d.news }) };
   let j = {};
@@ -472,3 +472,15 @@ export function cancelPreview(b) {
   else if (!isNew && todayAt(b.venue?.timezone) >= b.date) why = i18n.phrase("Canceling on the day of your booking doesn't earn any %@.", false, `${CREDIT}`);
   return { pct: 0, cents: 0, why };
 }
+
+// global11g: pushes, texts and emails in this visitor's language (server 1373, api.set_my_locale). Once per account and
+// language on this browser; quiet, and tried again on the next page load, if the server doesn't have it yet.
+const LKEY = "eb.web.locale.";
+let sendingLanguage = null;
+export function sendLanguage() {
+  const uid = Auth.session()?.user?.id;
+  if (!uid || sendingLanguage || store.get(LKEY + uid) === i18n.language) return;
+  sendingLanguage = rpc("set_my_locale", { p_locale: i18n.language })
+    .then(() => store.set(LKEY + uid, i18n.language)).catch(() => {}).finally(() => { sendingLanguage = null; });
+}
+queueMicrotask(sendLanguage);

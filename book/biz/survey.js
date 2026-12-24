@@ -1,3 +1,4 @@
+import i18n from "../language.js?v=global04";
 // Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
 // this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;
@@ -12,14 +13,14 @@ const uses = [
   ["Plan ahead for hours we expect to be slow or light on reservations", "scheduled"],
 ];
 const questions = {
-  q1: ["How do guests eat with you?", ["Full sit-down service", "Counter service", "Both"]],
-  q2: ["Do you take reservations?", ["Yes", "No", "Sometimes"]],
-  q3: ["Do you ever need to fill last-minute cancellations or no-shows?", ["Often", "Sometimes", "Rarely", "Never"]],
-  q4: ["How might you use Early Bird?", uses.map(x => x[0])],
-  q5: ["Which are you most interested in?", []],
-  q6: ["How do you plan or promote offers today?",   // resto-preview-29: the answers mix planning and promoting
+  q1: [i18n.phrase("How do guests eat with you?", false), ["Full sit-down service", "Counter service", "Both"]],
+  q2: [i18n.phrase("Do you take reservations?", false), ["Yes", "No", "Sometimes"]],
+  q3: [i18n.phrase("Do you ever need to fill last-minute cancellations or no-shows?", false), ["Often", "Sometimes", "Rarely", "Never"]],
+  q4: [i18n.phrase("How might you use Early Bird?", false), uses.map(x => x[0])],
+  q5: [i18n.phrase("Which are you most interested in?", false), []],
+  q6: [i18n.phrase("How do you plan or promote offers today?", false),   // resto-preview-29: the answers mix planning and promoting
     ["I know yield management", "I want to see which offers would pay off", "I'm data focused", "Back of a napkin", "It's routine for me now", "Just post on Instagram stories", "Outdoor signage", "Flyers"]],
-  q7: ["About how much of each menu dollar goes to food cost?", ["Under 30¢", "About 30¢", "Over 30¢", "I don't know"]],
+  q7: [i18n.phrase("About how much of each menu dollar goes to food cost?", false), ["Under 30¢", "About 30¢", "Over 30¢", "I don't know"]],
 };
 // The server's answer codes (api.restaurant_survey_save, 1103), in the same order as the options above.
 const codes = {
@@ -114,54 +115,54 @@ export async function startSurvey(panel, next, opts = {}) {
   };
   function drawHowItWorks(page) {
     const pages = {
-      1: ["How it works", [
-        ["1 · List your place", "About 5 minutes. Or we set it up with you."],
-        ["2 · Set your windows", "The days, the hours, the percent off and how many guests. Pause any time."],
-        ["3 · Guests book and check in", "Guests check in with their phone or the puck at your host stand. Your staff don’t need to do anything new."],
+      1: [i18n.phrase("How it works", false), [
+        [i18n.phrase("1 · List your place", false), i18n.phrase("About 5 minutes. Or we set it up with you.", false)],
+        [i18n.phrase("2 · Set your windows", false), i18n.phrase("The days, the hours, the percent off and how many guests. Pause any time.", false)],
+        [i18n.phrase("3 · Guests book and check in", false), i18n.phrase("Guests check in with their phone or the puck at your host stand. Your staff don’t need to do anything new.", false)],
       ]],
-      2: ["What you control", [
-        ["Flexible offers", "Create, adjust, activate, or pause offer times throughout the day as customer volume changes."],
+      2: [i18n.phrase("What you control", false), [
+        [i18n.phrase("Flexible offers", false), i18n.phrase("Create, adjust, activate, or pause offer times throughout the day as customer volume changes.", false)],
         // resto-preview-29: plain words (no "vouchers", "redemption")
-        ["Free for you", "Guests pay Early Bird a small booking fee. You pay nothing."],
-        ["Only at your tables", "Guests check in at your restaurant to get the offer. A screenshot won't work."],
-        ["Dine-in only", "The offer covers a normal amount of food and drink for the party size they booked."],
-        ["Nothing new for staff", "No extra steps. Staff take the % off when the guest pays."],
-        ["See it all in one place", "Change your offers and see who booked, from any phone or computer."],
+        [i18n.phrase("Free for you", false), i18n.phrase("Guests pay Early Bird a small booking fee. You pay nothing.", false)],
+        [i18n.phrase("Only at your tables", false), i18n.phrase("Guests check in at your restaurant to get the offer. A screenshot won't work.", false)],
+        [i18n.phrase("Dine-in only", false), i18n.phrase("The offer covers a normal amount of food and drink for the party size they booked.", false)],
+        [i18n.phrase("Nothing new for staff", false), i18n.phrase("No extra steps. Staff take the % off when the guest pays.", false)],
+        [i18n.phrase("See it all in one place", false), i18n.phrase("Change your offers and see who booked, from any phone or computer.", false)],
       ]],
     };
     const [title, items] = pages[page];
     setTitle(title);
-    panel(`<div class="survey-progress how-progress"><span>Before you start</span><progress max="1" value="1" aria-label="Before you start">1 of 1</progress></div><h2>${esc(title)}</h2><div class="how-items">${items.map(([heading, line]) => `<section><h2>${esc(heading)}</h2><p>${esc(line)}</p></section>`).join("")}</div><button class="btn block survey-main" type="button" id="how-next">${page === 1 ? "Next" : "Set up my restaurant"}</button>`, { label: title });   // resto-preview-29: no "Skip, set up my restaurant" right under "Set up my restaurant"
-    const back = document.createElement("button"); back.type = "button"; back.className = "survey-back"; back.textContent = "← Back";
+    panel(("<div class=\"survey-progress how-progress\"><span>" + i18n.phrase("Before you start", true) + "</span><progress max=\"1\" value=\"1\" aria-label=\"" + i18n.phrase("Before you start", true) + "\">" + i18n.phrase("1 of 1", true) + "</progress></div><h2>" + `${esc(title)}` + "</h2><div class=\"how-items\">" + `${items.map(([heading, line]) => `<section><h2>${esc(heading)}</h2><p>${esc(line)}</p></section>`).join("")}` + "</div><button class=\"btn block survey-main\" type=\"button\" id=\"how-next\">" + `${page === 1 ? i18n.ui("Next") : i18n.phrase("Set up my restaurant", true)}` + "</button>"), { label: title });   // resto-preview-29: no "Skip, set up my restaurant" right under "Set up my restaurant"
+    const back = document.createElement("button"); back.type = "button"; back.className = "survey-back"; back.textContent = i18n.phrase("← Back", false);
     back.onclick = () => { if (history.length) current = history.pop(); draw(); };   // resto-preview-29: back to the last question
     document.querySelector(".ls-bar").firstElementChild.replaceWith(back);
     document.getElementById("how-next").onclick = () => { if (page === 1) drawHowItWorks(2); else next(); };
     const heading = document.querySelector(".ob-body h1"); heading?.setAttribute("tabindex", "-1"); heading?.focus();
   }
   function draw() {
-    setTitle(current === "end" ? "Here's what we'll help you with" : questions[current][0]);
+    setTitle(current === "end" ? i18n.phrase("Here's what we'll help you with", false) : questions[current][0]);
     // resto-preview-29: count the questions this restaurant actually gets (no reservations = no no-shows question)
     const ord = orderNow().filter((x) => x !== "end"), number = Math.max(1, ord.indexOf(current) + 1), of = ord.length;
-    const line = `<div class="survey-progress"><span>Question ${number} of ${of}</span><progress max="${of}" value="${number}" aria-label="Survey progress">${number} of ${of}</progress></div>`;
+    const line = ("<div class=\"survey-progress\"><span>" + i18n.phrase("Question %@ of %@", true, `${number}`, `${of}`) + "</span><progress max=\"" + `${of}` + "\" value=\"" + `${number}` + "\" aria-label=\"" + i18n.phrase("Survey progress", true) + "\">" + i18n.phrase("%@ of %@", true, `${number}`, `${of}`) + "</progress></div>");
     let body;
     if (current === "end") {
       const chosen = [...answers.q4];
       if (answers.q5 && chosen.includes(answers.q5)) chosen.unshift(...chosen.splice(chosen.indexOf(answers.q5), 1));
-      body = `${line}<h2>Here's what we'll help you with</h2>${chosen.length ? `<ul class="survey-summary">${chosen.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<button class="btn block survey-main" type="button" id="survey-next">Continue</button><button class="survey-skip" type="button" id="survey-skip">Skip</button>`;
+      body = (`${line}` + "<h2>" + i18n.phrase("Here's what we'll help you with", true) + "</h2>" + `${chosen.length ? `<ul class="survey-summary">${chosen.map(x => `<li>${i18n.ui(x)}</li>`).join("")}</ul>` : ""}` + "<button class=\"btn block survey-main\" type=\"button\" id=\"survey-next\">" + `${i18n.ui("Continue")}` + "</button><button class=\"survey-skip\" type=\"button\" id=\"survey-skip\">" + `${i18n.ui("Skip")}` + "</button>");
     } else {
       const [title, options] = questions[current];
       const choices = (current === "q5" ? answers.q4 : options).filter((o) => !HIDE.has(o));
       const multi = current === "q4", selected = answers[current];
-      body = `${line}<h2 id="survey-title" tabindex="-1">${esc(title)}</h2>${multi || current === "q5" ? `<p class="ls-sub">Pick ${multi ? "all that apply" : "one"}.</p>` : ""}
+      body = `${line}<h2 id="survey-title" tabindex="-1">${esc(title)}</h2>${multi || current === "q5" ? ("<p class=\"ls-sub\">" + i18n.phrase("Pick %@.", true, `${multi ? i18n.phrase("all that apply", true) : "one"}`) + "</p>") : ""}
         <form id="survey-form"><fieldset class="survey-choices" aria-labelledby="survey-title">${choices.map((option, i) => {
           const checked = multi ? selected.includes(option) : selected === option;
           const img = ""; // owner 17 Dec: no pictures on this list (too long)
-          return `<label class="survey-choice"><input type="${multi ? "checkbox" : "radio"}" name="answer" value="${esc(option)}" ${checked ? "checked" : ""}><span>${esc(option)}</span>${img}</label>`;
-        }).join("")}</fieldset><button class="btn block survey-main" type="submit" ${(multi ? selected.length : selected) ? "" : 'aria-disabled="true"'}>Next</button></form><button class="survey-skip" type="button" id="survey-skip">Skip</button>`;
+          return `<label class="survey-choice"><input type="${multi ? "checkbox" : "radio"}" name="answer" value="${esc(option)}" ${checked ? "checked" : ""}><span>${i18n.ui(option)}</span>${img}</label>`;
+        }).join("")}</fieldset><button class="btn block survey-main" type="submit" ${(multi ? selected.length : selected) ? "" : 'aria-disabled="true"'}>${i18n.ui("Next")}</button></form><button class="survey-skip" type="button" id="survey-skip">${i18n.ui("Skip")}</button>`;
     }
-    panel(body, { label: "Your restaurant" });   // like-app-03: the app's title (RestoFlowSurvey)
+    panel(body, { label: i18n.phrase("Your restaurant", false) });   // like-app-03: the app's title (RestoFlowSurvey)
     const bar = document.querySelector(".ls-bar");
-    const back = document.createElement("button"); back.type = "button"; back.className = "survey-back"; back.textContent = "← Back";
+    const back = document.createElement("button"); back.type = "button"; back.className = "survey-back"; back.textContent = i18n.phrase("← Back", false);
     back.onclick = () => { if (history.length) { current = history.pop(); draw(); } else { location.hash = "#/biz"; } };
     bar.firstElementChild.replaceWith(back);
     document.querySelectorAll(".survey-choice img").forEach(img => { img.addEventListener("error", () => { img.hidden = true; }); if (img.complete && !img.naturalWidth) img.hidden = true; });

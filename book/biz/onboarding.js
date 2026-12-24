@@ -1,10 +1,11 @@
+import i18n from "../language.js?v=global04";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=20261220bls1";
-import { showRaw } from "../app.js?v=20261220bls1";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global04";
+import { showRaw } from "../app.js?v=global04";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -17,36 +18,23 @@ export const ensureCss = () => {
   const l = document.createElement("link"); l.id = "css-onboard"; l.rel = "stylesheet"; l.href = "/assets/css/onboard.css?v=20261220bls1"; document.head.appendChild(l);
 };
 ensureCss();
-const LOGO = `<a class="logo" href="/restaurants/"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"> <small>for restaurants</small></a>`;
-const topBar = () => `<header class="top ob-top"><div class="wrap">${LOGO}
-  <nav class="nav" aria-label="For restaurants"><a href="/restaurants/contact/">Talk to us</a></nav>
-  <div class="right"><a class="hide-sm link" href="/">For guests</a>${Auth.session() ? `<a class="btn line sm" href="#/biz">Your restaurants</a>` : `<a class="btn line sm hide-sm" href="#/signin?next=${encodeURIComponent("#/biz")}">Log in</a><a class="btn navy sm" href="#/biz/start">List your restaurant</a>`}</div></div></header>`;
-const minBar = () => `<header class="ls-min ob-top"><div class="wrap">${LOGO}<a class="btn line sm" href="/restaurants/contact/">Need help?</a></div></header>`;
-const foot = `<footer class="ob-foot"><div class="wrap foot-low">${LOGO.replace(" <small>for restaurants</small>", "")}
-  <a href="/restaurants/contact/">Talk to us</a><a href="../restaurant-terms.html">Restaurant Terms</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div></footer>`;
+const LOGO = ("<a class=\"logo\" href=\"/restaurants/\"><img src=\"/img/logo-boxes.svg?v=20261220bls1\" alt=\"Early Bird\" style=\"width:76px;height:auto;display:block\"> <small>" + i18n.phrase("for restaurants", true) + "</small></a>");
+const topBar = () => ("<header class=\"top ob-top\"><div class=\"wrap\">" + `${LOGO}` + "\n  <nav class=\"nav\" aria-label=\"" + i18n.phrase("For restaurants", true) + "\"><a href=\"/restaurants/contact/\">" + i18n.phrase("Talk to us", true) + "</a></nav>\n  <div class=\"right\"><a class=\"hide-sm link\" href=\"/\">" + i18n.phrase("For guests", true) + "</a>" + `${Auth.session() ? `<a class="btn line sm" href="#/biz">${i18n.ui("Your restaurants")}</a>` : ("<a class=\"btn line sm hide-sm\" href=\"#/signin?next=" + `${encodeURIComponent("#/biz")}` + "\">" + `${i18n.ui("Log in")}` + "</a><a class=\"btn navy sm\" href=\"#/biz/start\">" + i18n.phrase("List your restaurant", true) + "</a>")}` + "</div></div></header>");
+const minBar = () => ("<header class=\"ls-min ob-top\"><div class=\"wrap\">" + `${LOGO}` + "<a class=\"btn line sm\" href=\"/restaurants/contact/\">" + i18n.phrase("Need help?", true) + "</a></div></header>");
+const foot = ("<footer class=\"ob-foot\"><div class=\"wrap foot-low\">" + `${LOGO.replace(" <small>for restaurants</small>", "")}` + "\n  <a href=\"/restaurants/contact/\">" + i18n.phrase("Talk to us", true) + "</a><a href=\"../restaurant-terms.html\">" + i18n.phrase("Restaurant Terms", true) + "</a><a href=\"../privacy.html\">" + `${i18n.ui("Privacy")}` + "</a><a href=\"../support.html\">" + `${i18n.ui("Support")}` + "</a></div></footer>");
 // The live flow's steps: find → you (name, role, ticks) → proof → set up the listing. Round 3: no "of 4" and no 4-dot bar.
 // A new restaurant goes from step 2 straight to the deal setup and the listing page (their own screens and counters), so
 // "Step 2 of 4" never reached 3 or 4. The label now says only the step it is on: "Step 2 · About you".
-const STEPS = ["Find your place", "About you", "Proof you run it", "Set up your listing"];
-const progressHtml = (n) => `<p class="stepnum" id="ob-step">Step ${n} · ${STEPS[n - 1]}</p>`;
+const STEPS = [i18n.phrase("Find your place", false), i18n.phrase("About you", false), i18n.phrase("Proof you run it", false), i18n.phrase("Set up your listing", false)];
+const progressHtml = (n) => ("<p class=\"stepnum\" id=\"ob-step\">" + i18n.phrase("Step %@ · %@", true, `${n}`, `${STEPS[n - 1]}`) + "</p>");
 const setStep = (n) => {
-  const s = document.getElementById("ob-step"); if (s) s.textContent = `Step ${n} · ${STEPS[n - 1]}`;
+  const s = document.getElementById("ob-step"); if (s) s.textContent = i18n.phrase("Step %@ · %@", false, `${n}`, `${STEPS[n - 1]}`);
 };
 // The slide-in panel over a dimmed restaurants page. simp-web-biz-01 (simp-08): no "Fill your empty tables" promise.
 export function panel(body, { step = 0, backHref = "", label = "Your restaurant", compact = "", closeHref = "", noBack = false } = {}) {
   ensureCss();
   document.body.classList.remove("rdy-grey");   // like-app-07c: only the restaurant page is on grey
-  showRaw(`${topBar()}<main class="ob ls-scene">
-    <div class="ls-bgpage wrap" aria-hidden="true"><p class="eyebrow">For restaurants</p><p class="h1like">Pick your times. Guests book your tables for up to 50% off.</p>
-      <p class="lead">You set the offer, the times and how many tables.</p>
-      <img class="ob-bgimg" src="/assets/img/generated/hero-restaurants.jpg" alt=""></div>
-    <div class="ls-dim"></div>
-    <section class="ls-panel" aria-label="${esc(label)}">
-      <div class="ls-bar ebs-bar">${noBack ? "" : backHref ? `<a class="ebs-back" href="${backHref}" aria-label="Back">${BACK_SVG}</a>` : `<a class="ebs-back" href="${closeHref || "/restaurants/"}" aria-label="Close">✕</a>`}<p class="ebs-title">${esc(label)}</p>${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}</div>
-      ${step && !compact ? progressHtml(step) : ""}
-      <div class="ob-body">${body.includes("<h2") ? body.replace("<h2", "<h1").replace(/<\/h2>/, "</h1>") : `<h1 class="ob-sr">${esc(label)}</h1>${body}`}</div>
-      <p class="ls-foot small muted"><a class="link" href="/restaurants/contact/">Rather talk to us?</a></p>
-    </section></main>${foot}`);
+  showRaw((`${topBar()}` + "<main class=\"ob ls-scene\">\n    <div class=\"ls-bgpage wrap\" aria-hidden=\"true\"><p class=\"eyebrow\">" + i18n.phrase("For restaurants", true) + "</p><p class=\"h1like\">" + i18n.phrase("Pick your times. Guests book your tables for up to 50% off.", true) + "</p>\n      <p class=\"lead\">" + i18n.phrase("You set the offer, the times and how many tables.", true) + "</p>\n      <img class=\"ob-bgimg\" src=\"/assets/img/generated/hero-restaurants.jpg\" alt=\"\"></div>\n    <div class=\"ls-dim\"></div>\n    <section class=\"ls-panel\" aria-label=\"" + `${esc(label)}` + "\">\n      <div class=\"ls-bar ebs-bar\">" + `${noBack ? "" : backHref ? `<a class="ebs-back" href="${backHref}" aria-label="${i18n.ui("Back")}">${BACK_SVG}</a>` : `<a class="ebs-back" href="${closeHref || "/restaurants/"}" aria-label="${i18n.ui("Close")}">✕</a>`}` + "<p class=\"ebs-title\">" + `${esc(label)}` + "</p>" + `${compact ? `<span class="ls-stepline" id="ob-step">${esc(compact)}</span>` : ""}` + "</div>\n      " + `${step && !compact ? progressHtml(step) : ""}` + "\n      <div class=\"ob-body\">" + `${body.includes("<h2") ? body.replace("<h2", "<h1").replace(/<\/h2>/, "</h1>") : `<h1 class="ob-sr">${esc(label)}</h1>${body}`}` + "</div>\n      <p class=\"ls-foot small muted\"><a class=\"link\" href=\"/restaurants/contact/\">" + i18n.phrase("Rather talk to us?", true) + "</a></p>\n    </section></main>" + `${foot}`));
   // like-app-04: the top bar already says it; the same words again as a heading go to screen readers only
   { const h = document.querySelector(".ob-body > h1"); if (h && h.textContent.trim() === label) h.classList.add("ebs-sr"); }
 }
@@ -63,26 +51,24 @@ rpc("founding_offer").then((x) => { FOUNDING = x || null; }).catch(() => {});
 // waitlist (0608): "Y diners in Santa Monica are waiting", only when the server shows the count (50 or more)
 let WAITING = null;
 rpc("waitlist_stats").then((x) => { WAITING = (x?.cities || []).find((c) => c.slug === "santa-monica" && c.shown && c.count) || null; }).catch(() => {});
-const usd = (c) => "$" + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));   // founding-price-02
+const usd = (c) => i18n.money(c, "USD", true);   // founding-price-02
 const priceBox = () => {
   const f = FOUNDING, closed = f && f.open === false;
-  const left = f && f.open && f.left < f.limit ? `<br><span class="muted">${f.left} founding place${f.left === 1 ? "" : "s"} left.</span>` : "";
-  const wait = WAITING ? `<br><span class="muted">${Number(WAITING.count).toLocaleString("en-US")} diners in ${esc(WAITING.name)} are waiting.</span>` : "";
+  const left = f && f.open && f.left < f.limit ? ("<br><span class=\"muted\">" + i18n.phrase("%@ founding place%@ left.", true, `${f.left}`, `${f.left === 1 ? "" : "s"}`) + "</span>") : "";
+  const wait = WAITING ? ("<br><span class=\"muted\">" + i18n.phrase("%@ diners in %@ are waiting.", true, `${Number(WAITING.count).toLocaleString(i18n.locale)}`, `${esc(WAITING.name)}`) + "</span>") : "";
   // od165-web-02 (owner 7 Dec 2026, od-165): founding price line says you pay for guests who check in (no promise)
   // free-partner-biz-01 (owner 11 Dec 2026): partnering is free; no $2 / $1 / $20 a month / Founding 100 here.
-  return `<div class="price-box ob-price" role="group" aria-label="Restaurant price">
-    <div class="price-opt"><span><b>Listing is free</b><br><span class="muted">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</span>${wait}</span></div>
-  </div>`;
+  return ("<div class=\"price-box ob-price\" role=\"group\" aria-label=\"" + i18n.phrase("Restaurant price", true) + "\">\n    <div class=\"price-opt\"><span><b>" + i18n.phrase("Listing is free", true) + "</b><br><span class=\"muted\">" + i18n.phrase("No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.", true) + "</span>" + `${wait}` + "</span></div>\n  </div>");
 };
 
 /* ───────────────────────────── home: pitch, or your restaurants ───────────────────────────── */
 export async function viewBizHome() {
-  setTitle("List your restaurant");
+  setTitle(i18n.phrase("List your restaurant", false));
   if (!Auth.session()) {
     cardPage(conciergeHomeHtml(), { one: false, cls: "ls-gate" });
     return;
   }
-  cardPage(`<p class="loading">Loading your restaurants…</p>`);
+  cardPage(("<p class=\"loading\">" + i18n.phrase("Loading your restaurants…", true) + "</p>"));
   // canonical-places: a closed restaurant is gone from the list (same rule as the app and api.my_venues).
   const claims = (await myClaims()).filter((c) => c.status !== "withdrawn" && c.venue_status !== "closed");
   const row = (c) => {
@@ -90,25 +76,13 @@ export async function viewBizHome() {
     // like-app-08e: a restaurant still setting up opens its app-style page; a live one its Bookings; a paused one its tabs.
     const href = c.venue_id && (c.status === "approved" || c.is_new_venue) ? (st === "Live" ? `#/biz/v/${c.venue_id}?tab=bookings` : st === "Paused" ? `#/biz/v/${c.venue_id}` : `#/biz/ready/${c.venue_id}`) : `#/biz/claim/${c.id}`;
     const k = st === "Live" ? "live" : st === "Not approved" ? "bad" : st === "Being checked" ? "check" : "setup";
-    return `<li><a class="ls-rrow" href="${href}"><div><b>${esc(c.venue_name || "Your restaurant")}</b><br><span class="muted small">${esc(c.venue_address || "")}</span></div><span class="ls-st ${k}">${esc(st)}</span><span class="btn line sm" aria-hidden="true">Open</span></a></li>`;
+    return `<li><a class="ls-rrow" href="${href}"><div><b>${esc(c.venue_name || i18n.phrase("Your restaurant", false))}</b><br><span class="muted small">${esc(c.venue_address || "")}</span></div><span class="ls-st ${k}">${i18n.ui(st)}</span><span class="btn line sm" aria-hidden="true">${i18n.ui("Open")}</span></a></li>`;
   };
-  cardPage(`<p class="eyebrow">For restaurants</p><h1>Your restaurants</h1>
-    ${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : `<div class="ob-empty"><h2>Set up your restaurant.</h2><p class="muted">Find or add it, upload your menu, then choose the times you want to fill and the rules for your offer. We do the pricing and listing work around those answers.</p><a class="btn lg block" href="#/biz/start">Find and claim your restaurant</a><a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a></div>`}
-    ${claims.length ? `<a class="btn line lg block" href="#/biz/start">Add another restaurant</a>` : ""}
-    <p class="fine">Listing is free. <a class="link" href="#/biz/why">How Early Bird works</a></p>`);
+  cardPage(("<p class=\"eyebrow\">" + i18n.phrase("For restaurants", true) + "</p><h1>" + `${i18n.ui("Your restaurants")}` + "</h1>\n    " + `${claims.length ? `<ul class="ls-rlist">${claims.map(row).join("")}</ul>` : ("<div class=\"ob-empty\"><h2>" + i18n.phrase("Set up your restaurant.", true) + "</h2><p class=\"muted\">" + i18n.phrase("Find or add it, upload your menu, then choose the times you want to fill and the rules for your offer. We do the pricing and listing work around those answers.", true) + "</p><a class=\"btn lg block\" href=\"#/biz/start\">" + i18n.phrase("Find and claim your restaurant", true) + "</a><a class=\"btn line lg block\" href=\"#/biz/new\" data-ev=\"biz-new\">" + i18n.phrase("New to Early Bird? Add your restaurant", true) + "</a></div>")}` + "\n    " + `${claims.length ? `<a class="btn line lg block" href="#/biz/start">${i18n.ui("Add another restaurant")}</a>` : ""}` + "\n    <p class=\"fine\">" + i18n.phrase("Listing is free.", true) + " <a class=\"link\" href=\"#/biz/why\">" + i18n.phrase("How Early Bird works", true) + "</a></p>"));
 }
 // simp-web-biz-01 (simp-42): no "drinks stay full price" / "best margin" line
 function conciergeHomeHtml() {
-  return `<div class="ls-head"><p class="eyebrow">Early Bird for restaurants</p><h1>Add, claim or manage your restaurant</h1></div>
-    <div class="ob-acts">
-      <p class="ls-lead">Listing is free: no fees, no card, no monthly plan. Sign in to see your restaurants, find yours to claim it, or add it if it's new.</p>
-      <p class="ls-lead" data-set="restaurant-pitch-message-01">Early Bird brings more guests through your door in the windows you choose. You set how many tables, which times, and the offer. A small offer plus more guests can turn capacity you aren’t using into profit.</p>
-      <p class="ls-lead small muted"><i>A full room sells itself. When there’s atmosphere, guests relax, feel at home, and are in the mood to treat themselves.</i></p>
-      <a class="btn lg block" href="#/signin?next=${encodeURIComponent("#/biz")}" data-ev="biz-signin">Already listed? Sign in</a>
-      <a class="btn line lg block" href="#/biz/start" data-ev="biz-claim">Find and claim your restaurant</a>
-      <a class="btn line lg block" href="#/biz/new" data-ev="biz-new">New to Early Bird? Add your restaurant</a>
-      <p class="ls-alt small muted">Rather talk to us? <a class="ls-ul" href="/restaurants/contact/">We'll set it up</a></p>
-    </div>`;
+  return ("<div class=\"ls-head\"><p class=\"eyebrow\">" + i18n.phrase("Early Bird for restaurants", true) + "</p><h1>" + i18n.phrase("Add, claim or manage your restaurant", true) + "</h1></div>\n    <div class=\"ob-acts\">\n      <p class=\"ls-lead\">" + i18n.phrase("Listing is free: no fees, no card, no monthly plan. Sign in to see your restaurants, find yours to claim it, or add it if it's new.", true) + "</p>\n      <p class=\"ls-lead\" data-set=\"restaurant-pitch-message-01\">" + i18n.phrase("Early Bird brings more guests through your door in the windows you choose. You set how many tables, which times, and the offer. A small offer plus more guests can turn capacity you aren’t using into profit.", true) + "</p>\n      <p class=\"ls-lead small muted\"><i>" + i18n.phrase("A full room sells itself. When there’s atmosphere, guests relax, feel at home, and are in the mood to treat themselves.", true) + "</i></p>\n      <a class=\"btn lg block\" href=\"#/signin?next=" + `${encodeURIComponent("#/biz")}` + "\" data-ev=\"biz-signin\">" + i18n.phrase("Already listed? Sign in", true) + "</a>\n      <a class=\"btn line lg block\" href=\"#/biz/start\" data-ev=\"biz-claim\">" + i18n.phrase("Find and claim your restaurant", true) + "</a>\n      <a class=\"btn line lg block\" href=\"#/biz/new\" data-ev=\"biz-new\">" + i18n.phrase("New to Early Bird? Add your restaurant", true) + "</a>\n      <p class=\"ls-alt small muted\">" + i18n.phrase("Rather talk to us?", true) + " <a class=\"ls-ul\" href=\"/restaurants/contact/\">" + i18n.phrase("We'll set it up", true) + "</a></p>\n    </div>");
 }
 
 /* ───────────────────────────── find and claim ───────────────────────────── */
@@ -130,7 +104,7 @@ const linkJoin = (fromLink = false) => { const j = readJoin(); if (!Auth.session
   return (joinLinked ||= rpc("restaurant_join_link", j ? { p_join: j.id, p_token: j.token } : { p_join: null, p_token: null })
     .catch(() => { joinLinked = null; return null; })); };
 // like-app-04 (owner 17 Dec: "if it doesn't pull up, you can add it manually"): one short line under the search and results.
-const MANUAL_LINE = `Not showing up? <a class="link" href="#/biz/new">Add it manually</a>`;
+const MANUAL_LINE = (i18n.phrase("Not showing up?", true) + " <a class=\"link\" href=\"#/biz/new\">" + i18n.phrase("Add it manually", true) + "</a>");
 // like-app-04 (owner: "it should also pull the location"): results near them, as the app sends its location. The browser's
 // location when they allow it (asked once, 5 s at most); otherwise Santa Monica, where Early Bird launches
 // (resto-find-manual-top-01, owner 18 Dec: a search showed Fullerton, Philadelphia and Cleveland first).
@@ -156,54 +130,51 @@ export async function restaurantFunction(body) {
   const token = await Auth.token();
   const res = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/find-restaurant`, {
     method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
-  }).catch(() => { throw new Error("Google Maps isn't answering right now."); });
+  }).catch(() => { throw new Error(i18n.phrase("Google Maps isn't answering right now.", false)); });
   const j = await res.json().catch(() => ({}));
   if (!res.ok || !j.ok) {
     const reason = j.reason || "search_failed";
-    if (reason === "too_many_lookups") throw new Error("Lots of searches just now. Try again in a minute.");
-    if (reason === "places_unavailable") throw new Error("Google Maps isn't answering right now.");
-    throw new Error("We couldn't search Google Maps just now.");
+    if (reason === "too_many_lookups") throw new Error(i18n.phrase("Lots of searches just now. Try again in a minute.", false));
+    if (reason === "places_unavailable") throw new Error(i18n.phrase("Google Maps isn't answering right now.", false));
+    throw new Error(i18n.phrase("We couldn't search Google Maps just now.", false));
   }
   return j;
 }
 const PREVIEW_SEARCH = {
   found: { q: "Juniper", early_bird: [{ id: "preview-early-bird", name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", area: "Venice", claimed: false, my_claim: null }], venuu: [], google: [], google_enabled: true },
-  google: { q: "Juniper", early_bird: [], venuu: [], google: [{ name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", autofill: { source: "google", source_id: "ChIJpreviewGoogle001", place_id: "ChIJpreviewGoogle001", name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", lat: 34, lng: -118.47 } }], google_enabled: true, attribution: "Google Maps" },
+  google: { q: "Juniper", early_bird: [], venuu: [], google: [{ name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", autofill: { source: "google", source_id: "ChIJpreviewGoogle001", place_id: "ChIJpreviewGoogle001", name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", lat: 34, lng: -118.47 } }], google_enabled: true, attribution: i18n.phrase("Google Maps", false) },
   empty: { q: "Juniper", early_bird: [], venuu: [], google: [], google_enabled: true },
 };
 export async function viewFind(q, onboarding = false) {
-  setTitle("Find your restaurant");
+  setTitle(i18n.phrase("Find your restaurant", false));
   linkJoin(!!q.join);
   const p = await rpc("profile").catch(() => ({}));
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || readJoin()?.name || "";
   const preview = CFG.env !== "production" ? PREVIEW_SEARCH[q.preview] : null;
   const startQuery = preview?.q || q.q || "";
-  panel(`<div id="bf-head"><h2>Find your restaurant</h2>
-    <label class="ls-f ob-search">${ic("search")}<input id="bf-q" type="search" placeholder="Restaurant name and city" aria-label="Restaurant name and city" autocomplete="off" value="${esc(startQuery)}"></label></div>
-    <p class="small ls-or" id="bf-manual">${MANUAL_LINE}</p>
-    <div id="bf-res" class="ls-list ob-results" aria-live="polite"></div>`,
-    { step: 1, backHref: "#/biz", label: "Find your restaurant" });
+  panel(("<div id=\"bf-head\"><h2>" + i18n.phrase("Find your restaurant", true) + "</h2>\n    <label class=\"ls-f ob-search\">" + `${ic("search")}` + "<input id=\"bf-q\" type=\"search\" placeholder=\"" + i18n.phrase("Restaurant name and city", true) + "\" aria-label=\"" + i18n.phrase("Restaurant name and city", true) + "\" autocomplete=\"off\" value=\"" + `${esc(startQuery)}` + "\"></label></div>\n    <p class=\"small ls-or\" id=\"bf-manual\">" + `${MANUAL_LINE}` + "</p>\n    <div id=\"bf-res\" class=\"ls-list ob-results\" aria-live=\"polite\"></div>"),
+    { step: 1, backHref: "#/biz", label: i18n.phrase("Find your restaurant", false) });
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0;
   const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? "disabled" : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
-    <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? "Has an owner" : r.my_claim ? esc(r.my_claim === "pending" ? "Claim sent" : r.my_claim) : "That's mine") : r.autofill?.source === "google" ? "This is us" : "Add it"}</span></button>`;
+    <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? i18n.phrase("Has an owner", true) : r.my_claim ? esc(r.my_claim === "pending" ? i18n.phrase("Claim sent", false) : r.my_claim) : i18n.phrase("That's mine", true)) : r.autofill?.source === "google" ? i18n.phrase("This is us", true) : i18n.phrase("Add it", true)}</span></button>`;
   const renderResults = (data, noteText = "") => {
     const ours = data.early_bird || [], others = nearFirst([...(data.venuu || []), ...(data.google || [])], nearSoFar());
     if (!ours.length && !others.length) {
       manual.hidden = false; manual.innerHTML = MANUAL_LINE; manual.querySelector("a")?.addEventListener("click", clearPrefill);
-      out.innerHTML = `<p class="small muted ob-empty">Nothing found for “${esc(inp.value.trim())}”.</p>${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
+      out.innerHTML = ("<p class=\"small muted ob-empty\">" + i18n.phrase("Nothing found for “%@”.", true, `${esc(inp.value.trim())}`) + "</p>" + `${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`);
       return;
     }
     manual.hidden = false;
     // like-app-01: the app's last row, "Add “…”" with "Takes a minute: the address and you're on."
     manual.innerHTML = MANUAL_LINE; manual.querySelector("a")?.addEventListener("click", clearPrefill);
-    out.innerHTML = `${ours.length ? `<p class="eyebrow ob-src">On Early Bird</p>${ours.map((r, i) => resultRow(r, "claim", i)).join("")}` : ""}
-      ${others.length ? `${(data.venuu || []).length ? `<p class="eyebrow ob-src">Not on Early Bird yet</p>` : ""}${others.map((r, i) => resultRow(r, "add", i)).join("")}<p class="fine muted ob-credit">Results from ${esc(data.attribution || (data.google?.length ? "Google Maps" : "Venuu"))}</p>` : ""}
+    out.innerHTML = `${ours.length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("On Early Bird", true) + "</p>" + `${ours.map((r, i) => resultRow(r, "claim", i)).join("")}`) : ""}
+      ${others.length ? (`${(data.venuu || []).length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("Not on Early Bird yet", true) + "</p>") : ""}` + `${others.map((r, i) => resultRow(r, "add", i)).join("")}` + "<p class=\"fine muted ob-credit\">" + i18n.phrase("Results from %@", true, `${esc(data.attribution || (data.google?.length ? i18n.phrase("Google Maps", false) : "Venuu"))}`) + "</p>") : ""}
       ${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
     out.querySelectorAll('[data-kind="claim"]').forEach((b) => { b.onclick = () => claimSheet(ours[+b.dataset.i]); });
     out.querySelectorAll('[data-kind="add"]').forEach((b) => { b.onclick = async () => {
       const r = others[+b.dataset.i], action = b.querySelector(".bizresult-action");
-      b.disabled = true; const old = action.innerHTML; action.textContent = "Loading…";
+      b.disabled = true; const old = action.innerHTML; action.textContent = i18n.tr("Loading…");
       try {
         let a = r.autofill || r;
         if (a.source === "google" && a.place_id && !preview) a = (await restaurantFunction({ action: "details", place_id: a.place_id })).autofill || a;
@@ -214,7 +185,7 @@ export async function viewFind(q, onboarding = false) {
   const search = async () => {
     const term = inp.value.trim(), my = ++seq;
     if (term.length < 2) { out.innerHTML = ""; manual.hidden = false; return; }
-    out.innerHTML = '<p class="loading">Searching…</p>';
+    out.innerHTML = `<p class="loading">${i18n.ui("Searching…")}</p>`;
     if (preview) { if (my === seq) renderResults(preview); return; }
     let data, noteText = "";
     try { const at = nearSoFar(); data = await restaurantFunction({ action: "search", q: term, lat: at.lat, lng: at.lng }); }
@@ -233,18 +204,12 @@ export async function viewFind(q, onboarding = false) {
   function claimSheet(r) {
     if (r.claimed) return;
     sheetOpen(true);
-    out.innerHTML = `<form class="ob-form" id="bf-claim" novalidate data-ev-form="biz_claim"><h2>About you</h2><p class="ls-sub">You're claiming <b>${esc(r.name)}</b><br><span class="muted small">${esc(r.address || "")}</span></p>
-      <label class="ls-f"><span class="ob-lab">Your name</span><input id="bc-name" autocomplete="name" value="${esc(myName)}" maxlength="120" required></label>
-      <fieldset class="ob-seg"><legend class="ob-lab">You are the</legend><label class="price-opt"><input type="radio" name="bc-role" value="owner" checked><span>Owner</span></label><label class="price-opt"><input type="radio" name="bc-role" value="manager"><span>Manager</span></label></fieldset>
-      ${r.phone_hint ? `<p class="small muted ls-hint">Signed in with the restaurant's own phone number (ending ${esc(r.phone_hint)})? You can start setting up straight away.</p>` : ""}
-      ${setupAcknowledgements("bc")}
-      <div id="bc-msg"></div><button class="btn lg block" type="submit">Claim ${esc(r.name)}</button>
-      <button class="btn line block" type="button" id="bc-cancel">Back to the search</button></form>`;
+    out.innerHTML = ("<form class=\"ob-form\" id=\"bf-claim\" novalidate data-ev-form=\"biz_claim\"><h2>" + i18n.phrase("About you", true) + "</h2><p class=\"ls-sub\">" + i18n.phrase("You're claiming", true) + " <b>" + `${esc(r.name)}` + "</b><br><span class=\"muted small\">" + `${esc(r.address || "")}` + "</span></p>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bc-name\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" maxlength=\"120\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bc-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bc-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      " + `${r.phone_hint ? ("<p class=\"small muted ls-hint\">" + i18n.phrase("Signed in with the restaurant's own phone number (ending %@)? You can start setting up straight away.", true, `${esc(r.phone_hint)}`) + "</p>") : ""}` + "\n      " + `${setupAcknowledgements("bc")}` + "\n      <div id=\"bc-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Claim %@", true, `${esc(r.name)}`) + "</button>\n      <button class=\"btn line block\" type=\"button\" id=\"bc-cancel\">" + i18n.phrase("Back to the search", true) + "</button></form>");
     document.getElementById("bc-cancel").onclick = () => { sheetOpen(false); return search(); };
     document.getElementById("bf-claim").onsubmit = async (e) => {
       e.preventDefault();
       const name = document.getElementById("bc-name").value.trim(), role = document.querySelector('input[name="bc-role"]:checked').value, msg = document.getElementById("bc-msg");
-      if (!name) { msg.innerHTML = note("Add your name."); return; }
+      if (!name) { msg.innerHTML = note(i18n.phrase("Add your name.", false)); return; }
       if (!document.getElementById("bc-rights").checked) { rightsNote(msg, "bc-rights"); return; }   // resto-preview-29
       e.target.querySelector('button[type="submit"]').disabled = true;
       try {
@@ -262,35 +227,27 @@ export async function viewFind(q, onboarding = false) {
 // "My restaurant isn't here": the address is placed on the map (OpenStreetMap's search) so the restaurant gets its city.
 export async function geocode(address) {
   try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(address)}`, { headers: { Accept: "application/json" } });
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`, { headers: { Accept: "application/json" } });
     const j = await r.json();
     return j[0] ? { lat: Number(j[0].lat), lng: Number(j[0].lon) } : null;
   } catch { return null; }
 }
 export async function viewNew(q = {}) {
   const prefill = q.prefill ? readPrefill() : null;
-  setTitle(prefill ? "Confirm your restaurant" : "Add your restaurant");
+  setTitle(prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false));
   linkJoin();
   const p = await rpc("profile").catch(() => ({}));
   const join = readJoin();
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || join?.name || "";
-  panel(`<h2>${prefill ? "Confirm your restaurant" : "Add your restaurant"}</h2><p class="ls-sub">${prefill ? "Google Maps filled in the basics. Check them, then continue." : "Only the details we need to create the draft. You can finish the page after the menu is added."}</p>
-    <form class="ob-form" id="bn" novalidate data-ev-form="biz_new">
-      <label class="ls-f"><span class="ob-lab">Restaurant name</span><input id="bn-v" maxlength="160" autocomplete="organization" value="${esc(prefill?.name || join?.restaurant || "")}" required></label>
-      <label class="ls-f"><span class="ob-lab">Address</span><input id="bn-a" maxlength="400" autocomplete="street-address" placeholder="Street, city, state, ZIP" value="${esc(prefill?.address || "")}" required></label>
-      <label class="ls-f"><span class="ob-lab">Your name</span><input id="bn-n" maxlength="120" autocomplete="name" value="${esc(myName)}" required></label>
-      <fieldset class="ob-seg"><legend class="ob-lab">You are the</legend><label class="price-opt"><input type="radio" name="bn-role" value="owner" checked><span>Owner</span></label><label class="price-opt"><input type="radio" name="bn-role" value="manager"><span>Manager</span></label></fieldset>
-      <input id="bn-p" type="hidden" value="${esc(prefill?.phone || "")}"><input id="bn-w" type="hidden" value="${esc(prefill?.website || "")}">
-      ${setupAcknowledgements("bn")}
-      <div id="bn-msg"></div><button class="btn lg block" type="submit">Add the restaurant</button></form>`,
-    { step: 2, backHref: "#/biz/start", label: prefill ? "Confirm your restaurant" : "Add your restaurant" });
+  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + i18n.phrase("Street, city, state, ZIP", true) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
+    { step: 2, backHref: "#/biz/start", label: prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false) });
   document.getElementById("bn").onsubmit = async (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById("bn-msg"), btn = e.target.querySelector("button");
-    const miss = !v("bn-v") ? ["bn-v", "Add the restaurant's name."] : !v("bn-a") ? ["bn-a", "Add the restaurant's address."] : !v("bn-n") ? ["bn-n", "Add your name."] : null;
+    const miss = !v("bn-v") ? ["bn-v", i18n.phrase("Add the restaurant's name.", false)] : !v("bn-a") ? ["bn-a", i18n.phrase("Add the restaurant's address.", false)] : !v("bn-n") ? ["bn-n", i18n.phrase("Add your name.", false)] : null;
     if (miss) { msg.innerHTML = note(miss[1]); document.getElementById(miss[0]).focus(); return; }
     if (!document.getElementById("bn-rights").checked) { rightsNote(msg, "bn-rights"); return; }   // resto-preview-29
-    btn.disabled = true; msg.innerHTML = note("Adding it…", "info");
+    btn.disabled = true; msg.innerHTML = note(i18n.phrase("Adding it…", false), "info");
     const pos = prefill?.lat != null && prefill?.lng != null ? { lat: prefill.lat, lng: prefill.lng } : await geocode(v("bn-a"));
     try {
       const role = document.querySelector('input[name="bn-role"]:checked').value;
@@ -315,17 +272,12 @@ export async function viewNew(q = {}) {
 // A new restaurant whose address didn't place on the map can't go live until it has a pin. The owner taps the map where the
 // door is; api.set_venue_location(p_venue, p_lat, p_lng) saves it (0155: a draft's pin, by its editor). Same words as the app.
 const PIN_START = { lat: 34.0522, lng: -118.2437 };   // Los Angeles, when even the city can't be found
-export const pinHtml = (address, { skip = false } = {}) => `<div class="ob-pin">
-    ${address ? `<p class="small muted ob-pinaddr">${esc(address)}</p>` : ""}
-    <div class="ob-pinmap" id="pin-map" aria-label="Map. Tap where your door is to put the pin there."><p class="loading">Loading the map…</p></div>
-    <p class="small muted">Guests nearby see you first. Tap the map where your door is to put the pin there.</p>
-    <div id="pin-msg" aria-live="polite"></div><button class="btn lg block" type="button" id="pin-go" disabled>Tap the map to set the pin</button>
-    ${skip ? `<p class="center small"><button class="linkbtn link" type="button" id="pin-skip">Do it later</button></p>` : ""}</div>`;
+export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin\">\n    " + `${address ? `<p class="small muted ob-pinaddr">${esc(address)}</p>` : ""}` + "\n    <div class=\"ob-pinmap\" id=\"pin-map\" aria-label=\"" + i18n.phrase("Map. Tap where your door is to put the pin there.", true) + "\"><p class=\"loading\">" + i18n.phrase("Loading the map…", true) + "</p></div>\n    <p class=\"small muted\">" + i18n.phrase("Guests nearby see you first. Tap the map where your door is to put the pin there.", true) + "</p>\n    <div id=\"pin-msg\" aria-live=\"polite\"></div><button class=\"btn lg block\" type=\"button\" id=\"pin-go\" disabled>" + i18n.phrase("Tap the map to set the pin", true) + "</button>\n    " + `${skip ? ("<p class=\"center small\"><button class=\"linkbtn link\" type=\"button\" id=\"pin-skip\">" + i18n.phrase("Do it later", true) + "</button></p>") : ""}` + "</div>");
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=20261220bls1")).loadLeaflet(); }
-  catch { box.innerHTML = '<p class="small muted ob-pinfail">The map didn\'t load. Check your connection and try again.</p>'; return; }
+  try { await (await import("../views/find.js?v=global04")).loadLeaflet(); }
+  catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p>"); return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
   // Early Bird area or city named in the address (api.cities, the list the site already uses); else Los Angeles.
@@ -345,23 +297,22 @@ export async function wirePin(venueId, address, after) {
   let pin = null;
   map.on("click", (e) => {
     if (pin) pin.setLatLng(e.latlng);
-    else pin = L.marker(e.latlng, { draggable: true, title: "Your door", alt: "Map pin: your door", icon: L.divIcon({ className: "ebpin", html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 22] }) }).addTo(map);
-    b.disabled = false; b.textContent = "Yes, that's it"; msg.innerHTML = "";
-    const h = document.getElementById("pin-h"); if (h) h.textContent = "Is the pin on your door?";   // a pin exists now: ask
+    else pin = L.marker(e.latlng, { draggable: true, title: i18n.phrase("Your door", false), alt: i18n.phrase("Map pin: your door", false), icon: L.divIcon({ className: "ebpin", html: "<span></span>", iconSize: [22, 22], iconAnchor: [11, 22] }) }).addTo(map);
+    b.disabled = false; b.textContent = i18n.phrase("Yes, that's it", false); msg.innerHTML = "";
+    const h = document.getElementById("pin-h"); if (h) h.textContent = i18n.phrase("Is the pin on your door?", false);   // a pin exists now: ask
   });
   b.onclick = async () => {
     if (!pin) return;
     const ll = pin.getLatLng();
-    b.disabled = true; msg.innerHTML = note("Saving the pin…", "info");
-    try { await rpc("set_venue_location", { p_venue: venueId, p_lat: ll.lat, p_lng: ll.lng }); toast("Pin saved."); after(); }
+    b.disabled = true; msg.innerHTML = note(i18n.phrase("Saving the pin…", false), "info");
+    try { await rpc("set_venue_location", { p_venue: venueId, p_lat: ll.lat, p_lng: ll.lng }); toast(i18n.phrase("Pin saved.", false)); after(); }
     catch (err) { msg.innerHTML = errNote(err); b.disabled = false; }
   };
 }
 // Right after "Add the restaurant": the pin question in the same panel. "Do it later" goes on; the listing asks again.
 function pinPanel(venueId, address, after) {
-  setTitle("Drop the pin on your door");
-  panel(`<h2 id="pin-h">Drop the pin on your door</h2><p class="ls-sub">We couldn't find your address on the map. Tap where your door is, so guests can find you. Your listing can't go live without it.</p>
-    ${pinHtml(address, { skip: true })}`, { step: 2, label: "Drop the pin on your door" });
+  setTitle(i18n.phrase("Drop the pin on your door", false));
+  panel(("<h2 id=\"pin-h\">" + i18n.phrase("Drop the pin on your door", true) + "</h2><p class=\"ls-sub\">" + i18n.phrase("We couldn't find your address on the map. Tap where your door is, so guests can find you. Your listing can't go live without it.", true) + "</p>\n    " + `${pinHtml(address, { skip: true })}`), { step: 2, label: i18n.phrase("Drop the pin on your door", false) });
   document.getElementById("pin-skip").onclick = after;
   wirePin(venueId, address, after);
 }
@@ -370,7 +321,7 @@ export function pinSheet(venueId, address) {
   ensureCss();
   return new Promise((resolve) => {
     const bg = document.createElement("div"); bg.className = "sheet-bg open ob-tsheet";
-    bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pin-h"><div class="head"><h3 id="pin-h">Drop the pin on your door</h3><button class="x" type="button" aria-label="Close">✕</button></div>${pinHtml(address)}</div>`;
+    bg.innerHTML = ("<div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"pin-h\"><div class=\"head\"><h3 id=\"pin-h\">" + i18n.phrase("Drop the pin on your door", true) + "</h3><button class=\"x\" type=\"button\" aria-label=\"" + `${i18n.ui("Close")}` + "\">✕</button></div>" + `${pinHtml(address)}` + "</div>");
     const done = (v) => { removeEventListener("hashchange", away); bg.remove(); resolve(v); };
     const away = () => done(false);
     addEventListener("hashchange", away);
@@ -386,60 +337,48 @@ export function pinSheet(venueId, address) {
 // resto-preview-29 (sim run 18 Dec): the "tick the box" message goes right under the box, scrolled into view
 const rightsNote = (msg, id) => {
   msg.innerHTML = ""; const b = document.getElementById(id), l = b?.closest("label"); document.getElementById(`${id}-need`)?.remove();
-  l?.insertAdjacentHTML("afterend", `<div id="${id}-need">${note("Tick this box to go on. It says you own or manage this restaurant.")}</div>`);
+  l?.insertAdjacentHTML("afterend", `<div id="${id}-need">${note(i18n.phrase("Tick this box to go on. It says you own or manage this restaurant.", false))}</div>`);
   l?.scrollIntoView({ block: "center", behavior: "smooth" });
   b?.addEventListener("change", () => document.getElementById(`${id}-need`)?.remove(), { once: true });
 };
-const RIGHTS_LINE = "I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.";
+const RIGHTS_LINE = i18n.phrase("I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.", false);
 export function setupAcknowledgements(pre) {
-  return `<div class="setup-ack ob-ack">
-    <p class="ob-lab">Price</p>
-    ${priceBox()}
-    <label class="check" for="${pre}-rights"><input type="checkbox" id="${pre}-rights" name="${pre}-rights" value="agree" required aria-labelledby="${pre}-rights-l" aria-label="${RIGHTS_LINE}"><span id="${pre}-rights-l">${RIGHTS_LINE}</span></label>
-    <p class="small muted ls-hint">No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.</p>
-    <p class="small muted">You agree to the Restaurant Terms, with the price, only when you first set up your offer.</p>
-  </div>`;
+  return ("<div class=\"setup-ack ob-ack\">\n    <p class=\"ob-lab\">" + `${i18n.ui("Price")}` + "</p>\n    " + `${priceBox()}` + "\n    <label class=\"check\" for=\"" + `${pre}` + "-rights\"><input type=\"checkbox\" id=\"" + `${pre}` + "-rights\" name=\"" + `${pre}` + "-rights\" value=\"agree\" required aria-labelledby=\"" + `${pre}` + "-rights-l\" aria-label=\"" + `${RIGHTS_LINE}` + "\"><span id=\"" + `${pre}` + "-rights-l\">" + `${RIGHTS_LINE}` + "</span></label>\n    <p class=\"small muted ls-hint\">" + i18n.phrase("No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.", true) + "</p>\n    <p class=\"small muted\">" + i18n.phrase("You agree to the Restaurant Terms, with the price, only when you first set up your offer.", true) + "</p>\n  </div>");
 }
 
 /* ───────────────────────────── proof: ownership documents ───────────────────────────── */
-export const DOC_KINDS = "a business license or business tax registration, a state LLC or corporation filing, an IRS EIN letter, a seller's or health permit, a liquor license, or a utility bill or lease in the business name at the restaurant's address";
+export const DOC_KINDS = i18n.phrase("a business license or business tax registration, a state LLC or corporation filing, an IRS EIN letter, a seller's or health permit, a liquor license, or a utility bill or lease in the business name at the restaurant's address", false);
 // H13: a document the automatic check couldn't decide (unclear) or couldn't reach (no verdict) waits for a person. Say so, with the time.
 // owner 30 Nov (via eb-copy): a person check can take up to a week; AI is the fast way
-const BY_HAND = "A person will check it. This can take up to a week.";
+const BY_HAND = i18n.phrase("A person will check it. This can take up to a week.", false);
 // selfserve-docs-01 (owner yes): the AI reads a document only after this named tick (off by default). Words as the app (eb-copy).
 const DOC_AI_VERSION = "2026-12-01.doc-ai-v4";   // eb-copy: the words below; the server accepts a list of versions (v1, v3, v4)
 // The consent words, shown on the tick and again before "Check it with AI" after an unticked upload. Change both with the version.
-const DOC_AI_TEXT = "Check it now with AI and you can be live in minutes. We send the photo to Anthropic to match the name and address.";
+const DOC_AI_TEXT = i18n.phrase("Check it now with AI and you can be live in minutes. We send the photo to Anthropic to match the name and address.", false);
 let aiOffer = null;   // the document just added without the tick: offer the AI check under the list once
-const docName = (c) => c?.venue_name || "your restaurant";
+const docName = (c) => c?.venue_name || i18n.phrase("your restaurant", false);
 export function docsHtml(c) {
   ensureCss();
   const docs = c.documents || [];
   const row = (d) => {
     const ok = d.verdict === "accepted" && d.match?.overall === "match";
     return `<div class="ls-file ob-doc ${ok ? "done" : ""}"><span class="ls-tick ${ok ? "" : "wait"}" aria-hidden="true">${ok ? "✓" : d.verdict === "accepted" ? "✓" : "…"}</span>
-    <div class="ls-fname"><span class="ls-st ${ok ? "live" : d.verdict === "rejected" ? "bad" : "check"}">${d.verdict === "accepted" ? (d.match?.overall === "match" ? "Checks out" : "Received") : d.verdict === "rejected" ? "Didn't work" : "A person will check it"}</span><b>${esc(d.kind ? d.kind.charAt(0).toUpperCase() + d.kind.slice(1) : "Document")}</b><span class="small muted">${esc(d.message || "")}</span>
+    <div class="ls-fname"><span class="ls-st ${ok ? "live" : d.verdict === "rejected" ? "bad" : "check"}">${d.verdict === "accepted" ? (d.match?.overall === "match" ? i18n.phrase("Checks out", true) : i18n.phrase("Received", true)) : d.verdict === "rejected" ? i18n.phrase("Didn't work", true) : i18n.phrase("A person will check it", true)}</span><b>${esc(d.kind ? d.kind.charAt(0).toUpperCase() + d.kind.slice(1) : i18n.phrase("Document", false))}</b><span class="small muted">${esc(d.message || "")}</span>
     ${d.verdict !== "accepted" && d.verdict !== "rejected" && !/check|person/i.test(d.message || "") ? `<span class="small muted">${esc(BY_HAND)}</span>` : ""}
-    ${d.verdict === "accepted" && d.match?.missing?.length ? `<span class="small muted">This one doesn't show your ${esc(d.match.missing.join(" or ").replace("business ", ""))}. Add another that does if you have one.</span>` : ""}</div></div>`;
+    ${d.verdict === "accepted" && d.match?.missing?.length ? ("<span class=\"small muted\">" + i18n.phrase("This one doesn't show your %@. Add another that does if you have one.", true, `${esc(d.match.missing.join(" or ").replace("business ", ""))}`) + "</span>") : ""}</div></div>`;
   };
   return `${docs.length ? docs.map(row).join("") : ""}
-    ${c.status === "pending" && docs.length < 4 ? `<label class="ls-drop ob-upload">${ic("share")}<b>${docs.length ? "Add another photo" : "Add a photo"}</b><input type="file" id="doc-file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
-      <span class="small muted">Whole page, clear, with name and address.</span></label>
-      <label class="check ob-docai" for="doc-ai"><input type="checkbox" id="doc-ai" name="doc-ai" aria-labelledby="doc-ai-l"><span id="doc-ai-l">${esc(DOC_AI_TEXT)}</span></label>
-      <p class="small muted ob-docai-off">Leave this off and a person checks it. That can take up to a week, and you can't go live until it's done.</p>
-      <p class="small muted ob-docprivacy">Only Early Bird staff see it, and Anthropic's AI if you tick the box. We delete it 30 days after we decide.</p>` : ""}
+    ${c.status === "pending" && docs.length < 4 ? ("<label class=\"ls-drop ob-upload\">" + `${ic("share")}` + "<b>" + `${docs.length ? i18n.phrase("Add another photo", true) : i18n.ui("Add a photo")}` + "</b><input type=\"file\" id=\"doc-file\" accept=\"image/jpeg,image/png,image/webp,image/*\" hidden>\n      <span class=\"small muted\">" + i18n.phrase("Whole page, clear, with name and address.", true) + "</span></label>\n      <label class=\"check ob-docai\" for=\"doc-ai\"><input type=\"checkbox\" id=\"doc-ai\" name=\"doc-ai\" aria-labelledby=\"doc-ai-l\"><span id=\"doc-ai-l\">" + `${esc(DOC_AI_TEXT)}` + "</span></label>\n      <p class=\"small muted ob-docai-off\">" + i18n.phrase("Leave this off and a person checks it. That can take up to a week, and you can't go live until it's done.", true) + "</p>\n      <p class=\"small muted ob-docprivacy\">" + i18n.phrase("Only Early Bird staff see it, and Anthropic's AI if you tick the box. We delete it 30 days after we decide.", true) + "</p>") : ""}
     <div id="doc-msg">${aiOffer && docs.some((d) => d.id === aiOffer && !d.verdict) ? offerHtml() : ""}</div>`;
 }
-const offerHtml = () => `<div class="msg ok ob-offer" role="status">Added. A person will check it. This can take up to a week. Want it faster?
-  <div class="ob-offer-q" id="doc-offer-q" hidden><p class="small">${esc(DOC_AI_TEXT)}</p><button class="btn sm navy" type="button" id="doc-offer-go">Check it now</button></div>
-  <button class="btn sm line" type="button" id="doc-offer">Check it with AI</button></div>`;
+const offerHtml = () => ("<div class=\"msg ok ob-offer\" role=\"status\">" + i18n.phrase("Added. A person will check it. This can take up to a week. Want it faster?", true) + "\n  <div class=\"ob-offer-q\" id=\"doc-offer-q\" hidden><p class=\"small\">" + `${esc(DOC_AI_TEXT)}` + "</p><button class=\"btn sm navy\" type=\"button\" id=\"doc-offer-go\">" + i18n.phrase("Check it now", true) + "</button></div>\n  <button class=\"btn sm line\" type=\"button\" id=\"doc-offer\">" + i18n.phrase("Check it with AI", true) + "</button></div>");
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
     const ai = !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
-    msg.innerHTML = note(ai ? "Uploading and checking your document… this takes a few seconds." : "Uploading your document…", "info");
+    msg.innerHTML = note(ai ? i18n.phrase("Uploading and checking your document… this takes a few seconds.", false) : i18n.phrase("Uploading your document…", false), "info");
     try {
       const { blob } = await prepareImage(file);
       const path = `${uid()}/${c.id}/${fname()}`;
@@ -458,7 +397,7 @@ export function wireDocUpload(c, after) {
   if (go) go.onclick = async () => { const id = aiOffer; aiOffer = null; go.disabled = true; try { await aiCheck(id); } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); } };
   async function aiCheck(docId) {
     const name = docName(c), HAND = BY_HAND;
-    msg.innerHTML = note("Checking your document… this takes a few seconds.", "info");
+    msg.innerHTML = note(i18n.phrase("Checking your document… this takes a few seconds.", false), "info");
     const d = { id: docId };
       // Ticked: record the consent for this document (versioned), then ask for the check. Any failure: a person checks it.
       let r = null;
@@ -472,35 +411,31 @@ export function wireDocUpload(c, after) {
       } catch { r = null; }
       let text, kind = "info", wait = 3000;
       // H4-3: an "unclear" with no real match answer means nothing was read (AI off, no key, read failed): don't blame the photo
-      if (!r || !r.verdict || (r.verdict === "unclear" && (!r.match?.overall || r.match.overall === "unknown"))) text = `We couldn't check it right now. ${HAND}`;
-      else if (r.claim_status === "approved") { text = `You're verified. The name and address match ${name}.`; kind = "ok"; wait = 1500; }
-      else if (r.verdict === "accepted" && r.match?.overall === "match") { text = `The name and address match ${name}. A person will confirm it soon.`; kind = "ok"; }
-      else if (r.verdict === "accepted" && r.match?.overall === "mismatch") text = `The name or address doesn't match ${name}. ${HAND} You can also add another document.`;
-      else if (r.verdict === "rejected") { text = r.message || `That doesn't look like a license, permit or bill. Add one that shows ${name}'s name and address.`; kind = "err"; }
-      else if (r.verdict === "unclear") text = `We couldn't read it clearly. Try a clearer photo, or ${BY_HAND.charAt(0).toLowerCase() + BY_HAND.slice(1)}`;
-      else text = `Added. ${BY_HAND}`;   // accepted, but no clear match answer
+      if (!r || !r.verdict || (r.verdict === "unclear" && (!r.match?.overall || r.match.overall === "unknown"))) text = i18n.phrase("We couldn't check it right now. %@", false, `${HAND}`);
+      else if (r.claim_status === "approved") { text = i18n.phrase("You're verified. The name and address match %@.", false, `${name}`); kind = "ok"; wait = 1500; }
+      else if (r.verdict === "accepted" && r.match?.overall === "match") { text = i18n.phrase("The name and address match %@. A person will confirm it soon.", false, `${name}`); kind = "ok"; }
+      else if (r.verdict === "accepted" && r.match?.overall === "mismatch") text = i18n.phrase("The name or address doesn't match %@. %@ You can also add another document.", false, `${name}`, `${HAND}`);
+      else if (r.verdict === "rejected") { text = r.message || i18n.phrase("That doesn't look like a license, permit or bill. Add one that shows %@'s name and address.", false, `${name}`); kind = "err"; }
+      else if (r.verdict === "unclear") text = i18n.phrase("We couldn't read it clearly. Try a clearer photo, or %@", false, `${BY_HAND.charAt(0).toLowerCase() + BY_HAND.slice(1)}`);
+      else text = i18n.phrase("Added. %@", false, `${BY_HAND}`);   // accepted, but no clear match answer
       msg.innerHTML = note(text, kind);
       setTimeout(after, wait);
   }
 }
 export async function viewClaim(id) {
-  setTitle("Your claim");
-  panel(`<p class="loading">Loading…</p>`, { step: 3, backHref: "#/biz", label: "Your claim", compact: "Step 3 of 3" });
+  setTitle(i18n.phrase("Your claim", false));
+  panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, { step: 3, backHref: "#/biz", label: i18n.phrase("Your claim", false), compact: i18n.phrase("Step 3 of 3", false) });
   const c = (await myClaims()).find((x) => x.id === id);
-  if (!c) return panel(note("This claim is no longer open."), { step: 3, backHref: "#/biz", label: "Your claim", compact: "Step 3 of 3" });
+  if (!c) return panel(note(i18n.phrase("This claim is no longer open.", false)), { step: 3, backHref: "#/biz", label: i18n.phrase("Your claim", false), compact: i18n.phrase("Step 3 of 3", false) });
   if (c.venue_id && (c.status === "approved" || c.is_new_venue)) return navigate(`#/biz/v/${c.venue_id}`);
   // owner 30 Nov ("simplify … stream line this"): one bar line, the name small, no address or status row
-  const head = `<p class="ob-claimname">${esc(c.venue_name || "Your restaurant")}</p>`, opts = { step: 3, backHref: "#/biz", label: "Your claim", compact: "Step 3 of 3" };
-  if (c.status === "rejected") return panel(`${head}${note(c.decision_note || "Early Bird couldn't confirm that you run this restaurant. Contact support if you think this is wrong.")}`, opts);
-  panel(`${head}
-    <section class="ob-sec"><h2>Show that you run it</h2>
-      <p class="small">Add a photo of a license, permit, tax filing, or a bill or lease with the restaurant's name and address.</p>${docsHtml(c)}</section>
-    ${c.is_new_venue ? `<div class="ls-note"><p class="eyebrow">Next</p><p class="small">Early Bird is adding ${esc(c.venue_name)} to the map. You can set up your tables, photos and menu as soon as that's done; we'll text you.</p></div>`
-      : ""}
-    <p class="center small ob-withdraw"><button class="linkbtn link" type="button" id="wd">Withdraw this claim</button></p>`, opts);
+  const head = `<p class="ob-claimname">${esc(c.venue_name || i18n.phrase("Your restaurant", false))}</p>`, opts = { step: 3, backHref: "#/biz", label: i18n.phrase("Your claim", false), compact: i18n.phrase("Step 3 of 3", false) };
+  if (c.status === "rejected") return panel(`${head}${note(c.decision_note || i18n.phrase("Early Bird couldn't confirm that you run this restaurant. Contact support if you think this is wrong.", false))}`, opts);
+  panel((`${head}` + "\n    <section class=\"ob-sec\"><h2>" + i18n.phrase("Show that you run it", true) + "</h2>\n      <p class=\"small\">" + i18n.phrase("Add a photo of a license, permit, tax filing, or a bill or lease with the restaurant's name and address.", true) + "</p>" + `${docsHtml(c)}` + "</section>\n    " + `${c.is_new_venue ? ("<div class=\"ls-note\"><p class=\"eyebrow\">" + `${i18n.ui("Next")}` + "</p><p class=\"small\">" + i18n.phrase("Early Bird is adding %@ to the map. You can set up your tables, photos and menu as soon as that's done; we'll text you.", true, `${esc(c.venue_name)}`) + "</p></div>")
+      : ""}` + "\n    <p class=\"center small ob-withdraw\"><button class=\"linkbtn link\" type=\"button\" id=\"wd\">" + i18n.phrase("Withdraw this claim", true) + "</button></p>"), opts);
   wireDocUpload(c, () => viewClaim(id));
   document.getElementById("wd").onclick = async () => {
-    if (!confirmInline("wd", "Tap again to withdraw")) return;
+    if (!confirmInline("wd", i18n.phrase("Tap again to withdraw", false))) return;
     // settings-qa: was `.catch(() => {})` and went back as if it worked; now a failed withdraw says so and stays.
     try { await rpc("withdraw_venue_claim", { p_claim: c.id }); navigate("#/biz"); }
     catch (err) { toast(friendly(err)); }
@@ -515,16 +450,13 @@ export async function viewClaim(id) {
 const myClaimFor = async (venueId) => (await myClaims()).filter((x) => x.venue_id === venueId && x.status !== "withdrawn")
   .sort((a, b) => (a.status === "approved" ? -1 : 0) - (b.status === "approved" ? -1 : 0))[0] || null;
 export async function viewConfirm(venueId) {
-  setTitle("Confirm it's you");
-  const opts = { backHref: `#/biz/deal/${encodeURIComponent(venueId)}?first=1`, label: "Confirm it's you" };
-  panel(`<p class="loading">Loading…</p>`, opts);
+  setTitle(i18n.phrase("Confirm it's you", false));
+  const opts = { backHref: `#/biz/deal/${encodeURIComponent(venueId)}?first=1`, label: i18n.phrase("Confirm it's you", false) };
+  panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, opts);
   const c = await myClaimFor(venueId);
   if (!c || c.status !== "pending") return afterConfirm(venueId);
   const docs = c.documents || [];
-  panel(`<p class="ob-claimname">${esc(c.venue_name || "Your restaurant")}</p>
-    <p class="ls-sub">Add a photo that shows you run it: a license, permit, tax filing, or a bill or lease with the restaurant's name and address.</p>
-    ${docsHtml(c)}
-    ${docs.length ? `<button class="btn lg block" type="button" id="cf-next">Continue</button>` : `<p class="center small"><button class="linkbtn link" type="button" id="cf-later">I'll do it later</button></p>`}`, opts);
+  panel(("<p class=\"ob-claimname\">" + `${esc(c.venue_name || i18n.phrase("Your restaurant", false))}` + "</p>\n    <p class=\"ls-sub\">" + i18n.phrase("Add a photo that shows you run it: a license, permit, tax filing, or a bill or lease with the restaurant's name and address.", true) + "</p>\n    " + `${docsHtml(c)}` + "\n    " + `${docs.length ? `<button class="btn lg block" type="button" id="cf-next">${i18n.ui("Continue")}</button>` : ("<p class=\"center small\"><button class=\"linkbtn link\" type=\"button\" id=\"cf-later\">" + i18n.phrase("I'll do it later", true) + "</button></p>")}`), opts);
   wireDocUpload(c, () => viewConfirm(venueId));
   // resto-preview-24 (owner 18 Dec: "we didn't even get the document and they were able to do the comittment"): the
   // commitment comes after the photo. "I'll do it later" keeps everything and goes to the restaurant page, where the photo
@@ -633,29 +565,13 @@ const ICON = {
 const STATUS = `<svg viewBox="0 0 70 13" aria-hidden="true"><g fill="#14171f"><rect x="0" y="8" width="3.2" height="5" rx=".8"/><rect x="5" y="5.5" width="3.2" height="7.5" rx=".8"/><rect x="10" y="3" width="3.2" height="10" rx=".8"/><rect x="15" y=".5" width="3.2" height="12.5" rx=".8"/><path d="M30 3.2a10.5 10.5 0 0 1 14 0l-1.6 1.7a8.2 8.2 0 0 0-10.8 0zM32.6 6a6.6 6.6 0 0 1 8.8 0l-1.6 1.7a4.3 4.3 0 0 0-5.6 0zM35.3 8.9a2.6 2.6 0 0 1 3.4 0L37 10.7z"/><rect x="47.5" y="1" width="20" height="11" rx="3.2" fill="none" stroke="#14171f" stroke-width="1.2" opacity=".45"/><rect x="49.3" y="2.8" width="16.4" height="7.4" rx="1.8"/><rect x="68.5" y="4.6" width="1.5" height="3.8" rx=".7" opacity=".45"/></g></svg>`;
 // resto-preview-06: the card's third row, from what they set ("Every day · 2–5 pm"); the app shows cuisine · $$ · fee there,
 // which a new place hasn't given us yet.
-const phWhen = (setup, w) => { const d = [...(w.weekdays || [])].sort((x, y) => x - y); return `${!d.length || d.length === 7 ? "Every day" : d.map((x) => WD[x]).join(", ")} · ${hrs(w.start, w.end)}`; };
+const phWhen = (setup, w) => { const d = [...(w.weekdays || [])].sort((x, y) => x - y); return `${!d.length || d.length === 7 ? i18n.phrase("Every day", true) : d.map((x) => WD[x]).join(", ")} · ${hrs(w.start, w.end)}`; };
 const clockTxt = (t) => { const [h, m] = String(t || "0:0").split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")}`; };
 function phoneHtml(setup, name, address) {
   const w = (setup?.meals || [])[0]; if (!setup?.discount || !w) return "";
   const area = String(address || "").split(",").slice(1, 2).join("").trim();
   phCss();
-  return `<div class="cm-ph" role="img" aria-label="${esc(`How ${name} looks to guests in the Early Bird app: on the map with ${setup.discount}% off`)}"><div class="cm-ph-dev"><div class="cm-ph-win"><div class="cm-ph-scr">
-    <div class="cm-ph-map" id="cm-phmap"></div>
-    <div class="cm-ph-st"><span>09:41</span>${STATUS}</div>
-    <div class="cm-ph-q">${ICON.search}<span>What are you in the mood for?</span>${ICON.sliders}</div>
-    <div class="cm-ph-chips"><span class="cm-ph-chip">${ICON.clock}${ICON.people}</span><span class="cm-ph-chip">${ICON.heart}Your places</span><span class="cm-ph-chip">${ICON.bolt}Right now</span><span class="cm-ph-chip">% off</span></div>
-    <div class="cm-ph-pin sel"><span class="c">${ICON.forkFill}<b>${esc(String(setup.discount))}%</b></span><i class="pt"></i><i class="dot"></i></div>
-    <div class="cm-ph-loc">${ICON.locate}</div>
-    <div class="cm-ph-leg"><span><i class="now">${ICON.bolt}</i>Deal now</span><span><i style="background:var(--deal)"></i>Book ahead</span><span><i style="background:#9aa0a8"></i>No deal yet</span></div>
-    <div class="cm-ph-card"><div class="cm-ph-cph" id="cm-phph">${ICON.forkFill}<span>${esc(name)}</span></div>
-      <div class="cm-ph-cb"><b>${esc(name)}</b><small>${esc(area || "Near you")}</small><small>${esc(phWhen(setup, w))}</small>
-      <div class="cm-ph-tags"><span class="pct">${esc(String(setup.discount))}% off</span><span class="from">From ${esc(clockTxt(w.start))}</span></div></div></div>
-    <div class="cm-ph-tab"><span class="on">${ICON.home}Home</span><span>${ICON.grid}Discover</span><span>${ICON.ticket}Bookings</span><span>${ICON.person}Profile</span></div>
-    <div class="cm-ph-sheet">325 places</div>${""/* resto-preview-11 (owner): the strip reads like a full city */}<div class="cm-ph-fab">${ICON.plus}</div>
-    ${pageHtml(setup, name, area, w)}
-    <div class="cm-ph-blur"></div>
-  </div></div></div></div>
-  <p class="cm-ph-cap">How guests will see you</p><p class="cm-ph-credit">Map © OpenStreetMap contributors · Protomaps</p>`;
+  return ("<div class=\"cm-ph\" role=\"img\" aria-label=\"" + `${esc(i18n.phrase("How %@ looks to guests in the Early Bird app: on the map with %@% off", false, `${name}`, `${setup.discount}`))}` + "\"><div class=\"cm-ph-dev\"><div class=\"cm-ph-win\"><div class=\"cm-ph-scr\">\n    <div class=\"cm-ph-map\" id=\"cm-phmap\"></div>\n    <div class=\"cm-ph-st\"><span>09:41</span>" + `${STATUS}` + "</div>\n    <div class=\"cm-ph-q\">" + `${ICON.search}` + "<span>" + i18n.phrase("What are you in the mood for?", true) + "</span>" + `${ICON.sliders}` + "</div>\n    <div class=\"cm-ph-chips\"><span class=\"cm-ph-chip\">" + `${ICON.clock}` + `${ICON.people}` + "</span><span class=\"cm-ph-chip\">" + `${ICON.heart}` + `${i18n.ui("Your places")}` + "</span><span class=\"cm-ph-chip\">" + i18n.phrase("%@Right now", true, `${ICON.bolt}`) + "</span><span class=\"cm-ph-chip\">" + i18n.phrase("% off", true) + "</span></div>\n    <div class=\"cm-ph-pin sel\"><span class=\"c\">" + `${ICON.forkFill}` + "<b>" + `${esc(String(setup.discount))}` + "%</b></span><i class=\"pt\"></i><i class=\"dot\"></i></div>\n    <div class=\"cm-ph-loc\">" + `${ICON.locate}` + "</div>\n    <div class=\"cm-ph-leg\"><span><i class=\"now\">" + `${ICON.bolt}` + "</i>" + i18n.phrase("Deal now", true) + "</span><span><i style=\"background:var(--deal)\"></i>" + i18n.phrase("Book ahead", true) + "</span><span><i style=\"background:#9aa0a8\"></i>" + i18n.phrase("No deal yet", true) + "</span></div>\n    <div class=\"cm-ph-card\"><div class=\"cm-ph-cph\" id=\"cm-phph\">" + `${ICON.forkFill}` + "<span>" + `${esc(name)}` + "</span></div>\n      <div class=\"cm-ph-cb\"><b>" + `${esc(name)}` + "</b><small>" + `${esc(area || i18n.phrase("Near you", false))}` + "</small><small>" + `${esc(phWhen(setup, w))}` + "</small>\n      <div class=\"cm-ph-tags\"><span class=\"pct\">" + i18n.phrase("%@% off", true, `${esc(String(setup.discount))}`) + "</span><span class=\"from\">" + i18n.phrase("From %@", true, `${esc(clockTxt(w.start))}`) + "</span></div></div></div>\n    <div class=\"cm-ph-tab\"><span class=\"on\">" + `${ICON.home}` + `${i18n.ui("Home")}` + "</span><span>" + `${ICON.grid}` + `${i18n.ui("Discover")}` + "</span><span>" + `${ICON.ticket}` + `${i18n.ui("Bookings")}` + "</span><span>" + `${ICON.person}` + `${i18n.ui("Profile")}` + "</span></div>\n    <div class=\"cm-ph-sheet\">" + i18n.phrase("325 places", true) + "</div>" + `${""}` + "<div class=\"cm-ph-fab\">" + `${ICON.plus}` + "</div>\n    " + `${pageHtml(setup, name, area, w)}` + "\n    <div class=\"cm-ph-blur\"></div>\n  </div></div></div></div>\n  <p class=\"cm-ph-cap\">" + i18n.phrase("How guests will see you", true) + "</p><p class=\"cm-ph-credit\">" + i18n.phrase("Map © OpenStreetMap contributors · Protomaps", true) + "</p>");
 }
 /* resto-preview-07 (owner, 18 Dec, typed: "i want to see their listing then open to their page and show the deal thing
    smoothly then loop soit goes back to the map please and i want the map to have other pins nearby so it looks full but no
@@ -734,22 +650,10 @@ function pageHtml(setup, name, area, w) {
   const pct = esc(String(setup.discount)), t = w.tables ?? setup.tables, on = new Set(w.weekdays || [0, 1, 2, 3, 4, 5, 6]), now = new Date();
   const days = Array.from({ length: 6 }, (_, i) => { const d = new Date(now); d.setDate(now.getDate() + i); return d; });
   const first = Math.max(0, days.findIndex((d) => on.has(d.getDay())));
-  const label = (d, i) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : `${WD[d.getDay()]} ${d.getDate()}`);
-  const head = first === 0 ? "TODAY'S DEALS" : first === 1 ? "TOMORROW'S DEALS" : `DEALS ON ${label(days[first], first).toUpperCase()}`;
+  const label = (d, i) => (i === 0 ? i18n.phrase("Today", false) : i === 1 ? i18n.phrase("Tomorrow", false) : `${WD[d.getDay()]} ${d.getDate()}`);
+  const head = first === 0 ? i18n.phrase("TODAY'S DEALS", false) : first === 1 ? i18n.phrase("TOMORROW'S DEALS", false) : i18n.phrase("DEALS ON %@", false, `${label(days[first], first).toUpperCase()}`);
   const ICONS = { menu: SV('<rect x="5" y="3.5" width="13" height="17" rx="2"/><path d="M8.5 8h6M8.5 11.5h6M8.5 15h4"/>'), dir: SV('<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M9.5 13.5V11h5M12.8 8.8 15 11l-2.2 2.2"/>'), call: SV('<path d="M5 4h3.5l1.6 4-2.2 1.4a11 11 0 0 0 5.7 5.7l1.4-2.2 4 1.6V18a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 6a2 2 0 0 1 2-2z"/>'), timer: SV('<circle cx="12" cy="13" r="8"/><path d="M12 13 8.8 9.8M12 3v2"/>', 2.2) };
-  return `<div class="cm-pg">
-    <div class="cm-pg-nav"><span class="bk">${SV('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 2.4)}</span><b>${esc(name)}</b><i>···</i></div><div class="cm-pg-in">
-    <div class="cm-pg-ph" id="cm-pgph"><div class="cm-pg-bk">${SV('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 2.4)}</div><div class="cm-pg-dots">···</div><div class="cm-pg-nm">${esc(name)}</div></div>
-    <div class="cm-pg-sh"><div class="cm-pg-fo">+ Follow</div><div class="cm-pg-ar">${esc(area || "Near you")}</div>
-      <div class="cm-pg-ch"><span>${ICONS.menu}Menu</span><span>${ICONS.dir}Directions</span><span>${ICONS.call}Call</span></div>
-      <div class="cm-pg-days">${days.map((d, i) => `<div class="cm-pg-day${i === first ? " on" : ""}"><small>${label(d, i)}</small><b>${on.has(d.getDay()) ? `${pct}%` : "–"}</b></div>`).join("")}</div>
-      <div class="cm-pg-tx">Claim a time, show up in it, and the deal comes off food and drink. <u>Deal rules</u></div>
-      <div class="cm-pg-lb">${esc(head)}</div>
-      <div class="cm-pg-deal"><i class="cm-pg-glow"></i><div class="cm-pg-dt">${ICONS.timer}${pct}% off food and drink${t ? `<em>${esc(String(t))} LEFT</em>` : ""}</div>
-        <div class="cm-pg-dl">Arrive between ${esc(ampm(w.start))} – ${esc(ampm(w.end))}</div>
-        <div class="cm-pg-cl">Claim${t ? ` · ${esc(String(t))} left` : ""}</div></div>
-    </div></div></div>
-    <i class="cm-ph-touch"></i>`;
+  return ("<div class=\"cm-pg\">\n    <div class=\"cm-pg-nav\"><span class=\"bk\">" + `${SV('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 2.4)}` + "</span><b>" + `${esc(name)}` + "</b><i>···</i></div><div class=\"cm-pg-in\">\n    <div class=\"cm-pg-ph\" id=\"cm-pgph\"><div class=\"cm-pg-bk\">" + `${SV('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 2.4)}` + "</div><div class=\"cm-pg-dots\">···</div><div class=\"cm-pg-nm\">" + `${esc(name)}` + "</div></div>\n    <div class=\"cm-pg-sh\"><div class=\"cm-pg-fo\">" + i18n.phrase("+ Follow", true) + "</div><div class=\"cm-pg-ar\">" + `${esc(area || i18n.phrase("Near you", false))}` + "</div>\n      <div class=\"cm-pg-ch\"><span>" + `${ICONS.menu}` + `${i18n.ui("Menu")}` + "</span><span>" + `${ICONS.dir}` + `${i18n.ui("Directions")}` + "</span><span>" + `${ICONS.call}` + `${i18n.ui("Call")}` + "</span></div>\n      <div class=\"cm-pg-days\">" + `${days.map((d, i) => `<div class="cm-pg-day${i === first ? " on" : ""}"><small>${label(d, i)}</small><b>${on.has(d.getDay()) ? `${pct}%` : "–"}</b></div>`).join("")}` + "</div>\n      <div class=\"cm-pg-tx\">" + i18n.phrase("Claim a time, show up in it, and the deal comes off food and drink.", true) + " <u>" + i18n.phrase("Deal rules", true) + "</u></div>\n      <div class=\"cm-pg-lb\">" + `${esc(head)}` + "</div>\n      <div class=\"cm-pg-deal\"><i class=\"cm-pg-glow\"></i><div class=\"cm-pg-dt\">" + i18n.phrase("%@%@% off food and drink%@", true, `${ICONS.timer}`, `${pct}`, `${t ? ("<em>" + i18n.phrase("%@ LEFT", true, `${esc(String(t))}`) + "</em>") : ""}`) + "</div>\n        <div class=\"cm-pg-dl\">" + i18n.phrase("Arrive between %@ – %@", true, `${esc(ampm(w.start))}`, `${esc(ampm(w.end))}`) + "</div>\n        <div class=\"cm-pg-cl\">" + i18n.phrase("Claim%@", true, `${t ? (" " + i18n.phrase("· %@ left", true, `${esc(String(t))}`)) : ""}`) + "</div></div>\n    </div></div></div>\n    <i class=\"cm-ph-touch\"></i>");
 }
 // resto-preview-09 (owner, 18 Dec, typed: "the map shpuld look full and with deals varying and some red some yellow please
 // but none in the immediate vacinity of them so their pin is solo and so they dont ask the people next door if they are on").
@@ -831,18 +735,16 @@ async function wirePhone(venueId, address) {
   map.setPadding({ top: 0, right: 0, bottom: 130, left: 0 });   // resto-preview-10: their spot at y 372, the middle of the map in view
   map.on("load", () => { if (map.getLayer("pois")) map.setLayoutProperty("pois", "visibility", "none"); map.once("idle", () => { clearLabelsNear(map, map.project([pos.lng, pos.lat])); fillerPins(map, pos); }); });   // -10: labels clear of their pin   // resto-preview-07, -09: made-up pins
 }
-const COMMIT_LINES = ["You commit to honoring the deals you set on Early Bird.", "We’ll market you to guests.", "You’ll give guests the offers you say you’ll give them."];
+const COMMIT_LINES = [i18n.phrase("You commit to honoring the deals you set on Early Bird.", false), i18n.phrase("We’ll market you to guests.", false), i18n.phrase("You’ll give guests the offers you say you’ll give them.", false)];
 const PLEDGE_URL = "https://eatearlybird.com/restaurant-terms.html#4-the-fair-deal-pledge-and-honouring-bookings";
 // like-app-07c: the app's ClaimTicket ("40% off" / "food and drink at X" / When / Tables) and its "Free." card (s584 shot)
-const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WD = [i18n.phrase("Sun", false), i18n.phrase("Mon", false), i18n.phrase("Tue", false), i18n.phrase("Wed", false), i18n.phrase("Thu", false), i18n.phrase("Fri", false), i18n.phrase("Sat", false)];
 function ticketHtml(setup, name) {
   const w = (setup?.meals || [])[0]; if (!setup || !w) return "";
   const days = [...(w.weekdays || [])].sort((a, b) => a - b);
-  const when = !days.length || days.length === 7 ? `Every day, ${hrs(w.start, w.end)}` : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
+  const when = !days.length || days.length === 7 ? i18n.phrase("Every day, %@", false, `${hrs(w.start, w.end)}`) : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
   const t = w.tables ?? setup.tables;
-  return `<div class="cm-ticket"><span class="cm-pct">${esc(String(setup.discount))}% off</span><p class="cm-what">food and drink at ${esc(name)}</p>
-    <div class="cm-kv"><span>When</span><b>${esc(when)}</b></div>${t ? `<div class="cm-kv"><span>Tables</span><b>${t} each time</b></div>` : ""}${firstTablesLine(setup, t) ? `<div class="cm-kv"><span>First tables</span><b>${esc(firstTablesLine(setup, t))}</b></div>` : ""}</div>
-    <p class="cm-free"><b>Free.</b> No fees and no card. Guests pay us a small fee for the voucher.</p>`;
+  return ("<div class=\"cm-ticket\"><span class=\"cm-pct\">" + i18n.phrase("%@% off", true, `${esc(String(setup.discount))}`) + "</span><p class=\"cm-what\">" + i18n.phrase("food and drink at %@", true, `${esc(name)}`) + "</p>\n    <div class=\"cm-kv\"><span>" + i18n.phrase("When", true) + "</span><b>" + `${esc(when)}` + "</b></div>" + `${t ? ("<div class=\"cm-kv\"><span>" + i18n.phrase("Tables", true) + "</span><b>" + i18n.phrase("%@ each time", true, `${t}`) + "</b></div>") : ""}` + `${firstTablesLine(setup, t) ? ("<div class=\"cm-kv\"><span>" + i18n.phrase("First tables", true) + "</span><b>" + `${esc(firstTablesLine(setup, t))}` + "</b></div>") : ""}` + "</div>\n    <p class=\"cm-free\"><b>" + i18n.phrase("Free.", true) + "</b> " + i18n.phrase("No fees and no card. Guests pay us a small fee for the voucher.", true) + "</p>");
 }
 /* resto-preview-12 (owner, 18 Dec, typed: "what is required to show on this page the starting offer and then agree to honor
    so whats the rest and the look of the card looks rough i want it ui apple ified the black card just looks bad"). Under the
@@ -876,35 +778,29 @@ const OF_ICON = {
   cost: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>`,
 };
 // fit-save-web-01: "3 at 50% off, then 30%" when the first tables get more (0813, 1265); "" = one percent for every table
-const firstTablesLine = (setup, t) => { const n = setup?.first_tables, l = setup?.later_percent; return Number.isInteger(n) && n > 0 && Number.isInteger(l) && l < setup.discount && t > n ? `${n} at ${setup.discount}% off, then ${l}%` : ""; };
+const firstTablesLine = (setup, t) => { const n = setup?.first_tables, l = setup?.later_percent; return Number.isInteger(n) && n > 0 && Number.isInteger(l) && l < setup.discount && t > n ? i18n.phrase("%@ at %@% off, then %@%", false, `${n}`, `${setup.discount}`, `${l}`) : ""; };
 function startOfferHtml(setup, name) {
   const w = (setup?.meals || [])[0]; if (!setup || !w) return "";
   const days = [...(w.weekdays || [])].sort((a, b) => a - b);
-  const when = !days.length || days.length === 7 ? `Every day, ${hrs(w.start, w.end)}` : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
+  const when = !days.length || days.length === 7 ? i18n.phrase("Every day, %@", false, `${hrs(w.start, w.end)}`) : `${days.map((d) => WD[d]).join(", ")}, ${hrs(w.start, w.end)}`;
   const t = w.tables ?? setup.tables;
   const row = (ic, k, v) => `<div class="of-row"><span class="of-ic">${OF_ICON[ic]}</span><div class="of-rb"><span>${k}</span><b>${esc(v)}</b></div></div>`;
-  return `<p class="of-h of-set">Your starting offer is set</p>
-    <div class="of-card"><div class="of-top"><span class="of-pct">${esc(String(setup.discount))}% off</span><p class="of-what">food and drink at ${esc(name)}</p></div>
-      ${row("when", "When", when)}${t ? row("tables", "Tables", `${t} each time`) : ""}${firstTablesLine(setup, t) ? row("tables", "First tables", firstTablesLine(setup, t)) : ""}${row("cost", "Cost to you", "Free")}</div>
-    <p class="of-note">Posting your deals on Early Bird is free. No fees and no card. Guests pay Early Bird a small fee for the voucher.</p>`;
+  return ("<p class=\"of-h of-set\">" + i18n.phrase("Your starting offer is set", true) + "</p>\n    <div class=\"of-card\"><div class=\"of-top\"><span class=\"of-pct\">" + i18n.phrase("%@% off", true, `${esc(String(setup.discount))}`) + "</span><p class=\"of-what\">" + i18n.phrase("food and drink at %@", true, `${esc(name)}`) + "</p></div>\n      " + `${row("when", i18n.phrase("When", false), when)}` + `${t ? row("tables", i18n.phrase("Tables", false), i18n.phrase("%@ each time", false, `${t}`)) : ""}` + `${firstTablesLine(setup, t) ? row("tables", i18n.phrase("First tables", false), firstTablesLine(setup, t)) : ""}` + `${row("cost", i18n.phrase("Cost to you", false), i18n.phrase("Free", false))}` + "</div>\n    <p class=\"of-note\">" + i18n.phrase("Posting your deals on Early Bird is free. No fees and no card. Guests pay Early Bird a small fee for the voucher.", true) + "</p>");
 }
 export async function viewCommit(venueId) {
-  setTitle("Your commitment");
-  const opts = { backHref: `#/biz/confirm/${encodeURIComponent(venueId)}`, label: "Your commitment" };
+  setTitle(i18n.phrase("Your commitment", false));
+  const opts = { backHref: `#/biz/confirm/${encodeURIComponent(venueId)}`, label: i18n.phrase("Your commitment", false) };
   const setup = firstSetup(venueId);
   if (!setup) return navigate(`#/biz/ready/${venueId}`);
-  panel(`<p class="loading">Loading…</p>`, opts);
+  panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, opts);
   const c = await myClaimFor(venueId);
   if (c?.status === "pending" && !(c.documents || []).length) return navigate(`#/biz/confirm/${venueId}`);   // resto-preview-24: photo first
-  const name = c?.venue_name || "your restaurant";
+  const name = c?.venue_name || i18n.phrase("your restaurant", false);
   let deal = ""; try { deal = sessionStorage.getItem(`eb.firstdeal.${venueId}`) || ""; } catch { /* private browser */ }
-  const short = c?.venue_name || "this restaurant";
+  const short = c?.venue_name || i18n.phrase("this restaurant", false);
   // like-app-06b: a manager gets the app's manager screen (s581 RFGoLiveStep, -restoStep golive-manager), not a refusal
   const managerScreen = (msg = "") => {
-    panel(`${ticketHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
-      <p class="ob-wait">Only the owner can put ${esc(short)} live. They accept the terms in one tap.</p>
-      <div id="cm-msg">${msg}</div>
-      <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-link">Send the owner a link</button><button class="ob-btn2" type="button" id="cm-done">Done</button></div>`, opts);
+    panel((`${ticketHtml(setup, short) || (deal ? ("<div class=\"ob-dealcard\"><p class=\"eck-lab\">" + i18n.phrase("YOUR DEAL", true) + "</p><p class=\"ob-dealline\">" + `${esc(deal)}` + "</p></div>") : "")}` + "\n      <p class=\"ob-wait\">" + i18n.phrase("Only the owner can put %@ live. They accept the terms in one tap.", true, `${esc(short)}`) + "</p>\n      <div id=\"cm-msg\">" + `${msg}` + "</div>\n      <div class=\"ob-commit-foot\"><button class=\"btn lg block\" type=\"button\" id=\"cm-link\">" + i18n.phrase("Send the owner a link", true) + "</button><button class=\"ob-btn2\" type=\"button\" id=\"cm-done\">" + `${i18n.ui("Done")}` + "</button></div>"), opts);
     const lb = document.getElementById("cm-link");
     lb.onclick = async () => {
       lb.disabled = true;
@@ -913,20 +809,20 @@ export async function viewCommit(venueId) {
       try { text = (await rpc("owner_link_create", { p_venue: venueId }))?.share_text || null; }
       catch (e) {
         // the app's words; a server without owner links (404 / PGRST202) falls back as the app does
-        if (e?.status === 404 || /PGRST202/.test(e?.code || "")) return say(`Ask the owner to sign up on Early Bird and find ${short}.`);
+        if (e?.status === 404 || /PGRST202/.test(e?.code || "")) return say(i18n.phrase("Ask the owner to sign up on Early Bird and find %@.", false, `${short}`));
         const s = String(e?.code || e?.message || e);
-        return say(/already_owner/.test(s) ? `You're an owner of ${short}. Close this and open it again to go live.`
-          : /already_claimed/.test(s) ? `${short} has an owner now. They can put it live.`
-          : /too_many_links/.test(s) ? "That's enough links for today. Send the one you made." : errText(e));
+        return say(/already_owner/.test(s) ? i18n.phrase("You're an owner of %@. Close this and open it again to go live.", false, `${short}`)
+          : /already_claimed/.test(s) ? i18n.phrase("%@ has an owner now. They can put it live.", false, `${short}`)
+          : /too_many_links/.test(s) ? i18n.phrase("That's enough links for today. Send the one you made.", false) : errText(e));
       }
-      if (!text) return say(`Ask the owner to sign up on Early Bird and find ${short}.`);
+      if (!text) return say(i18n.phrase("Ask the owner to sign up on Early Bird and find %@.", false, `${short}`));
       lb.disabled = false;
       try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e?.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(text); toast("Link copied. Send it to the owner."); } catch { say(text); }
+      try { await navigator.clipboard.writeText(text); toast(i18n.phrase("Link copied. Send it to the owner.", false)); } catch { say(text); }
     };
     // Done: the offer is kept as a draft where the server allows it (a manager's offer; the owner puts it live)
     document.getElementById("cm-done").onclick = async (ev) => {
-      // owner-web-fixes-04 (audit #1): retry without guests per table, as dealsetup.js does; any other error shows and stays here
+      // owner-web-fixes-01 (audit #1): retry without guests per table, as dealsetup.js does; any other error shows and stays here
       const btn = ev.currentTarget; btn.disabled = true;
       try {
         try { await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
@@ -938,15 +834,11 @@ export async function viewCommit(venueId) {
   };
   if (c?.role === "manager") return managerScreen();
   const draw = (msg = "", again = false) => {
-    panel(`${phoneHtml(setup, short, c?.venue_address || c?.address || "")}${startOfferHtml(setup, short) || (deal ? `<div class="ob-dealcard"><p class="eck-lab">YOUR DEAL</p><p class="ob-dealline">${esc(deal)}</p></div>` : "")}
-      <p class="ob-commit-q of-q">Do you commit to honoring the deals you set on Early Bird?</p>
-      <p class="ob-commit-terms">Tapping Agree and join means you agree to the <a href="${esc(termsUrl(c))}" target="_blank" rel="noopener">Restaurant Terms</a> and the <a href="${esc(termsHref(PLEDGE_URL))}" target="_blank" rel="noopener">fair-offer promise</a> for ${esc(name)}.</p>
-      <div id="cm-msg">${msg}</div>
-      <div class="ob-commit-foot"><button class="btn lg block" type="button" id="cm-go">${again ? "Try again" : "Agree and join"}</button></div>`, { ...opts, noBack: true });   // resto-preview-04: the one control
+    panel((`${phoneHtml(setup, short, c?.venue_address || c?.address || "")}` + `${startOfferHtml(setup, short) || (deal ? ("<div class=\"ob-dealcard\"><p class=\"eck-lab\">" + i18n.phrase("YOUR DEAL", true) + "</p><p class=\"ob-dealline\">" + `${esc(deal)}` + "</p></div>") : "")}` + "\n      <p class=\"ob-commit-q of-q\">" + i18n.phrase("Do you commit to honoring the deals you set on Early Bird?", true) + "</p>\n      <p class=\"ob-commit-terms\">" + i18n.phrase("Tapping Agree and join means you agree to the", true) + " <a href=\"" + `${esc(termsUrl(c))}` + "\" target=\"_blank\" rel=\"noopener\">" + i18n.phrase("Restaurant Terms", true) + "</a> " + i18n.phrase("and the", true) + " <a href=\"" + `${esc(termsHref(PLEDGE_URL))}` + "\" target=\"_blank\" rel=\"noopener\">" + i18n.phrase("fair-offer promise", true) + "</a> " + i18n.phrase("for %@.", true, `${esc(name)}`) + "</p>\n      <div id=\"cm-msg\">" + `${msg}` + "</div>\n      <div class=\"ob-commit-foot\"><button class=\"btn lg block\" type=\"button\" id=\"cm-go\">" + `${again ? i18n.ui("Try again") : i18n.phrase("Agree and join", true)}` + "</button></div>"), { ...opts, noBack: true });   // resto-preview-04: the one control
     wirePhone(venueId, c?.venue_address || c?.address || "").catch(() => {});   // resto-preview-03
     const b = document.getElementById("cm-go");
     b.onclick = async () => {
-      b.disabled = true; b.textContent = "One moment…";
+      b.disabled = true; b.textContent = i18n.tr("One moment…");
       try {
         await rpc("go_live_when_ready", { p_venue: venueId, p_setup: setup, p_terms_version: c?.terms_current_version || TERMS_VERSION });
         try { sessionStorage.removeItem(`eb.firstsetup.${venueId}`); sessionStorage.setItem(`eb.committed.${venueId}`, "1"); } catch { /* private browser */ }
@@ -967,11 +859,8 @@ export async function viewCommit(venueId) {
 export async function viewOwnerLink(raw) {
   const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const ask = (err = "") => {
-    setTitle("Have an owner code?");
-    panel(`<p style="margin:0 0 14px;font-size:16px;line-height:1.45;color:#5f6673">Type the code from the link you were sent.</p>
-      <label class="ls-f"><span class="ob-lab">Code</span><input id="ol-code" value="${esc(code)}" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" style="letter-spacing:2px;font-weight:600"></label>
-      <div id="ol-msg">${err ? `<p class="ob-wait">${esc(err)}</p>` : ""}</div>
-      <button class="btn lg block" type="button" id="ol-find" style="margin-top:16px">Find it</button>`, { label: "Have an owner code?", closeHref: "#/biz" });
+    setTitle(i18n.phrase("Have an owner code?", false));
+    panel(("<p style=\"margin:0 0 14px;font-size:16px;line-height:1.45;color:#5f6673\">" + i18n.phrase("Type the code from the link you were sent.", true) + "</p>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Code")}` + "</span><input id=\"ol-code\" value=\"" + `${esc(code)}` + "\" autocapitalize=\"characters\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"12\" style=\"letter-spacing:2px;font-weight:600\"></label>\n      <div id=\"ol-msg\">" + `${err ? `<p class="ob-wait">${esc(err)}</p>` : ""}` + "</div>\n      <button class=\"btn lg block\" type=\"button\" id=\"ol-find\" style=\"margin-top:16px\">" + i18n.phrase("Find it", true) + "</button>"), { label: i18n.phrase("Have an owner code?", false), closeHref: "#/biz" });
     const f = document.getElementById("ol-code"), b = document.getElementById("ol-find");
     const clean = () => f.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     const on = () => { const ok = clean().length >= 6; b.disabled = !ok; b.setAttribute("aria-disabled", String(!ok)); };
@@ -979,40 +868,40 @@ export async function viewOwnerLink(raw) {
     b.onclick = () => { const c = clean(); if (c.length < 6) return; if (c === code) viewOwnerLink(c); else navigate(`#/biz/o/${c}`); };
   };
   if (code.length < 6) return ask();
-  setTitle("Is it yours?");
-  panel(`<p class="loading">Loading…</p>`, { label: "Is it yours?", closeHref: "#/biz" });
+  setTitle(i18n.phrase("Is it yours?", false));
+  panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, { label: i18n.phrase("Is it yours?", false), closeHref: "#/biz" });
   let l;
   try { l = await rpc("owner_link_view", { p_code: code }); }
   catch (e) {
     const s = String(e?.code || e?.message || e);
-    return ask(e?.status === 404 || /PGRST202/.test(e?.code || "") ? "Owner codes aren't on yet. Find your restaurant by name instead."
-      : /link_not_found/.test(s) ? "We couldn't find that code. Check it and try again." : errText(e));
+    return ask(e?.status === 404 || /PGRST202/.test(e?.code || "") ? i18n.phrase("Owner codes aren't on yet. Find your restaurant by name instead.", false)
+      : /link_not_found/.test(s) ? i18n.phrase("We couldn't find that code. Check it and try again.", false) : errText(e));
   }
   const p = await rpc("profile").catch(() => ({}));
   const myName = [p?.first_name, p?.last_name].filter(Boolean).join(" ").replace(/^(Early Bird diner|Guest)$/, "");
-  const who = l.from_name || "Someone";
-  const line = { open: `${who} set up ${l.venue_name} on Early Bird. Is it yours?`, used: "That code was already used.",
-    expired: `That code ran out. Ask ${who} for a new one.`, own_link: "That's your own code. Send it to the owner." }[l.state] || `${l.venue_name} has an owner now.`;
+  const who = l.from_name || i18n.phrase("Someone", false);
+  const line = { open: i18n.phrase("%@ set up %@ on Early Bird. Is it yours?", false, `${who}`, `${l.venue_name}`), used: i18n.phrase("That code was already used.", false),
+    expired: i18n.phrase("That code ran out. Ask %@ for a new one.", false, `${who}`), own_link: i18n.phrase("That's your own code. Send it to the owner.", false) }[l.state] || i18n.phrase("%@ has an owner now.", false, `${l.venue_name}`);
   const draw = (err = "") => {
     panel(`<div class="ob-dealcard"><p class="ob-dealline">${esc(l.venue_name)}</p>${l.venue_address ? `<p class="small muted" style="margin:2px 0 0">${esc(l.venue_address)}</p>` : ""}
         <p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:${l.state === "open" ? "#14171f" : "#B3261E"}">${esc(line)}</p></div>
-      ${l.state === "open" && !myName ? `<label class="ls-f"><span class="ob-lab">Your name</span><input id="ol-name" autocomplete="name" maxlength="120"></label>` : ""}
+      ${l.state === "open" && !myName ? `<label class="ls-f"><span class="ob-lab">${i18n.ui("Your name")}</span><input id="ol-name" autocomplete="name" maxlength="120"></label>` : ""}
       <div id="ol-msg">${err ? `<p class="ob-wait">${esc(err)}</p>` : ""}</div>
-      ${l.state === "open" ? `<button class="btn lg block" type="button" id="ol-yes" style="margin-top:16px">Yes, it's mine</button>` : `<a class="btn lg block" id="ol-done" href="#/biz" style="margin-top:16px">Done</a>`}`, { label: "Is it yours?", closeHref: "#/biz" });
+      ${l.state === "open" ? ("<button class=\"btn lg block\" type=\"button\" id=\"ol-yes\" style=\"margin-top:16px\">" + i18n.phrase("Yes, it's mine", true) + "</button>") : `<a class="btn lg block" id="ol-done" href="#/biz" style="margin-top:16px">${i18n.ui("Done")}</a>`}`, { label: i18n.phrase("Is it yours?", false), closeHref: "#/biz" });
     const y = document.getElementById("ol-yes"); if (!y) return;
     y.onclick = async () => {
       const name = myName || (document.getElementById("ol-name")?.value || "").trim();
-      if (!name) return draw("Add your name.");
-      y.disabled = true; y.textContent = "One moment…";
+      if (!name) return draw(i18n.phrase("Add your name.", false));
+      y.disabled = true; y.textContent = i18n.tr("One moment…");
       try {
         const c = await rpc("owner_link_accept", { p_code: code, p_name: name });
         // their own claim: a number match approves it at once; otherwise one photo on "Confirm it's you"
         navigate(c?.status === "approved" ? `#/biz/ready/${l.venue_id}` : `#/biz/confirm/${l.venue_id}`);
       } catch (e) {
         const s = String(e?.code || e?.message || e);
-        draw(/link_used/.test(s) ? "That code was already used." : /link_expired/.test(s) ? "That code ran out. Ask for a new one."
-          : /already_yours/.test(s) ? "This restaurant is already yours." : /own_link/.test(s) ? "That's your own code. Send it to the owner."
-          : /already_claimed/.test(s) ? `${l.venue_name} has an owner now.` : errText(e));
+        draw(/link_used/.test(s) ? i18n.phrase("That code was already used.", false) : /link_expired/.test(s) ? i18n.phrase("That code ran out. Ask for a new one.", false)
+          : /already_yours/.test(s) ? i18n.phrase("This restaurant is already yours.", false) : /own_link/.test(s) ? i18n.phrase("That's your own code. Send it to the owner.", false)
+          : /already_claimed/.test(s) ? i18n.phrase("%@ has an owner now.", false, `${l.venue_name}`) : errText(e));
       }
     };
   };
@@ -1024,7 +913,7 @@ export async function viewOwnerLink(raw) {
 // filled out, but we have you going for advertising to guests nearby." It replaces "Your deal is saved". The list reads what
 // the app's reads (api.onboarding_state and api.page_gaps, 0915; api.venue_profile for the line about you). The words are the
 // app's; the top line is the owner's (the month only: the live site says February 2027).
-const DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY3 = [i18n.phrase("Sun", false), i18n.phrase("Mon", false), i18n.phrase("Tue", false), i18n.phrase("Wed", false), i18n.phrase("Thu", false), i18n.phrase("Fri", false), i18n.phrase("Sat", false)];
 const clock = (hhmm) => { const [h, m] = String(hhmm || "0:0").split(":").map(Number); return { h12: ((h + 11) % 12) + 1, m, pm: h >= 12 }; };
 const hrs = (a, b) => { const x = clock(a), y = clock(b), t = (c) => `${c.h12}${c.m ? `:${String(c.m).padStart(2, "0")}` : ""}`;
   return x.pm === y.pm ? `${t(x)}–${t(y)} ${y.pm ? "pm" : "am"}` : `${t(x)} ${x.pm ? "pm" : "am"}–${t(y)} ${y.pm ? "pm" : "am"}`; };
@@ -1034,15 +923,15 @@ export function offerLine(setup) {
   const days = [...(w.weekdays || [])].map((d) => (d + 6) % 7).sort((a, b) => a - b);   // Monday first
   const names = days.map((d) => DAY3[(d + 1) % 7]);
   const run = days.length > 2 && days[days.length - 1] - days[0] === days.length - 1;
-  const when = !days.length || days.length === 7 ? `every day ${hrs(w.start, w.end)}` : `${run ? `${names[0]}–${names[names.length - 1]}` : names.join(", ")} ${hrs(w.start, w.end)}`;
+  const when = !days.length || days.length === 7 ? i18n.phrase("every day %@", false, `${hrs(w.start, w.end)}`) : `${run ? `${names[0]}–${names[names.length - 1]}` : names.join(", ")} ${hrs(w.start, w.end)}`;
   const t = w.tables ?? setup.tables;
-  return `${setup.discount}% off${firstTablesLine(setup, t) ? `, then ${setup.later_percent}%` : ""}, ${when}${t ? `, ${t} table${t === 1 ? "" : "s"}` : ""}`;
+  return i18n.phrase("%@% off%@, %@%@", false, `${setup.discount}`, `${firstTablesLine(setup, t) ? i18n.phrase(", then %@%", true, `${setup.later_percent}`) : ""}`, `${when}`, `${t ? i18n.phrase(", %@ table%@", true, `${t}`, `${t === 1 ? "" : "s"}`) : ""}`);
 }
 // the app's quiet-times line (RFWeekGrid.quietest): the longest quiet run shared by the most days, "Tue–Thu 2–5 pm".
 // Cells as save_quiet_hours keeps them: d 1–7 (Mon = 1), h 0–23, kind "quiet".
-const QD = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const QD = ["", i18n.phrase("Mon", false), i18n.phrase("Tue", false), i18n.phrase("Wed", false), i18n.phrase("Thu", false), i18n.phrase("Fri", false), i18n.phrase("Sat", false), i18n.phrase("Sun", false)];
 // resto-preview-29: "5 quiet hours, including Wed–Fri 3–4 pm" (the longest run alone read as if it were all they marked)
-const quietLine = (cells) => { const n = (cells || []).filter((x) => x.kind === "quiet").length, t = quietest(cells); return !n ? "Saved" : `${n} quiet hour${n === 1 ? "" : "s"}${t ? `, including ${t}` : ""}`; };
+const quietLine = (cells) => { const n = (cells || []).filter((x) => x.kind === "quiet").length, t = quietest(cells); return !n ? i18n.phrase("Saved", false) : i18n.phrase("%@ quiet hour%@%@", false, `${n}`, `${n === 1 ? "" : "s"}`, `${t ? i18n.phrase(", including %@", true, `${t}`) : ""}`); };
 export function quietest(cells) {
   const q = new Set((cells || []).filter((x) => x.kind === "quiet").map((x) => x.d * 24 + x.h)), runs = {};
   for (let d = 1; d <= 7; d++) {
@@ -1059,16 +948,16 @@ export function quietest(cells) {
   const hh = (h) => `${String(h % 24).padStart(2, "0")}:00`;
   return `${together ? `${n[0]}–${n[n.length - 1]}` : n.join(", ")} ${hrs(hh(top.s), hh(top.e))}`;
 }
-const listOf = (a) => (a.length < 2 ? a[0] || "" : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+const listOf = (a) => (a.length < 2 ? a[0] || "" : i18n.phrase("%@ and %@", false, `${a.slice(0, -1).join(", ")}`, `${a[a.length - 1]}`));
 export async function viewReady(venueId) {
-  setTitle("Your restaurant");
-  const opts = { label: "Your restaurant", closeHref: "#/biz" };
-  panel(`<p class="loading">Loading…</p>`, opts);
+  setTitle(i18n.tr("Your restaurant"));
+  const opts = { label: i18n.phrase("Your restaurant", false), closeHref: "#/biz" };
+  panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, opts);
   const [c, st, gaps, prof] = await Promise.all([myClaimFor(venueId), rpc("onboarding_state", { p_venue: venueId }).catch(() => null),
     rpc("page_gaps", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]);
   const ss = (k) => { try { return sessionStorage.getItem(`eb.${k}.${venueId}`); } catch { return null; } };
   const sec = st?.sections || {};
-  const name = c?.venue_name || prof?.name || "Your restaurant";
+  const name = c?.venue_name || prof?.name || i18n.phrase("Your restaurant", false);
   const pending = c?.status === "pending", verified = c?.status === "approved";
   const manager = c?.role === "manager" || ss("ownerneeded") === "1";
   const kept = (() => { try { return JSON.parse(ss("firstsetup") || "null"); } catch { return null; } })();
@@ -1078,41 +967,38 @@ export async function viewReady(venueId) {
   // the top line: what they're set up for (owner), or for a manager, that the owner still has to commit (coordinator, 17 Dec)
   // like-app-07c (s584 shots): the app's check strip first ("✓ Checked. X is yours." once the claim is approved; "A person is
   // checking your photo…" once a photo is in), then the owner's line, as plain words under it
-  const strip = verified ? `<p class="rdy-strip">✓ Checked. ${esc(name)} is yours.</p>`
-    : pending && (c?.documents || []).length ? `<p class="rdy-strip wait">A person is checking your photo. We'll let you know, usually within a day.</p>` : "";
-  const top = strip + (manager ? (offer ? `<p class="rdy-line mgr">Your offer is saved. It goes live once the owner accepts the terms.</p>` : "")
-    : committed ? `<p class="rdy-line">You're set up to be shown to guests nearby. ${verified ? "" : "We'll check your details and verify you. "}When we launch in February, we'll send you guests.</p>`
-      : `<p class="rdy-line">${verified ? "" : "We'll check your details and verify you. "}When we launch in February, we'll send you guests.</p>`);
+  const strip = verified ? ("<p class=\"rdy-strip\">" + i18n.phrase("✓ Checked. %@ is yours.", true, `${esc(name)}`) + "</p>")
+    : pending && (c?.documents || []).length ? ("<p class=\"rdy-strip wait\">" + i18n.phrase("A person is checking your photo. We'll let you know, usually within a day.", true) + "</p>") : "";
+  const top = strip + (manager ? (offer ? ("<p class=\"rdy-line mgr\">" + i18n.phrase("Your offer is saved. It goes live once the owner accepts the terms.", true) + "</p>") : "")
+    : committed ? ("<p class=\"rdy-line\">" + i18n.phrase("You're set up to be shown to guests nearby. %@When we launch in February, we'll send you guests.", true, `${verified ? "" : (i18n.phrase("We'll check your details and verify you.", true) + " ")}`) + "</p>")
+      : ("<p class=\"rdy-line\">" + i18n.phrase("%@When we launch in February, we'll send you guests.", true, `${verified ? "" : (i18n.phrase("We'll check your details and verify you.", true) + " ")}`) + "</p>"));
   // "Photos and menu", the app's line
   const photos = gaps?.photos || 0, dishes = gaps?.menu_items || 0;
-  const have = [photos ? `${photos} photo${photos === 1 ? "" : "s"}` : "", dishes ? `${dishes} dish${dishes === 1 ? "" : "es"}` : ""].filter(Boolean).join(", ");
-  const need = [photos ? "" : "a photo", dishes ? "" : "your menu", (prof?.description || "").trim() ? "" : "one line about you"].filter(Boolean);
+  const have = [photos ? i18n.phrase("%@ photo%@", false, `${photos}`, `${photos === 1 ? "" : "s"}`) : "", dishes ? i18n.phrase("%@ dish%@", false, `${dishes}`, `${dishes === 1 ? "" : "es"}`) : ""].filter(Boolean).join(", ");
+  const need = [photos ? "" : i18n.phrase("a photo", false), dishes ? "" : i18n.phrase("your menu", false), (prof?.description || "").trim() ? "" : i18n.phrase("one line about you", false)].filter(Boolean);
   const pageDone = !need.length;
-  const pageLine = pageDone ? (have || "Done") : !canAdd ? (have ? `${have}. You can change them once you're approved.` : "Opens once you're approved.")
-    : `${have ? `${have}. ` : ""}Still needed: ${listOf(need)}.`;
+  const pageLine = pageDone ? (have || i18n.phrase("Done", false)) : !canAdd ? (have ? i18n.phrase("%@. You can change them once you're approved.", false, `${have}`) : i18n.phrase("Opens once you're approved.", false))
+    : i18n.phrase("%@Still needed: %@.", false, `${have ? `${have}. ` : ""}`, `${listOf(need)}`);
   const rows = [
-    { id: "quiet", title: "Quiet times", line: sec.quiet ? (sec.quiet.data?.source === "varies" ? "Changes week to week" : quietLine(sec.quiet.data?.cells)) : "Optional. Helps us suggest an offer.", done: !!sec.quiet, href: `#/biz/deal/${venueId}?open=quiet` },
+    { id: "quiet", title: i18n.phrase("Quiet times", false), line: sec.quiet ? (sec.quiet.data?.source === "varies" ? i18n.phrase("Changes week to week", false) : quietLine(sec.quiet.data?.cells)) : i18n.phrase("Optional. Helps us suggest an offer.", false), done: !!sec.quiet, href: `#/biz/deal/${venueId}?open=quiet` },
     // the costs screen is in the app only (the web's old costs step was retired with incentive-simple-01)
-    { id: "costs", title: "What dishes cost you", line: sec.costs ? (sec.costs.data?.default_pct != null ? `About ${sec.costs.data.default_pct}% of the menu price` : "Saved") : "Optional. In the Early Bird app.", done: !!sec.costs, href: "" },
-    { id: "offer", title: "Your offer", line: offer ? offerLine(offer) : "The % off and when.", done: !!offer, href: offer ? `#/biz/v/${venueId}?open=deal` : `#/biz/deal/${venueId}?first=1` },
-    { id: "photos", title: "Photos and menu", line: pageLine, done: pageDone, href: canAdd ? `#/biz/v/${venueId}?open=page` : "" }];
-  if (pending && !(c?.documents || []).length) rows.push({ id: "proof", title: "Show it's yours", line: "One photo of a bill or license, before guests can see you.", done: false, href: `#/biz/confirm/${venueId}` });
+    { id: "costs", title: i18n.phrase("What dishes cost you", false), line: sec.costs ? (sec.costs.data?.default_pct != null ? i18n.phrase("About %@% of the menu price", false, `${sec.costs.data.default_pct}`) : i18n.phrase("Saved", false)) : i18n.phrase("Optional. In the Early Bird app.", false), done: !!sec.costs, href: "" },
+    { id: "offer", title: i18n.phrase("Your offer", false), line: offer ? offerLine(offer) : i18n.phrase("The % off and when.", false), done: !!offer, href: offer ? `#/biz/v/${venueId}?open=deal` : `#/biz/deal/${venueId}?first=1` },
+    { id: "photos", title: i18n.phrase("Photos and menu", false), line: pageLine, done: pageDone, href: canAdd ? `#/biz/v/${venueId}?open=page` : "" }];
+  if (pending && !(c?.documents || []).length) rows.push({ id: "proof", title: i18n.phrase("Show it's yours", false), line: i18n.phrase("One photo of a bill or license, before guests can see you.", false), done: false, href: `#/biz/confirm/${venueId}` });
   // the first REQUIRED thing they can do now gets "Start" (quiet times and costs are optional)
   // resto-preview-24: the photo that shows it's theirs comes before photos and menu (approval waits for it)
   const noDoc = pending && !(c?.documents || []).length;
   const next = ["offer", "proof", "photos"].map((id) => rows.find((r) => r.id === id && !r.done && r.href)).find(Boolean)?.id;
   const row = (r) => `<${r.href ? `a href="${esc(r.href)}"` : "div"} class="rdy-row${r.done ? " ok" : ""}" data-row="${r.id}"><span class="rdy-dot" aria-hidden="true"></span>
-    <span class="rdy-txt"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>${r.id === next ? `<span class="rdy-start">Start</span>` : r.href ? `<span class="rdy-chev" aria-hidden="true"></span>` : ""}</${r.href ? "a" : "div"}>`;
+    <span class="rdy-txt"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>${r.id === next ? ("<span class=\"rdy-start\">" + i18n.phrase("Start", true) + "</span>") : r.href ? `<span class="rdy-chev" aria-hidden="true"></span>` : ""}</${r.href ? "a" : "div"}>`;
   // the app's last card: the commitment (owner), the owner link (manager), or "Ready" once committed
-  const card = noDoc && !manager ? `<a class="btn lg block" id="rdy-proof" href="#/biz/confirm/${esc(venueId)}">Show it's yours</a><p class="rdy-cap">${committed ? "One photo of a bill or license. We approve you once we've seen it." : "One photo of a bill or license. Then your commitment, the last step."}</p>`   // resto-preview-24
-    : committed && !manager ? `<p class="rdy-ok">Ready. ${verified ? "Once you're live, this list goes away." : `You go live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.`}</p>`
-    : manager ? `<p class="ob-wait">Only the owner can put ${esc(name)} live. They accept the terms in one tap.</p><a class="ob-btn2" href="#/biz/commit/${esc(venueId)}">Send the owner a link</a>`
-      : offer ? `<a class="btn lg block" id="rdy-commit" href="#/biz/commit/${esc(venueId)}">Last step: your commitment</a><p class="rdy-cap">${pending ? `We put you live once ${c?.is_new_venue ? "we approve your restaurant" : "your photo is approved"}.` : "Once you're live, this list goes away."}</p>`
-        : `<span class="rdy-off" aria-disabled="true">Last step: your commitment</span><p class="rdy-cap">Opens when your offer is in.</p>`;
-  panel(`<div class="rdy-head"><h2>${esc(name)}</h2><a class="rdy-x" href="#/biz" aria-label="Close">✕</a></div>${top}
-    <p class="rdy-lab">GET READY FOR GUESTS · ${rows.filter((r) => r.done).length} OF ${rows.filter((r) => r.id !== "costs" || r.done).length}</p>
-    <div class="rdy-list">${rows.map(row).join("")}</div>
-    <div class="rdy-card">${card}</div>`, opts);
+  const card = noDoc && !manager ? ("<a class=\"btn lg block\" id=\"rdy-proof\" href=\"#/biz/confirm/" + `${esc(venueId)}` + "\">" + i18n.phrase("Show it's yours", true) + "</a><p class=\"rdy-cap\">" + `${committed ? i18n.phrase("One photo of a bill or license. We approve you once we've seen it.", true) : i18n.phrase("One photo of a bill or license. Then your commitment, the last step.", true)}` + "</p>")   // resto-preview-24
+    : committed && !manager ? ("<p class=\"rdy-ok\">" + i18n.phrase("Ready. %@", true, `${verified ? i18n.phrase("Once you're live, this list goes away.", true) : i18n.phrase("You go live once %@.", true, `${c?.is_new_venue ? i18n.phrase("we approve your restaurant", true) : i18n.phrase("your photo is approved", true)}`)}`) + "</p>")
+    : manager ? ("<p class=\"ob-wait\">" + i18n.phrase("Only the owner can put %@ live. They accept the terms in one tap.", true, `${esc(name)}`) + "</p><a class=\"ob-btn2\" href=\"#/biz/commit/" + `${esc(venueId)}` + "\">" + i18n.phrase("Send the owner a link", true) + "</a>")
+      : offer ? ("<a class=\"btn lg block\" id=\"rdy-commit\" href=\"#/biz/commit/" + `${esc(venueId)}` + "\">" + i18n.phrase("Last step: your commitment", true) + "</a><p class=\"rdy-cap\">" + `${pending ? i18n.phrase("We put you live once %@.", true, `${c?.is_new_venue ? i18n.phrase("we approve your restaurant", true) : i18n.phrase("your photo is approved", true)}`) : i18n.phrase("Once you're live, this list goes away.", true)}` + "</p>")
+        : ("<span class=\"rdy-off\" aria-disabled=\"true\">" + i18n.phrase("Last step: your commitment", true) + "</span><p class=\"rdy-cap\">" + i18n.phrase("Opens when your offer is in.", true) + "</p>");
+  panel(("<div class=\"rdy-head\"><h2>" + `${esc(name)}` + "</h2><a class=\"rdy-x\" href=\"#/biz\" aria-label=\"" + `${i18n.ui("Close")}` + "\">✕</a></div>" + `${top}` + "\n    <p class=\"rdy-lab\">" + i18n.phrase("GET READY FOR GUESTS · %@ OF %@", true, `${rows.filter((r) => r.done).length}`, `${rows.filter((r) => r.id !== "costs" || r.done).length}`) + "</p>\n    <div class=\"rdy-list\">" + `${rows.map(row).join("")}` + "</div>\n    <div class=\"rdy-card\">" + `${card}` + "</div>"), opts);
   document.body.classList.add("rdy-grey");
   // the commitment reads the offer this tab kept; after a reload it comes from the server's kept copy
   const cm = document.getElementById("rdy-commit");
@@ -1127,7 +1013,7 @@ export async function viewReady(venueId) {
 // (never accepted, or older), before a deal and before Billing's Choose, and again if the server answers terms_required /
 // terms_update_required. No "what's new" blurb (0382).
 // The constants here are only fallbacks for a server that doesn't send them yet.
-export const TERMS_SUMMARY = "By listing, you let Early Bird use your restaurant's name, logo, photos, menu and public social posts to promote your tables and offers in the app, on our website and social accounts, in ads and with partners, without asking each time. Only share what you have the rights to. Ask us any time to take something down.";
+export const TERMS_SUMMARY = i18n.phrase("By listing, you let Early Bird use your restaurant's name, logo, photos, menu and public social posts to promote your tables and offers in the app, on our website and social accounts, in ads and with partners, without asking each time. Only share what you have the rights to. Ask us any time to take something down.", false);
 // H2-5: one Terms link everywhere. Off live it opens this site's own copy (same section); "#2-listing-is-free" is not an
 // anchor on the page, so it points at section 2's real one. (The fair-deal anchor keeps the page's own "honouring" id.)
 export const termsHref = (u) => {
@@ -1145,15 +1031,9 @@ export const isTermsError = (e) => /^terms(_update)?_required$/.test(e?.code || 
 export function termsHtml(c) {
   ensureCss();
   const link = (t) => `<a class="link" href="${esc(termsUrl(c))}" target="_blank" rel="noopener">${t}</a>`;
-  if (termsCurrent(c)) return `<p class="small">Accepted. ${link("Read the Restaurant Terms")}</p>`;
-  if (c.role === "manager") return `<p class="small">The restaurant's owner needs to accept the ${link("Restaurant Terms")} before this offer goes live. Ask them to sign in to Early Bird and accept them.</p>`;
-  return `<div class="ob ob-terms"><p class="small">Before your offer goes live: there is no setup fee. Read the restaurant price, the offer, cancellations and how you honor bookings.</p>
-    ${priceBox()}
-    <p class="small"><b>We market you.</b> ${esc(c.terms_summary || TERMS_SUMMARY)}</p>
-    <p class="small">${link("Read the Restaurant Terms")}</p>
-    <label class="check" for="t-ok"><input type="checkbox" id="t-ok" name="t-ok" required aria-labelledby="t-ok-l"><span id="t-ok-l">I've read the Restaurant Terms, including the marketing license in section 2, and accept them for this restaurant</span></label>
-    ${FOUNDING?.open !== false ? `<label class="check" for="t-show"><input type="checkbox" id="t-show" name="t-show"><span>Show my restaurant by name on Early Bird's public list of founding restaurants</span></label>` : ""}
-    <div id="t-msg"></div><button class="btn lg block" type="button" id="t-go" data-ev="biz-terms">Accept the terms</button></div>`;
+  if (termsCurrent(c)) return ("<p class=\"small\">" + i18n.phrase("Accepted. %@", true, `${link(i18n.phrase("Read the Restaurant Terms", false))}`) + "</p>");
+  if (c.role === "manager") return ("<p class=\"small\">" + i18n.phrase("The restaurant's owner needs to accept the %@ before this offer goes live. Ask them to sign in to Early Bird and accept them.", true, `${link(i18n.phrase("Restaurant Terms", false))}`) + "</p>");
+  return ("<div class=\"ob ob-terms\"><p class=\"small\">" + i18n.phrase("Before your offer goes live: there is no setup fee. Read the restaurant price, the offer, cancellations and how you honor bookings.", true) + "</p>\n    " + `${priceBox()}` + "\n    <p class=\"small\"><b>" + i18n.phrase("We market you.", true) + "</b> " + `${esc(c.terms_summary || TERMS_SUMMARY)}` + "</p>\n    <p class=\"small\">" + `${link(i18n.phrase("Read the Restaurant Terms", false))}` + "</p>\n    <label class=\"check\" for=\"t-ok\"><input type=\"checkbox\" id=\"t-ok\" name=\"t-ok\" required aria-labelledby=\"t-ok-l\"><span id=\"t-ok-l\">" + i18n.phrase("I've read the Restaurant Terms, including the marketing license in section 2, and accept them for this restaurant", true) + "</span></label>\n    " + `${FOUNDING?.open !== false ? ("<label class=\"check\" for=\"t-show\"><input type=\"checkbox\" id=\"t-show\" name=\"t-show\"><span>" + i18n.phrase("Show my restaurant by name on Early Bird's public list of founding restaurants", true) + "</span></label>") : ""}` + "\n    <div id=\"t-msg\"></div><button class=\"btn lg block\" type=\"button\" id=\"t-go\" data-ev=\"biz-terms\">" + i18n.phrase("Accept the terms", true) + "</button></div>");
 }
 // The same box in a pop-up, at deal time. Resolves true once the current Terms are accepted (or already were),
 // false if closed or if only the owner can accept (a manager). Fails safe: if the claim can't be read, it still shows.
@@ -1179,7 +1059,7 @@ export async function termsGate(venueId, { force = false, now = false } = {}) {
   ensureCss();
   return new Promise((resolve) => {
     const bg = document.createElement("div"); bg.className = "sheet-bg open ob-tsheet";
-    bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ts-h"><div class="head"><h3 id="ts-h">Restaurant Terms</h3><button class="x" type="button" aria-label="Close">✕</button></div>${termsHtml(c)}</div>`;
+    bg.innerHTML = ("<div class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ts-h\"><div class=\"head\"><h3 id=\"ts-h\">" + i18n.phrase("Restaurant Terms", true) + "</h3><button class=\"x\" type=\"button\" aria-label=\"" + `${i18n.ui("Close")}` + "\">✕</button></div>" + `${termsHtml(c)}` + "</div>");
     const done = (v) => { removeEventListener("hashchange", away); bg.remove(); resolve(v); };
     const away = () => done(false);   // leaving the screen (Back, a menu link) closes the box like ✕, so it never sits over the next screen
     addEventListener("hashchange", away);
@@ -1197,7 +1077,7 @@ export async function withTerms(venueId, call) {
   try { return await call(); }
   catch (e) {
     if (!isTermsError(e)) throw e;
-    if (!(await termsGate(venueId, { force: true }))) throw new EB.ApiError("terms_closed", "Accept the Restaurant Terms to set up your offer. Only the restaurant's owner can accept them.");   // its own code, so the ERRS map (terms_required) doesn't replace the text
+    if (!(await termsGate(venueId, { force: true }))) throw new EB.ApiError("terms_closed", i18n.phrase("Accept the Restaurant Terms to set up your offer. Only the restaurant's owner can accept them.", false));   // its own code, so the ERRS map (terms_required) doesn't replace the text
     return await call();
   }
 }
@@ -1205,7 +1085,7 @@ export function wireTerms(venueId, c, after) {
   const b = document.getElementById("t-go"); if (!b) return;
   b.onclick = async () => {
     const msg = document.getElementById("t-msg");
-    if (!document.getElementById("t-ok").checked) { msg.innerHTML = note("Check the box to accept the terms."); return; }
+    if (!document.getElementById("t-ok").checked) { msg.innerHTML = note(i18n.phrase("Check the box to accept the terms.", false)); return; }
     b.disabled = true;
     // No "Terms accepted." toast: the box closes and the deal goes on saving, so the toast only covered the next button.
     try {

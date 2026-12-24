@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect Early Bird</title>
+<title data-eb-locale="0">Connect Early Bird</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261220bls1"><link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261220bls1">
@@ -34,44 +34,122 @@ button{font:inherit;font-weight:500;border-radius:999px;padding:13px 20px;border
 </style>
 <script src="/book/links.js?v=20261220bls1"></script>
 <link rel="stylesheet" href="/assets/css/look.css?v=20261222lk4">
+<script type="module" data-eb-page="oauth/consent/index.html" src="/book/public-locale.js?v=global04"></script>
+<script data-eb-view>// Only generated calls at reviewed display sites may use this adapter.
+// Keep the restaurant model, authentication and submitted answers separate.
+window.EBView = (() => {
+  let lang, digits;
+  const pending = new Map(), listeners = [];
+  const raw = Object.create(null), state = Object.create(null);
+  const escape = s => String(s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tr = key => lang ? lang.tr(key) : key;
+  const phrase = (key, ...values) => {
+    if (lang) return lang.phrase(key,false,...values);
+    let i=0;
+    return key.replace(/%@/g,()=>String(values[i++]));
+  };
+  const number = n => lang ? lang.number(n) : String(n);
+  const pct = n => new Intl.NumberFormat(lang?.locale || navigator.language, {
+    style:"percent", maximumFractionDigits:2
+  }).format(n/100);
+  const usd = (n,precise=false) => {
+    const minor=precise ? Math.round(n*100) : Math.round(n)*100;
+    if (!Number.isSafeInteger(minor)) return "";
+    return lang ? lang.money(minor,"USD",!precise) : new Intl.NumberFormat(navigator.language,
+      {style:"currency",currency:"USD",maximumFractionDigits:precise?2:0,minimumFractionDigits:precise?2:0}).format(minor/100);
+  };
+  function attach(locale, currencyDigits) {
+    if (lang) return;
+    lang=locale;
+    digits=currencyDigits;
+    for (const [el,prev] of pending) {
+      if (el.isConnected && el.textContent===prev.shown) el.textContent=prev.render();
+    }
+    pending.clear();
+    listeners.splice(0).forEach(fn=>fn());
+  }
+  function show(el, render) {
+    const shown=render();
+    el.textContent=shown;
+    if (!lang) pending.set(el,{render,shown});
+    return shown;
+  }
+  function when(fn) {
+    if (!lang) listeners.push(fn);
+    else fn();
+  }
+  function remember(id,value,render) {
+    raw[id]=String(value);
+    return show(document.getElementById(id),render);
+  }
+  // For /h, legacy venue_menu_json provides USD price_cents. A new menu
+  // carries price_minor plus a verified code. Do not infer from the reader.
+  function price(menu, item) {
+    if (!lang || !item) return "";
+    const code = x => typeof x==="string" ? x.trim().toUpperCase() : "";
+    const explicit=[menu?.menu_currency,menu?.currency,item.currency].filter(c=>c!=null).map(code);
+    const currency=explicit[0] ?? "USD";
+    if (!explicit.length && (item.price_minor!=null || item.price_cents==null)) return "";
+    const places=digits(currency);
+    if (places===null || explicit.some(c=>c!==currency)) return "";
+    const amount = x => typeof x==="number" || typeof x==="string" && /^\d+$/.test(x) ? Number(x) : NaN;
+    const minor=amount(item.price_minor ?? item.price_cents);
+    if (!Number.isSafeInteger(minor) || minor<0) return "";
+    if (item.price_cents!=null && (currency!=="USD" || minor!==amount(item.price_cents))) return "";
+    if (item.price!=null) {
+      const printed=String(item.price).match(/^(\d+)(?:\.(\d+))?$/);
+      if (!printed) return "";
+      const fraction=printed[2] || "";
+      if (/[^0]/.test(fraction.slice(places)) ||
+          Number(printed[1]+fraction.slice(0,places).padEnd(places,"0"))!==minor) return "";
+    }
+    return lang.money(minor,currency);
+  }
+  return {tr,phrase,number,usd,pct,attach,show,when,remember,raw,state,price,escape,
+    compact:n=>new Intl.NumberFormat(lang?.locale || navigator.language,{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1}).format(n),
+    html:k=>escape(tr(k)), clock:(v,d)=>lang?.time(v)||d,
+    day:(d,original)=>lang?.weekdays("short")[d]||original,
+    get local(){return !!lang && lang.language!=="en";}};
+})();</script>
 </head>
 <body>
 <main>
   <div class="brand"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"></div>
   <div class="card">
-    <div id="loading"><p class="muted">Loading…</p></div>
+    <div id="loading"><p data-eb-locale="1" class="muted">Loading…</p></div>
 
     <form id="signin" hidden>
-      <h1>Sign in to connect</h1>
-      <p class="muted" id="si-why">Sign in with your Early Bird account.</p>
-      <div id="email-row"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
-      <div id="phone-row" hidden><label for="phone">Mobile number</label><input id="phone" type="tel" autocomplete="tel" placeholder="(310) 555-0101"></div>
-      <div id="pw-row"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
-      <div id="code-row" hidden><label for="code" id="code-label">Code from your email</label><input id="code" inputmode="numeric" autocomplete="one-time-code"></div>
-      <button class="fill" type="submit" id="si-go">Sign in</button>
-      <button class="link" type="button" id="use-code">Email me a sign-in code instead</button><br>
-      <button class="link" type="button" id="use-phone">Use my phone number instead</button>
+      <h1 data-eb-locale="2">Sign in to connect</h1>
+      <p data-eb-locale="3" class="muted" id="si-why">Sign in with your Early Bird account.</p>
+      <div id="email-row"><label data-eb-locale="4" for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+      <div id="phone-row" hidden><label data-eb-locale="5" for="phone">Mobile number</label><input id="phone" type="tel" autocomplete="tel" placeholder="(310) 555-0101"></div>
+      <div id="pw-row"><label data-eb-locale="6" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+      <div id="code-row" hidden><label data-eb-locale="7" for="code" id="code-label">Code from your email</label><input id="code" inputmode="numeric" autocomplete="one-time-code"></div>
+      <button data-eb-locale="8" class="fill" type="submit" id="si-go">Sign in</button>
+      <button data-eb-locale="9" class="link" type="button" id="use-code">Email me a sign-in code instead</button><br>
+      <button data-eb-locale="10" class="link" type="button" id="use-phone">Use my phone number instead</button>
       <p class="err" id="si-err" hidden></p>
     </form>
 
     <div id="consent" hidden>
-      <h1><span id="client">An app</span> wants to use your Early Bird account</h1>
+      <h1 data-eb-locale="12"><span data-eb-locale="11" id="client">An app</span> wants to use your Early Bird account</h1>
       <p class="small muted" id="client-note" hidden></p>
-      <p class="small muted">Signed in as <b id="who"></b>. <button class="link" type="button" id="switch">Not you?</button></p>
-      <p>It will be able to:</p>
+      <p data-eb-locale="13" class="small muted">Signed in as <b id="who"></b>. <button data-eb-locale="14" class="link" type="button" id="switch">Not you?</button></p>
+      <p data-eb-locale="15">It will be able to:</p>
       <ul>
-        <li>find restaurants, deals and open times for you</li>
-        <li>book tables for you <b>only if you switch on AI bookings</b> in the Early Bird app (Profile → AI bookings). Booking fees are then paid with the card you saved there, within the limits you set.</li>
+        <li data-eb-locale="16">find restaurants, deals and open times for you</li>
+        <li data-eb-locale="17">book tables for you <b data-eb-locale="18">only if you switch on AI bookings</b> in the Early Bird app (Profile → AI bookings). Booking fees are then paid with the card you saved there, within the limits you set.</li>
       </ul>
-      <p class="small muted">It never sees your card number. You can switch AI bookings off or remove the card in the app at any time.</p>
-      <button class="fill" type="button" id="approve">Allow</button>
-      <button class="line" type="button" id="deny">Don't allow</button>
+      <p data-eb-locale="19" class="small muted">It never sees your card number. You can switch AI bookings off or remove the card in the app at any time.</p>
+      <button data-eb-locale="20" class="fill" type="button" id="approve">Allow</button>
+      <button data-eb-locale="21" class="line" type="button" id="deny">Don't allow</button>
       <p class="err" id="c-err" hidden></p>
     </div>
 
-    <div id="bad" hidden><h1>This link isn't valid</h1><p class="muted">Start connecting Early Bird again from the app you were using.</p></div>
+    <div id="bad" hidden><h1 data-eb-locale="22">This link isn't valid</h1><p data-eb-locale="23" class="muted">Start connecting Early Bird again from the app you were using.</p></div>
   </div>
-  <p class="small muted" style="margin-top:18px"><a href="/privacy.html">Privacy</a> · <a href="/support.html">Support</a></p>
+  <p class="small muted" style="margin-top:18px"><a data-eb-locale="24" href="/privacy.html">Privacy</a> · <a data-eb-locale="25" href="/support.html">Support</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha256-iBavBNmRXbuhiC1vhPC0AtxAJoBjpj2cZtJPUvNxwmM=" crossorigin="anonymous"></script>
 <script src="/book/config.js?v=20261220bls1"></script>
@@ -89,10 +167,10 @@ button{font:inherit;font-weight:500;border-radius:999px;padding:13px 20px;border
   function mode() {
     $("email-row").hidden = phoneMode; $("phone-row").hidden = !phoneMode;
     $("pw-row").hidden = codeMode || phoneMode; $("code-row").hidden = true;
-    $("use-code").hidden = phoneMode; $("use-code").textContent = codeMode ? "Use my password instead" : "Email me a sign-in code instead";
-    $("use-phone").textContent = phoneMode ? "Use my email instead" : "Use my phone number instead";
-    $("code-label").textContent = phoneMode ? "Code from the text message" : "Code from your email";
-    $("si-go").textContent = phoneMode ? "Text me a code" : codeMode ? "Email me a code" : "Sign in"; err("si-err", "");
+    $("use-code").hidden = phoneMode; $("use-code").textContent = codeMode ? (EBView.tr("Use my password instead")) : (EBView.tr("Email me a sign-in code instead"));
+    $("use-phone").textContent = phoneMode ? (EBView.tr("Use my email instead")) : (EBView.tr("Use my phone number instead"));
+    $("code-label").textContent = phoneMode ? (EBView.tr("Code from the text message")) : (EBView.tr("Code from your email"));
+    $("si-go").textContent = phoneMode ? (EBView.tr("Text me a code")) : codeMode ? (EBView.tr("Email me a code")) : (EBView.tr("Sign in")); err("si-err", "");
   }
 
   async function load() {
@@ -107,9 +185,9 @@ button{font:inherit;font-weight:500;border-radius:999px;padding:13px 20px;border
     var host = ""; try { host = new URL(r.data.redirect_uri || "").hostname; } catch (e) {}
     var known = /(^|\.)(claude\.ai|claude\.com|anthropic\.com)$/.test(host) ? "Claude" : /(^|\.)(chatgpt\.com|openai\.com)$/.test(host) ? "ChatGPT" : "";
     var said = (r.data.client && r.data.client.name) || "";
-    $("client").textContent = known || ("An app at " + (host || "an unknown address"));
-    $("client-note").textContent = known ? "You'll go back to " + host + "." :
-      (said ? "It calls itself \u201c" + said + "\u201d. " : "") + "Only allow it if you started this from an app you trust. It can't book or pay for you: only Claude and ChatGPT can.";
+    $("client").textContent = known || (EBView.phrase("An app at %@",host || EBView.tr("an unknown address")));
+    $("client-note").textContent = known ? EBView.phrase("You'll go back to %@",host)+"." :
+      (said ? EBView.phrase("It calls itself “%@”.",said)+" " : "") + (EBView.tr("Only allow it if you started this from an app you trust. It can't book or pay for you: only Claude and ChatGPT can."));
     $("client-note").hidden = false;
     show("consent");
   }
@@ -122,28 +200,28 @@ button{font:inherit;font-weight:500;border-radius:999px;padding:13px 20px;border
     var res;
     if (phoneMode) {
       var phone = e164($("phone").value);
-      if (!phone) return err("si-err", "Enter your mobile number.");
+      if (!phone) return err("si-err", (EBView.tr("Enter your mobile number.")));
       if ($("code-row").hidden) {
         res = await sb.auth.signInWithOtp({ phone: phone, options: { shouldCreateUser: false } });
-        if (!res.error) { $("code-row").hidden = false; $("si-go").textContent = "Sign in"; $("code").focus(); return; }
+        if (!res.error) { $("code-row").hidden = false; $("si-go").textContent = (EBView.tr("Sign in")); $("code").focus(); return; }
       } else res = await sb.auth.verifyOtp({ phone: phone, token: $("code").value.trim(), type: "sms" });
-      if (res.error) return err("si-err", /signups? not allowed|not found/i.test(res.error.message) ? "There's no Early Bird account with that number." : res.error.message);
+      if (res.error) return err("si-err", /signups? not allowed|not found/i.test(res.error.message) ? (EBView.tr("There's no Early Bird account with that number.")) : res.error.message);
       return load();
     }
-    if (!email) return err("si-err", "Enter your email.");
+    if (!email) return err("si-err", (EBView.tr("Enter your email.")));
     if (!codeMode) res = await sb.auth.signInWithPassword({ email: email, password: $("pw").value });
     else if ($("code-row").hidden) {
       res = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
-      if (!res.error) { $("code-row").hidden = false; $("si-go").textContent = "Sign in"; $("code").focus(); return; }
+      if (!res.error) { $("code-row").hidden = false; $("si-go").textContent = (EBView.tr("Sign in")); $("code").focus(); return; }
     } else res = await sb.auth.verifyOtp({ email: email, token: $("code").value.trim(), type: "email" });
-    if (res.error) return err("si-err", /invalid|credentials/i.test(res.error.message) ? "That email and password don't match." : res.error.message);
+    if (res.error) return err("si-err", /invalid|credentials/i.test(res.error.message) ? (EBView.tr("That email and password don't match.")) : res.error.message);
     load();
   };
   $("switch").onclick = async function () { await sb.auth.signOut(); show("signin"); };
   $("approve").onclick = async function () {
     err("c-err", "");
     var r = await sb.auth.oauth.approveAuthorization(authId);
-    if (r.error || !r.data) return err("c-err", (r.error && r.error.message) || "Couldn't connect. Try again.");
+    if (r.error || !r.data) return err("c-err", (r.error && r.error.message) || (EBView.tr("Couldn't connect. Try again.")));
     location.replace(r.data.redirect_url);
   };
   $("deny").onclick = async function () {

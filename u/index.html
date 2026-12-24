@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unsubscribe | Early Bird</title>
+<title data-eb-locale="0">Unsubscribe | Early Bird</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0f2a43">
@@ -22,13 +22,91 @@ a{color:#265682}
 <script src="/book/config.js?v=20261220bls1"></script>
 <script src="/book/links.js?v=20261220bls1"></script>
 <link rel="stylesheet" href="/assets/css/look.css?v=20261222lk4">
+<script type="module" data-eb-page="u/index.html" src="/book/public-locale.js?v=global04"></script>
+<script data-eb-view>// Only generated calls at reviewed display sites may use this adapter.
+// Keep the restaurant model, authentication and submitted answers separate.
+window.EBView = (() => {
+  let lang, digits;
+  const pending = new Map(), listeners = [];
+  const raw = Object.create(null), state = Object.create(null);
+  const escape = s => String(s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tr = key => lang ? lang.tr(key) : key;
+  const phrase = (key, ...values) => {
+    if (lang) return lang.phrase(key,false,...values);
+    let i=0;
+    return key.replace(/%@/g,()=>String(values[i++]));
+  };
+  const number = n => lang ? lang.number(n) : String(n);
+  const pct = n => new Intl.NumberFormat(lang?.locale || navigator.language, {
+    style:"percent", maximumFractionDigits:2
+  }).format(n/100);
+  const usd = (n,precise=false) => {
+    const minor=precise ? Math.round(n*100) : Math.round(n)*100;
+    if (!Number.isSafeInteger(minor)) return "";
+    return lang ? lang.money(minor,"USD",!precise) : new Intl.NumberFormat(navigator.language,
+      {style:"currency",currency:"USD",maximumFractionDigits:precise?2:0,minimumFractionDigits:precise?2:0}).format(minor/100);
+  };
+  function attach(locale, currencyDigits) {
+    if (lang) return;
+    lang=locale;
+    digits=currencyDigits;
+    for (const [el,prev] of pending) {
+      if (el.isConnected && el.textContent===prev.shown) el.textContent=prev.render();
+    }
+    pending.clear();
+    listeners.splice(0).forEach(fn=>fn());
+  }
+  function show(el, render) {
+    const shown=render();
+    el.textContent=shown;
+    if (!lang) pending.set(el,{render,shown});
+    return shown;
+  }
+  function when(fn) {
+    if (!lang) listeners.push(fn);
+    else fn();
+  }
+  function remember(id,value,render) {
+    raw[id]=String(value);
+    return show(document.getElementById(id),render);
+  }
+  // For /h, legacy venue_menu_json provides USD price_cents. A new menu
+  // carries price_minor plus a verified code. Do not infer from the reader.
+  function price(menu, item) {
+    if (!lang || !item) return "";
+    const code = x => typeof x==="string" ? x.trim().toUpperCase() : "";
+    const explicit=[menu?.menu_currency,menu?.currency,item.currency].filter(c=>c!=null).map(code);
+    const currency=explicit[0] ?? "USD";
+    if (!explicit.length && (item.price_minor!=null || item.price_cents==null)) return "";
+    const places=digits(currency);
+    if (places===null || explicit.some(c=>c!==currency)) return "";
+    const amount = x => typeof x==="number" || typeof x==="string" && /^\d+$/.test(x) ? Number(x) : NaN;
+    const minor=amount(item.price_minor ?? item.price_cents);
+    if (!Number.isSafeInteger(minor) || minor<0) return "";
+    if (item.price_cents!=null && (currency!=="USD" || minor!==amount(item.price_cents))) return "";
+    if (item.price!=null) {
+      const printed=String(item.price).match(/^(\d+)(?:\.(\d+))?$/);
+      if (!printed) return "";
+      const fraction=printed[2] || "";
+      if (/[^0]/.test(fraction.slice(places)) ||
+          Number(printed[1]+fraction.slice(0,places).padEnd(places,"0"))!==minor) return "";
+    }
+    return lang.money(minor,currency);
+  }
+  return {tr,phrase,number,usd,pct,attach,show,when,remember,raw,state,price,escape,
+    compact:n=>new Intl.NumberFormat(lang?.locale || navigator.language,{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1}).format(n),
+    html:k=>escape(tr(k)), clock:(v,d)=>lang?.time(v)||d,
+    day:(d,original)=>lang?.weekdays("short")[d]||original,
+    get local(){return !!lang && lang.language!=="en";}};
+})();</script>
 </head>
 <body>
 <main>
-  <h1 id="title">Unsubscribing…</h1>
-  <p id="message">One moment.</p>
-  <p><button id="all" hidden>Stop all restaurants</button></p>
-  <p class="note">You can also choose how often restaurants message you in the Early Bird app: Profile → Privacy.</p>
+  <h1 data-eb-locale="1" id="title">Unsubscribing…</h1>
+  <p data-eb-locale="2" id="message">One moment.</p>
+  <p><button data-eb-locale="3" id="all" hidden>Stop all restaurants</button></p>
+  <p data-eb-locale="4" class="note">You can also choose how often restaurants message you in the Early Bird app: Profile → Privacy.</p>
   <p class="note"><a href="/">eatearlybird.com</a></p>
 </main>
 <script>
@@ -45,11 +123,11 @@ a{color:#265682}
   {
     var news = token.replace(/^news:/, "").trim().toLowerCase();
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* old browser */ }
-    var bad = function () { show("This link doesn't work", "It may be old or incomplete. Write to support@eatearlybird.com and we'll take you off the list."); };
+    var bad = function () { show((EBView.tr("This link doesn't work")), (EBView.tr("It may be old or incomplete. Write to support@eatearlybird.com and we'll take you off the list."))); };
     if (!/^[0-9a-f-]{32,40}$/.test(news) || !CFG.url) { bad(); return; }
     var retry = null;
     var go = function () {   // errfirst-web-03: Try again sends the same request again (the token is no longer in the address bar)
-    show("Unsubscribing…", "One moment."); if (retry) retry.hidden = true;
+    show((EBView.tr("Unsubscribing…")), (EBView.tr("One moment."))); if (retry) retry.hidden = true;
     fetch(CFG.url + "/rest/v1/rpc/email_news_unsubscribe", {
       method: "POST",
       headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json",
@@ -58,11 +136,11 @@ a{color:#265682}
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error("error"); return j; });
     }).then(function (r) {
-      if (r && r.ok) show("You're unsubscribed", "You won't get Early Bird news and offers by email any more. Emails about your bookings still come as usual.");
+      if (r && r.ok) show((EBView.tr("You're unsubscribed")), (EBView.tr("You won't get Early Bird news and offers by email any more. Emails about your bookings still come as usual.")));
       else bad();
     }).catch(function () {
-      show("You're not unsubscribed yet", "Early Bird didn't answer just now. Tap Try again, or write to support@eatearlybird.com and we'll take you off the list.");
-      if (!retry) { retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Try again"; retry.onclick = go; all.parentNode.appendChild(retry); }
+      show((EBView.tr("You're not unsubscribed yet")), (EBView.tr("Early Bird didn't answer just now. Tap Try again, or write to support@eatearlybird.com and we'll take you off the list.")));
+      if (!retry) { retry = document.createElement("button"); retry.type = "button"; retry.textContent = (EBView.tr("Try again")); retry.onclick = go; all.parentNode.appendChild(retry); }
       retry.hidden = false;
     });
     };

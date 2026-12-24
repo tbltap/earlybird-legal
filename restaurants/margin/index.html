@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-itunes-app" content="app-id=6837489878">
-<title>What one quiet table is worth · Early Bird</title>
+<title data-eb-locale="0">What one quiet table is worth · Early Bird</title>
 <meta name="description" content="What contribution margin and incremental revenue are, how they work for a restaurant, and when they work best: a discreet way to earn from quiet tables and staff already on shift.">
 <link rel="canonical" href="https://eatearlybird.com/restaurants/margin/">
 <meta name="theme-color" content="#FFFFFF">
@@ -113,47 +113,125 @@ footer{text-align:center;font-size:13px}footer a{color:#6b6b6b;text-decoration:n
 @media(min-width:800px){main{padding-top:56px}h1{font-size:46px}}
 @media(max-width:480px){.in label{min-height:2.8em;line-height:1.35}}
 </style>
-</head>
+<script type="module" data-eb-page="restaurants/margin/index.html" src="/book/public-locale.js?v=global04"></script>
+<script data-eb-view>// Only generated calls at reviewed display sites may use this adapter.
+// Keep the restaurant model, authentication and submitted answers separate.
+window.EBView = (() => {
+  let lang, digits;
+  const pending = new Map(), listeners = [];
+  const raw = Object.create(null), state = Object.create(null);
+  const escape = s => String(s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tr = key => lang ? lang.tr(key) : key;
+  const phrase = (key, ...values) => {
+    if (lang) return lang.phrase(key,false,...values);
+    let i=0;
+    return key.replace(/%@/g,()=>String(values[i++]));
+  };
+  const number = n => lang ? lang.number(n) : String(n);
+  const pct = n => new Intl.NumberFormat(lang?.locale || navigator.language, {
+    style:"percent", maximumFractionDigits:2
+  }).format(n/100);
+  const usd = (n,precise=false) => {
+    const minor=precise ? Math.round(n*100) : Math.round(n)*100;
+    if (!Number.isSafeInteger(minor)) return "";
+    return lang ? lang.money(minor,"USD",!precise) : new Intl.NumberFormat(navigator.language,
+      {style:"currency",currency:"USD",maximumFractionDigits:precise?2:0,minimumFractionDigits:precise?2:0}).format(minor/100);
+  };
+  function attach(locale, currencyDigits) {
+    if (lang) return;
+    lang=locale;
+    digits=currencyDigits;
+    for (const [el,prev] of pending) {
+      if (el.isConnected && el.textContent===prev.shown) el.textContent=prev.render();
+    }
+    pending.clear();
+    listeners.splice(0).forEach(fn=>fn());
+  }
+  function show(el, render) {
+    const shown=render();
+    el.textContent=shown;
+    if (!lang) pending.set(el,{render,shown});
+    return shown;
+  }
+  function when(fn) {
+    if (!lang) listeners.push(fn);
+    else fn();
+  }
+  function remember(id,value,render) {
+    raw[id]=String(value);
+    return show(document.getElementById(id),render);
+  }
+  // For /h, legacy venue_menu_json provides USD price_cents. A new menu
+  // carries price_minor plus a verified code. Do not infer from the reader.
+  function price(menu, item) {
+    if (!lang || !item) return "";
+    const code = x => typeof x==="string" ? x.trim().toUpperCase() : "";
+    const explicit=[menu?.menu_currency,menu?.currency,item.currency].filter(c=>c!=null).map(code);
+    const currency=explicit[0] ?? "USD";
+    if (!explicit.length && (item.price_minor!=null || item.price_cents==null)) return "";
+    const places=digits(currency);
+    if (places===null || explicit.some(c=>c!==currency)) return "";
+    const amount = x => typeof x==="number" || typeof x==="string" && /^\d+$/.test(x) ? Number(x) : NaN;
+    const minor=amount(item.price_minor ?? item.price_cents);
+    if (!Number.isSafeInteger(minor) || minor<0) return "";
+    if (item.price_cents!=null && (currency!=="USD" || minor!==amount(item.price_cents))) return "";
+    if (item.price!=null) {
+      const printed=String(item.price).match(/^(\d+)(?:\.(\d+))?$/);
+      if (!printed) return "";
+      const fraction=printed[2] || "";
+      if (/[^0]/.test(fraction.slice(places)) ||
+          Number(printed[1]+fraction.slice(0,places).padEnd(places,"0"))!==minor) return "";
+    }
+    return lang.money(minor,currency);
+  }
+  return {tr,phrase,number,usd,pct,attach,show,when,remember,raw,state,price,escape,
+    compact:n=>new Intl.NumberFormat(lang?.locale || navigator.language,{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1}).format(n),
+    html:k=>escape(tr(k)), clock:(v,d)=>lang?.time(v)||d,
+    day:(d,original)=>lang?.weekdays("short")[d]||original,
+    get local(){return !!lang && lang.language!=="en";}};
+})();</script>
+<style data-eb-flow>html:not([lang=en]){overflow-wrap:anywhere;th{white-space:normal}.in{grid-template-columns:repeat(2,minmax(0,1fr))}.in>*{min-width:0}.seg button{min-width:0;white-space:normal}.live b{white-space:normal}}</style></head>
 <body><div class="b">
-<header><a href="/restaurants/" aria-label="Early Bird for restaurants"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="96" height="38"></a></header>
+<header><a data-eb-locale="1" href="/restaurants/" aria-label="Early Bird for restaurants"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="96" height="38"></a></header>
 <main>
-<p class="ey">FOR RESTAURANTS</p>
-<h1>What one quiet table is worth</h1>
-<p class="lead">Contribution margin is what a table leaves after its food and drink. Incremental revenue is money from a table that wasn't coming anyway. Here's the sheet, line by line. Change the numbers to yours.</p>
+<p data-eb-locale="2" class="ey">FOR RESTAURANTS</p>
+<h1 data-eb-locale="3">What one quiet table is worth</h1>
+<p data-eb-locale="4" class="lead">Contribution margin is what a table leaves after its food and drink. Incremental revenue is money from a table that wasn't coming anyway. Here's the sheet, line by line. Change the numbers to yours.</p>
 
 <div class="sh" id="sheet">
-<div class="live" id="live" aria-hidden="true"><div><small>Fill rate</small><b id="l1"></b></div><div><small>Tables filled</small><b id="l2"></b></div><div><small>A day</small><b id="l3"></b></div><div><small>A year</small><b id="l4"></b></div></div>
+<div class="live" id="live" aria-hidden="true"><div><small data-eb-locale="5">Fill rate</small><b id="l1"></b></div><div><small data-eb-locale="6">Tables filled</small><b id="l2"></b></div><div><small data-eb-locale="7">A day</small><b id="l3"></b></div><div><small data-eb-locale="8">A year</small><b id="l4"></b></div></div>
 <div class="mid">
 <div class="side">
-<p class="mine" id="mine" hidden>Using your numbers from the restaurant check. Change any of them.</p>
-<p class="mine mn2" id="mine2"><a href="/restaurants/fit/">Do the restaurant check</a> and this sheet starts with your own numbers.</p>
+<p data-eb-locale="9" class="mine" id="mine" hidden>Using your numbers from the restaurant check. Change any of them.</p>
+<p data-eb-locale="11" class="mine mn2" id="mine2"><a data-eb-locale="10" href="/restaurants/fit/">Do the restaurant check</a> and this sheet starts with your own numbers.</p>
 <div class="in" id="sl">
-<div><label for="i-c">Average check per table</label><output id="o-c">$100</output><input id="i-c" type="range" min="30" max="400" step="5" value="100"></div>
-<div><label for="i-f">Food and drink cost</label><output id="o-f">30%</output><input id="i-f" type="range" min="15" max="45" step="1" value="30"></div>
-<div><label for="i-o">Offer in quiet hours</label><output id="o-o">35%</output><input id="i-o" type="range" min="10" max="50" step="5" value="35"></div>
-<div><label for="i-r">Offer guests who are regulars</label><output id="o-r">10%</output><input id="i-r" type="range" min="0" max="80" step="1" value="10"></div>
-<div class="wd"><label for="i-t">Empty tables in your quiet hours, a day</label><output id="o-t">8</output><input id="i-t" type="range" min="2" max="40" step="1" value="8"></div>
+<div><label data-eb-locale="12" for="i-c">Average check per table</label><output id="o-c">$100</output><input id="i-c" type="range" min="30" max="400" step="5" value="100"></div>
+<div><label data-eb-locale="13" for="i-f">Food and drink cost</label><output id="o-f">30%</output><input id="i-f" type="range" min="15" max="45" step="1" value="30"></div>
+<div><label data-eb-locale="14" for="i-o">Offer in quiet hours</label><output id="o-o">35%</output><input id="i-o" type="range" min="10" max="50" step="5" value="35"></div>
+<div><label data-eb-locale="15" for="i-r">Offer guests who are regulars</label><output id="o-r">10%</output><input id="i-r" type="range" min="0" max="80" step="1" value="10"></div>
+<div class="wd"><label data-eb-locale="16" for="i-t">Empty tables in your quiet hours, a day</label><output id="o-t">8</output><input id="i-t" type="range" min="2" max="40" step="1" value="8"></div>
 </div>
 </div>
 <div class="cd cl">
-<p class="hd">1 · ONE TABLE</p>
+<p data-eb-locale="17" class="hd">1 · ONE TABLE</p>
 <div class="bars" aria-hidden="true">
-<div class="br"><p>Busy hour, full price</p><div class="bt"><i class="fd" id="g1">Food</i><i class="st" id="g2">Staff</i><i class="rn" id="g3">Rent</i><i class="pf" id="g4"></i></div><b class="bv" id="gv1"></b></div>
-<div class="br"><p>Quiet hour, with the offer · staff and rent already paid</p><div class="bt"><i class="fd" id="h1">Food</i><i class="pf" id="h2">Profit</i><i class="of" id="h3"></i></div><b class="bv g" id="gv2"></b></div>
+<div class="br"><p data-eb-locale="18">Busy hour, full price</p><div class="bt"><i data-eb-locale="19" class="fd" id="g1">Food</i><i data-eb-locale="20" class="st" id="g2">Staff</i><i data-eb-locale="21" class="rn" id="g3">Rent</i><i class="pf" id="g4"></i></div><b class="bv" id="gv1"></b></div>
+<div class="br"><p data-eb-locale="22">Quiet hour, with the offer · staff and rent already paid</p><div class="bt"><i data-eb-locale="23" class="fd" id="h1">Food</i><i data-eb-locale="24" class="pf" id="h2">Profit</i><i class="of" id="h3"></i></div><b class="bv g" id="gv2"></b></div>
 </div>
 <table>
-<tr><th></th><th>Busy hour,<br>full price</th><th>Quiet hour,<br>with the offer</th></tr>
-<tr><td>Guest pays</td><td id="a1"></td><td id="b1"></td></tr>
-<tr><td>Food and drink<small>the only cost that comes with the table</small></td><td id="a2"></td><td id="b2"></td></tr>
-<tr class="cm"><td>Contribution margin</td><td id="a3"></td><td id="b3"></td></tr>
-<tr><td>Staff<small>on shift either way</small></td><td id="a4"></td><td class="z">already paid</td></tr>
-<tr><td>Rent and other costs<small>paid either way</small></td><td id="a5"></td><td class="z">already paid</td></tr>
-<tr class="tot"><td>Adds to your profit</td><td id="a6"></td><td id="b6"></td></tr>
+<tr><th></th><th data-eb-locale="25">Busy hour,<br>full price</th><th data-eb-locale="26">Quiet hour,<br>with the offer</th></tr>
+<tr><td data-eb-locale="27">Guest pays</td><td id="a1"></td><td id="b1"></td></tr>
+<tr><td data-eb-locale="28">Food and drink<small data-eb-locale="29">the only cost that comes with the table</small></td><td id="a2"></td><td id="b2"></td></tr>
+<tr class="cm"><td data-eb-locale="30">Contribution margin</td><td id="a3"></td><td id="b3"></td></tr>
+<tr><td data-eb-locale="31">Staff<small data-eb-locale="32">on shift either way</small></td><td id="a4"></td><td data-eb-locale="33" class="z">already paid</td></tr>
+<tr><td data-eb-locale="34">Rent and other costs<small data-eb-locale="35">paid either way</small></td><td id="a5"></td><td data-eb-locale="36" class="z">already paid</td></tr>
+<tr class="tot"><td data-eb-locale="37">Adds to your profit</td><td id="a6"></td><td id="b6"></td></tr>
 </table>
 </div>
 <div class="cr">
 <div class="cd cf">
-<p class="hd">2 · YOUR QUIET HOURS, A DAY</p>
+<p data-eb-locale="38" class="hd">2 · YOUR QUIET HOURS, A DAY</p>
 <div class="fr">
 <div class="frh"><b id="fr1"></b><span id="fr2"></span></div>
 <svg id="fc" viewBox="0 0 400 140" role="img" aria-label="Fill rate by incentive">
@@ -166,81 +244,81 @@ footer{text-align:center;font-size:13px}footer a{color:#6b6b6b;text-decoration:n
 <text x="28" y="134" font-size="12.5" fill="#8e8e93">10%</text><text x="392" y="134" font-size="12.5" fill="#8e8e93" text-anchor="end">50% incentive</text>
 <text x="0" y="16" font-size="12.5" fill="#8e8e93">100%</text><text x="0" y="120" font-size="12.5" fill="#8e8e93">0%</text>
 </svg>
-<p class="dk">Fill rate: how many of your empty tables an incentive fills. Below 20% it barely moves anyone. From 25% it starts to work and climbs fast to 35%, then keeps rising slowly: at 50% nearly every empty table fills, but each one keeps less. Our estimate, not a study.</p>
+<p data-eb-locale="39" class="dk">Fill rate: how many of your empty tables an incentive fills. Below 20% it barely moves anyone. From 25% it starts to work and climbs fast to 35%, then keeps rising slowly: at 50% nearly every empty table fills, but each one keeps less. Our estimate, not a study.</p>
 </div>
 </div>
 <div class="cd cdy">
 <div class="dots" id="dots" aria-hidden="true"></div>
 <p class="dk" id="dk"></p>
-<div class="seg" role="group" aria-label="Regulars"><button type="button" id="r-eb" aria-pressed="true"><b>10%</b> with Early Bird's regulars rules<small>our estimate</small></button><button type="button" id="r-no" aria-pressed="false"><b>44%</b> with no tracking<small>Cornell research<sup><a href="#s11">11</a></sup></small></button></div>
+<div data-eb-locale="40" class="seg" role="group" aria-label="Regulars"><button data-eb-locale="41" type="button" id="r-eb" aria-pressed="true"><b>10%</b> with Early Bird's regulars rules<small data-eb-locale="42">our estimate</small></button><button data-eb-locale="43" type="button" id="r-no" aria-pressed="false"><b>44%</b> with no tracking<small data-eb-locale="44">Cornell research<sup><a href="#s11">11</a></sup></small></button></div>
 <ul class="rg">
-<li>You choose what counts as a regular, for example 4 visits in 60 days.</li>
-<li>Every incentive guest checks in at your door, so you see who comes back.</li>
-<li>Know a guest already? Mark them.</li>
-<li>Regulars get your regulars' incentive, or none.</li>
+<li data-eb-locale="45">You choose what counts as a regular, for example 4 visits in 60 days.</li>
+<li data-eb-locale="46">Every incentive guest checks in at your door, so you see who comes back.</li>
+<li data-eb-locale="47">Know a guest already? Mark them.</li>
+<li data-eb-locale="48">Regulars get your regulars' incentive, or none.</li>
 </ul>
 <table>
-<tr><td>New tables<small id="n1s"></small></td><td id="n1"></td></tr>
-<tr><td>Regulars who'd have paid full price<small id="n2s"></small></td><td id="n2"></td></tr>
-<tr class="tot"><td>Adds to your profit, a day</td><td id="n3"></td></tr>
+<tr><td data-eb-locale="49">New tables<small id="n1s"></small></td><td id="n1"></td></tr>
+<tr><td data-eb-locale="50">Regulars who'd have paid full price<small id="n2s"></small></td><td id="n2"></td></tr>
+<tr class="tot"><td data-eb-locale="51">Adds to your profit, a day</td><td id="n3"></td></tr>
 </table>
 </div>
 </div>
 </div>
 <div class="cd cb">
-<p class="hd">3 · A YEAR</p>
+<p data-eb-locale="52" class="hd">3 · A YEAR</p>
 <p class="yr" id="yr"></p>
 <table>
-<tr><td>302 open days × <span id="yd"></span><small>closed one day a week and on holidays</small></td><td id="yt"></td></tr>
+<tr><td data-eb-locale="53">302 open days × <span id="yd"></span><small data-eb-locale="54">closed one day a week and on holidays</small></td><td id="yt"></td></tr>
 </table>
 
 <p class="say" id="say"></p>
-<p class="nt">Staff 33% and rent and other costs 33% of a full-price check are typical figures, and the fill rate is our estimate, so a busy table keeps about 4%. Before the pandemic, a typical restaurant kept about 5% before tax.<sup><a href="#s2">2</a></sup> With no tracking, 44% of deal guests were regulars in Cornell research on restaurant deals.<sup><a href="#s11">11</a></sup> The 10% with Early Bird's regulars rules is our estimate, not a study. A simple sum, not a forecast: the restaurant check plays out real days with your hours, seats and walk-ins.</p>
+<p data-eb-locale="55" class="nt">Staff 33% and rent and other costs 33% of a full-price check are typical figures, and the fill rate is our estimate, so a busy table keeps about 4%. Before the pandemic, a typical restaurant kept about 5% before tax.<sup><a href="#s2">2</a></sup> With no tracking, 44% of deal guests were regulars in Cornell research on restaurant deals.<sup><a href="#s11">11</a></sup> The 10% with Early Bird's regulars rules is our estimate, not a study. A simple sum, not a forecast: the restaurant check plays out real days with your hours, seats and walk-ins.</p>
 </div>
 </div>
 
-<h2>Why the quiet table wins</h2>
-<p>Your staff and rent are paid whether the 3 pm table is full or empty. So a quiet-hour guest only has to cover their food and drink, and everything above that is new profit. The one real cost is the regular who would have come anyway and now pays less. That's why the sheet counts them, and why offers stay small and in quiet hours.</p>
+<h2 data-eb-locale="56">Why the quiet table wins</h2>
+<p data-eb-locale="57">Your staff and rent are paid whether the 3 pm table is full or empty. So a quiet-hour guest only has to cover their food and drink, and everything above that is new profit. The one real cost is the regular who would have come anyway and now pays less. That's why the sheet counts them, and why offers stay small and in quiet hours.</p>
 
-<h2>Airlines and hotels run on this</h2>
-<p>They sell the seat or room that would otherwise go empty, at a lower price, without lowering it for everyone. American Airlines put the benefit at $1.4 billion over three years.<sup><a href="#s4">4</a></sup> Marriott reported $150–200 million a year.<sup><a href="#s5">5</a></sup> At a Chevys restaurant, Cornell researchers saw revenue grow 5.1 points more than in similar restaurants.<sup><a href="#s6">6</a></sup></p>
+<h2 data-eb-locale="58">Airlines and hotels run on this</h2>
+<p data-eb-locale="59">They sell the seat or room that would otherwise go empty, at a lower price, without lowering it for everyone. American Airlines put the benefit at $1.4 billion over three years.<sup><a href="#s4">4</a></sup> Marriott reported $150–200 million a year.<sup><a href="#s5">5</a></sup> At a Chevys restaurant, Cornell researchers saw revenue grow 5.1 points more than in similar restaurants.<sup><a href="#s6">6</a></sup></p>
 
-<h2>How they keep their brand</h2>
+<h2 data-eb-locale="60">How they keep their brand</h2>
 <ol class="pl">
-<li><b>A discount, never a surcharge.</b> Guests see an off-peak discount as fairer than paying more at busy times.<sup><a href="#s7">7</a></sup></li>
-<li><b>Clear fences.</b> A set time and a few tables. Guests accept a different price when the reason is clear.<sup><a href="#s8">8</a></sup></li>
-<li><b>Off the public price.</b> Hotels sell spare rooms through closed channels, so their public rates stay the same.<sup><a href="#s9">9</a></sup> On Early Bird your offer shows in the app, not on your menu, and your menu prices stay the same.</li>
-<li><b>Small, and only in quiet hours.</b> You choose the times, the tables and the offer, and you can pause any time.<sup><a href="#s10">10</a></sup></li>
+<li data-eb-locale="62"><b data-eb-locale="61">A discount, never a surcharge.</b> Guests see an off-peak discount as fairer than paying more at busy times.<sup><a href="#s7">7</a></sup></li>
+<li data-eb-locale="64"><b data-eb-locale="63">Clear fences.</b> A set time and a few tables. Guests accept a different price when the reason is clear.<sup><a href="#s8">8</a></sup></li>
+<li data-eb-locale="66"><b data-eb-locale="65">Off the public price.</b> Hotels sell spare rooms through closed channels, so their public rates stay the same.<sup><a href="#s9">9</a></sup> On Early Bird your offer shows in the app, not on your menu, and your menu prices stay the same.</li>
+<li data-eb-locale="68"><b data-eb-locale="67">Small, and only in quiet hours.</b> You choose the times, the tables and the offer, and you can pause any time.<sup><a href="#s10">10</a></sup></li>
 </ol>
-<p>Restaurants need it now: 42% of operators said they weren't profitable in 2025, and hourly pay is up 41% since before the pandemic.<sup><a href="#s1">1</a>,<a href="#s2">2</a></sup> Your listing is free.</p>
+<p data-eb-locale="69">Restaurants need it now: 42% of operators said they weren't profitable in 2025, and hourly pay is up 41% since before the pandemic.<sup><a href="#s1">1</a>,<a href="#s2">2</a></sup> Your listing is free.</p>
 
-<a class="btn" href="/restaurants/fit/">Run it with your own hours and seats</a>
+<a data-eb-locale="70" class="btn" href="/restaurants/fit/">Run it with your own hours and seats</a>
 
 <div class="src" id="sources">
-<h2>Sources</h2>
+<h2 data-eb-locale="71">Sources</h2>
 <ol>
-<li id="s1">National Restaurant Association, “Persistent cost increases and enduring demand will shape the restaurant industry in 2026,” Feb 2026. <a href="https://restaurant.org/research-and-media/media/press-releases/persistent-cost-increases-and-enduring-demand-will-shape-the-restaurant-industry-in-2026/">restaurant.org</a></li>
-<li id="s2">National Restaurant Association, “Elevated costs continue to pressure restaurant profitability,” Jul 2026. <a href="https://www.restaurant.org/research-and-media/research/restaurant-economic-insights/analysis-commentary/elevated-costs-continue-to-pressure-restaurant-profitability/">restaurant.org</a></li>
-<li id="s3">National Restaurant Association, “Restaurant labor costs are well above historical averages,” Aug 2025. <a href="https://www.restaurant.org/research-and-media/research/restaurant-economic-insights/analysis-commentary/restaurant-labor-costs-are-well-above-historical-averages/">restaurant.org</a></li>
-<li id="s4">Smith, Leimkuhler and Darrow, “Yield Management at American Airlines,” <i>Interfaces</i>, 1992. <a href="https://doi.org/10.1287/inte.22.1.8">doi.org/10.1287/inte.22.1.8</a></li>
-<li id="s5">J.W. Marriott Jr. and R. Cross, “Room at the Revenue Inn,” in <i>The Book of Management Wisdom</i>, Wiley, 2000.</li>
-<li id="s6">Kimes, “Restaurant Revenue Management: Implementation at Chevys Arrowhead,” <i>Cornell Hotel and Restaurant Administration Quarterly</i>, 2004. <a href="https://doi.org/10.1177/0010880403260107">doi.org/10.1177/0010880403260107</a></li>
-<li id="s7">Kimes and Wirtz, “Perceived Fairness of Demand-Based Pricing for Restaurants,” <i>Cornell Hotel and Restaurant Administration Quarterly</i>, 2002. <a href="https://doi.org/10.1177/0010880402431003">doi.org/10.1177/0010880402431003</a></li>
-<li id="s8">Wirtz, Kimes, Ho and Patterson, “Revenue management: resolving potential customer conflicts,” <i>Journal of Revenue and Pricing Management</i>, 2003. <a href="https://ecommons.cornell.edu/server/api/core/bitstreams/eda8e5e5-c76e-487b-a1f2-7555e1830b9e/content">ecommons.cornell.edu</a></li>
-<li id="s9">Anderson, Xie and Verma, “Customer Preferences and Opaque Intermediaries,” <i>Cornell Hospitality Quarterly</i>. <a href="https://ecommons.cornell.edu/entities/publication/f53e668e-9a0c-40b3-8759-2395ddfdd9c1">ecommons.cornell.edu</a></li>
-<li id="s10">Thompson, early-bird and night-owl specials, Cornell University, 2015. <a href="https://ecommons.cornell.edu/server/api/core/bitstreams/fdd15e36-d628-4b55-b10d-89158dabdf40/content">ecommons.cornell.edu</a></li>
-<li id="s11">Kimes and Dholakia, “Restaurant Daily Deals: Customers’ Responses to Social Couponing,” Cornell Center for Hospitality Research, 2011. <a href="https://news.cornell.edu/node/271167">news.cornell.edu</a></li>
+<li data-eb-locale="72" id="s1">National Restaurant Association, “Persistent cost increases and enduring demand will shape the restaurant industry in 2026,” Feb 2026. <a data-eb-locale="73" href="https://restaurant.org/research-and-media/media/press-releases/persistent-cost-increases-and-enduring-demand-will-shape-the-restaurant-industry-in-2026/">restaurant.org</a></li>
+<li data-eb-locale="74" id="s2">National Restaurant Association, “Elevated costs continue to pressure restaurant profitability,” Jul 2026. <a data-eb-locale="75" href="https://www.restaurant.org/research-and-media/research/restaurant-economic-insights/analysis-commentary/elevated-costs-continue-to-pressure-restaurant-profitability/">restaurant.org</a></li>
+<li data-eb-locale="76" id="s3">National Restaurant Association, “Restaurant labor costs are well above historical averages,” Aug 2025. <a data-eb-locale="77" href="https://www.restaurant.org/research-and-media/research/restaurant-economic-insights/analysis-commentary/restaurant-labor-costs-are-well-above-historical-averages/">restaurant.org</a></li>
+<li data-eb-locale="78" id="s4">Smith, Leimkuhler and Darrow, “Yield Management at American Airlines,” <i data-eb-locale="79">Interfaces</i>, 1992. <a data-eb-locale="80" href="https://doi.org/10.1287/inte.22.1.8">doi.org/10.1287/inte.22.1.8</a></li>
+<li data-eb-locale="81" id="s5">J.W. Marriott Jr. and R. Cross, “Room at the Revenue Inn,” in <i data-eb-locale="82">The Book of Management Wisdom</i>, Wiley, 2000.</li>
+<li data-eb-locale="83" id="s6">Kimes, “Restaurant Revenue Management: Implementation at Chevys Arrowhead,” <i data-eb-locale="84">Cornell Hotel and Restaurant Administration Quarterly</i>, 2004. <a data-eb-locale="85" href="https://doi.org/10.1177/0010880403260107">doi.org/10.1177/0010880403260107</a></li>
+<li data-eb-locale="86" id="s7">Kimes and Wirtz, “Perceived Fairness of Demand-Based Pricing for Restaurants,” <i data-eb-locale="87">Cornell Hotel and Restaurant Administration Quarterly</i>, 2002. <a data-eb-locale="88" href="https://doi.org/10.1177/0010880402431003">doi.org/10.1177/0010880402431003</a></li>
+<li data-eb-locale="89" id="s8">Wirtz, Kimes, Ho and Patterson, “Revenue management: resolving potential customer conflicts,” <i data-eb-locale="90">Journal of Revenue and Pricing Management</i>, 2003. <a data-eb-locale="91" href="https://ecommons.cornell.edu/server/api/core/bitstreams/eda8e5e5-c76e-487b-a1f2-7555e1830b9e/content">ecommons.cornell.edu</a></li>
+<li data-eb-locale="92" id="s9">Anderson, Xie and Verma, “Customer Preferences and Opaque Intermediaries,” <i data-eb-locale="93">Cornell Hospitality Quarterly</i>. <a data-eb-locale="94" href="https://ecommons.cornell.edu/entities/publication/f53e668e-9a0c-40b3-8759-2395ddfdd9c1">ecommons.cornell.edu</a></li>
+<li data-eb-locale="95" id="s10">Thompson, early-bird and night-owl specials, Cornell University, 2015. <a data-eb-locale="96" href="https://ecommons.cornell.edu/server/api/core/bitstreams/fdd15e36-d628-4b55-b10d-89158dabdf40/content">ecommons.cornell.edu</a></li>
+<li data-eb-locale="97" id="s11">Kimes and Dholakia, “Restaurant Daily Deals: Customers’ Responses to Social Couponing,” Cornell Center for Hospitality Research, 2011. <a data-eb-locale="98" href="https://news.cornell.edu/node/271167">news.cornell.edu</a></li>
 </ol>
-<p style="margin-top:8px">The research didn't test Early Bird, and none of these authors or organizations reviewed or endorsed this page. The table examples above are illustrations, not results.</p>
+<p data-eb-locale="99" style="margin-top:8px">The research didn't test Early Bird, and none of these authors or organizations reviewed or endorsed this page. The table examples above are illustrations, not results.</p>
 </div>
 </main>
-<footer><nav aria-label="Links"><a href="/book/#/signin?next=%23%2Fbiz">Sign in</a><a href="/about/#restaurants">About</a><a href="/restaurants/margin/">Yield calculator</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a></nav></footer>
+<footer><nav data-eb-locale="100" aria-label="Links"><a data-eb-locale="101" href="/book/#/signin?next=%23%2Fbiz">Sign in</a><a data-eb-locale="102" href="/about/#restaurants">About</a><a data-eb-locale="103" href="/restaurants/margin/">Yield calculator</a><a data-eb-locale="104" href="/terms.html">Terms</a><a data-eb-locale="105" href="/privacy.html">Privacy</a><a data-eb-locale="106" href="/support.html">Support</a></nav></footer>
 </div>
 <script>
 (function () {
   var q = function (i) { return document.getElementById(i); };
   var P = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); };
-  var D = function (v) { var n = Math.round(v), a = Math.abs(n).toLocaleString("en-US"); return (n < 0 ? "−$" : "$") + a; };
+  var D = v => EBView.usd(v), N = EBView.number, T = n => EBView.phrase(n===1 ? "%@ table" : "%@ tables", N(n));
   var M = function (v) { return (v > 0 ? "+" : "") + D(v); };
   var shown = null, raf = 0, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function tween(to) {
@@ -251,36 +329,37 @@ footer{text-align:center;font-size:13px}footer a{color:#6b6b6b;text-decoration:n
   }
   function run() {
     var c = +q("i-c").value, f = +q("i-f").value / 100, o = +q("i-o").value / 100, r = +q("i-r").value / 100, fix = .33;
-    q("o-c").textContent = "$" + c; q("o-f").textContent = Math.round(f * 100) + "%"; q("o-o").textContent = Math.round(o * 100) + "%"; q("o-r").textContent = Math.round(r * 100) + "%";
+    q("o-c").textContent = D(c); q("o-f").textContent = EBView.pct(Math.round(f * 100)); q("o-o").textContent = EBView.pct(Math.round(o * 100)); q("o-r").textContent = EBView.pct(Math.round(r * 100));
     var food = c * f, cmA = c - food, pA = cmA - 2 * fix * c, cmB = c * (1 - o) - food;
     q("a1").textContent = D(c); q("b1").textContent = D(c * (1 - o));
     q("a2").textContent = D(-food); q("b2").textContent = D(-food);
     q("a3").textContent = D(cmA); q("b3").textContent = D(cmB);
     q("a4").textContent = D(-fix * c); q("a5").textContent = D(-fix * c);
     q("a6").textContent = M(pA); q("b6").textContent = M(cmB);
-    var t = +q("i-t").value; q("o-t").textContent = t;
+    var t = +q("i-t").value; q("o-t").textContent = N(t);
     var fr = fill(o), filled = t * fr, nN = filled * (1 - r), nR = filled * r, gN = nN * cmB, gR = -nR * c * o, net = gN + gR;
     var X = function (v) { return 28 + (v - .1) / .4 * 364; }, Y = function (v) { return 118 - v * 106; };
     q("fd").setAttribute("cx", X(o)); q("fd").setAttribute("cy", Y(fr)); q("fl").setAttribute("x1", X(o)); q("fl").setAttribute("x2", X(o)); q("fl").setAttribute("y2", Y(fr));
-    q("fr1").textContent = Math.round(fr * 100) + "%"; q("fr2").textContent = "fill rate at a " + Math.round(o * 100) + "% incentive: about " + P(Math.round(filled), "table") + " of your " + t + " filled";
+    q("fr1").textContent = EBView.pct(Math.round(fr * 100)); q("fr2").textContent = EBView.phrase("%@% incentive: about %@ of your %@ tables filled", N(Math.round(o*100)), N(Math.round(filled)), N(t));
     var dd = q("dots"); while (dd.children.length < t) dd.appendChild(document.createElement("span")); while (dd.children.length > t) dd.removeChild(dd.lastChild);
-    q("n1s").textContent = P(Math.round(nN * 10) / 10, "table") + " × " + D(cmB) + " each";
-    q("n2s").textContent = P(Math.round(nR * 10) / 10, "table") + " × the " + Math.round(o * 100) + "% they didn't pay";
+    q("n1s").textContent = EBView.phrase("%@ tables × %@ each", N(Math.round(nN*10)/10), D(cmB));
+    q("n2s").textContent = EBView.phrase("%@ tables × the %@% they didn't pay", N(Math.round(nR*10)/10), N(Math.round(o*100)));
     q("n1").textContent = M(gN); q("n2").textContent = M(gR); q("n3").textContent = M(net);
     q("r-eb").setAttribute("aria-pressed", String(+q("i-r").value === 10)); q("r-no").setAttribute("aria-pressed", String(+q("i-r").value === 44));
     var yr = net * 302; tween(yr);
-    q("l1").textContent = Math.round(fr * 100) + "%"; q("l2").textContent = Math.round(filled) + " of " + t; q("l3").textContent = M(net); q("l4").textContent = M(yr); q("yd").textContent = P(Math.round(filled * 10) / 10, "table"); q("yt").textContent = Math.round(filled * 302).toLocaleString("en-US") + " tables";
+    q("l1").textContent = EBView.pct(Math.round(fr * 100)); q("l2").textContent = EBView.phrase("%@ of %@", N(Math.round(filled)), N(t)); q("l3").textContent = M(net); q("l4").textContent = M(yr); q("yd").textContent = T(Math.round(filled*10)/10); q("yt").textContent = T(Math.round(filled*302));
     ["i-c", "i-f", "i-o", "i-t", "i-r"].forEach(function (i) { var e = q(i); e.style.setProperty("--p", (100 * (e.value - e.min) / (e.max - e.min)) + "%"); });
     var W = function (e, v, t) { e.style.flexBasis = Math.max(0, v) + "%"; if (t !== undefined) e.textContent = v >= 9 ? t : ""; };
-    W(q("g1"), f * 100, "Food"); W(q("g2"), fix * 100, "Staff"); W(q("g3"), fix * 100, "Rent"); W(q("g4"), Math.max(0, pA / c * 100), "");
-    W(q("h1"), f * 100, "Food"); W(q("h2"), Math.max(0, cmB / c * 100), "Profit"); W(q("h3"), o * 100, ""); q("h3").textContent = o >= .35 || innerWidth > 600 && o >= .2 ? Math.round(o * 100) + "% incentive" : Math.round(o * 100) + "%";
+    W(q("g1"), f * 100, (EBView.tr("Food"))); W(q("g2"), fix * 100, (EBView.tr("Staff"))); W(q("g3"), fix * 100, (EBView.tr("Rent"))); W(q("g4"), Math.max(0, pA / c * 100), "");
+    W(q("h1"), f * 100, (EBView.tr("Food"))); W(q("h2"), Math.max(0, cmB / c * 100), (EBView.tr("Profit"))); W(q("h3"), o * 100, ""); q("h3").textContent = o >= .35 || innerWidth > 600 && o >= .2 ? EBView.phrase("%@% incentive",N(Math.round(o*100))) : EBView.pct(Math.round(o*100));
     q("gv1").textContent = M(pA); q("gv2").textContent = M(cmB);
     var kf = Math.round(filled), kr = Math.round(nR), k = kf - kr; [].forEach.call(dd.children, function (d, i) { d.className = i < k ? "n" : i < kf ? "rg2" : ""; });
-    q("dk").innerHTML = "<b>●</b> " + P(k, "new table") + " · " + P(kr, "regular") + " · ○ " + (t - kf) + " still empty";
+    q("dk").innerHTML = "<b>●</b> " + EBView.escape(EBView.phrase("%@ new tables",N(k)) + " · " + EBView.phrase("%@ regulars",N(kr)) + " · ○ " + EBView.phrase("%@ still empty",N(t-kf)));
     var be = cmB > 0 ? Math.floor(100 * cmB / (cmB + c * o)) : 0;
     q("say").innerHTML = cmB <= 0
-      ? "At this offer and food cost, a quiet table doesn't cover its food and drink. <b>Use a smaller offer.</b>"
-      : "At a " + Math.round(o * 100) + "% incentive you'd fill about <b>" + Math.round(filled) + " of your " + t + "</b> empty tables, and each new one adds " + D(cmB) + ". A busy full-price table adds " + D(pA) + ". " + (net > 0 ? "It still pays while fewer than <b>" + be + "%</b> of offer guests are regulars." : "With this many regulars it doesn't pay: <b>keep it under " + be + "%</b> with fewer tables or a smaller offer.");
+      ? EBView.html("At this offer and food cost, a quiet table doesn't cover its food and drink.")+" <b>"+EBView.html("Use a smaller offer.")+"</b>"
+      : EBView.escape(EBView.phrase("At a %@% incentive you'd fill about %@ of your %@ empty tables, and each new one adds %@. A busy full-price table adds %@.",N(Math.round(o*100)),N(Math.round(filled)),N(t),D(cmB),D(pA)))+
+        " <b>"+EBView.escape(EBView.phrase(net>0?"It still pays while fewer than %@% of offer guests are regulars.":"With this many regulars it doesn't pay: keep it under %@% with fewer tables or a smaller offer.",N(be)))+"</b>";
   }
   var FT = [[.1, .05], [.15, .07], [.2, .1], [.25, .2], [.3, .45], [.35, .7], [.4, .79], [.45, .88], [.5, .97]];
   /* a smooth curve through the points that never dips (monotone cubic) */
@@ -299,7 +378,7 @@ footer{text-align:center;font-size:13px}footer a{color:#6b6b6b;text-decoration:n
   if (window.IntersectionObserver) { var seen = {}; var io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; }); q("live").classList.toggle("on", !!seen.sl && !seen.yr && !seen.say); });
     q("sl").id && [q("sl"), q("yr"), q("say")].forEach(function (e) { io.observe(e); }); }
   [["r-eb", 10], ["r-no", 44]].forEach(function (x) { q(x[0]).addEventListener("click", function () { q("i-r").value = x[1]; run(); }); });
-  run();
+  run(); EBView.when(function(){shown=null;run()});
   if (document.documentElement.className === "em" && window.parent !== window) {
     [].forEach.call(document.querySelectorAll('a[href^="#s"]'), function (l) { l.href = "/restaurants/margin/" + l.getAttribute("href"); l.target = "_blank"; l.rel = "noopener"; });
     addEventListener("message", function (e) { var m = e.data; if (e.origin !== location.origin || !m || m.eb !== "margin-set") return; set("i-c", m.c); set("i-f", m.f); set("i-o", m.o); set("i-t", m.t); run(); tell(); });

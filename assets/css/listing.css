@@ -318,3 +318,4 @@
 .ds-owner .dsw details summary{font-weight:500}
 .ds-owner .dsw .kv.tot>b:first-child{flex:1 1 auto;min-width:6.5em}
 .ds-owner .dsw .kv.tot>b:last-child{white-space:normal;text-align:right}
+.lp-row .deal{white-space:normal;max-width:100%;border-radius:12px}   /* global12b: the gold tag wraps in its cell; one line looks as before */

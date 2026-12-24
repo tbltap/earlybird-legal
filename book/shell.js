@@ -1,3 +1,4 @@
+import i18n from "./language.js?v=global04";
 // The site shell: guest top bar, mobile drawer, footer (city tabs from the `cities` RPC, links, app badges).
 // One module for every page: book/index.html renders it with the app's rpc; static pages load assets/js/shell.js,
 // which renders it with a plain signed-out call. Markup and classes follow the mock-ups (site.css: .top, .drawer, footer.site).
@@ -21,17 +22,11 @@ const AREAS_PER_CITY = 10;
 
 export function topBarHtml({ active = "" } = {}) {
   const on = (k) => (k === active ? ' class="on" aria-current="page"' : "");
-  return `<div class="wrap">
-  <a class="logo" href="/"><img src="${LOGO}" alt="Early Bird" style="width:76px;height:auto"></a>
-  <nav class="nav" aria-label="Main">${NAV.map((n) => `<a href="${n.href}"${on(n.key)}>${escHtml(n.label)}</a>`).join("")}</nav>
-  <div class="right">
-    <button class="burger" type="button" data-shell-open aria-label="Menu" aria-controls="site-drawer" aria-expanded="false"><span></span></button>
-  </div>
-</div>`;
+  return ("<div class=\"wrap\">\n  <a class=\"logo\" href=\"/\"><img src=\"" + `${LOGO}` + "\" alt=\"Early Bird\" style=\"width:76px;height:auto\"></a>\n  <nav class=\"nav\" aria-label=\"" + i18n.phrase("Main navigation", true) + "\">" + `${NAV.map((n) => `<a href="${n.href}"${on(n.key)}>${i18n.ui(i18n.language === "en" ? n.label : ({ bookings: "Bookings", account: "Account" }[n.key] || n.label))}</a>`).join("")}` + "</nav>\n  <div class=\"right\">\n    <button class=\"burger\" type=\"button\" data-shell-open aria-label=\"" + `${i18n.ui("Menu")}` + "\" aria-controls=\"site-drawer\" aria-expanded=\"false\"><span></span></button>\n  </div>\n</div>");
 }
 
 export function drawerHtml() {
-  return `${DRAWER.map((n) => `<a href="${n.href}">${escHtml(n.label)}</a>`).join("")}`;
+  return `${DRAWER.map((n) => `<a href="${n.href}">${i18n.ui(i18n.language === "en" ? n.label : ({ bookings: "Bookings", account: "Account" }[n.key] || n.label))}</a>`).join("")}`;
 }
 
 // App Store / Google Play badges. Official files when assets/img/badges/ has them, else a labelled slot. (app-store-live-01: no "beta")
@@ -52,26 +47,19 @@ export function footerCitiesHtml(cities = []) {
   if (!cities.length) return "";
   const areas = (c) => (c.areas || []).filter((a) => Number(a.venues) > 0).sort((x, y) => y.venues - x.venues || String(x.name).localeCompare(y.name)).slice(0, AREAS_PER_CITY);
   const find = () => "/";
-  return `<div class="sec-head" style="margin-bottom:0"><h3>Offers near you</h3></div>
-  <div class="tabs" role="tablist" style="margin-top:14px">${cities.map((c, i) => `<button class="chip${i ? "" : " on"}" type="button" role="tab" aria-selected="${!i}" data-shell-city="${escHtml(c.slug)}">${escHtml(c.name)}</button>`).join("")}</div>
-  ${cities.map((c, i) => `<div class="foot-grid foot-city" data-city="${escHtml(c.slug)}"${i ? " hidden" : ""}>
-    ${areas(c).map((a) => `<div><a href="${escHtml(find(c, a))}"><b>${escHtml(a.name)}</b></a></div>`).join("")}
-    <div><a href="${escHtml(find(c))}"><b>All in ${escHtml(c.name)}</b></a></div></div>`).join("")}`;
+  return ("<div class=\"sec-head\" style=\"margin-bottom:0\"><h3>" + i18n.phrase("Offers near you", true) + "</h3></div>\n  <div class=\"tabs\" role=\"tablist\" style=\"margin-top:14px\">" + `${cities.map((c, i) => `<button class="chip${i ? "" : " on"}" type="button" role="tab" aria-selected="${!i}" data-shell-city="${escHtml(c.slug)}">${escHtml(c.name)}</button>`).join("")}` + "</div>\n  " + `${cities.map((c, i) => ("<div class=\"foot-grid foot-city\" data-city=\"" + `${escHtml(c.slug)}` + "\"" + `${i ? " hidden" : ""}` + ">\n    " + `${areas(c).map((a) => `<div><a href="${escHtml(find(c, a))}"><b>${escHtml(a.name)}</b></a></div>`).join("")}` + "\n    <div><a href=\"" + `${escHtml(find(c))}` + "\"><b>" + i18n.phrase("All in %@", true, `${escHtml(c.name)}`) + "</b></a></div></div>")).join("")}`);
 }
 
 // no-percent-01: no percent on guest pages before launch (the same switch as Find's preOpen)
 const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 18, 8);
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
-  ? "25% to 50% off, in the windows and times you pick."   // free-partner-02 (owner, 11 Dec 2026)
-  : PRE_LAUNCH() ? "Each place shows its deal before you book."
-  : "Deals are up to 50% off food and drink.";
+  ? i18n.phrase("25% to 50% off, in the windows and times you pick.", false)   // free-partner-02 (owner, 11 Dec 2026)
+  : PRE_LAUNCH() ? i18n.phrase("Each place shows its deal before you book.", false)
+  : i18n.phrase("Deals are up to 50% off food and drink.", false);
 export function footerHtml({ cities = [] } = {}) {
   // blank-site-01 (owner 20 Dec 2026): three links and who runs the site, nothing else
-  return `<div class="wrap"><div class="ft-low" style="border:0;margin:0;padding:0">
-    <p>${FOOT_LINKS.map((l) => `<a href="${l.href}" style="color:inherit;margin-right:16px">${escHtml(l.label)}</a>`).join("")}</p>
-    <p>© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
-  </div></div>`;
+  return ("<div class=\"wrap\"><div class=\"ft-low\" style=\"border:0;margin:0;padding:0\">\n    <p>" + `${FOOT_LINKS.map((l) => `<a href="${l.href}" style="color:inherit;margin-inline-end:12px;overflow-wrap:anywhere">${i18n.ui(l.label)}</a>`).join(" ")}` + "</p>\n    <p>" + i18n.phrase("© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.", true) + "</p>\n  </div></div>");
 }
 
 // A signed-out `cities` call (the same RPC the app makes for visitors), for static pages.

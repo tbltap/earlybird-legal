@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your listing | Early Bird</title>
+<title data-eb-locale="0">Your listing | Early Bird</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FFFFFF">
@@ -15,80 +15,158 @@
 <script src="/book/config.js?v=20261220bls1"></script>
 <script src="/book/links.js?v=20261220bls1"></script>
 <link rel="stylesheet" href="/assets/css/look.css?v=20261222lk4">
-</head>
+<script type="module" data-eb-page="h/index.html" src="/book/public-locale.js?v=global04"></script>
+<script data-eb-view>// Only generated calls at reviewed display sites may use this adapter.
+// Keep the restaurant model, authentication and submitted answers separate.
+window.EBView = (() => {
+  let lang, digits;
+  const pending = new Map(), listeners = [];
+  const raw = Object.create(null), state = Object.create(null);
+  const escape = s => String(s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tr = key => lang ? lang.tr(key) : key;
+  const phrase = (key, ...values) => {
+    if (lang) return lang.phrase(key,false,...values);
+    let i=0;
+    return key.replace(/%@/g,()=>String(values[i++]));
+  };
+  const number = n => lang ? lang.number(n) : String(n);
+  const pct = n => new Intl.NumberFormat(lang?.locale || navigator.language, {
+    style:"percent", maximumFractionDigits:2
+  }).format(n/100);
+  const usd = (n,precise=false) => {
+    const minor=precise ? Math.round(n*100) : Math.round(n)*100;
+    if (!Number.isSafeInteger(minor)) return "";
+    return lang ? lang.money(minor,"USD",!precise) : new Intl.NumberFormat(navigator.language,
+      {style:"currency",currency:"USD",maximumFractionDigits:precise?2:0,minimumFractionDigits:precise?2:0}).format(minor/100);
+  };
+  function attach(locale, currencyDigits) {
+    if (lang) return;
+    lang=locale;
+    digits=currencyDigits;
+    for (const [el,prev] of pending) {
+      if (el.isConnected && el.textContent===prev.shown) el.textContent=prev.render();
+    }
+    pending.clear();
+    listeners.splice(0).forEach(fn=>fn());
+  }
+  function show(el, render) {
+    const shown=render();
+    el.textContent=shown;
+    if (!lang) pending.set(el,{render,shown});
+    return shown;
+  }
+  function when(fn) {
+    if (!lang) listeners.push(fn);
+    else fn();
+  }
+  function remember(id,value,render) {
+    raw[id]=String(value);
+    return show(document.getElementById(id),render);
+  }
+  // For /h, legacy venue_menu_json provides USD price_cents. A new menu
+  // carries price_minor plus a verified code. Do not infer from the reader.
+  function price(menu, item) {
+    if (!lang || !item) return "";
+    const code = x => typeof x==="string" ? x.trim().toUpperCase() : "";
+    const explicit=[menu?.menu_currency,menu?.currency,item.currency].filter(c=>c!=null).map(code);
+    const currency=explicit[0] ?? "USD";
+    if (!explicit.length && (item.price_minor!=null || item.price_cents==null)) return "";
+    const places=digits(currency);
+    if (places===null || explicit.some(c=>c!==currency)) return "";
+    const amount = x => typeof x==="number" || typeof x==="string" && /^\d+$/.test(x) ? Number(x) : NaN;
+    const minor=amount(item.price_minor ?? item.price_cents);
+    if (!Number.isSafeInteger(minor) || minor<0) return "";
+    if (item.price_cents!=null && (currency!=="USD" || minor!==amount(item.price_cents))) return "";
+    if (item.price!=null) {
+      const printed=String(item.price).match(/^(\d+)(?:\.(\d+))?$/);
+      if (!printed) return "";
+      const fraction=printed[2] || "";
+      if (/[^0]/.test(fraction.slice(places)) ||
+          Number(printed[1]+fraction.slice(0,places).padEnd(places,"0"))!==minor) return "";
+    }
+    return lang.money(minor,currency);
+  }
+  return {tr,phrase,number,usd,pct,attach,show,when,remember,raw,state,price,escape,
+    compact:n=>new Intl.NumberFormat(lang?.locale || navigator.language,{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1}).format(n),
+    html:k=>escape(tr(k)), clock:(v,d)=>lang?.time(v)||d,
+    day:(d,original)=>lang?.weekdays("short")[d]||original,
+    get local(){return !!lang && lang.language!=="en";}};
+})();</script>
+<style data-eb-flow>html:not([lang=en]){overflow-wrap:anywhere;.ob-top .btn{min-width:0;white-space:normal;text-align:center}.ls-card,.ls-card h1,.ls-rows>*{min-width:0;overflow-wrap:anywhere}.ls-card .btn,.ls-card .link{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;height:auto}.ls-card input:not([type=checkbox]),.ls-f,.ls-rows,.ls-head>*{min-width:0;max-width:100%;box-sizing:border-box}.ls-card bdi{white-space:nowrap}}</style></head>
 <body class="ob-h">
 <!-- W6 (29 Nov 2026): new look from the approved mock-ups sign-off.html / sign-off-wrong.html / sign-off-done.html.
      The script at the bottom is unchanged; every id it uses is kept. The price is shown before the boxes that accept the Terms. -->
 <header class="ls-min ob-top"><div class="wrap">
-  <a class="logo" href="/restaurants/"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"> <small>for restaurants</small></a>
-  <a class="btn line sm" href="/restaurants/contact/">Need help?</a>
+  <a class="logo" href="/restaurants/"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"> <small data-eb-locale="1">for restaurants</small></a>
+  <a data-eb-locale="2" class="btn line sm" href="/restaurants/contact/">Need help?</a>
 </div></header>
 <main class="ob ls-login">
-  <section id="loading" class="ls-card ls-one"><h1>Your listing</h1><p class="muted">One moment.</p></section>
+  <section id="loading" class="ls-card ls-one"><h1 data-eb-locale="3">Your listing</h1><p data-eb-locale="4" class="muted">One moment.</p></section>
 
   <section id="bad" class="ls-card ls-one" hidden>
-    <h1>This link doesn't work</h1>
-    <p id="badText" class="muted">It may be old, already used, or incomplete. Ask Early Bird for a new link.</p>
-    <button class="btn lg block" type="button" id="badAgain" hidden>Try again</button>
-    <a class="btn line lg block" href="/restaurants/contact/">Talk to us</a>
+    <h1 data-eb-locale="5">This link doesn't work</h1>
+    <p data-eb-locale="6" id="badText" class="muted">It may be old, already used, or incomplete. Ask Early Bird for a new link.</p>
+    <button data-eb-locale="7" class="btn lg block" type="button" id="badAgain" hidden>Try again</button>
+    <a data-eb-locale="8" class="btn line lg block" href="/restaurants/contact/">Talk to us</a>
   </section>
 
   <section id="listing" class="ls-card ls-wide" hidden>
     <div class="ls-head">
-      <p class="eyebrow">Early Bird set this up for you</p>
+      <p data-eb-locale="9" class="eyebrow">Early Bird set this up for you</p>
       <h1 id="name"></h1>
       <p id="address" class="muted"></p>
-      <p class="muted">This is your restaurant's page as guests see it. Check it, then confirm it at the bottom. It takes a minute.</p>
+      <p data-eb-locale="10" class="muted">This is your restaurant's page as guests see it. Check it, then confirm it at the bottom. It takes a minute.</p>
     </div>
     <div class="ls-rows">
-      <div><h3>1 · Your offer</h3><div class="h-box" id="deal"></div></div>
+      <div><h3 data-eb-locale="11">1 · Your offer</h3><div class="h-box" id="deal"></div></div>
 
-      <div><h3>2 · Your photos</h3>
-        <p class="muted small">Uncheck any photo that isn't yours or that you don't want us to use. Only photos you own can stay.</p>
+      <div><h3 data-eb-locale="12">2 · Your photos</h3>
+        <p data-eb-locale="13" class="muted small">Uncheck any photo that isn't yours or that you don't want us to use. Only photos you own can stay.</p>
         <div class="photos h-photos" id="photos"></div></div>
 
-      <div><h3>3 · Your menu</h3><div class="h-box" id="menu"></div></div>
+      <div><h3 data-eb-locale="14">3 · Your menu</h3><div class="h-box" id="menu"></div></div>
 
-      <div><h3>4 · Price</h3>
-        <p class="muted small">Read this before you confirm.</p>
-        <div class="price-box h-price" role="group" aria-label="Restaurant price">
-          <div class="price-opt"><span><b>Listing is free</b><br><span class="muted">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher. <a href="/restaurant-terms.html#2-listing-and-core-pricing" target="_blank" rel="noopener">Terms</a></span></span></div>
+      <div><h3 data-eb-locale="15">4 · Price</h3>
+        <p data-eb-locale="16" class="muted small">Read this before you confirm.</p>
+        <div data-eb-locale="17" class="price-box h-price" role="group" aria-label="Restaurant price">
+          <div class="price-opt"><span><b data-eb-locale="18">Listing is free</b><br><span data-eb-locale="19" class="muted">No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher. <a data-eb-locale="20" href="/restaurant-terms.html#2-listing-and-core-pricing" target="_blank" rel="noopener">Terms</a></span></span></div>
         </div>
 </div>
 
-      <div><h3>5 · Confirm</h3>
+      <div><h3 data-eb-locale="21">5 · Confirm</h3>
         <div id="signin">
-          <p class="muted small">Sign in with your phone or email so this is saved under your name.</p>
+          <p data-eb-locale="22" class="muted small">Sign in with your phone or email so this is saved under your name.</p>
           <div id="phoneStep">
-            <label class="ls-f"><span class="ob-lab">Mobile number</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. +1 310 555 0100"></label>
-            <button id="sendCode" class="btn lg block" type="button">Text me a code</button>
+            <label class="ls-f"><span data-eb-locale="23" class="ob-lab">Mobile number</span><input data-eb-locale="24" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. +1 310 555 0100"></label>
+            <button data-eb-locale="25" id="sendCode" class="btn lg block" type="button">Text me a code</button>
           </div>
           <div id="codeStep" hidden>
-            <label class="ls-f ls-code"><span class="ob-lab">6-digit code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"></label>
-            <button id="checkCode" class="btn lg block" type="button">Sign in</button>
+            <label class="ls-f ls-code"><span data-eb-locale="26" class="ob-lab">6-digit code</span><input data-eb-locale="27" id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code"></label>
+            <button data-eb-locale="28" id="checkCode" class="btn lg block" type="button">Sign in</button>
           </div>
-          <p class="small h-gap"><button id="useEmail" class="link" type="button" style="background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer">Use email instead</button></p>
+          <p class="small h-gap"><button data-eb-locale="29" id="useEmail" class="link" type="button" style="background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer">Use email instead</button></p>
           <div id="emailStep" hidden>
-            <label class="ls-f"><span class="ob-lab">Email</span><input id="em" type="email" autocomplete="email" placeholder="you@restaurant.com"></label>
-            <label class="ls-f"><span class="ob-lab">Password</span><input id="pw" type="password" autocomplete="current-password" placeholder="Password"></label>
-            <button id="emIn" class="btn lg block" type="button">Sign in</button>
-            <p class="muted small h-gap">New to Early Bird? Make your account with this email and a password (8 or more letters and numbers).</p>
-            <button id="emUp" class="btn line lg block" type="button">Create my account</button>
-            <p class="small h-gap"><button id="usePhone" class="link" type="button" style="background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer">Use my phone instead</button></p>
+            <label class="ls-f"><span data-eb-locale="30" class="ob-lab">Email</span><input id="em" type="email" autocomplete="email" placeholder="you@restaurant.com"></label>
+            <label class="ls-f"><span data-eb-locale="31" class="ob-lab">Password</span><input data-eb-locale="32" id="pw" type="password" autocomplete="current-password" placeholder="Password"></label>
+            <button data-eb-locale="33" id="emIn" class="btn lg block" type="button">Sign in</button>
+            <p data-eb-locale="34" class="muted small h-gap">New to Early Bird? Make your account with this email and a password (8 or more letters and numbers).</p>
+            <button data-eb-locale="35" id="emUp" class="btn line lg block" type="button">Create my account</button>
+            <p class="small h-gap"><button data-eb-locale="36" id="usePhone" class="link" type="button" style="background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer">Use my phone instead</button></p>
           </div>
         </div>
         <div id="confirm" hidden>
-          <label class="check agree"><input type="checkbox" id="ok1"><span>The details and the photos I kept are correct, and Early Bird may use those photos and details to show my restaurant.</span></label>
-          <label class="check agree"><input type="checkbox" id="ok2"><span>I accept the <a class="link" id="termsLink" target="_blank" rel="noopener">Restaurant Terms</a> and our fair-offer promise:</span></label>
+          <label class="check agree"><input type="checkbox" id="ok1"><span data-eb-locale="37">The details and the photos I kept are correct, and Early Bird may use those photos and details to show my restaurant.</span></label>
+          <label class="check agree"><input type="checkbox" id="ok2"><span data-eb-locale="38">I accept the <a data-eb-locale="39" class="link" id="termsLink" target="_blank" rel="noopener">Restaurant Terms</a> and our fair-offer promise:</span></label>
           <ul id="pledge" class="muted small h-pledge"></ul>
           <div class="ls-end">
-            <button id="sign" class="btn lg block" type="button" disabled>Confirm my listing</button>
-            <button id="wrong" class="btn line block plain" type="button">Something is wrong</button>
+            <button data-eb-locale="40" id="sign" class="btn lg block" type="button" disabled>Confirm my listing</button>
+            <button data-eb-locale="41" id="wrong" class="btn line block plain" type="button">Something is wrong</button>
           </div>
           <div id="wrongBox" hidden>
-            <label class="ls-f"><span class="ob-lab">What needs a fix?</span><textarea id="wrongText" maxlength="600" placeholder="Tell us what to fix"></textarea></label>
-            <button id="sendWrong" class="btn lg block" type="button">Send to Early Bird</button>
-            <p class="muted small h-gap">Sending this hides your listing and stops new bookings until Early Bird fixes it. Existing bookings stay valid.</p>
+            <label class="ls-f"><span data-eb-locale="42" class="ob-lab">What needs a fix?</span><textarea id="wrongText" maxlength="600" placeholder="Tell us what to fix"></textarea></label>
+            <button data-eb-locale="43" id="sendWrong" class="btn lg block" type="button">Send to Early Bird</button>
+            <p data-eb-locale="44" class="muted small h-gap">Sending this hides your listing and stops new bookings until Early Bird fixes it. Existing bookings stay valid.</p>
           </div>
         </div>
         <p id="err" class="notice gold ls-err err" role="alert" hidden></p>
@@ -98,22 +176,22 @@
 
   <section id="done" class="ls-card ls-one" hidden>
     <div class="ok-mark" aria-hidden="true">✓</div>
-    <h1>You're all set</h1>
-    <p id="doneText" class="muted">Thanks. Your listing is confirmed and it's yours now.</p>
-    <dl class="kv ls-kv"><dt>Price</dt><dd>Listing is free. No fees, no card, no monthly plan.</dd><dt>Setup fee</dt><dd>None</dd></dl>
-    <p>Get the Early Bird app and sign in with the same phone number or email to see bookings and change your offer.</p>
-    <a id="doneGo" class="btn lg block" href="/book/#/biz">Open my restaurant</a>
+    <h1 data-eb-locale="45">You're all set</h1>
+    <p data-eb-locale="46" id="doneText" class="muted">Thanks. Your listing is confirmed and it's yours now.</p>
+    <dl class="kv ls-kv"><dt data-eb-locale="47">Price</dt><dd data-eb-locale="48">Listing is free. No fees, no card, no monthly plan.</dd><dt data-eb-locale="49">Setup fee</dt><dd data-eb-locale="50">None</dd></dl>
+    <p data-eb-locale="51">Get the Early Bird app and sign in with the same phone number or email to see bookings and change your offer.</p>
+    <a data-eb-locale="52" id="doneGo" class="btn lg block" href="/book/#/biz">Open my restaurant</a>
     <p class="fine center"><a class="link" href="/">eatearlybird.com</a></p>
   </section>
 
   <section id="sent" class="ls-card ls-one" hidden>
-    <h1>Thanks, we've got it</h1>
-    <p class="muted">Early Bird will fix it and get back to you. You can open this link again to confirm once it's right.</p>
+    <h1 data-eb-locale="53">Thanks, we've got it</h1>
+    <p data-eb-locale="54" class="muted">Early Bird will fix it and get back to you. You can open this link again to confirm once it's right.</p>
   </section>
 </main>
 <footer class="ob-foot"><div class="wrap foot-low">
   <a class="logo" href="/restaurants/"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"></a>
-  <a href="/restaurants/contact/">Talk to us</a><a href="/restaurant-terms.html">Restaurant Terms</a><a href="/privacy.html">Privacy</a><a href="/support.html">Support</a>
+  <a data-eb-locale="55" href="/restaurants/contact/">Talk to us</a><a data-eb-locale="56" href="/restaurant-terms.html">Restaurant Terms</a><a data-eb-locale="57" href="/privacy.html">Privacy</a><a data-eb-locale="58" href="/support.html">Support</a>
 </div></footer>
 <script>
 // The restaurant's sign-off for a listing Early Bird set up for them (backend 0340): eatearlybird.com/h/<code> (404.html
@@ -164,19 +242,19 @@
     });
   }
   function words(code) {
-    return ({ code_not_valid: "This link no longer works. Ask Early Bird for a new one.",
-              already_signed: "This listing is already confirmed.",
-              restaurant_only: "This has to be confirmed by the restaurant, not by Early Bird.",
-              not_signed_in: "Sign in first.",
-              invalid_credentials: "That email and password don't match. Try again, or make a new account.",
-              user_already_exists: "That email already has an account. Sign in instead.",
-              weak_password: "Use a longer password: 8 or more letters and numbers.",
-              email_not_confirmed: "Open the email we sent you and tap the link first, then sign in here.",
-              note_needed: "Tell us what to fix.",
-              otp_expired: "That code is wrong or has expired." })[code] || "That didn't go through. Try again in a minute.";   // errfirst-web-03
+    return ({ code_not_valid: (EBView.tr("This link no longer works. Ask Early Bird for a new one.")),
+              already_signed: (EBView.tr("This listing is already confirmed.")),
+              restaurant_only: (EBView.tr("This has to be confirmed by the restaurant, not by Early Bird.")),
+              not_signed_in: (EBView.tr("Sign in first.")),
+              invalid_credentials: (EBView.tr("That email and password don't match. Try again, or make a new account.")),
+              user_already_exists: (EBView.tr("That email already has an account. Sign in instead.")),
+              weak_password: (EBView.tr("Use a longer password: 8 or more letters and numbers.")),
+              email_not_confirmed: (EBView.tr("Open the email we sent you and tap the link first, then sign in here.")),
+              note_needed: (EBView.tr("Tell us what to fix.")),
+              otp_expired: (EBView.tr("That code is wrong or has expired.")) })[code] || (EBView.tr("That didn't go through. Try again in a minute."));   // errfirst-web-03
   }
 
-  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var DAYS = [(EBView.tr("Sun")), (EBView.tr("Mon")), (EBView.tr("Tue")), (EBView.tr("Wed")), (EBView.tr("Thu")), (EBView.tr("Fri")), (EBView.tr("Sat"))];
   function clock(hhmm) { var p = String(hhmm || "").split(":"), h = +p[0], m = p[1] || "00"; return ((h % 12) || 12) + ":" + m + (h < 12 ? "am" : "pm"); }
   function render(v) {
     view = v;
@@ -188,30 +266,32 @@
     // the total for those hours, as the owner screens say).
     function dayLine(w) {
       var set = {}; (w || []).forEach(function (d) { set[d] = true; });
-      if (Object.keys(set).length === 7) return "Every day";
-      return [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return set[d]; }).map(function (d) { return DAYS[d]; }).join(", ");
+      if (Object.keys(set).length === 7) return (EBView.tr("Every day"));
+      return [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return set[d]; }).map(function (d) { return EBView.day(d,DAYS[d]); }).join(", ");
     }
-    var meals = (setup.meals || []).map(function (m) {
-      return "<li><b>" + esc(m.discount || pct) + "% off · " + esc(m.meal.charAt(0).toUpperCase() + m.meal.slice(1)) + " " + esc(clock(m.start)) + "–" + esc(clock(m.end)) +
+    function showDeal() { var meals = (setup.meals || []).map(function (m) {
+      return "<li><b>" + esc(EBView.phrase("%@% off", EBView.number(m.discount || pct))) + " · " + esc(({breakfast:EBView.tr("Breakfast"),brunch:EBView.tr("Brunch"),lunch:EBView.tr("Lunch"),dinner:EBView.tr("Dinner"),late_night:EBView.tr("Late night"),happy_hour:EBView.tr("Happy hour")})[m.meal] || m.meal.charAt(0).toUpperCase() + m.meal.slice(1)) + " " + esc(EBView.clock(m.start,clock(m.start))) + "–" + esc(EBView.clock(m.end,clock(m.end))) +
              "</b><br><span class=\"note\">" + esc(dayLine(m.weekdays)) +
-             (m.tables != null ? " · " + esc(m.tables) + " table" + (m.tables == 1 ? "" : "s") + " total for these hours" : "") + "</span></li>";
+             (m.tables != null ? " · " + esc(m.tables == 1 ? EBView.tr("One table total for these hours") : EBView.phrase("%@ tables total for these hours",EBView.number(m.tables))) : "") + "</span></li>";
     }).join("");
-    $("deal").innerHTML = "<p>For guests who book through Early Bird:</p>" + (meals ? "<ul class=\"windows\">" + meals + "</ul>" : "");
+    $("deal").innerHTML = ("<p>"+EBView.html("For guests who book through Early Bird:")+"</p>") + (meals ? "<ul class=\"windows\">" + meals + "</ul>" : "");
+    } showDeal(); EBView.when(function(){ if(view===v) showDeal(); });
     var ph = $("photos"); ph.innerHTML = "";
     (v.photos || []).forEach(function (p) {
       keep[p.id] = !p.third_party;
       var el = document.createElement("div"); el.className = "photo" + (keep[p.id] ? "" : " off");
-      el.innerHTML = '<img alt="" loading="lazy" src="' + esc(p.url) + '"><label><input type="checkbox"' + (keep[p.id] ? " checked" : "") + '><span>Keep this photo' +
-        (p.credit ? '<span class="credit' + (p.third_party ? " warn" : "") + '">' + esc(p.credit) + (p.third_party ? ": only keep it if it's yours" : "") + "</span>" : "") + "</span></label>";
+      el.innerHTML = '<img alt="" loading="lazy" src="' + esc(p.url) + '"><label><input type="checkbox"' + (keep[p.id] ? " checked" : "") + ("><span>"+EBView.html("Keep this photo")) +
+        (p.credit ? '<span class="credit' + (p.third_party ? " warn" : "") + '">' + esc(p.credit) + (p.third_party ? (EBView.tr(": only keep it if it's yours")) : "") + "</span>" : "") + "</span></label>";
       el.querySelector("input").addEventListener("change", function (e) { keep[p.id] = e.target.checked; el.className = "photo" + (e.target.checked ? "" : " off"); });
       ph.appendChild(el);
     });
-    if (!(v.photos || []).length) ph.innerHTML = '<p class="note">No photos yet.</p>';
-    var secs = (v.menu && (v.menu.sections || v.menu)) || [];
+    if (!(v.photos || []).length) ph.innerHTML = ("<p class=\"note\">"+EBView.html("No photos yet.")+"</p>");
+    function showMenu() { var secs = (v.menu && (v.menu.sections || v.menu)) || [];
     $("menu").innerHTML = Array.isArray(secs) && secs.length ? secs.map(function (s) {
-      var items = (s.items || []).slice(0, 8).map(function (i) { return "<li>" + esc(i.name) + (i.price != null ? " · $" + Number(i.price).toFixed(2) : "") + "</li>"; }).join("");
-      return "<p><b>" + esc(s.name || s.title || "Menu") + "</b></p><ul>" + items + "</ul>";
-    }).join("") : '<p class="note">No menu yet.</p>';
+      var items = (s.items || []).slice(0, 8).map(function (i) { var price=EBView.price(v.menu,i); return "<li>" + esc(i.name) + (price ? " · <bdi>" + esc(price) + "</bdi>" : "") + "</li>"; }).join("");
+      return "<p><b>" + esc(s.name || s.title || (EBView.tr("Menu"))) + "</b></p><ul>" + items + "</ul>";
+    }).join("") : '<p class="note">'+EBView.html("No menu yet.")+'</p>';
+    } showMenu(); EBView.when(function(){ if(view===v) showMenu(); });
     $("termsLink").href = v.terms_url || "https://eatearlybird.com/restaurant-terms";
     $("pledge").innerHTML = ((v.pledge && v.pledge.statements) || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
     var signed = session();
@@ -224,7 +304,7 @@
     rpc("handover_view", { p_code: code }, false).then(render).catch(function (e) {
       // errfirst-web-03: the server didn't answer (no words for its reply): say so, with Try again; a bad link keeps its words
       var w = words(e.message), failed = w === words("");
-      $("bad").querySelector("h1").textContent = failed ? "This page didn't load" : "This link doesn't work";
+      $("bad").querySelector("h1").textContent = failed ? (EBView.tr("This page didn't load")) : (EBView.tr("This link doesn't work"));
       $("badText").textContent = w; $("badAgain").hidden = !failed; $("badAgain").onclick = function () { $("badAgain").hidden = true; load(); };
       show("bad");
     });
@@ -236,11 +316,11 @@
   $("sendCode").addEventListener("click", function () {
     var phone = $("phone").value.replace(/[^\d+]/g, "");
     if (phone.charAt(0) !== "+") phone = "+1" + phone.replace(/^1/, "");
-    if (phone.length < 10) { err("Enter your mobile number."); return; }
+    if (phone.length < 10) { err((EBView.tr("Enter your mobile number."))); return; }
     err(""); $("sendCode").disabled = true;
     smsRequest(phone).then(function () { return auth("otp", { phone: phone, create_user: true, channel: "sms" }); })
       .then(function () { $("phoneStep").hidden = true; $("codeStep").hidden = false; $("code").focus(); $("phone").dataset.e164 = phone; })
-      .catch(function (e) { err(/payload sent to hook/i.test((e && e.msg) || "") ? "You've used today's text codes for this number. Try again tomorrow, or use email and password instead." : "We couldn't text that number. Check it and try again."); })
+      .catch(function (e) { err(/payload sent to hook/i.test((e && e.msg) || "") ? (EBView.tr("You've used today's text codes for this number. Try again tomorrow, or use email and password instead.")) : (EBView.tr("We couldn't text that number. Check it and try again."))); })
       .then(function () { $("sendCode").disabled = false; });
   });
   $("checkCode").addEventListener("click", function () {
@@ -257,8 +337,8 @@
   $("usePhone").addEventListener("click", function () { err(""); $("emailStep").hidden = true; $("useEmail").parentNode.hidden = false; $("phoneStep").hidden = false; });
   function emailPw() {
     var e = $("em").value.trim().toLowerCase(), p = $("pw").value;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err("Enter your email."); return null; }
-    if (!p) { err("Enter a password."); return null; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { err((EBView.tr("Enter your email."))); return null; }
+    if (!p) { err((EBView.tr("Enter a password."))); return null; }
     return { email: e, password: p };
   }
   $("emIn").addEventListener("click", function () {
@@ -275,7 +355,7 @@
     var to = CFG.env === "production" && CFG.siteUrl ? "?redirect_to=" + encodeURIComponent(CFG.siteUrl + "/reset-password.html") : "";
     auth("signup" + to, b).then(function (j) {
       if (j.access_token) return signedIn(j);
-      err("We sent an email to " + b.email + ". Tap the link in it, then come back to this page and sign in.");
+      err(EBView.phrase("We sent an email to %@. Tap the link in it, then come back to this page and sign in.",b.email));
     }).catch(function (e) { err(words(e.message)); })
       .then(function () { $("emUp").disabled = false; });
   });
@@ -283,7 +363,7 @@
     err(""); $("sign").disabled = true;
     var kept = Object.keys(keep).filter(function (id) { return keep[id]; });
     rpc("handover_sign", { p_code: code, p_keep_photos: kept }, true)
-      .then(function (h) { $("doneText").textContent = "Thanks. " + view.name + " is confirmed and it's yours now."; if (view.venue_id) $("doneGo").href = "/book/#/biz/v/" + encodeURIComponent(view.venue_id) + "?tab=bookings"; show("done"); })
+      .then(function (h) { $("doneText").textContent = EBView.phrase("Thanks. %@ is confirmed and it's yours now.",view.name); if (view.venue_id) $("doneGo").href = "/book/#/biz/v/" + encodeURIComponent(view.venue_id) + "?tab=bookings"; show("done"); })
       .catch(function (e) { err(words(e.message)); both(); });
   });
   $("wrong").addEventListener("click", function () { $("wrongBox").hidden = false; $("wrongText").focus(); });

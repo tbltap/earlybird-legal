@@ -3,10 +3,15 @@
 // "change", so app.js handles everything exactly as before. Phones keep their native pickers.
 (function () {
   "use strict";
+const i18n = { phrase(key, html, ...args) {
+  if (globalThis.window?.EB?.i18n?.phrase) return window.EB.i18n.phrase(key, html, ...args);
+  let i=0; return key.replace(/%@/g, () => args[i++]);
+} };
+
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var open = null; // { pop, backdrop, label }
   var KIND = { "f-meal": "meal", "f-date": "date", "f-diners": "party", "f-off": "discount" };
-  var MEAL_HINT = { breakfast: "Morning tables", lunch: "Midday tables", dinner: "Evening tables" };
+
 
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
@@ -28,41 +33,53 @@
   }
 
   function body(kind, select) {
+    var lang = window.EB?.i18n;
+    var ui = lang?.ui || esc, locale = lang?.locale || window.navigator?.language || "en";
     var opts = Array.prototype.map.call(select.options, function (o) { return { v: o.value, t: o.textContent, on: o.value === select.value }; });
     if (kind === "meal") {
-      return '<p class="pk-h">Which meal?</p><div class="pk-meals">' + opts.map(function (o) {
+      var MEAL_HINT = { breakfast: i18n.phrase("Morning tables", false), lunch: i18n.phrase("Midday tables", false), dinner: i18n.phrase("Evening tables", false) };
+      return '<p class="pk-h">'+ui("Meal")+'</p><div class="pk-meals">' + opts.map(function (o) {
         return '<button type="button" class="pk-opt pk-meal' + (o.on ? " on" : "") + '" data-v="' + esc(o.v) + '"><b>' + esc(o.t) + '</b><span>' + esc(MEAL_HINT[o.v] || "") + "</span></button>";
       }).join("") + "</div>";
     }
     if (kind === "party") {
-      return '<p class="pk-h">How many diners?</p><div class="pk-party">' + opts.map(function (o) {
-        return '<button type="button" class="pk-opt pk-num' + (o.on ? " on" : "") + '" data-v="' + esc(o.v) + '" aria-label="' + esc(o.t) + '">' + esc(o.v) + "</button>";
+      return '<p class="pk-h">'+ui("Diners")+'</p><div class="pk-party">' + opts.map(function (o) {
+        return '<button type="button" class="pk-opt pk-num' + (o.on ? " on" : "") + '" data-v="' + esc(o.v) + '" aria-label="' + esc(o.t) + '">' + esc(/^\d+$/.test(o.v) ? Number(o.v).toLocaleString(locale) : o.v) + "</button>";
       }).join("") + "</div>";
     }
     if (kind === "discount") {
-      return '<p class="pk-h">Discount</p><div class="pk-list">' + opts.map(function (o) {
-        return '<button type="button" class="pk-opt pk-row' + (o.on ? " on" : "") + '" data-v="' + esc(o.v) + '">' + esc(o.t) + (o.v === "50" ? ' <i class="pk-gold">Most tables</i>' : "") + "</button>";
+      return '<p class="pk-h">'+ui("Discount")+'</p><div class="pk-list">' + opts.map(function (o) {
+        return '<button type="button" class="pk-opt pk-row' + (o.on ? " on" : "") + '" data-v="' + esc(o.v) + '">' + esc(o.t) + (o.v === "50" ? (" <i class=\"pk-gold\">" + i18n.phrase("Most tables", true) + "</i>") : "") + "</button>";
       }).join("") + "</div>";
     }
     // date: a calendar of the dates the select offers, plus "All dates"
     var dates = opts.filter(function (o) { return /^\d{4}-\d{2}-\d{2}$/.test(o.v); });
     var all = opts.filter(function (o) { return !o.v; })[0];
     var cells = "", lead = 0;
+    var week = Intl.Locale ? new Intl.Locale(locale || "en") : {};
+    var start = (week.getWeekInfo?.() || week.weekInfo)?.firstDay || 1;
+    var labels;
+    try {
+      labels = lang?.weekdays?.("short") || Array.from({length:7}, (_,day) =>
+        new Intl.DateTimeFormat(locale,{weekday:"short",timeZone:"UTC"}).format(Date.UTC(2023,0,1+day)));
+    } catch {
+      labels = [i18n.phrase("Sun", false),i18n.phrase("Mon", false),i18n.phrase("Tue", false),i18n.phrase("Wed", false),i18n.phrase("Thu", false),i18n.phrase("Fri", false),i18n.phrase("Sat", false)];
+    }
     if (dates.length) {
       var first = new Date(dates[0].v + "T12:00:00Z");
-      lead = (first.getUTCDay() + 6) % 7; // Monday first
+      lead = (first.getUTCDay() + 7 - start) % 7;
       for (var i = 0; i < lead; i++) cells += '<span class="pk-blank"></span>';
       dates.forEach(function (o, k) {
         var d = new Date(o.v + "T12:00:00Z");
-        var mon = d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+        var mon = d.toLocaleString(locale, { calendar: "gregory", month: "short", timeZone: "UTC" });
         var showMon = k === 0 || d.getUTCDate() === 1;
         cells += '<button type="button" class="pk-opt pk-day' + (o.on ? " on" : "") + (k === 0 ? " today" : "") + '" data-v="' + o.v + '" aria-label="' + esc(o.t) + '">' +
-          (showMon ? "<small>" + mon + "</small>" : "<small>&nbsp;</small>") + "<b>" + d.getUTCDate() + "</b>" + (k === 0 ? "<em>Today</em>" : "<em>&nbsp;</em>") + "</button>";
+          (showMon ? "<small>" + mon + "</small>" : "<small>&nbsp;</small>") + "<b>" + d.getUTCDate().toLocaleString(locale) + "</b>" + (k === 0 ? "<em>" + ui("Today") + "</em>" : "<em>&nbsp;</em>") + "</button>";
       });
     }
-    return '<p class="pk-h">When?</p>' +
-      (all ? '<button type="button" class="pk-opt pk-all' + (all.on ? " on" : "") + '" data-v="">All dates <span>show every day</span></button>' : "") +
-      '<div class="pk-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>' +
+    return '<p class="pk-h">'+ui("Date")+'</p>' +
+      (all ? '<button type="button" class="pk-opt pk-all' + (all.on ? " on" : "") + '" data-v="">'+ui("All dates")+(" <span>" + i18n.phrase("show every day", true) + "</span></button>") : "") +
+      '<div class="pk-week">' + labels.map((_,i) => "<span>" + esc(labels[(start+i)%7]) + "</span>").join("") + '</div>' +
       '<div class="pk-cal">' + cells + "</div>";
   }
 

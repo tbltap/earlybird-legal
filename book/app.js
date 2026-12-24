@@ -1,12 +1,14 @@
+import { digitsOf } from "./locale.js?v=global04";
+import i18n from "./language.js?v=global04";
 // Early Bird web booking: the router (routes and sign-in gate exactly as live) and the shared view helpers.
 // The screens live in views/*.js; the logic that must not change lives in core.js. window.EB is kept for biz/biz.js.
-import { renderShell } from "./shell.js?v=20261220bls1";
-import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=20261220bls1";
-import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=20261220bls1";
-import { viewVenue } from "./views/place.js?v=20261220bls1";
+import { renderShell } from "./shell.js?v=global04";
+import { ApiError, Auth, CFG, CREDIT, S, deviceId, friendly, loadCities, pay, rpc, sstore, store } from "./core.js?v=global04";
+import { list, viewArea, viewBio, viewHome, viewPost } from "./views/find.js?v=global04";
+import { viewVenue } from "./views/place.js?v=global04";
 // find-lazy-01 (4 Dec 2026): the booking, bookings and account screens load when one of them opens, so Find and the
 // place pages don't download them first. Same functions and names as before.
-const LAZY = { checkout: () => import("./views/checkout.js?v=20261220bls1"), bookings: () => import("./views/bookings.js?v=20261220bls1"), account: () => import("./views/account.js?v=20261220bls1") };
+const LAZY = { checkout: () => import("./views/checkout.js?v=global04"), bookings: () => import("./views/bookings.js?v=global04"), account: () => import("./views/account.js?v=global04") };
 const lazyView = (mod, name) => async (...a) => (await LAZY[mod]())[name](...a);
 const viewCheckout = lazyView("checkout", "viewCheckout"), viewReturn = lazyView("checkout", "viewReturn");
 const viewBooking = lazyView("bookings", "viewBooking"), viewBookings = lazyView("bookings", "viewBookings"), viewGuestBooking = lazyView("bookings", "viewGuestBooking");
@@ -17,18 +19,24 @@ export const APP = document.getElementById("app");
 
 /* ───────────────────────────── helpers ───────────────────────────── */
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-export const money = (cents) => (Number(cents || 0) / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
-export const m0 = (cents) => (cents % 100 === 0 ? `$${cents / 100}` : money(cents)); // "$24", "$2.50" like the app
-
-export const time12 = (t) => { // "17:30" → "5:30PM" (the app's style)
-  const [h, m] = String(t).split(":").map(Number);
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")}${h < 12 ? "AM" : "PM"}`;
-};
+document.documentElement.lang = i18n.language;
+document.documentElement.dir = i18n.dir;
+const intro = document.getElementById("app")?.querySelector(".seo-intro .loading");
+if (intro) intro.textContent = i18n.tr("Loading…");
+document.getElementById("tabs")?.setAttribute("aria-label", i18n.tr("Main navigation"));
+// Older USD-only _cents fields may lack a code. New menus and holds supply it explicitly.
+export const money = (minor, currency = "USD") => i18n.money(minor, currency);
+export const m0 = (minor, currency = "USD") => i18n.money(minor, currency, true);
+export const time12 = i18n.time;
 export const dateObj = (d) => new Date(d + "T12:00:00Z");
-export const fmtDate = (d, o) => dateObj(d).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
-export const fmtLong = (d) => fmtDate(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/,/g, "");
-export const todayAt = (tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz || "America/New_York" }).format(new Date());
-export const fmtStamp = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+export const fmtDate = (d, o) => dateObj(d).toLocaleDateString(i18n.locale, { timeZone: "UTC", ...o });
+export const fmtLong = (d) => fmtDate(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+export const todayAt = (tz) => {
+  const parts = new Intl.DateTimeFormat("en", { calendar: "gregory", numberingSystem: "latn", timeZone: tz || "America/New_York",
+    year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  return ["year", "month", "day"].map(type => parts.find(p => p.type === type).value).join("-");
+};
+export const fmtStamp = (iso) => new Date(iso).toLocaleDateString(i18n.locale, { month: "short", day: "numeric", year: "numeric" });
 export const cuisineText = (v) => (v.cuisines || []).slice(0, 3).join(", ");
 export const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const val = (id) => (document.getElementById(id)?.value || "").trim();
@@ -83,7 +91,7 @@ export const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/>',
 };
-export const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+export const ic = (n, cls = "") => `<svg class="i ${cls}"${i18n.dir === "rtl" && ["arrow","back","chevron"].includes(n) ? ' style="transform:scaleX(-1)"' : ""} viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 
 // The card photo: the server's mosaic puts the best venue shot first (an exterior or view of quality 3+, labelled by the
 // photo-label read), else the best food (0250), the same order the app uses. Older fields are the fallback.
@@ -99,17 +107,17 @@ export const nearestCity = (lat, lng) => (S.cities || []).reduce((best, c) => (!
 export const AREA_PHOTOS = { "new-york": { by: "Kidfly182", lic: "CC0" }, "los-angeles": { by: "Michael Chusid", lic: "CC0" } };
 export const areaPhoto = (c) => (c && AREA_PHOTOS[c.slug] ? { url: `../img/areas/${c.slug}.jpg`, ...AREA_PHOTOS[c.slug] } : null);
 export const heroAttrs = (c) => { const p = areaPhoto(c); return p ? ` hasphoto" style="--areaimg:url('${p.url}')` : ""; };
-export const photoCredit = (c) => { const p = areaPhoto(c); return p ? `<a class="photocredit" href="../img/areas/CREDITS.md" target="_blank" rel="noopener">Photo: ${esc(p.by)}, ${esc(p.lic)}</a>` : ""; };
-export const offerHtml = () => `<ul class="offer"><li>${ic("fork")}<span>One small booking fee per booking. You see it before you pay. Deals are on food and drink. Any deal rule shows before you book.</span></li></ul>`;
+export const photoCredit = (c) => { const p = areaPhoto(c); return p ? ("<a class=\"photocredit\" href=\"../img/areas/CREDITS.md\" target=\"_blank\" rel=\"noopener\">" + i18n.phrase("Photo: %@, %@", true, `${esc(p.by)}`, `${esc(p.lic)}`) + "</a>") : ""; };
+export const offerHtml = () => ("<ul class=\"offer\"><li>" + `${ic("fork")}` + "<span>" + i18n.phrase("One small booking fee per booking. You see it before you pay. Deals are on food and drink. Any deal rule shows before you book.", true) + "</span></li></ul>");
 export async function refreshTestBar() {
   const bar = document.getElementById("testbar");
   try {
     const st = await pay("status");
     if (CFG.env !== "production") {
-      bar.innerHTML = "<b>Local test preview.</b> Test data and Stripe test mode: nothing real is booked or charged. Test card 4242 4242 4242 4242, any future date, any CVC.";
+      bar.innerHTML = ("<b>" + i18n.phrase("Local test preview.", true) + "</b> " + i18n.phrase("Test data and Stripe test mode: nothing real is booked or charged. Test card 4242 4242 4242 4242, any future date, any CVC.", true));
       bar.hidden = false;
     } else if (st.mode === "test" || !st.charging) {
-      bar.innerHTML = "<b>Test mode.</b> No real charges. Test card 4242 4242 4242 4242, any future date, any CVC.";
+      bar.innerHTML = ("<b>" + i18n.phrase("Test mode.", true) + "</b> " + i18n.phrase("No real charges. Test card 4242 4242 4242 4242, any future date, any CVC.", true));
       bar.hidden = false;
     } else bar.hidden = true;
   } catch { bar.hidden = CFG.env === "production"; }
@@ -121,7 +129,7 @@ export function drawTabs(path) {
   // bar is never shown; the menu (top left) has Find a table, My bookings and Your account (sign in).
   el.hidden = true; return;
   const on = path === "/" || path.startsWith("/r/") || path === "/book" ? "home" : path.startsWith("/booking") ? "bookings" : path === "/account" ? "account" : "";
-  const tab = (k, href, icon, label) => `<a href="${href}" class="${on === k ? "on" : ""}" ${on === k ? 'aria-current="page"' : ""}>${ic(icon)}${label}</a>`;
+  const tab = (k, href, icon, label) => `<a href="${href}" class="${on === k ? "on" : ""}" ${on === k ? 'aria-current="page"' : ""}>${ic(icon)}${i18n.ui(label)}</a>`;
   el.innerHTML = tab("home", "#/", "home", "Home") + tab("bookings", "#/bookings", "cal", "Bookings") + (signedIn ? tab("account", "#/account", "person", "Profile") : tab("account", "#/signin", "person", "Sign in"));
 }
 // Desktop (1024 px and wider) follows the First Table-style website layout (FIRST_TABLE_WEB_FLOW.md): a white header with
@@ -142,25 +150,23 @@ export async function drawChrome(path) {
   head.hidden = foot.hidden = !desk;
   if (!desk) return;
   if (owner) { head.innerHTML = foot.innerHTML = ""; head.hidden = foot.hidden = true; return; }
-  const legal = `<div class="df-legal"><a href="../legal.html">Legal</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a><span>© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.</span></div>`;
+  const legal = ("<div class=\"df-legal\"><a href=\"../legal.html\">" + i18n.phrase("Legal", true) + "</a><a href=\"../privacy.html\">" + `${i18n.ui("Privacy")}` + "</a><a href=\"../support.html\">" + `${i18n.ui("Support")}` + "</a><span>" + i18n.phrase("© 2026 NGASSA Holdings, LLC. Early Bird is a trade name of NGASSA Holdings, LLC.", true) + "</span></div>");
   if (minimal) {
     head.innerHTML = ""; head.hidden = true; // the booking page is a sheet, like the app: no header
     foot.innerHTML = `<div class="df-in df-min">${legal}</div>`;
     return;
   }
   const on = (k) => ((k === "home" && (path === "/" || path.startsWith("/r/"))) || (k === "bookings" && path.startsWith("/booking")) || (k === "account" && path.startsWith("/account")) ? ' class="on"' : "");
-  const pill = (k, href, icon, label, cls = "") => `<a href="${href}" class="hpill ${cls}"${on(k)}>${ic(icon)}<span>${label}</span></a>`;
-  head.innerHTML = `<div class="dh-in">
-    <a class="dlogo" href="/" aria-label="Early Bird home"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:76px;height:auto;display:block"></a>
-    <nav class="hnav" aria-label="Main">${pill("bookings", signedIn ? "#/bookings" : "#/signin", "cal", "Bookings")}${signedIn ? pill("account", "#/account", "person", "Profile") : pill("account", "#/signin", "person", "Sign in")}</nav></div>`;
+  const pill = (k, href, icon, label, cls = "") => `<a href="${href}" class="hpill ${cls}"${on(k)}>${ic(icon)}<span>${i18n.ui(label)}</span></a>`;
+  head.innerHTML = ("<div class=\"dh-in\">\n    <a class=\"dlogo\" href=\"/\" aria-label=\"" + i18n.phrase("Early Bird home", true) + "\"><img src=\"/img/logo-boxes.svg?v=20261220bls1\" alt=\"Early Bird\" style=\"width:76px;height:auto;display:block\"></a>\n    <nav class=\"hnav\" aria-label=\"" + i18n.phrase("Main navigation", true) + "\">" + `${pill("bookings", signedIn ? "#/bookings" : "#/signin", "cal", "Bookings")}` + `${signedIn ? pill("account", "#/account", "person", "Profile") : pill("account", "#/signin", "person", "Sign in")}` + "</nav></div>");
   foot.innerHTML = `<div class="df-in">${legal}</div>`;
 
 }
 /* Partner status comes from the backend's is_partner flag (opted_in_at); until it is set, a venue is not a partner. */
 export const SUPPORT = "support@eatearlybird.com";
 export const isPartner = (v) => v?.is_partner === true;
-export const legalLinks = `<div class="legal"><a href="../legal.html">Legal</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>`;
-export const ownerBrand = `<a class="owner-brand" href="#/biz" aria-label="Early Bird for restaurants"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:92px;height:auto;display:block"><span></span></a>`;
+export const legalLinks = ("<div class=\"legal\"><a href=\"../legal.html\">" + i18n.phrase("Legal", true) + "</a><a href=\"../privacy.html\">" + `${i18n.ui("Privacy")}` + "</a><a href=\"../support.html\">" + `${i18n.ui("Support")}` + "</a></div>");
+export const ownerBrand = ("<a class=\"owner-brand\" href=\"#/biz\" aria-label=\"" + i18n.phrase("Early Bird for restaurants", true) + "\"><img src=\"/img/logo-boxes.svg?v=20261220bls1\" alt=\"Early Bird\" style=\"width:92px;height:auto;display:block\"><span></span></a>");
 export const isOwnerFlow = () => { const { path, q } = parseHash(); return path.startsWith("/biz") || (path === "/signin" && String(q.next || "").startsWith("#/biz")); };
 export const topbar = (right = "") => `<div class="wash"><div class="col"><div class="topbar${right ? "" : " empty"}">${right}</div></div></div>`;
 export const showPage = (inner, { wash = true, right = "", size = "" } = {}) => {
@@ -184,7 +190,7 @@ export function go(path, q) {
   location.hash = "#" + path + qs;
 }
 export const navigate = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
-export const setTitle = (t) => { document.title = t ? `${t} · Early Bird` : "Get up to 50% off food and drink nearby · Early Bird"; };
+export const setTitle = (t) => { document.title = t ? i18n.phrase("%@ · Early Bird", false, `${t}`) : i18n.phrase("Get up to 50% off food and drink nearby · Early Bird", false); };
 /* ───────────────────────────── invites and codes (0131_codes_and_referrals) ───────────────────────────── */
 // A friend's invite link (https://eatearlybird.com/r/<code>, mapped by 404.html to #/invite/<code>) keeps the code in this
 // browser through sign-up or sign-in, then redeems it once the diner is signed in; the stored code is then removed.
@@ -227,7 +233,7 @@ export function claimWelcome() {
     .finally(() => { welcoming = null; });
   return welcoming;
 }
-const LOADING = '<div class="col"><p class="loading">Loading…</p></div>';
+const LOADING = `<div class="col"><p class="loading">${i18n.ui("Loading…")}</p></div>`;
 let holdTimer = null, holdObs = null;
 function holdScreen(wait) {
   clearTimeout(holdTimer); holdObs?.disconnect(); holdObs = null;
@@ -283,20 +289,20 @@ function drawGate(note = "", accepted = null) {
   const back = location.hash && !location.hash.startsWith("#/signin") ? location.hash : "#/";
   const signin = `#/signin?next=${encodeURIComponent(back)}`;
   const signedIn = !!Auth.session();
-  setTitle("Invite-only");
-  const credit = accepted && accepted.welcome_cents > 0 ? m0(accepted.welcome_cents) : "";
+  setTitle(i18n.phrase("Invite-only", false));
+  const credit = accepted && accepted.welcome_cents > 0 ? m0(accepted.welcome_cents, accepted.currency) : "";
   const inner = accepted
     ? (credit ? `<div class="d-bleed" aria-hidden="true"><img class="d-hb" src="/img/welcome-hummingbird.jpg" alt="" width="972" height="648"></div>` : "")
-      + `<h1 class="d-big">You're in.</h1><p class="d-small">${accepted.from_name ? `${esc(accepted.from_name)} invited you.` : "Your invite is good."}</p>`
-      + (credit ? `<p class="d-small"><b>${esc(credit)} booking credit</b> is yours when you sign up.</p>` : `<p class="d-small">Make your account to come in.</p>`)
-      + `<a class="d-btn" id="ig-account" href="${signin}">Continue with your number</a>`
-      + `<p class="d-link"><a id="ig-other" href="#">Use a different code</a></p>`
-    : `<h1 class="d-big">Early Bird is<br>invite-only.</h1><p class="d-small d-sub">Have a code?</p>`
-      + `<label class="d-field"><span class="d-lab">Invite code</span><input id="ig-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label>`
-      + `<button class="d-btn" id="ig-go" type="button">Continue</button>`
+      + ("<h1 class=\"d-big\">" + i18n.phrase("You're in.", true) + "</h1><p class=\"d-small\">" + `${accepted.from_name ? i18n.phrase("%@ invited you.", true, `${esc(accepted.from_name)}`) : i18n.phrase("Your invite is good.", true)}` + "</p>")
+      + (credit ? ("<p class=\"d-small\"><b>" + i18n.phrase("%@ booking credit", true, `${esc(credit)}`) + "</b> " + i18n.phrase("is yours when you sign up.", true) + "</p>") : ("<p class=\"d-small\">" + i18n.phrase("Make your account to come in.", true) + "</p>"))
+      + ("<a class=\"d-btn\" id=\"ig-account\" href=\"" + `${signin}` + "\">" + i18n.phrase("Continue with your number", true) + "</a>")
+      + ("<p class=\"d-link\"><a id=\"ig-other\" href=\"#\">" + i18n.phrase("Use a different code", true) + "</a></p>")
+    : ("<h1 class=\"d-big\">" + i18n.phrase("Early Bird is", true) + "<br>" + i18n.phrase("invite-only.", true) + "</h1><p class=\"d-small d-sub\">" + i18n.phrase("Have a code?", true) + "</p>")
+      + ("<label class=\"d-field\"><span class=\"d-lab\">" + i18n.phrase("Invite code", true) + "</span><input id=\"ig-code\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" enterkeyhint=\"go\"></label>")
+      + `<button class="d-btn" id="ig-go" type="button">${i18n.ui("Continue")}</button>`
       + `<p class="d-msg" id="ig-msg" role="alert">${esc(note)}</p>`
-      + `<p class="d-link">${signedIn ? "" : `<a id="ig-signin" href="${signin}">Sign in</a>`}</p>`
-      + (signedIn && !Auth.session()?.user?.email ? `<p class="d-link d-match">Signed up with your email? <a id="ig-addemail" href="#">Add it here</a></p>` : "");
+      + `<p class="d-link">${signedIn ? "" : `<a id="ig-signin" href="${signin}">${i18n.ui("Sign in")}</a>`}</p>`
+      + (signedIn && !Auth.session()?.user?.email ? ("<p class=\"d-link d-match\">" + i18n.phrase("Signed up with your email?", true) + " <a id=\"ig-addemail\" href=\"#\">" + i18n.phrase("Add it here", true) + "</a></p>") : "");
   showPage(igShell(inner, !!accepted));
   const o = document.getElementById("ig-other");
   if (o) o.onclick = (e) => { e.preventDefault(); sstore.set(GKEY, null); drawGate(); };
@@ -304,16 +310,16 @@ function drawGate(note = "", accepted = null) {
   const b = document.getElementById("ig-go"), c = document.getElementById("ig-code");
   if (c) { const pend = store.get(IKEY); if (pend) c.value = pend; c.onkeydown = (k) => { if (k.key === "Enter") b?.click(); }; }
   if (b) b.onclick = async () => {
-    const code = val("ig-code"); if (!code) return drawGate("Enter your invite code.");
-    b.disabled = true; b.textContent = "Checking…";
+    const code = val("ig-code"); if (!code) return drawGate(i18n.phrase("Enter your invite code.", false));
+    b.disabled = true; b.textContent = i18n.tr("Checking…");
     try {
       if (Auth.session()) {
         const r = await rpc("redeem_invite", { p_code: code, p_device: deviceId });
-        if (r && r.ok) { gateSeen.who = undefined; toast(r.message || "You're in."); return route(); }
-        return drawGate((r && r.message) || "That code doesn't work. Check it and try again.");
+        if (r && r.ok) { gateSeen.who = undefined; toast(r.message || i18n.phrase("You're in.", false)); return route(); }
+        return drawGate((r && r.message) || i18n.phrase("That code doesn't work. Check it and try again.", false));
       }
       const p = await rpc("invite_preview", { p_code: code });
-      if (!p || !p.valid) return drawGate((p && p.message) || "That code doesn't work. Check it and try again.");
+      if (!p || !p.valid) return drawGate((p && p.message) || i18n.phrase("That code doesn't work. Check it and try again.", false));
       sstore.set(GKEY, code);
       drawGate("", { from_name: p.from_name || "", welcome_cents: Number(p.welcome_cents) || 0 });
     } catch (x) { drawGate(friendly(x)); }
@@ -322,34 +328,34 @@ function drawGate(note = "", accepted = null) {
 // waitlist-email-match-01: add the email someone signed up with (GoTrue email_change + 6-digit code, as in
 // "Keep your account safe"), then back through the gate: 0826's is_admitted matches a let-in entry by confirmed email.
 function drawGateEmail(step = "email", email = "", msg = "") {
-  setTitle("Add your email");
+  setTitle(i18n.phrase("Add your email", false));
   const inner = (step === "code"
-    ? `<h1 class="d-big">Check your email.</h1><p class="d-small d-sub">We sent a 6-digit code to <b>${esc(email)}</b>.</p>`
-      + `<label class="d-field"><span class="d-lab">The 6-digit code</span><input id="ig-ecode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" enterkeyhint="go" placeholder="6-digit code"></label>`
-      + `<button class="d-btn" id="ig-ego" type="button">Confirm</button>`
-    : `<h1 class="d-big">Add your email.</h1><p class="d-small d-sub">The one you signed up with. We'll send it a code.</p>`
-      + `<label class="d-field"><span class="d-lab">Your email</span><input id="ig-email" type="email" inputmode="email" autocomplete="email" value="${esc(email)}" enterkeyhint="go" placeholder="you@example.com"></label>`
-      + `<button class="d-btn" id="ig-ego" type="button">Send code</button>`)
-    + `<p class="d-msg" role="alert">${esc(msg)}</p><p class="d-link"><a id="ig-eback" href="#">Back</a></p>`;
+    ? ("<h1 class=\"d-big\">" + i18n.phrase("Check your email.", true) + "</h1><p class=\"d-small d-sub\">" + i18n.phrase("We sent a 6-digit code to", true) + " <b>" + `${esc(email)}` + "</b>.</p>")
+      + ("<label class=\"d-field\"><span class=\"d-lab\">" + i18n.phrase("The 6-digit code", true) + "</span><input id=\"ig-ecode\" inputmode=\"numeric\" autocomplete=\"one-time-code\" maxlength=\"12\" enterkeyhint=\"go\" placeholder=\"" + `${i18n.ui("6-digit code")}` + "\"></label>")
+      + `<button class="d-btn" id="ig-ego" type="button">${i18n.ui("Confirm")}</button>`
+    : ("<h1 class=\"d-big\">" + i18n.phrase("Add your email.", true) + "</h1><p class=\"d-small d-sub\">" + i18n.phrase("The one you signed up with. We'll send it a code.", true) + "</p>")
+      + `<label class="d-field"><span class="d-lab">${i18n.ui("Your email")}</span><input id="ig-email" type="email" dir="ltr" inputmode="email" autocomplete="email" value="${esc(email)}" enterkeyhint="go" placeholder="you@example.com"></label>`
+      + ("<button class=\"d-btn\" id=\"ig-ego\" type=\"button\">" + i18n.phrase("Send code", true) + "</button>"))
+    + `<p class="d-msg" role="alert">${esc(msg)}</p><p class="d-link"><a id="ig-eback" href="#">${i18n.ui("Back")}</a></p>`;
   showPage(igShell(inner));
   const go = document.getElementById("ig-ego"), inp = document.getElementById(step === "code" ? "ig-ecode" : "ig-email");
   if (inp) { inp.focus(); inp.onkeydown = (k) => { if (k.key === "Enter") go?.click(); }; }
   document.getElementById("ig-eback").onclick = (e) => { e.preventDefault(); drawGate(); };
   go.onclick = async () => {
-    go.disabled = true; go.textContent = step === "code" ? "Checking…" : "Sending…";
+    go.disabled = true; go.textContent = step === "code" ? i18n.tr("Checking…") : i18n.tr("Sending…");
     if (step !== "code") {
       const em = val("ig-email").toLowerCase();
-      if (!/^\S+@\S+\.\S+$/.test(em)) return drawGateEmail("email", em, "Check your email address and try again.");
+      if (!/^\S+@\S+\.\S+$/.test(em)) return drawGateEmail("email", em, i18n.phrase("Check your email address and try again.", false));
       try { await Auth.call("user", { email: em }, { method: "PUT", token: await Auth.token() }); return drawGateEmail("code", em); }
-      catch (x) { return drawGateEmail("email", em, /already|exists|in use/i.test(x?.message || "") ? "That email is already on another account. Sign in with it instead." : (x?.message || "That didn't work. Try again.")); }
+      catch (x) { return drawGateEmail("email", em, /already|exists|in use/i.test(x?.message || "") ? i18n.phrase("That email is already on another account. Sign in with it instead.", false) : (x?.message || i18n.phrase("That didn't work. Try again.", false))); }
     }
-    const code = val("ig-ecode").replace(/\s+/g, "");
-    if (!/^\d{6}$/.test(code)) return drawGateEmail("code", email, "Type the 6-digit code.");
+    const code = digitsOf(val("ig-ecode")).replace(/\s+/g, "");
+    if (!/^\d{6}$/.test(code)) return drawGateEmail("code", email, i18n.phrase("Type the 6-digit code.", false));
     try { const j = await Auth.call("verify", { type: "email_change", email, token: code }); if (j?.access_token) Auth.save(j); }
-    catch { return drawGateEmail("code", email, "That code didn't work. It may be mistyped or too old."); }
+    catch { return drawGateEmail("code", email, i18n.phrase("That code didn't work. It may be mistyped or too old.", false)); }
     gateSeen.who = undefined;
-    if (await admittedNow()) { toast("You're in."); return route(); }
-    drawGate("Your email is added. You're not in yet: we'll email you when you are.");
+    if (await admittedNow()) { toast(i18n.phrase("You're in.", false)); return route(); }
+    drawGate(i18n.phrase("Your email is added. You're not in yet: we'll email you when you are.", false));
   };
 }
 export async function route() {
@@ -371,7 +377,7 @@ export async function route() {
     if (path.startsWith("/invite/")) return await viewInvite(decodeURIComponent(path.slice(8)));
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     // person-links-01: "Who opened your link" (staff only; the server checks)
-    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=20261220bls1")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
+    if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=global04")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
     if (await inviteFirst(path)) return;   // invite-only-book-02: not in yet → the invite gate first
     if (Auth.session() && store.get(IKEY)) claimInvite();
@@ -403,26 +409,26 @@ export async function route() {
     if (path === "/account") return await viewAccount();
     if (path.startsWith("/account/") && path !== "/account/ai") return await viewAccountSub(path.slice(9), q);
     if (path === "/account/ai") return await viewAiBookings();
-    showPage(`<div class="gate"><h1 class="display">Page not found</h1><p><a class="btn" href="#/">Home</a></p></div>`);
+    showPage(("<div class=\"gate\"><h1 class=\"display\">" + i18n.phrase("Page not found", true) + "</h1><p><a class=\"btn\" href=\"#/\">" + `${i18n.ui("Home")}` + "</a></p></div>"));
   } catch (e) {
     if (e.code === "not_signed_in") {
       if (Auth.session()) { Auth.save(null); return route(); } // the session ran out
       return viewSignIn({ next: location.hash || "#/" });      // the server only lets signed-in people see this
     }
-    showPage(`<div class="msg err">${esc(friendly(e))}</div><a class="btn" href="${parseHash().path.startsWith("/biz") ? "#/biz" : "#/"}">Back to Home</a>`);
+    showPage(("<div class=\"msg err\">" + `${esc(friendly(e))}` + "</div><a class=\"btn\" href=\"" + (parseHash().path.startsWith("/biz") ? "#/biz" : "#/") + "\">" + i18n.phrase("Back to Home", true) + "</a>"));
     console.error(e);
   }
 }
 export function confirmDialog({ title, body, ok = "OK", cancel = "Cancel" }) {
   const d = document.getElementById("dlg");
   return new Promise((resolve) => {
-    d.innerHTML = `<h2>${esc(title)}</h2><div>${body}</div><div class="actions"><button class="btn grey" value="no">${esc(cancel)}</button><button class="btn" value="yes">${esc(ok)}</button></div>`;
+    d.innerHTML = `<h2>${esc(title)}</h2><div>${body}</div><div class="actions"><button class="btn grey" value="no">${i18n.ui(cancel)}</button><button class="btn" value="yes">${i18n.ui(ok)}</button></div>`;
     d.querySelectorAll("button").forEach((b) => (b.onclick = () => { d.close(); resolve(b.value === "yes"); }));
     d.oncancel = () => resolve(false);
     d.showModal();
   });
 }
-export const dayLabel = (d, tz) => `${d === todayAt(tz) ? "Today" : fmtDate(d, { weekday: "short" })}<b>${fmtDate(d, { day: "numeric", month: "short" })}</b>`;
+export const dayLabel = (d, tz) => `${d === todayAt(tz) ? i18n.ui("Today") : fmtDate(d, { weekday: "short" })}<b>${fmtDate(d, { day: "numeric", month: "short" })}</b>`;
 export function toast(text) {
   let t = document.getElementById("toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
@@ -432,7 +438,7 @@ export const MEALS = ["breakfast", "lunch", "dinner"];
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ───────────────────────────── shared with biz.js (the restaurant pages) ───────────────────────────── */
-window.EB = { CFG, Auth, ApiError, rpc, esc, ic, money, fmtStamp, showPage, plainPage, toast, go, navigate, setTitle, friendly,
+window.EB = { i18n, CFG, Auth, ApiError, rpc, esc, ic, money, fmtStamp, showPage, plainPage, toast, go, navigate, setTitle, friendly,
   store, sstore, viewSignIn, isDesk, time12, setCleanup: (fn) => { view.cleanup = fn; } };
 
 /* ───────────────────────────── start ───────────────────────────── */

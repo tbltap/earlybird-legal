@@ -1,3 +1,6 @@
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global04";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global04";
+import i18n from "../language.js?v=global04";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -5,18 +8,18 @@
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=20261220bls1";
-import { errNote, BACK_SVG } from "./biz.js?v=20261220bls1";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms } from "./onboarding.js?v=global04";
+import { errNote, BACK_SVG } from "./biz.js?v=global04";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const SHORT = DAYS.map((d) => d.slice(0, 3));
+const DAYS = i18n.weekdays("long");
+const SHORT = i18n.weekdays("short");
 const STEPS = 8;
 // H-B-web-8: phones say "Tap", as the app does; a mouse says "Click".
-const TAP = (() => { try { return window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Click"; } catch { return "Tap"; } })();
+const TAP = (() => { try { return window.matchMedia("(pointer: coarse)").matches ? i18n.phrase("Tap", false) : i18n.phrase("Click", false); } catch { return i18n.phrase("Tap", false); } })();
 // H-B-web-10: one plain line for a menu read that fails (network, server error); server refusals keep aiErr's words.
-const READ_FAIL = "We couldn't read that. You can type your menu instead.";
+const READ_FAIL = i18n.phrase("We couldn't read that. You can type your menu instead.", false);
 // H-B-web-11: one typical guest, the same model as the app's pitch (ListingPitchSheet.swift, PitchNumbers). reverse-happy-hour:
 // new tables are food only, so the example is 50% off food with the drink at full price. Food $28 at 32% cost, the required
 // drink $13 at 20% (full price), desserts (1 in 5, $11, 25% cost) and starters (15%, $14, 30% cost) at half price.
@@ -31,11 +34,11 @@ const PITCH = (() => {
 // listing_status.offer_discounts), and the scope choice: food only (drinks stay full price; new tables start here) or the
 // whole bill. listing_status.scope (0616) says the current one.
 const pctChoices = (ls) => (Array.isArray(ls?.offer_discounts) && ls.offer_discounts.length ? ls.offer_discounts : [10, 15, 20, 25, 30, 35, 40, 45, 50]).filter((n) => n >= 10 && n <= 50);
-const pctSelect = (id, val, choices, first = "", label = "Percent off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="Percent off">${first}${choices.map((n) => `<option value="${n}" ${n === val ? "selected" : ""}>${n}% off</option>`).join("")}</select></label>`;
-const scopeSelect = (id, val, label = "What it comes off") => `<label class="field">${label ? `<span>${label}</span>` : ""}<select id="${id}" aria-label="What it comes off" style="min-width:8.5em"><option value="food" ${val !== "bill" ? "selected" : ""}>Food only</option><option value="bill" ${val === "bill" ? "selected" : ""}>Whole bill</option></select></label>`;
+const pctSelect = (id, val, choices, first = "", label = i18n.phrase("Percent off", false)) => ("<label class=\"field\">" + `${label ? `<span>${label}</span>` : ""}` + "<select id=\"" + `${id}` + "\" aria-label=\"" + i18n.phrase("Percent off", true) + "\">" + `${first}` + `${choices.map((n) => ("<option value=\"" + `${n}` + "\" " + `${n === val ? "selected" : ""}` + ">" + i18n.phrase("%@% off", true, `${n}`) + "</option>")).join("")}` + "</select></label>");
+const scopeSelect = (id, val, label = i18n.phrase("What it comes off", false)) => ("<label class=\"field\">" + `${label ? `<span>${label}</span>` : ""}` + "<select id=\"" + `${id}` + "\" aria-label=\"" + i18n.phrase("What it comes off", true) + "\" style=\"min-width:8.5em\"><option value=\"food\" " + `${val !== "bill" ? "selected" : ""}` + ">" + i18n.phrase("Food only", true) + "</option><option value=\"bill\" " + `${val === "bill" ? "selected" : ""}` + ">" + i18n.phrase("Whole bill", true) + "</option></select></label>");
 // food-and-drink-web-01 (owner, 8 Dec 2026): every incentive is on food and drink; no Food only / whole bill choice.
-const scopeWords = () => "off food and drink";
-const scopeHint = () => "Guests get the percent off food and drink.";
+const scopeWords = () => i18n.phrase("off food and drink", false);
+const scopeHint = () => i18n.phrase("Guests get the percent off food and drink.", false);
 // a live listing changes its scope the way the "What does the percent come off?" card does (save_deal_coverage, no new
 // promise needed); a listing that isn't live yet sends it in the setup (quick_deal "scope")
 async function saveScope(venueId, scope) {
@@ -51,18 +54,18 @@ const rulesToMeals = (rules) => { const g = new Map();   // owner-web-offer-simp
 const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
-  { id: "breakfast", title: "Breakfast", meal: "breakfast", start: "08:00", end: "10:00" },
-  { id: "early-lunch", title: "Early lunch", meal: "lunch", start: "11:30", end: "12:00" },
-  { id: "afternoon", title: "Mid-afternoon", meal: "lunch", start: "14:30", end: "15:30" },
-  { id: "early-dinner", title: "Early dinner", meal: "dinner", start: "17:00", end: "18:30" },
-  { id: "late", title: "Late", meal: "dinner", start: "21:00", end: "22:00" },
+  { id: "breakfast", title: i18n.phrase("Breakfast", false), meal: "breakfast", start: "08:00", end: "10:00" },
+  { id: "early-lunch", title: i18n.phrase("Early lunch", false), meal: "lunch", start: "11:30", end: "12:00" },
+  { id: "afternoon", title: i18n.phrase("Mid-afternoon", false), meal: "lunch", start: "14:30", end: "15:30" },
+  { id: "early-dinner", title: i18n.phrase("Early dinner", false), meal: "dinner", start: "17:00", end: "18:30" },
+  { id: "late", title: i18n.phrase("Late", false), meal: "dinner", start: "21:00", end: "22:00" },
 ];
 // first-incentive-web-02 (owner 7 Dec 2026): "When do you usually have empty tables?" days null = every day the place is open.
 const PRESETS = [
-  { id: "wk-lunch", title: "Weekday lunch", meal: "lunch", start: "11:30", end: "13:30", days: [1, 2, 3, 4, 5] },
-  { id: "wk-aft", title: "Weekday afternoon", meal: "lunch", start: "14:30", end: "16:30", days: [1, 2, 3, 4, 5] },
-  { id: "early-eve", title: "Early evening", meal: "dinner", start: "17:00", end: "18:30", days: null },
-  { id: "late-eve", title: "Late evening", meal: "dinner", start: "21:00", end: "22:00", days: null },
+  { id: "wk-lunch", title: i18n.phrase("Weekday lunch", false), meal: "lunch", start: "11:30", end: "13:30", days: [1, 2, 3, 4, 5] },
+  { id: "wk-aft", title: i18n.phrase("Weekday afternoon", false), meal: "lunch", start: "14:30", end: "16:30", days: [1, 2, 3, 4, 5] },
+  { id: "early-eve", title: i18n.phrase("Early evening", false), meal: "dinner", start: "17:00", end: "18:30", days: null },
+  { id: "late-eve", title: i18n.phrase("Late evening", false), meal: "dinner", start: "21:00", end: "22:00", days: null },
 ];
 const mealAt = (start) => (mins(start) < 660 ? "breakfast" : mins(start) < 960 ? "lunch" : "dinner");
 // the server takes two times of one meal on a day when they don't overlap or touch (0249)
@@ -82,8 +85,8 @@ const IC = {
   plus: SVG('<path d="M12 5v14M5 12h14"/>'),   // first-incentive-web-02
   tick: SVG('<path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.4"/>'),
 };
-const POS_HELP = [["Toast", "Reports › Sales › Sales by time of day, or Orders › Export"], ["Square", "Reports › Sales trends › by hour, or Transactions › Export"],
-  ["Clover", "Reports › Sales › Hourly sales"], ["Lightspeed", "Reports › Sales by hour"]];
+const POS_HELP = [["Toast", i18n.phrase("Reports › Sales › Sales by time of day, or Orders › Export", false)], ["Square", i18n.phrase("Reports › Sales trends › by hour, or Transactions › Export", false)],
+  ["Clover", i18n.phrase("Reports › Sales › Hourly sales", false)], ["Lightspeed", i18n.phrase("Reports › Sales by hour", false)]];
 const REQ = { drink: { label: "Drink", per_person: 1, counts_as: ["Soft drinks", "Juice", "Beer", "Wine", "Cocktails", "Coffee & tea"], excludes: ["Tap water"] },
   side: { label: "Side", per_person: 1, counts_as: ["Sides"], excludes: [] },
   starter: { label: "Starter", per_person: 1, counts_as: [], excludes: [] }, dessert: { label: "Dessert", per_person: 1, counts_as: [], excludes: [] } };
@@ -150,10 +153,10 @@ function csvHourly(text) {
 const mins = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const winLabel = (w) => `${time12(w.start)}–${time12(w.end)}`;
-const usd = (n, cents) => `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 })}`;
+const usd = (n, cents) => i18n.money(cents ? Math.round(n*100) : Math.round(n)*100, "USD", !cents);
 function dayList(days) {
-  if (!days.length) return "No days yet";
-  if (days.length === 7) return "Every day";
+  if (!days.length) return i18n.phrase("No days yet", false);
+  if (days.length === 7) return i18n.phrase("Every day", false);
   const m = days.map((d) => (d === 0 ? 7 : d)).sort((a, b) => a - b);
   if (m.length >= 3 && m[m.length - 1] - m[0] === m.length - 1) return `${SHORT[m[0] % 7]}–${SHORT[m[m.length - 1] % 7]}`;
   return m.map((d) => SHORT[d % 7]).join(", ");
@@ -162,33 +165,48 @@ function dayList(days) {
 // od170-web-tick-02 (owner 7 Dec 2026, od-170; server 0743): the same tick as the Incentive tab (od170-web-tick-01), on the
 // review step. Shown only when venue_deal has the deal's own booking link AND the tables_held key.
 const dsHeldShown = (vd) => !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd);
-const dsHeldHtml = (on) => `<div class="crd" id="ds-th-card"><label class="check" for="ds-th-on"><input type="checkbox" id="ds-th-on" ${on ? "checked" : ""}><span><b>I keep my Early Bird tables free</b></span></label>
-    ${on ? "" : `<p class="small"><span class="warn">Guests can't book you in Early Bird until this is on.</span></p>`}
-    <p class="sub small">Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.</p>${on ? "" : `<div class="pills"><button type="button" class="btn sm" id="ds-th-turn" style="width:auto">Turn it on</button></div>`}<div id="ds-th-msg"></div></div>`;   // first-incentive-web-02: Turn it on
+const dsHeldHtml = (on) => ("<div class=\"crd\" id=\"ds-th-card\"><label class=\"check\" for=\"ds-th-on\"><input type=\"checkbox\" id=\"ds-th-on\" " + `${on ? "checked" : ""}` + "><span><b>" + i18n.phrase("I keep my Early Bird tables free", true) + "</b></span></label>\n    " + `${on ? "" : ("<p class=\"small\"><span class=\"warn\">" + i18n.phrase("Guests can't book you in Early Bird until this is on.", true) + "</span></p>")}` + "\n    <p class=\"sub small\">" + i18n.phrase("Guests book with Early Bird. Keep your Early Bird tables free on your own booking site.", true) + "</p>" + `${on ? "" : ("<div class=\"pills\"><button type=\"button\" class=\"btn sm\" id=\"ds-th-turn\" style=\"width:auto\">" + i18n.phrase("Turn it on", true) + "</button></div>")}` + "<div id=\"ds-th-msg\"></div></div>");   // first-incentive-web-02: Turn it on
 
 const CSS_HREF = "/assets/css/listing.css?v=20261220bls1";
 
 export default async function dealSetup(venueId, q, h) {
   const { upload, note, errText, back } = h;
   if (!document.getElementById("css-listing")) { const l = document.createElement("link"); l.id = "css-listing"; l.rel = "stylesheet"; l.href = CSS_HREF; document.head.appendChild(l); }
-  setTitle("Set your offer");
+  setTitle(i18n.phrase("Set your offer", false));
   const show = (inner) => EB.showPage(`<div class="biz"><div class="dsw">${inner}</div></div>`, { wash: false, size: "bizwide ds-owner" });
-  show(`<p class="busy">Loading…</p>`);
+  show(`<p class="busy">${i18n.ui("Loading…")}</p>`);
   let data, ls;
   let thVd = null;   // od170-web-tick-02: venue_deal for the tick; a failed call = no tick
   let prof = null;   // first-incentive-web-02: venue_profile for the guest card's photo; a failed call = the initial
   let cfgNow = null;   // biz-card-rule-01: the server's config; the arrive line shows only while its arrival switch is on
   try { [data, ls, thVd, prof, cfgNow] = await Promise.all([rpc("deal_setup", { p_venue: venueId }), rpc("listing_status", { p_venue: venueId }), rpc("venue_deal", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null), (window.EB_EARLY?.config || rpc("config")).catch(() => null)]); }
-  catch (e) { return show(`${back(`#/biz/v/${venueId}`, "Your listing")}${note(errText(e))}`); }
+  catch (e) { return show(`${back(`#/biz/v/${venueId}`, i18n.phrase("Your listing", false))}${note(errText(e))}`); }
   if (!document.querySelector('link[href^="/assets/css/find.css?v=20261220bls1"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/find.css?v=20261220bls1"; l.dataset.ensure = l.getAttribute("href"); document.head.appendChild(l); }   // first-incentive-web-02: the guest card
 
+  const displayDish = it => {
+    const p = menuPrice(it, menuContext(data));
+    return p ? i18n.money(p.minor,p.currency) : i18n.ui("No price found");
+  };
+  const reviewRow = (it, si, ii) => {
+    const ctx = menuContext(data);
+    const value = it.correction ?? editablePrice(it, ctx);
+    const raw = it.price_raw ? `<small><bdi>${esc(it.price_raw)}</bdi></small>` : "";
+    return `<div class="dish">
+      <input type="checkbox" class="mi" id="mi-${si}-${ii}" data-s="${si}" data-i="${ii}" ${it.selected !== false ? "checked" : ""}>
+      <label class="nm" for="mi-${si}-${ii}"><bdi>${esc(it.name)}</bdi> ${raw}</label>
+      ${ctx.currency ? `<label><bdi>${esc(ctx.currency)}</bdi>
+        <input class="mi-price" data-s="${si}" data-i="${ii}" dir="ltr" inputmode="decimal" style="width:8em;max-width:32vw"
+          aria-label="${i18n.ui("Price")} · ${esc(it.name)}" placeholder="${i18n.ui("Check the price")}" value="${esc(value)}"></label>`
+        : `<span>${i18n.ui("Check the price")}</span>`}
+    </div>`;
+  };
   const S = { plan: { ...(data.plan || {}) }, rec: null, step: Math.min(Math.max(q?.step != null && q.step !== "" && !isNaN(+q.step) ? +q.step : data.plan?.step || 0, 0), STEPS - 1), sub: null, menu: null, msg: "", busy: "" };
   const approved = ls.status === "approved";
   // like-app-05: the web sign-up's first offer (?first=1): only the offer on "Check your offer" (no quiet times, no hours
   // edit); Save and Skip go on to "Confirm it's you"
   const first = q?.first === "1";
   // owner-web-offer-simple-02 (owner 23 Dec: one offer screen for every restaurant): a live restaurant changes one of its
-  // times (?edit=N) or adds one (?add=1) on "Check your offer"; the save keeps its other times
+  // times (?edit=N) or adds one (?add=1) on "Check your offer"; the save keeps its other times. The times are the running ones.
   const liveMeals = (rulesToMeals(thVd?.rules).length ? rulesToMeals(thVd?.rules) : ls.setup?.meals || []).map((m) => ({ meal: m.meal || "dinner", start: String(m.start || "17:00").slice(0, 5), end: String(m.end || "18:30").slice(0, 5), weekdays: [...(m.weekdays || [])].sort(), tables: m.tables || 2 }));
   const editIdx = approved && q?.edit != null && q.edit !== "" && liveMeals[+q.edit] ? +q.edit : null, oneEdit = approved && (editIdx != null || q?.add === "1" || q?.edit != null);
   if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
@@ -259,14 +277,18 @@ export default async function dealSetup(venueId, q, h) {
     const token = await Auth.token();
     const res = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/deal-setup`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok) throw new EB.ApiError(j.error || "server_error", j.error || "That didn't work. Try again.", res.status);
+    if (!res.ok) throw new EB.ApiError(j.error || "server_error", j.error || i18n.phrase("That didn't work. Try again.", false), res.status);
     return j;
   };
   const addFile = async (file, kind) => {
-    if (file.size > 15 * 1024 * 1024) throw new Error("That file is over 15 MB.");
+    // Recheck when the picker returns. A stale input must not start an upload.
+    if (["menu", "costs", "invoice"].includes(kind) && S.aiOk !== true) {
+      throw new Error(aiErr({ reason: "ai_consent_required" }, READ_FAIL));
+    }
+    if (file.size > 15 * 1024 * 1024) throw new Error(i18n.phrase("That file is over 15 MB.", false));
     const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
     const path = `venues/${venueId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const type = file.type || (ext === "csv" ? "text/csv" : ext === "xlsx" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/octet-stream");
+    const type = file.type || (ext === "pdf" ? "application/pdf" : ext === "csv" ? "text/csv" : ext === "xlsx" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/octet-stream");
     await upload("deal-setup", path, new Blob([file], { type }));
     return (await rpc("add_setup_file", { p_venue: venueId, p_kind: kind, p_path: path, p_file_name: file.name.slice(0, 120), p_mime: type })).id;
   };
@@ -274,12 +296,12 @@ export default async function dealSetup(venueId, q, h) {
   // H-B-web-10: a menu read (photo or link). Any failure leaves a plain line and a "Type it instead" button; a network or
   // server failure ("Failed to fetch", a 5xx, an upload that didn't go) becomes READ_FAIL, never the raw browser text.
   // The server's own refusals (aiErr, "not a menu"…) and the 15 MB check keep their words.
-  const readMenu = (work) => busy("Reading your menu…", async () => {
+  const readMenu = (work) => busy(i18n.phrase("Reading your menu…", false), async () => {
     S.readFail = false;
     try { await work(); }
     catch (e) { S.readFail = true; throw e instanceof EB.ApiError || e instanceof TypeError || !e?.message ? new Error(READ_FAIL) : e; }
   });
-  const failBox = () => (S.readFail && S.msg ? `<div class="msg info" role="alert">${esc(S.msg)}<div class="pills"><button type="button" class="pill" id="ds-typeit">Type it instead</button></div></div>` : "");
+  const failBox = () => (S.readFail && S.msg ? ("<div class=\"msg info\" role=\"alert\">" + `${esc(S.msg)}` + "<div class=\"pills\"><button type=\"button\" class=\"pill\" id=\"ds-typeit\">" + i18n.phrase("Type it instead", true) + "</button></div></div>") : "");
 
   function preview() {
     if (S.step === 0) return "";
@@ -289,7 +311,7 @@ export default async function dealSetup(venueId, q, h) {
     const pctOn = S.plan.discount != null || S.step >= 7, daysOn = hoursKnown || S.fromGoogle || S.hoursDirty || S.step >= 2;
     const bits = daysOn ? [dayList(open())] : [], ws = windows();
     if (ws.length) bits.push(ws.slice(0, 2).map(winLabel).join(" & ") + (ws.length > 2 ? ` +${ws.length - 2}` : ""));
-    if (S.step >= 6) bits.push(`${tables()} tables`);
+    if (S.step >= 6) bits.push(i18n.phrase("%@ tables", false, `${tables()}`));
     if (!pctOn && !bits.length) return "";
     return `<p class="prev">${pctOn ? `<b>${pct()}% ${esc(scopeWords(scope()))}</b>` : ""}${esc(bits.join(" · "))}</p>`;
   }
@@ -297,8 +319,8 @@ export default async function dealSetup(venueId, q, h) {
   // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
   // If they don't allow it, they do it themselves (owner, 30 Nov: "if they say no they need to do it themselves"): a plain
   // line and the way to type the menu / enter costs right there, no dead end.
-  const aiLine = (what) => `<label class="aiok"><input type="checkbox" id="ds-aiok" aria-label="Allow: read it with AI" ${S.aiOk ? "checked" : ""}><span><b>Allow: read it with AI.</b> We send ${what} to Anthropic, our AI provider, to read ${what === "your cost sheet or invoices" ? "dish costs" : "the dishes and prices"}. You check everything before it's used.</span></label>`;
-  const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? "Tick “Allow” first, so we can read it with AI." : r.reason === "human_or_on_device_only" ? "Reading files and links isn't available right now. Type your menu here, or use the Early Bird app." : fallback;
+  const aiLine = (what) => ("<label class=\"aiok\"><input type=\"checkbox\" id=\"ds-aiok\" aria-label=\"" + i18n.phrase("Allow: read it with AI", true) + "\" " + `${S.aiOk ? "checked" : ""}` + "><span><b>" + i18n.phrase("Allow: read it with AI.", true) + "</b> " + i18n.phrase("We send %@ to Anthropic, our AI provider, to read %@. You check everything before it's used.", true, `${i18n.ui(what)}`, `${what === "your cost sheet or invoices" ? i18n.phrase("dish costs", true) : i18n.phrase("the dishes and prices", true)}`) + "</span></label>");
+  const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? i18n.phrase("Tick “Allow” first, so we can read it with AI.", false) : r.reason === "human_or_on_device_only" ? i18n.phrase("Reading files and links isn't available right now. Type your menu here, or use the Early Bird app.", false) : fallback;
   const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" aria-label="${esc(title)}${detail ? `. ${esc(detail)}` : ""}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
   const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg && !S.readFail ? (S.err && S.msg === errText(S.err) ? errNote(S.err, venueId) : note(S.msg)) : ""}
     ${primary ? `<button class="btn" type="button" id="ds-go" ${enabled ? "" : "disabled"}>${esc(primary)}</button>` : ""}${later ? `<button class="later" type="button" id="ds-later">${esc(later)}</button>` : ""}</div>`;
@@ -309,10 +331,7 @@ export default async function dealSetup(venueId, q, h) {
       case CHECK: return checkBody();   // like-app-01
       case QUIET: return quietGridBody();   // quiet01
       case 0: return pickBody();   // incentive-simple-01
-      case 1: return `<h1 class="q">Which days are you open?</h1><p class="sub">${TAP} a day to turn it on or off. ${Object.keys(data.hours || {}).length ? "Hours are from your listing. Change them here if they're wrong. Guests see these hours too." : S.fromGoogle ? "Hours are from Google Maps. Change them here if they're wrong. Guests see these hours too." : "We don't have your hours yet. Pick when you open and close each day below."}</p>
-        <div class="days" role="group" aria-label="Open days">${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}</div>
-        <div class="crd hrs">${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? `<select class="hr" data-day="${k}" data-w="0" aria-label="${d} opens">${opts(o, 300, 840)}</select>–<select class="hr" data-day="${k}" data-w="1" aria-label="${d} closes">${opts(c, o + 60, 1410)}</select>` : `<span class="closed">Closed</span>`}</span></div>`; }).join("")}</div>
-        ${S.ret === CHECK ? foot("Use these hours", "Back", open().length > 0) : foot("Next", "Skip for now", open().length > 0)}`;
+      case 1: return ("<h1 class=\"q\">" + i18n.phrase("Which days are you open?", true) + "</h1><p class=\"sub\">" + i18n.phrase("%@ a day to turn it on or off. %@", true, `${TAP}`, `${Object.keys(data.hours || {}).length ? i18n.phrase("Hours are from your listing. Change them here if they're wrong. Guests see these hours too.", true) : S.fromGoogle ? i18n.phrase("Hours are from Google Maps. Change them here if they're wrong. Guests see these hours too.", true) : i18n.phrase("We don't have your hours yet. Pick when you open and close each day below.", true)}`) + "</p>\n        <div class=\"days\" role=\"group\" aria-label=\"" + i18n.phrase("Open days", true) + "\">" + `${SHORT.map((d, k) => `<button type="button" class="dchip" data-day="${k}" aria-pressed="${open().includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>`).join("")}` + "</div>\n        <div class=\"crd hrs\">" + `${DAYS.map((d, k) => { const on = open().includes(k), [o, c] = hoursOf(k); return `<div class="kv"><span>${d}</span><span>${on ? ("<select class=\"hr\" data-day=\"" + `${k}` + "\" data-w=\"0\" aria-label=\"" + i18n.phrase("%@ opens", true, `${d}`) + "\">" + `${opts(o, 300, 840)}` + "</select>–<select class=\"hr\" data-day=\"" + `${k}` + "\" data-w=\"1\" aria-label=\"" + i18n.phrase("%@ closes", true, `${d}`) + "\">" + `${opts(c, o + 60, 1410)}` + "</select>") : `<span class="closed">${i18n.ui("Closed")}</span>`}</span></div>`; }).join("")}` + "</div>\n        " + `${S.ret === CHECK ? foot(i18n.phrase("Use these hours", false), i18n.phrase("Back", false), open().length > 0) : foot(i18n.phrase("Next", false), i18n.phrase("Skip for now", false), open().length > 0)}`);
       case 2: return quietBody();
       case 3: return menuBody();
       case 4: return costBody();
@@ -325,10 +344,7 @@ export default async function dealSetup(venueId, q, h) {
 
   // incentive-simple-01 (owner 7 Dec 2026: "CAN WE SIMPLIFY IT"): start with the incentive itself, no explainer screen.
   function pickBody() {
-    return `<h1 class="q">How much off?</h1><p class="sub">Guests get this much off at the times you pick. You can change it any time.</p>
-      <div class="pills" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => `<button type="button" class="pill pk" data-p="${n}" aria-pressed="${pct() === n}">${n}% off</button>`).join("")}</div>
-      <p class="sub small" style="margin-top:14px">${esc(scopeHint())}</p>
-      ${foot("Next", "Skip for now")}`;
+    return ("<h1 class=\"q\">" + i18n.phrase("How much off?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Guests get this much off at the times you pick. You can change it any time.", true) + "</p>\n      <div class=\"pills\" role=\"group\" aria-label=\"" + i18n.phrase("Percent off", true) + "\">" + `${pctChoices(ls).map((n) => ("<button type=\"button\" class=\"pill pk\" data-p=\"" + `${n}` + "\" aria-pressed=\"" + `${pct() === n}` + "\">" + i18n.phrase("%@% off", true, `${n}`) + "</button>")).join("")}` + "</div>\n      <p class=\"sub small\" style=\"margin-top:14px\">" + `${esc(scopeHint())}` + "</p>\n      " + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip for now", false))}`);
   }
   // first-incentive-web-02: the question first; the incentive is filled in from the answer on the next screen.
   const fitDays = (c) => (c.days || open()).filter((d) => open().includes(d) && fits(c, d));
@@ -360,47 +376,26 @@ export default async function dealSetup(venueId, q, h) {
     initPicks();
     const oc = S.other || (S.other = { days: [], start: 900, end: 1020 });
     const shown = PRESETS.filter((c) => fitDays(c).length), mine = S.own, sw = shiftWs();
-    const when = (c) => (c.days || fitDays(c).length < open().length ? dayList(fitDays(c)) : "Every day you're open");
-    const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? "Every day you're open" : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
-    const shiftRow = sw.length ? `<button type="button" class="big fi-shift" data-a="pick:shift" aria-pressed="${shOn}" aria-label="The first tables of each shift. Suggested. ${esc(shWhen)}" style="flex-wrap:wrap;overflow:hidden">
-        <span class="ic">${IC.clock}</span><span><span class="fi-sug" style="display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px">Suggested</span><b>The first tables of each shift</b><small>${esc(shWhen)}. From your hours.</small><small style="color:var(--ink);margin-top:6px">Seat your first guests by the window. A full window draws people in.</small></span><span class="dtk">${IC.tick}</span>
-        <img data-fi="first-incentive-web-04" src="/assets/img/generated/first-tables-street.jpg?v=20261220bls1" alt="" width="960" height="540" style="order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block"></button>` : "";
-    return `<h1 class="q">When do you usually have empty tables?</h1><p class="sub">Pick all that fit. Your first offer runs at these times. You can change it any time.${cfgNow?.arrive_by_window === true ? " Guests can arrive any time until the offer ends." : ""}</p>
-      ${shiftRow}
-      ${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}
-      ${S.otherOpen ? `<div class="crd fi-other" style="padding:16px 20px"><b>Other times</b>
-        <div class="days" role="group" aria-label="Days" style="margin:10px 0">${SHORT.map((d, k) => (open().includes(k) ? `<button type="button" class="dchip fo" data-day="${k}" aria-pressed="${oc.days.includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>` : "")).join("")}</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label class="field"><span>From</span><select id="fi-start" aria-label="From">${opts(oc.start, 300, 1380)}</select></label><label class="field"><span>To</span><select id="fi-end" aria-label="To">${opts(oc.end, 330, 1410)}</select></label><button type="button" class="btn sm" id="fi-add" style="width:auto">Add these times</button></div>
-        ${mine.map((w, i) => `<div class="kv"><span>${dayList(w.weekdays)}, ${winLabel(w)}</span><button type="button" class="later fi-rm" data-i="${i}" style="width:auto">Remove</button></div>`).join("")}</div>`
-        : big("other", "plus", "Other times", mine.length ? mine.map((w) => `${dayList(w.weekdays)}, ${winLabel(w)}`).join(" · ") : "Pick your own days and times", mine.length > 0)}
-      ${foot("Next", "Skip for now", windows().length > 0)}`;
+    const when = (c) => (c.days || fitDays(c).length < open().length ? dayList(fitDays(c)) : i18n.phrase("Every day you're open", false));
+    const shOn = S.picks.includes("shift"), shWhen = [...new Set([...sw].sort((a, b) => mins(a.start) - mins(b.start)).map((w) => w.weekdays.join()))].map((k) => { const g = sw.filter((w) => w.weekdays.join() === k), ds = g[0].weekdays; return `${ds.length === open().length ? i18n.phrase("Every day you're open", true) : dayList(ds)}, ${g.map(winLabel).join(" and ")}`; }).join(" · ");
+    const shiftRow = sw.length ? ("<button type=\"button\" class=\"big fi-shift\" data-a=\"pick:shift\" aria-pressed=\"" + `${shOn}` + "\" aria-label=\"" + i18n.phrase("The first tables of each shift. Suggested. %@", true, `${esc(shWhen)}`) + "\" style=\"flex-wrap:wrap;overflow:hidden\">\n        <span class=\"ic\">" + `${IC.clock}` + "</span><span><span class=\"fi-sug\" style=\"display:inline-block;background:var(--ink);color:var(--paper);border-radius:999px;font-size:11.5px;font-weight:700;padding:2px 8px;margin-bottom:4px\">" + i18n.phrase("Suggested", true) + "</span><b>" + i18n.phrase("The first tables of each shift", true) + "</b><small>" + i18n.phrase("%@. From your hours.", true, `${esc(shWhen)}`) + "</small><small style=\"color:var(--ink);margin-top:6px\">" + i18n.phrase("Seat your first guests by the window. A full window draws people in.", true) + "</small></span><span class=\"dtk\">" + `${IC.tick}` + "</span>\n        <img data-fi=\"first-incentive-web-04\" src=\"/assets/img/generated/first-tables-street.jpg?v=20261220bls1\" alt=\"\" width=\"960\" height=\"540\" style=\"order:-1;flex:0 0 calc(100% + 32px);width:calc(100% + 32px);max-width:none;height:200px;object-fit:cover;object-position:50% 30%;margin:-16px -16px 2px;display:block\"></button>") : "";
+    return ("<h1 class=\"q\">" + i18n.phrase("When do you usually have empty tables?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Pick all that fit. Your first offer runs at these times. You can change it any time.%@", true, `${cfgNow?.arrive_by_window === true ? (" " + i18n.phrase("Guests can arrive any time until the offer ends.", true)) : ""}`) + "</p>\n      " + `${shiftRow}` + "\n      " + `${shown.map((c) => big("pick:" + c.id, "clock", c.title, `${when(c)}, ${winLabel(c)}`, S.picks.includes(c.id))).join("")}` + "\n      " + `${S.otherOpen ? ("<div class=\"crd fi-other\" style=\"padding:16px 20px\"><b>" + i18n.phrase("Other times", true) + "</b>\n        <div class=\"days\" role=\"group\" aria-label=\"" + `${i18n.ui("Days")}` + "\" style=\"margin:10px 0\">" + `${SHORT.map((d, k) => (open().includes(k) ? `<button type="button" class="dchip fo" data-day="${k}" aria-pressed="${oc.days.includes(k)}" aria-label="${DAYS[k]}">${d[0]}</button>` : "")).join("")}` + "</div>\n        <div style=\"display:flex;gap:10px;flex-wrap:wrap;align-items:end\"><label class=\"field\"><span>" + `${i18n.ui("From")}` + "</span><select id=\"fi-start\" aria-label=\"" + `${i18n.ui("From")}` + "\">" + `${opts(oc.start, 300, 1380)}` + "</select></label><label class=\"field\"><span>" + `${i18n.ui("To")}` + "</span><select id=\"fi-end\" aria-label=\"" + `${i18n.ui("To")}` + "\">" + `${opts(oc.end, 330, 1410)}` + "</select></label><button type=\"button\" class=\"btn sm\" id=\"fi-add\" style=\"width:auto\">" + i18n.phrase("Add these times", true) + "</button></div>\n        " + `${mine.map((w, i) => `<div class="kv"><span>${dayList(w.weekdays)}, ${winLabel(w)}</span><button type="button" class="later fi-rm" data-i="${i}" style="width:auto">${i18n.ui("Remove")}</button></div>`).join("")}` + "</div>")
+        : big("other", "plus", i18n.phrase("Other times", false), mine.length ? mine.map((w) => `${dayList(w.weekdays)}, ${winLabel(w)}`).join(" · ") : i18n.phrase("Pick your own days and times", false), mine.length > 0)}` + "\n      " + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip for now", false), windows().length > 0)}`);
   }
   function quietBody() {
     const mode = S.plan.busy_mode || "same";   // incentive-simple-01: straight to the times
     if (mode === "same") return askBody();   // first-incentive-web-02
-    if (!mode) return `<h1 class="q">Are the times you want to fill the same every day?</h1><p class="sub">Your offer only runs when you'd have empty tables anyway.</p>
-      ${big("same", "same", "Yes, about the same", "Pick them once")}${big("per_day", "per_day", "No, it changes by day", "Pick them for each day")}
-      ${big("pos", "pos", "Work it out from my sales", "Upload a report from Toast, Square, Clover, Lightspeed…")}${foot(null, "I'm not sure: suggest something")}`;
+    if (!mode) return ("<h1 class=\"q\">" + i18n.phrase("Are the times you want to fill the same every day?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Your offer only runs when you'd have empty tables anyway.", true) + "</p>\n      " + `${big("same", "same", i18n.phrase("Yes, about the same", false), i18n.phrase("Pick them once", false))}` + `${big("per_day", "per_day", i18n.phrase("No, it changes by day", false), i18n.phrase("Pick them for each day", false))}` + "\n      " + `${big("pos", "pos", i18n.phrase("Work it out from my sales", false), i18n.phrase("Upload a report from Toast, Square, Clover, Lightspeed…", false))}` + `${foot(null, i18n.phrase("I'm not sure: suggest something", false))}`);
     if (mode === "pos") {
       const sp = data.sales_profile;
-      if (!sp) return `<h1 class="q">Upload a sales report</h1><p class="sub">Any export with sales by hour or by order time: CSV or Excel. Four weeks or more is best.</p>
-        <div class="crd"><b>Where to find it</b>${POS_HELP.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
-        <label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>CSV, Excel (.xlsx) or PDF</small></span><input type="file" id="ds-pos" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden></label>
-        <p class="sub small">We only use it to find when your tables sit empty. It stays private to your restaurant.</p>${foot(null, "Pick times myself instead")}`;
+      if (!sp) return ("<h1 class=\"q\">" + i18n.phrase("Upload a sales report", true) + "</h1><p class=\"sub\">" + i18n.phrase("Any export with sales by hour or by order time: CSV or Excel. Four weeks or more is best.", true) + "</p>\n        <div class=\"crd\"><b>" + i18n.phrase("Where to find it", true) + "</b>" + `${POS_HELP.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}` + "</div>\n        <label class=\"big\"><span class=\"ic\">" + `${IC.upload}` + "</span><span><b>" + `${i18n.ui("Choose a file")}` + "</b><small>" + i18n.phrase("CSV, Excel (.xlsx) or PDF", true) + "</small></span><input type=\"file\" id=\"ds-pos\" accept=\".csv,.xlsx,.xls,.pdf,image/*\" hidden></label>\n        <p class=\"sub small\">" + i18n.phrase("We only use it to find when your tables sit empty. It stays private to your restaurant.", true) + "</p>" + `${foot(null, i18n.phrase("Pick times myself instead", false))}`);
       const sug = S.rec?.windows_source === "sales" ? S.rec.windows : [];
-      return `<h1 class="q">Here's when your tables sit empty</h1><p class="sub">From ${sp.weeks ? `${sp.weeks} week${sp.weeks === 1 ? "" : "s"} of ` : ""}your sales. Outlined: good times for your offer.</p>
-        ${heat(sp.hourly)}
-        <div class="crd"><b>Suggested times</b>${sug.length ? sug.map((w, i) => `<label class="dish"><input type="checkbox" class="sugw" data-i="${i}" ${windows().some((x) => x.meal === w.meal && x.start === w.start && x.end === w.end) ? "checked" : ""}><span class="nm">${winLabel(w)}<small>${dayList(w.weekdays)}</small></span></label>`).join("")
-          : `<p class="sub">We couldn't find 2 hours or more with empty tables. Pick times yourself instead.</p>`}</div>
-        <p class="sub small">Your busy hours stay full price.</p>${foot("Use these times", "Pick times myself", windows().length > 0)}`;
+      return ("<h1 class=\"q\">" + i18n.phrase("Here's when your tables sit empty", true) + "</h1><p class=\"sub\">" + i18n.phrase("From %@your sales. Outlined: good times for your offer.", true, `${sp.weeks ? (i18n.phrase("%@ week%@ of", true, `${sp.weeks}`, `${sp.weeks === 1 ? "" : "s"}`) + " ") : ""}`) + "</p>\n        " + `${heat(sp.hourly)}` + "\n        <div class=\"crd\"><b>" + i18n.phrase("Suggested times", true) + "</b>" + `${sug.length ? sug.map((w, i) => `<label class="dish"><input type="checkbox" class="sugw" data-i="${i}" ${windows().some((x) => x.meal === w.meal && x.start === w.start && x.end === w.end) ? "checked" : ""}><span class="nm">${winLabel(w)}<small>${dayList(w.weekdays)}</small></span></label>`).join("")
+          : ("<p class=\"sub\">" + i18n.phrase("We couldn't find 2 hours or more with empty tables. Pick times yourself instead.", true) + "</p>")}` + "</div>\n        <p class=\"sub small\">" + i18n.phrase("Your busy hours stay full price.", true) + "</p>" + `${foot(i18n.phrase("Use these times", false), i18n.phrase("Pick times myself", false), windows().length > 0)}`);
     }
     const perDay = mode === "per_day", day = S.sub ?? open()[0];
     const days = perDay ? [day] : open();
-    return `<h1 class="q">Which times do you want to fill?</h1><p class="sub">${perDay ? `Pick a day, then ${TAP.toLowerCase()} the times you want to fill.` : `${TAP} all that apply, for every day you're open.`}</p>
-      ${perDay ? `<div class="days">${open().map((d) => `<button type="button" class="dchip pd" data-day="${d}" aria-pressed="${d === day}">${SHORT[d]}</button>`).join("")}</div>` : ""}
-      ${CHIPS.filter((c) => days.some((d) => fits(c, d))).map((c) => big("chip:" + c.id, "clock", `${c.title}, ${time12(c.start)}–${time12(c.end)}`, `First booking ${time12(c.start)}, last ${time12(c.end)}`, chipOn(c, days))).join("")}
-      ${perDay ? `<div class="crd">${open().map((d) => { const ws = windows().filter((w) => w.weekdays.includes(d)).map(winLabel); return `<div class="kv"><span>${DAYS[d]}</span><span>${ws.length ? ws.join(", ") : "None yet"}</span></div>`; }).join("")}</div>` : ""}
-      ${foot("Next", null, windows().length > 0)}`;
+    return ("<h1 class=\"q\">" + i18n.phrase("Which times do you want to fill?", true) + "</h1><p class=\"sub\">" + `${perDay ? i18n.phrase("Pick a day, then %@ the times you want to fill.", true, `${TAP.toLowerCase()}`) : i18n.phrase("%@ all that apply, for every day you're open.", true, `${TAP}`)}` + "</p>\n      " + `${perDay ? `<div class="days">${open().map((d) => `<button type="button" class="dchip pd" data-day="${d}" aria-pressed="${d === day}">${SHORT[d]}</button>`).join("")}</div>` : ""}` + "\n      " + `${CHIPS.filter((c) => days.some((d) => fits(c, d))).map((c) => big("chip:" + c.id, "clock", `${c.title}, ${time12(c.start)}–${time12(c.end)}`, i18n.phrase("First booking %@, last %@", false, `${time12(c.start)}`, `${time12(c.end)}`), chipOn(c, days))).join("")}` + "\n      " + `${perDay ? `<div class="crd">${open().map((d) => { const ws = windows().filter((w) => w.weekdays.includes(d)).map(winLabel); return `<div class="kv"><span>${DAYS[d]}</span><span>${ws.length ? ws.join(", ") : i18n.phrase("None yet", true)}</span></div>`; }).join("")}</div>` : ""}` + "\n      " + `${foot(i18n.phrase("Next", false), null, windows().length > 0)}`);
   }
   const chipOn = (c, days) => windows().some((w) => w.meal === c.meal && w.start === c.start && w.end === c.end && w.weekdays.some((d) => days.includes(d)));
   function setChip(c, on, days) {
@@ -423,71 +418,39 @@ export default async function dealSetup(venueId, q, h) {
         g += isOpen ? `<span class="${inW ? "w" : ""}" style="background:color-mix(in srgb,var(--deal) ${Math.round(10 + 90 * Math.min(1, v / peak))}%,transparent)" title="${DAYS[d]} ${time12(hhmm(x * 60))}"></span>` : `<span class="x"></span>`;
       }
     }
-    return `<div class="crd">${g}</div></div><p class="sub small" style="margin-top:-4px">Darker = busier. Outlined = offer time. Striped = closed.</p>`;
+    return ("<div class=\"crd\">" + `${g}` + "</div></div><p class=\"sub small\" style=\"margin-top:-4px\">" + i18n.phrase("Darker = busier. Outlined = offer time. Striped = closed.", true) + "</p>");
   }
 
   function menuBody() {
     if (S.sub === "confirm" && S.menu) {
       const m = S.menu, n = m.sections.reduce((a, s) => a + s.items.length, 0);
-      return `<h1 class="q">Is this your menu?</h1><p class="sub">${n} dishes. Uncheck anything that's wrong; you can fix prices later on your page.</p>
-        ${m.name_matches === false && m.name_seen ? note(`This menu is for “${m.name_seen}”. Check it's your restaurant.`) : ""}
-        ${m.sections.map((s, si) => `<div class="crd"><b>${esc(s.name)}</b>${s.items.map((it, ii) => `<label class="dish"><input type="checkbox" class="mi" data-s="${si}" data-i="${ii}" checked><span class="nm">${esc(it.name)}</span><span>${it.price != null ? usd(it.price, it.price % 1 !== 0) : "No price"}</span></label>`).join("")}</div>`).join("")}
-        ${(data.dishes || []).length ? `<p class="sub small">This replaces the ${data.dishes.length} dishes on your Early Bird page.</p>` : ""}${foot("Looks right", "Start again")}`;
+      return ("<h1 class=\"q\">" + i18n.phrase("Is this your menu?", true) + "</h1><p class=\"sub\">" + i18n.phrase("%@ dishes. Uncheck anything that's wrong; you can fix prices later on your page.", true, `${n}`) + "</p>\n        " + `${m.name_matches === false && m.name_seen ? note(i18n.phrase("This menu is for “%@”. Check it's your restaurant.", false, `${m.name_seen}`)) : ""}` + "\n        " + `${m.sections.map((s, si) => `<div class="crd"><b>${esc(s.name)}</b>${s.items.map((it, ii) => reviewRow(it, si, ii)).join("")}</div>`).join("")}` + "\n        " + `${(data.dishes || []).length ? ("<p class=\"sub small\">" + i18n.phrase("This replaces the %@ dishes on your Early Bird page.", true, `${data.dishes.length}`) + "</p>") : ""}` + `${foot(i18n.phrase("Looks right", false), i18n.phrase("Start again", false))}`);
     }
-    if (S.sub === "link") return `<h1 class="q">Paste your menu link</h1><p class="sub">The menu page of your website, or your restaurant on Toast, Square or another ordering site. We read that one page.</p>
-      <input type="url" id="ds-link" placeholder="https://" aria-label="Menu link" value="${esc(S.plan.menu_source?.url || "")}">
-      <p class="sub small">DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.</p>${failBox()}${foot("Get my menu", "Back")}`;
-    if (S.sub === "type") return `<h1 class="q">Type your menu</h1><p class="sub">One dish per line with its price, like “Margherita pizza 19”. A line without a price starts a new section.</p>
-      <textarea id="ds-typed" rows="10" aria-label="Your menu"></textarea>${foot("Check it", "Back")}`;
-    if ((data.dishes || []).length && S.sub !== "replace") return `<h1 class="q">We have your menu</h1><p class="sub">${data.dishes.length} dishes are on your Early Bird page. We'll use them to suggest your offer.</p>
-      <div class="crd">${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${usd(d.price)}</span></div>`).join("")}${data.dishes.length > 6 ? `<p class="sub small">and ${data.dishes.length - 6} more</p>` : ""}</div>${foot("Use this menu", "Replace it with my latest menu")}`;
-    return `<h1 class="q">Add your menu</h1><p class="sub">We need your current menu and prices so we can price the listing properly and suggest your offer.</p>
-      ${aiLine("your menu file or menu page")}
-      ${failBox()}
-      <div class="${S.aiOk ? "" : "ai-off"}">${big("link", "link", "Import it from your website", "Your website's menu page, Toast, Square…").replace("<button ", S.aiOk ? "<button " : "<button disabled ")}
-      <label class="big"><span class="ic">${IC.photo}</span><span><b>Upload a photo, screenshot or PDF</b><small>A paper menu, your DoorDash page as a screenshot, or a PDF</small></span><input type="file" id="ds-menu" accept="image/*,.pdf" hidden ${S.aiOk ? "" : "disabled"}></label></div>
-      ${big("type", "type", "Type it", "One dish per line, with its price")}
-      <p class="sub small">${S.aiOk ? "" : "Without “Allow”, type your menu yourself. "}Your listing cannot go live until a menu with prices is saved.</p>`;
+    if (S.sub === "link") return ("<h1 class=\"q\">" + i18n.phrase("Paste your menu link", true) + "</h1><p class=\"sub\">" + i18n.phrase("The menu page of your website, or your restaurant on Toast, Square or another ordering site. We read that one page.", true) + "</p>\n      <input type=\"url\" id=\"ds-link\" placeholder=\"https://\" aria-label=\"" + i18n.phrase("Menu link", true) + "\" value=\"" + `${esc(S.plan.menu_source?.url || "")}` + "\">\n      <p class=\"sub small\">" + i18n.phrase("DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.", true) + "</p>" + `${failBox()}` + `${foot(i18n.phrase("Get my menu", false), i18n.phrase("Back", false))}`);
+    if (S.sub === "type") return ("<h1 class=\"q\">" + i18n.phrase("Type your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("One dish per line with its price, like “Margherita pizza 19”. A line without a price starts a new section.", true) + "</p>\n      <textarea id=\"ds-typed\" rows=\"10\" aria-label=\"" + i18n.phrase("Your menu", true) + "\"></textarea>" + `${foot(i18n.phrase("Check it", false), i18n.phrase("Back", false))}`);
+    if ((data.dishes || []).length && S.sub !== "replace") return ("<h1 class=\"q\">" + i18n.phrase("We have your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("%@ dishes are on your Early Bird page. We'll use them to suggest your offer.", true, `${data.dishes.length}`) + "</p>\n      <div class=\"crd\">" + `${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${displayDish(d)}</span></div>`).join("")}` + `${data.dishes.length > 6 ? ("<p class=\"sub small\">" + i18n.phrase("and %@ more", true, `${data.dishes.length - 6}`) + "</p>") : ""}` + "</div>" + `${foot(i18n.phrase("Use this menu", false), i18n.phrase("Replace it with my latest menu", false))}`);
+    return ("<h1 class=\"q\">" + i18n.phrase("Add your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("We need your current menu and prices so we can price the listing properly and suggest your offer.", true) + "</p>\n      " + `${aiLine("your menu file or menu page")}` + "\n      " + `${failBox()}` + "\n      <div class=\"" + `${S.aiOk ? "" : "ai-off"}` + "\">" + `${big("link", "link", i18n.tr("Import it from your website"), i18n.tr("Your website's menu page, Toast, Square…")).replace("<button ", S.aiOk ? "<button " : "<button disabled ")}` + "\n      <label class=\"big\"><span class=\"ic\">" + `${IC.photo}` + "</span><span><b>" + i18n.phrase("Upload a photo, screenshot or PDF", true) + "</b><small>" + i18n.phrase("A paper menu, your DoorDash page as a screenshot, or a PDF", true) + "</small></span><input type=\"file\" id=\"ds-menu\" accept=\"image/*,.pdf\" hidden " + `${S.aiOk ? "" : "disabled"}` + "></label></div>\n      " + `${big("type", "type", i18n.phrase("Type it", false), i18n.phrase("One dish per line, with its price", false))}` + "\n      <p class=\"sub small\">" + i18n.phrase("%@Your listing cannot go live until a menu with prices is saved.", true, `${S.aiOk ? "" : (i18n.phrase("Without “Allow”, type your menu yourself.", true) + " ")}`) + "</p>");
   }
-  function typedMenu(text) {
-    const out = []; let cur = { name: "Menu", items: [] };
-    for (const raw of text.split(/\n/)) {
-      const line = raw.trim(); if (!line) continue;
-      const m = /^(.+?)[\s\-–—:.]*\$?\s*(\d{1,4}(?:\.\d{1,2})?)\s*$/.exec(line);
-      if (m && m[1].trim()) cur.items.push({ name: m[1].trim().slice(0, 120), price: +m[2], description: "" });
-      else { if (cur.items.length) out.push(cur); cur = { name: line.replace(/:$/, "").slice(0, 80), items: [] }; }
-    }
-    if (cur.items.length) out.push(cur);
-    return out;
-  }
-
   function costBody() {
     const mode = S.plan.cost_mode || "overall", pct = S.plan.food_cost_pct ?? 30;
     const pill = (k, l, dis) => `<button type="button" class="pill cm" data-k="${k}" aria-pressed="${mode === k}" ${dis ? "disabled" : ""}>${l}</button>`;
     let inner;
-    if (mode === "per_dish") inner = `<div class="crd">${dealDishes().map((d) => `<div class="kv"><span>${esc(d.name)}<br><small>${usd(d.price)}${d.cost_source === "invoice_estimate" ? " · from your invoices" : ""}</small></span><span><label class="field"><input type="number" class="dc" data-id="${esc(d.id)}" min="5" max="80" value="${Math.round(d.cost_pct)}" aria-label="${esc(d.name)} food cost %"><i>%</i></label></span></div>`).join("")}</div>`;
-    else if (mode === "upload") inner = `${aiLine("your cost sheet or invoices")}<div class="${S.aiOk ? "" : "ai-off"}"><label class="big"><span class="ic">${IC.upload}</span><span><b>Choose a file</b><small>A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.</small></span><input type="file" id="ds-cost" accept=".csv,.xlsx,.xls,.pdf,image/*" hidden ${S.aiOk ? "" : "disabled"}></label></div>
-      <div class="pills"><button type="button" class="pill cm" data-k="${dealDishes().length ? "per_dish" : "overall"}">Enter costs myself</button></div>
-      <p class="sub small">${S.aiOk ? "" : "Without “Allow”, enter your costs yourself. "}Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.</p>`;
-    else inner = `<div class="crd"><b>Food cost</b><div class="stat"><span class="big-n" id="ds-pct">${pct}%</span><span>of the menu price</span></div>
-      <input type="range" id="ds-fc" min="15" max="45" step="1" value="${pct}" aria-label="Food cost percent"><p class="sub small">Not sure? Leave it at 30%.</p></div>`;
-    return `<h1 class="q">What does your food cost you?</h1><p class="sub">Ingredients as a share of the menu price. Most restaurants are 28–32%.</p>
-      <div class="pills">${pill("overall", "One number")}${pill("per_dish", "Per dish", !dealDishes().length)}${pill("upload", "Upload")}</div>${inner}${foot("Next", "Skip: use 30%")}`;
+    if (mode === "per_dish") inner = `<div class="crd">${dealDishes().map((d) => ("<div class=\"kv\"><span>" + `${esc(d.name)}` + "<br><small>" + `${displayDish(d)}` + `${d.cost_source === "invoice_estimate" ? (" " + i18n.phrase("· from your invoices", true)) : ""}` + "</small></span><span><label class=\"field\"><input type=\"number\" class=\"dc\" data-id=\"" + `${esc(d.id)}` + "\" min=\"5\" max=\"80\" value=\"" + `${Math.round(d.cost_pct)}` + "\" aria-label=\"" + i18n.phrase("%@ food cost %", true, `${esc(d.name)}`) + "\"><i>%</i></label></span></div>")).join("")}</div>`;
+    else if (mode === "upload") inner = (`${aiLine("your cost sheet or invoices")}` + "<div class=\"" + `${S.aiOk ? "" : "ai-off"}` + "\"><label class=\"big\"><span class=\"ic\">" + `${IC.upload}` + "</span><span><b>" + `${i18n.ui("Choose a file")}` + "</b><small>" + i18n.phrase("A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.", true) + "</small></span><input type=\"file\" id=\"ds-cost\" accept=\".csv,.xlsx,.xls,.pdf,image/*\" hidden " + `${S.aiOk ? "" : "disabled"}` + "></label></div>\n      <div class=\"pills\"><button type=\"button\" class=\"pill cm\" data-k=\"" + `${dealDishes().length ? "per_dish" : "overall"}` + "\">" + i18n.phrase("Enter costs myself", true) + "</button></div>\n      <p class=\"sub small\">" + i18n.phrase("%@Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.", true, `${S.aiOk ? "" : (i18n.phrase("Without “Allow”, enter your costs yourself.", true) + " ")}`) + "</p>");
+    else inner = ("<div class=\"crd\"><b>" + i18n.phrase("Food cost", true) + "</b><div class=\"stat\"><span class=\"big-n\" id=\"ds-pct\">" + `${pct}` + "%</span><span>" + i18n.phrase("of the menu price", true) + "</span></div>\n      <input type=\"range\" id=\"ds-fc\" min=\"15\" max=\"45\" step=\"1\" value=\"" + `${pct}` + "\" aria-label=\"" + i18n.phrase("Food cost percent", true) + "\"><p class=\"sub small\">" + i18n.phrase("Not sure? Leave it at 30%.", true) + "</p></div>");
+    return ("<h1 class=\"q\">" + i18n.phrase("What does your food cost you?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Ingredients as a share of the menu price. Most restaurants are 28–32%.", true) + "</p>\n      <div class=\"pills\">" + `${pill("overall", i18n.phrase("One number", false))}` + `${pill("per_dish", i18n.phrase("Per dish", false), !dealDishes().length)}` + `${pill("upload", i18n.phrase("Upload", false))}` + "</div>" + `${inner}` + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip: use 30%", false))}`);
   }
 
   function staffBody() {
     const n = staffN();
-    return `<h1 class="q">Who is on shift at those times?</h1><p class="sub">The people on shift while your offer runs.</p>
-      <div class="crd"><div class="kv"><span><b>People on shift</b><br><small>A cook, a server and a dishwasher is typical</small></span><span><label class="field"><input type="number" id="ds-staff" min="1" max="30" value="${n}" inputmode="numeric" aria-label="People on shift"></label></span></div>
-        <div class="kv"><span><b>Pay an hour, each</b><br><small>Average pay, with payroll taxes if you like</small></span><span><label class="field"><i>$</i><input type="number" id="ds-wage" min="10" max="80" step="1" value="${wage()}" inputmode="numeric" aria-label="Pay an hour"></label></span></div></div>
-      ${foot("Next", "Skip: use 3 people at $20")}`;
+    return ("<h1 class=\"q\">" + i18n.phrase("Who is on shift at those times?", true) + "</h1><p class=\"sub\">" + i18n.phrase("The people on shift while your offer runs.", true) + "</p>\n      <div class=\"crd\"><div class=\"kv\"><span><b>" + i18n.phrase("People on shift", true) + "</b><br><small>" + i18n.phrase("A cook, a server and a dishwasher is typical", true) + "</small></span><span><label class=\"field\"><input type=\"number\" id=\"ds-staff\" min=\"1\" max=\"30\" value=\"" + `${n}` + "\" inputmode=\"numeric\" aria-label=\"" + i18n.phrase("People on shift", true) + "\"></label></span></div>\n        <div class=\"kv\"><span><b>" + i18n.phrase("Pay an hour, each", true) + "</b><br><small>" + i18n.phrase("Average pay, with payroll taxes if you like", true) + "</small></span><span><label class=\"field\"><i>$</i><input type=\"number\" id=\"ds-wage\" min=\"10\" max=\"80\" step=\"1\" value=\"" + `${wage()}` + "\" inputmode=\"numeric\" aria-label=\"" + i18n.phrase("Pay an hour", true) + "\"></label></span></div></div>\n      " + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip: use 3 people at $20", false))}`);
   }
   function recBody() {
     // rec-plain-01 (owner 30 Nov: "this screen on the thing makes it feel like that is our cost please 8thgrade level on
     // this please simplify what things look like"): the money is what THEY could earn, said in words; no fill %, party
     // size or ranges of guests; the "Based on" lines and our sums sit behind "How we got this".
     const r = S.rec;
-    if (!r) return `<h1 class="q">Here's what we'd do</h1>${foot("Try again")}`;
+    if (!r) return ("<h1 class=\"q\">" + i18n.phrase("Here's what we'd do", true) + "</h1>" + `${foot(i18n.phrase("Try again", false))}`);
     const o = option();
     // H3-3: the server can suggest more tables than the 5 a restaurant can pick; show 5, and scale its money to 5
     // (its estimate is tables x windows x fill x party, so linear in tables)
@@ -495,7 +458,7 @@ export default async function dealSetup(venueId, q, h) {
     const capLine = (x) => (x.tables > 5 ? String(x.line).replace(new RegExp(`\\b${x.tables} tables\\b`, "g"), "5 tables") : x.line);
     const low = (x) => cap(x) * (x.estimate ? x.estimate.kept_per_month.low : x.kept_per_month_half_full);
     const high = (x) => cap(x) * (x.estimate ? x.estimate.kept_per_month.likely : x.kept_per_month);
-    const earn = (x) => `Extra money for you: about ${usd(low(x))}–${usd(high(x))} a month`;
+    const earn = (x) => i18n.phrase("Extra money for you: about %@–%@ a month", false, `${usd(low(x))}`, `${usd(high(x))}`);
     // rec-plain-02 (coordinator): the pick claims its range first, so it always shows its own money; a matching non-pick
     // says "About the same as <pick>". Labels are worked out once (they're used twice: the visible line and aria-label).
     const key = (x) => `${Math.round(low(x))}|${Math.round(high(x))}`;
@@ -503,7 +466,7 @@ export default async function dealSetup(venueId, q, h) {
     if (pick) seen.set(key(pick), pick.title);
     const label = new Map(r.options.map((x) => { const k = key(x);
       if (x === pick) return [x, earn(x)];
-      if (seen.has(k)) return [x, `About the same as ${esc(seen.get(k))}`];
+      if (seen.has(k)) return [x, i18n.phrase("About the same as %@", false, `${esc(seen.get(k))}`)];
       seen.set(k, x.title); return [x, earn(x)]; }));
     const money = (x) => label.get(x) || earn(x);
     const est = o?.estimate;
@@ -523,21 +486,7 @@ export default async function dealSetup(venueId, q, h) {
     const kind = (l) => /party size|guests a table on average|tables of about .* people/i.test(l) ? "party" : /fill|of the tables you offer book|tables you offer get booked/i.test(l) ? "fill" : null;
     const kinds = new Set(), how = [...(r.based_on || []), ...(r.assumptions?.lines || [])].filter((l, n, all) => {
       if (all.indexOf(l) !== n) return false; const k = kind(l); if (!k) return true; if (kinds.has(k)) return false; kinds.add(k); return true; });
-    return `<h1 class="q">Here's what we'd do</h1><p class="sub">Pick one. You can change anything after.</p>
-      ${r.options.map((x) => `<button type="button" class="opt" data-o="${x.key}" aria-label="${esc(x.title)}${x.recommended ? ", our pick" : ""}: ${esc(money(x))}" aria-pressed="${(S.plan.option || "balanced") === x.key}"><div class="t"><b>${esc(x.title)}${x.recommended ? '<span class="tag">Our pick</span>' : ""}</b></div><p><b>${money(x)}</b></p><p>${esc(capLine(x))}</p></button>`).join("")}
-      ${o ? `<div class="crd"><b>${esc(o.title)}</b>
-        <div class="kv"><span>When</span><span>${(windows().length ? windows() : o.windows).map(winLabel).join(", ") || "5:00–6:30PM"}</span></div>
-        <div class="kv"><span>Tables each time</span><span>${tables()}</span></div>
-        <div class="kv"><span>What you make per guest, after paying for the food</span><span>${usd(o.guest.keep, true)}</span></div>
-        ${back ? `<div class="kv"><span>Guests who come back and pay full price</span><span>about ${usd(back)} a month</span></div>` : ""}
-        <div class="kv tot"><b>Extra money for you</b><b>about ${usd(low(o))}–${usd(high(o))} a month</b></div>
-        ${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? `<div class="kv"><span>Left after paying your staff</span><span>about ${usd(netHi)} a month</span></div>` : ""}
-                <p class="sub small">This is a guess, not a promise. It depends on how many guests book.</p></div>` : ""}
-      <div class="crd"><b>Each guest also orders</b><p class="sub small">Up to two: a drink, and a side, starter or dessert. ${reqLine ? esc(reqLine) : "They get the same % off too."} Only at 50% off: under 50%, guests don't have to order anything extra.</p><div class="pills">${[["drink", "A drink"], ["side", "A side"], ["starter", "A starter"], ["dessert", "A dessert"]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}</div>
-        <p class="sub small">${items2().length === 2 ? "Two items: you make more per guest, but fewer may book." : items2().length ? "Most places pick a drink." : "Nothing extra: you make less per guest. Most places pick a drink."}</p></div>
-      <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->
-      <details><summary>How we worked this out</summary><ul>${how.map((l) => `<li>${esc(l)}</li>`).join("")}<li>The same averages as <a href="../restaurants/">our restaurants page</a>.</li></ul></details>
-      ${foot(`Use ${(o?.title || "this").toLowerCase()}`, null, !(S.check && !S.check.ok))}`;
+    return ("<h1 class=\"q\">" + i18n.phrase("Here's what we'd do", true) + "</h1><p class=\"sub\">" + i18n.phrase("Pick one. You can change anything after.", true) + "</p>\n      " + `${r.options.map((x) => `<button type="button" class="opt" data-o="${x.key}" aria-label="${esc(x.title)}${x.recommended ? i18n.phrase(", our pick", true) : ""}: ${esc(money(x))}" aria-pressed="${(S.plan.option || "balanced") === x.key}"><div class="t"><b>${esc(x.title)}${x.recommended ? ("<span class=\"tag\">" + i18n.phrase("Our pick", true) + "</span>") : ""}</b></div><p><b>${money(x)}</b></p><p>${esc(capLine(x))}</p></button>`).join("")}` + "\n      " + `${o ? ("<div class=\"crd\"><b>" + `${esc(o.title)}` + "</b>\n        <div class=\"kv\"><span>" + i18n.phrase("When", true) + "</span><span>" + `${(windows().length ? windows() : o.windows).map(winLabel).join(", ") || "5:00–6:30PM"}` + "</span></div>\n        <div class=\"kv\"><span>" + i18n.phrase("Tables each time", true) + "</span><span>" + `${tables()}` + "</span></div>\n        <div class=\"kv\"><span>" + i18n.phrase("What you make per guest, after paying for the food", true) + "</span><span>" + `${usd(o.guest.keep, true)}` + "</span></div>\n        " + `${back ? ("<div class=\"kv\"><span>" + i18n.phrase("Guests who come back and pay full price", true) + "</span><span>" + i18n.phrase("about %@ a month", true, `${usd(back)}`) + "</span></div>") : ""}` + "\n        <div class=\"kv tot\"><b>" + i18n.phrase("Extra money for you", true) + "</b><b>" + i18n.phrase("about %@–%@ a month", true, `${usd(low(o))}`, `${usd(high(o))}`) + "</b></div>\n        " + `${netHi != null && netHi > 0 && o.staff_cost_per_month != null ? ("<div class=\"kv\"><span>" + i18n.phrase("Left after paying your staff", true) + "</span><span>" + i18n.phrase("about %@ a month", true, `${usd(netHi)}`) + "</span></div>") : ""}` + "\n                <p class=\"sub small\">" + i18n.phrase("This is a guess, not a promise. It depends on how many guests book.", true) + "</p></div>") : ""}` + "\n      <div class=\"crd\"><b>" + i18n.phrase("Each guest also orders", true) + "</b><p class=\"sub small\">" + i18n.phrase("Up to two: a drink, and a side, starter or dessert. %@ Only at 50% off: under 50%, guests don't have to order anything extra.", true, `${reqLine ? esc(reqLine) : i18n.phrase("They get the same % off too.", true)}`) + "</p><div class=\"pills\">" + `${[["drink", i18n.phrase("A drink", false)], ["side", i18n.phrase("A side", false)], ["starter", i18n.phrase("A starter", false)], ["dessert", i18n.phrase("A dessert", false)]].map(([k, l]) => `<button type="button" class="pill ri" data-k="${k}" aria-pressed="${items2().includes(k)}">${l}</button>`).join("")}` + "</div>\n        <p class=\"sub small\">" + `${items2().length === 2 ? i18n.phrase("Two items: you make more per guest, but fewer may book.", true) : items2().length ? i18n.phrase("Most places pick a drink.", true) : i18n.phrase("Nothing extra: you make less per guest. Most places pick a drink.", true)}` + "</p></div>\n      <!-- offer-only (0265, owner 23 Nov 2026): no deal menu -->\n      <details><summary>" + i18n.phrase("How we worked this out", true) + "</summary><ul>" + `${how.map((l) => `<li>${esc(l)}</li>`).join("")}` + "<li>" + i18n.phrase("The same averages as", true) + " <a href=\"../restaurants/\">" + i18n.phrase("our restaurants page", true) + "</a>.</li></ul></details>\n      " + `${foot(i18n.phrase("Use %@", false, `${(o?.title || "this").toLowerCase()}`), null, !(S.check && !S.check.ok))}`);
   }
 
 
@@ -559,26 +508,12 @@ export default async function dealSetup(venueId, q, h) {
   function guestCard() {
     const w = windows()[0], name = ls.venue_name || prof?.name || "";
     const photo = (prof?.photos || []).map((x) => (typeof x === "string" ? x : x?.url)).find(Boolean) || "";
-    return `<div class="fi-card" style="max-width:320px;margin:0 0 14px"><div class="card fcard" aria-label="What guests see">
-      <div class="ph">${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove()">` : `<span class="initial">${esc(name.charAt(0) || "?")}</span>`}</div>
-      <div class="row"><div class="name">${esc(name)}</div><span class="deal">${pct()}% off food and drink</span></div>
-      ${w ? `<div class="next">${SHORT[w.weekdays[0]]} ${time12(w.start)} · <span class="left">${tables()} table${tables() === 1 ? "" : "s"} left</span></div>` : ""}</div></div>`;
+    return ("<div class=\"fi-card\" style=\"max-width:320px;margin:0 0 14px\"><div class=\"card fcard\" aria-label=\"" + i18n.phrase("What guests see", true) + "\">\n      <div class=\"ph\">" + `${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove()">` : `<span class="initial">${esc(name.charAt(0) || "?")}</span>`}` + "</div>\n      <div class=\"row\"><div class=\"name\">" + `${esc(name)}` + "</div><span class=\"deal\">" + i18n.phrase("%@% off food and drink", true, `${pct()}`) + "</span></div>\n      " + `${w ? ("<div class=\"next\">" + `${SHORT[w.weekdays[0]]}` + " " + `${time12(w.start)}` + " · <span class=\"left\">" + i18n.phrase("%@ table%@ left", true, `${tables()}`, `${tables() === 1 ? "" : "s"}`) + "</span></div>") : ""}` + "</div></div>");
   }
   function reviewBody() {
     const pl = ls.pledge || {}, first = !approved;
     const pill = (cls, k, v, on, l) => `<button type="button" class="pill ${cls}" data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
-    return `<h1 class="q">${first ? "Your first offer" : "Your offer"}</h1><p class="sub">${first ? "We filled this in from your answer. Tap anything to change it." : "This is what diners will see."}</p>
-      <div class="crd"><div class="kv"><span>When</span><span style="text-align:right">${windows().map((w) => `${dayList(w.weekdays)} ${winLabel(w)}`).join("<br>") || "—"}<br><button type="button" class="later" id="fi-times" style="width:auto;padding:4px 0">Change times</button></span></div>
-        <div class="kv"><span>Percent off</span><span class="pills" role="group" aria-label="Percent off" style="justify-content:flex-end">${pctChoices(ls).map((n) => pill("pk", "p", n, pct() === n, `${n}%`)).join("")}</span></div>
-        <div class="kv"><span>Tables each time<small class="sub small" style="display:block">Up to 5</small></span><span class="pills" role="group" aria-label="Tables each time" style="align-items:center"><button type="button" class="pill fi-t" data-d="-1" aria-label="One table less" ${tables() <= 1 ? "disabled" : ""}>−</button><b id="ds-tables" style="min-width:2em;text-align:center">${tables()}</b><button type="button" class="pill fi-t" data-d="1" aria-label="One table more" ${tables() >= 5 ? "disabled" : ""}>+</button></span></div>
-        <div class="kv"><span>What it comes off</span><span>Food and drink</span></div>
-        <div class="kv"><span>Each guest also orders</span><span>${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? "Nothing (extras are only for 50% off)" : "Nothing"}</span></div></div>
-      <p class="sub small" style="margin:14px 0 6px"><b>What guests see</b></p>${guestCard()}
-      ${approved && dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : "" /* od170-web-tick-02; first-incentive-web-02: approved only */}
-      ${uncovered().map((d) => `<div class="msg info"><b>${DAYS[d]} has no offer tables.</b> Early Bird needs at least one table each day you list.<div class="pills"><button type="button" class="pill fix" data-day="${d}">Add 1 table, 5:00–6:30PM</button><button type="button" class="pill leave" data-day="${d}">Leave ${SHORT[d]} out</button></div></div>`).join("")}
-      ${wordingChanged() && pl.version ? `<div class="pledge"><div class="title">${esc(pl.title || "Our fair-offer promise")}</div><ul>${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul><label class="check"><input type="checkbox" id="ds-pl"><span>You changed what each guest orders, so check the box again: ${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}</span></label></div>` : ""}
-      <p class="sub small">${approved ? "Saving changes your live offer at once." : "Nothing goes to guests yet. Next you'll agree to honor it and send it, from your listing page."}</p>
-      ${foot(approved ? "Save: diners see it now" : "Save my offer", null, windows().length > 0)}`;
+    return ("<h1 class=\"q\">" + `${first ? i18n.phrase("Your first offer", true) : i18n.ui("Your offer")}` + "</h1><p class=\"sub\">" + `${first ? i18n.phrase("We filled this in from your answer. Tap anything to change it.", true) : i18n.phrase("This is what diners will see.", true)}` + "</p>\n      <div class=\"crd\"><div class=\"kv\"><span>" + i18n.phrase("When", true) + "</span><span style=\"text-align:right\">" + `${windows().map((w) => `${dayList(w.weekdays)} ${winLabel(w)}`).join("<br>") || "—"}` + "<br><button type=\"button\" class=\"later\" id=\"fi-times\" style=\"width:auto;padding:4px 0\">" + i18n.phrase("Change times", true) + "</button></span></div>\n        <div class=\"kv\"><span>" + i18n.phrase("Percent off", true) + "</span><span class=\"pills\" role=\"group\" aria-label=\"" + i18n.phrase("Percent off", true) + "\" style=\"justify-content:flex-end\">" + `${pctChoices(ls).map((n) => pill("pk", "p", n, pct() === n, `${n}%`)).join("")}` + "</span></div>\n        <div class=\"kv\"><span>" + i18n.phrase("Tables each time", true) + "<small class=\"sub small\" style=\"display:block\">" + i18n.phrase("Up to 5", true) + "</small></span><span class=\"pills\" role=\"group\" aria-label=\"" + i18n.phrase("Tables each time", true) + "\" style=\"align-items:center\"><button type=\"button\" class=\"pill fi-t\" data-d=\"-1\" aria-label=\"" + i18n.phrase("One table less", true) + "\" " + `${tables() <= 1 ? "disabled" : ""}` + ">−</button><b id=\"ds-tables\" style=\"min-width:2em;text-align:center\">" + `${tables()}` + "</b><button type=\"button\" class=\"pill fi-t\" data-d=\"1\" aria-label=\"" + i18n.phrase("One table more", true) + "\" " + `${tables() >= 5 ? "disabled" : ""}` + ">+</button></span></div>\n        <div class=\"kv\"><span>" + i18n.phrase("What it comes off", true) + "</span><span>" + i18n.phrase("Food and drink", true) + "</span></div>\n        <div class=\"kv\"><span>" + i18n.phrase("Each guest also orders", true) + "</span><span>" + `${reqs().length ? reqs().map((r) => `1 ${r.label.toLowerCase()}`).join(" and ") : pct() < 50 && items2().length ? i18n.phrase("Nothing (extras are only for 50% off)", true) : i18n.phrase("Nothing", true)}` + "</span></div></div>\n      <p class=\"sub small\" style=\"margin:14px 0 6px\"><b>" + i18n.phrase("What guests see", true) + "</b></p>" + `${guestCard()}` + "\n      " + `${approved && dsHeldShown(thVd) ? dsHeldHtml(!!thVd.tables_held) : ""}` + "\n      " + `${uncovered().map((d) => ("<div class=\"msg info\"><b>" + i18n.phrase("%@ has no offer tables.", true, `${DAYS[d]}`) + "</b> " + i18n.phrase("Early Bird needs at least one table each day you list.", true) + "<div class=\"pills\"><button type=\"button\" class=\"pill fix\" data-day=\"" + `${d}` + "\">" + i18n.phrase("Add 1 table, 5:00–6:30PM", true) + "</button><button type=\"button\" class=\"pill leave\" data-day=\"" + `${d}` + "\">" + i18n.phrase("Leave %@ out", true, `${SHORT[d]}`) + "</button></div></div>")).join("")}` + "\n      " + `${wordingChanged() && pl.version ? ("<div class=\"pledge\"><div class=\"title\">" + `${esc(pl.title || i18n.phrase("Our fair-offer promise", false))}` + "</div><ul>" + `${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}` + "</ul><label class=\"check\"><input type=\"checkbox\" id=\"ds-pl\"><span>" + i18n.phrase("You changed what each guest orders, so check the box again: %@", true, `${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, ls.venue_name || "our restaurant"))}`) + "</span></label></div>") : ""}` + "\n      <p class=\"sub small\">" + `${approved ? i18n.phrase("Saving changes your live offer at once.", true) : i18n.phrase("Nothing goes to guests yet. Next you'll agree to honor it and send it, from your listing page.", true)}` + "</p>\n      " + `${foot(approved ? i18n.phrase("Save: diners see it now", false) : i18n.phrase("Save my offer", false), null, windows().length > 0)}`);
   }
   function meals() {
     const used = new Set(), out = [], days = open().filter((d) => !(S.leave || []).includes(d));
@@ -598,7 +533,10 @@ export default async function dealSetup(venueId, q, h) {
   // restaurant, keeps the old steps.
   const CHECK = 8;
   const PRESET_TIMES = [[660, 720], [840, 1020], [1020, 1080]];
-  const range = (s, e) => { const t = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}`; }, ap = (m) => (Math.floor(m / 60) % 24 < 12 ? "am" : "pm"); return ap(s) === ap(e) ? `${t(s)}–${t(e)} ${ap(e)}` : `${t(s)} ${ap(s)}–${t(e)} ${ap(e)}`; };
+  // global12b: outside English, the language's own clock (time12 = i18n.time), e.g. fr "17:00–18:30"
+  const hm24 = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const range = (s, e) => i18n.language !== "en" ? `${time12(hm24(s))}–${time12(hm24(e))}` : rangeEn(s, e);
+  const rangeEn = (s, e) => { const t = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}`; }, ap = (m) => (Math.floor(m / 60) % 24 < 12 ? "am" : "pm"); return ap(s) === ap(e) ? `${t(s)}–${t(e)} ${ap(e)}` : `${t(s)} ${ap(s)}–${t(e)} ${ap(e)}`; };
   const hoursList = () => {   // resto-preview-26: [{ d, o, c, late }], up to two spans a day, c past 1440 = after midnight
     const out = [], same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
     for (const d of open()) {
@@ -615,7 +553,7 @@ export default async function dealSetup(venueId, q, h) {
   const hoursShown = () => hoursKnown || S.fromGoogle || !!(S.ownerPairs && Object.keys(S.ownerPairs).length);
   const hourLines = () => {
     // like-app-03: one time format, the app's (IncentiveDraft.range: "11:30 am–9 pm", "2–5 pm")
-    const h = hoursList(), order = [1, 2, 3, 4, 5, 6, 0], hm = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; }, text = (d) => { const xs = h.filter((y) => y.d === d); return xs.length ? xs.map((x) => (x.late ? `${hm(x.o)}–after midnight` : range(x.o % 1440, x.c % 1440 || 1440))).join(", ") : "Closed"; };
+    const h = hoursList(), order = [1, 2, 3, 4, 5, 6, 0], hm = (m) => { if (i18n.language !== "en") return time12(`${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`); const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; }, text = (d) => { const xs = h.filter((y) => y.d === d); return xs.length ? xs.map((x) => (x.late ? i18n.phrase("%@–after midnight", false, `${hm(x.o)}`) : range(x.o % 1440, x.c % 1440 || 1440))).join(", ") : i18n.phrase("Closed", false); };
     const out = []; let i = 0;
     while (i < 7) { let j = i; while (j + 1 < 7 && text(order[j + 1]) === text(order[i])) j++; out.push(`${i === j ? SHORT[order[i]] : `${SHORT[order[i]]}–${SHORT[order[j]]}`}: ${text(order[i])}`); i = j + 1; }
     return out;
@@ -628,12 +566,10 @@ export default async function dealSetup(venueId, q, h) {
   const firstKeys = (c) => (c.first == null ? {} : c.first > 0 && c.pct > 10 ? { first_tables: Math.min(c.first, 10), later_percent: laterOf(c) } : { first_tables: 0 });
   const firstCard = (c, stepper) => {
     if (c.first == null || c.pct <= 10) return "";
-    const on = c.first > 0, n = Math.min(c.first, c.tables), many = (k) => `${k} table${k === 1 ? "" : "s"}`;
-    const words = !on ? `Every table gets ${c.pct}% off.` : !drops(c) ? (c.tables === 1 ? `Your table gets ${c.pct}% off.` : `All ${many(c.tables)} get ${c.pct}% off.`)
-      : `${n === 1 ? "The first table booked each time gets" : `The first ${many(n)} booked each time get`} ${c.pct}% off. After that, ${laterOf(c)}% off.`;
-    return `<div class="eck-ft"><label class="eck-sw"><span><b>More off for your first tables</b><small aria-live="polite">${words}${drops(c) ? `<br>Guests who come right now get ${c.pct}%.` : ""}</small></span><input type="checkbox" role="switch" id="ck-ft" ${on ? "checked" : ""}></label>
-      ${on ? `<div class="eck-line"><p class="eck-lab">FIRST TABLES</p>${stepper("first", n, 1, Math.min(10, c.tables))}</div>` : ""}
-      ${on && drops(c) ? `<div class="eck-line"><label class="eck-lab" for="ck-later">AFTER THAT</label><select id="ck-later">${Array.from({ length: (c.pct - 10) / 5 }, (_, i) => c.pct - 5 - i * 5).map((p) => `<option value="${p}" ${p === laterOf(c) ? "selected" : ""}>${p}% off</option>`).join("")}</select></div>` : ""}</div>`;
+    const on = c.first > 0, n = Math.min(c.first, c.tables), many = (k) => i18n.phrase("%@ table%@", false, `${k}`, `${k === 1 ? "" : "s"}`);
+    const words = !on ? i18n.phrase("Every table gets %@% off.", false, `${c.pct}`) : !drops(c) ? (c.tables === 1 ? i18n.phrase("Your table gets %@% off.", false, `${c.pct}`) : i18n.phrase("All %@ get %@% off.", false, `${many(c.tables)}`, `${c.pct}`))
+      : i18n.phrase("%@ %@% off. After that, %@% off.", false, `${n === 1 ? i18n.phrase("The first table booked each time gets", true) : i18n.phrase("The first %@ booked each time get", true, `${many(n)}`)}`, `${c.pct}`, `${laterOf(c)}`);
+    return ("<div class=\"eck-ft\"><label class=\"eck-sw\"><span><b>" + i18n.phrase("More off for your first tables", true) + "</b><small aria-live=\"polite\">" + `${words}` + `${drops(c) ? ("<br>" + i18n.phrase("Guests who come right now get %@%.", true, `${c.pct}`)) : ""}` + "</small></span><input type=\"checkbox\" role=\"switch\" id=\"ck-ft\" " + `${on ? "checked" : ""}` + "></label>\n      " + `${on ? ("<div class=\"eck-line\"><p class=\"eck-lab\">" + i18n.phrase("FIRST TABLES", true) + "</p>" + `${stepper("first", n, 1, Math.min(10, c.tables))}` + "</div>") : ""}` + "\n      " + `${on && drops(c) ? ("<div class=\"eck-line\"><label class=\"eck-lab\" for=\"ck-later\">" + i18n.phrase("AFTER THAT", true) + "</label><select id=\"ck-later\">" + `${Array.from({ length: (c.pct - 10) / 5 }, (_, i) => c.pct - 5 - i * 5).map((p) => ("<option value=\"" + `${p}` + "\" " + `${p === laterOf(c) ? "selected" : ""}` + ">" + i18n.phrase("%@% off", true, `${p}`) + "</option>")).join("")}` + "</select></div>") : ""}` + "</div>");
   };
   const ckInit = () => {
     if (S.ck) return;
@@ -668,33 +604,13 @@ export default async function dealSetup(venueId, q, h) {
     ckInit();
     // like-app-08 (owner 17 Dec ~7:35 PM): the first offer asks "When are your slow days or times?": set them now (the quiet
     // grid, then back here) or set it later (a reminder 2 weeks before launch). Placeholder words until the app's come.
-    const slowAsk = () => `<div class="eck-slow"><p class="eck-slow-q">When are your slow days or times?</p>
-      ${S.quietSaved ? `<p class="eck-slow-s">${esc(S.quietSaved)} <button type="button" class="eck-link" id="ck-slow-now">Change</button></p>`
-        : `<div class="eck-row eck-slow-pick"><button type="button" class="eck-pill" id="ck-slow-now" aria-pressed="false">Set them now</button><button type="button" class="eck-pill" id="ck-slow-later" aria-pressed="${S.slowLater ? "true" : "false"}">Set it later</button></div>
-        ${S.slowLater ? `<p class="eck-slow-s">We'll remind you 2 weeks before launch.</p>` : ""}`}</div>`;
+    const slowAsk = () => ("<div class=\"eck-slow\"><p class=\"eck-slow-q\">" + i18n.phrase("When are your slow days or times?", true) + "</p>\n      " + `${S.quietSaved ? `<p class="eck-slow-s">${esc(S.quietSaved)} <button type="button" class="eck-link" id="ck-slow-now">${i18n.ui("Change")}</button></p>`
+        : ("<div class=\"eck-row eck-slow-pick\"><button type=\"button\" class=\"eck-pill\" id=\"ck-slow-now\" aria-pressed=\"false\">" + i18n.phrase("Set them now", true) + "</button><button type=\"button\" class=\"eck-pill\" id=\"ck-slow-later\" aria-pressed=\"" + `${S.slowLater ? "true" : "false"}` + "\">" + i18n.phrase("Set it later", true) + "</button></div>\n        " + `${S.slowLater ? ("<p class=\"eck-slow-s\">" + i18n.phrase("We'll remind you 2 weeks before launch.", true) + "</p>") : ""}`)}` + "</div>");
     const c = S.ck, isPreset = PRESET_TIMES.some(([a, b]) => a === c.s && b === c.e) && !c.custom;
     const dot = (cls, attr, on, label, aria) => `<button type="button" class="eck-dot ${cls}" ${attr} aria-pressed="${on}" ${aria ? `aria-label="${aria}"` : ""}>${label}</button>`;
-    const stepper = (id, val, lo, hi, prefix = "") => `<span class="eck-step"><button type="button" class="eck-pm" data-s="${id}" data-d="-1" aria-label="One less" ${val <= lo ? "disabled" : ""}>−</button><b>${prefix ? `<small>${prefix}</small>` : ""}<i>${val}</i></b><button type="button" class="eck-pm" data-s="${id}" data-d="1" aria-label="One more" ${val >= hi ? "disabled" : ""}>+</button></span>`;
+    const stepper = (id, val, lo, hi, prefix = "") => ("<span class=\"eck-step\"><button type=\"button\" class=\"eck-pm\" data-s=\"" + `${id}` + "\" data-d=\"-1\" aria-label=\"" + i18n.phrase("One less", true) + "\" " + `${val <= lo ? "disabled" : ""}` + ">−</button><b>" + `${prefix ? `<small>${prefix}</small>` : ""}` + "<i>" + `${val}` + "</i></b><button type=\"button\" class=\"eck-pm\" data-s=\"" + `${id}` + "\" data-d=\"1\" aria-label=\"" + i18n.phrase("One more", true) + "\" " + `${val >= hi ? "disabled" : ""}` + ">+</button></span>");
     const bad = c.e <= c.s;
-    return `<div class="eck">
-      ${hoursShown() ? `<div class="eck-hours"><p class="eck-lab">YOUR HOURS · ${hoursKnown ? "FROM YOUR LISTING" : "FROM GOOGLE MAPS"}</p>${hourLines().map((l) => `<p class="eck-hl">${esc(l)}</p>`).join("")}<p class="eck-note">Check the days and time for your offer below.${first ? "" : ` <button type="button" class="eck-link" id="ck-hours">Change hours</button>`}</p></div>` : ""}
-      ${first ? slowAsk() : ""}${first ? "" : `<div class="eck-quiet"><span><b class="eck-lab">QUIET TIMES</b><small>${S.quietSaved ? esc(S.quietSaved) : "Optional. When do tables sit empty?"}</small></span><button type="button" class="eck-pill" id="ck-quiet">${S.quietSaved ? "Change" : "Set them"}</button></div>`}
-      ${c.fromCheck ? `<p class="eck-fit">From the check you did. You can change everything.</p>` : ""}
-      <p class="eck-lab eck-c">OFF FOOD AND DRINK</p>
-      <div class="eck-big" aria-live="polite">${c.pct}%</div>
-      <div class="eck-row eck-c" role="group" aria-label="Percent off">${pctChoices(ls).map((n) => dot("eck-p", `data-p="${n}"`, c.pct === n, n, `${n}% off`)).join("")}</div>
-      <p class="eck-lab">WHEN</p>
-      <div class="eck-row eck-when" role="group" aria-label="When">${PRESET_TIMES.map(([a, b]) => `<button type="button" class="eck-pill eck-t" data-a="${a}" data-b="${b}" aria-pressed="${isPreset && c.s === a && c.e === b}">${range(a, b)}</button>`).join("")}<button type="button" class="eck-pill" id="ck-own" aria-pressed="${!isPreset}">${isPreset ? "Pick a time" : range(c.s, c.e)}</button></div>
-      ${!isPreset ? `<div class="eck-row" style="gap:10px;align-items:end"><label class="field"><span>From</span><select id="ck-from" aria-label="From">${opts(c.s, 300, 1380)}</select></label><label class="field"><span>To</span><select id="ck-to" aria-label="To">${opts(c.e, 330, 1410)}</select></label></div>` : ""}
-      ${cfgNow?.arrive_by_window === true ? `<p class="eck-note">Guests can arrive any time until the offer ends.</p>` : ""}
-      <p class="eck-lab">DAYS</p>
-      <div class="eck-row eck-days" role="group" aria-label="Days">${[1, 2, 3, 4, 5, 6, 0].map((k) => dot("eck-d", `data-d="${k}"`, c.days.includes(k), SHORT[k], DAYS[k])).join("")}</div>
-      <div class="eck-line"><p class="eck-lab">${c.first == null ? "TABLES AT THIS PRICE" : "TABLES EACH TIME"}</p>${stepper("tables", c.tables, 1, 50)}</div>
-      ${firstCard(c, stepper)}
-      <div class="eck-line"><p class="eck-lab">GUESTS PER TABLE</p>${stepper("party", c.party, 1, 12, "Up to")}</div>
-      ${bad ? `<div class="msg">That time ends before it starts. Pick an end after ${esc(time12(hhmm(c.s)))}.</div>` : ""}
-      ${S.msg ? note(S.msg) : ""}
-      <div class="eck-foot"><button class="eck-save" type="button" id="ck-save" ${bad || !c.days.length ? "disabled" : ""}>Save</button><button type="button" class="eck-link eck-skip" id="ck-skip">${oneEdit ? "Cancel" : "Skip for now"}</button>${editIdx != null && liveMeals.length > 1 ? `<button type="button" class="eck-link eck-skip" id="ck-rm">Remove this time</button>` : ""}</div></div>`;
+    return ("<div class=\"eck\">\n      " + `${hoursShown() ? ("<div class=\"eck-hours\"><p class=\"eck-lab\">" + i18n.phrase("YOUR HOURS · %@", true, `${hoursKnown ? i18n.phrase("FROM YOUR LISTING", true) : i18n.phrase("FROM GOOGLE MAPS", true)}`) + "</p>" + `${hourLines().map((l) => `<p class="eck-hl">${esc(l)}</p>`).join("")}` + "<p class=\"eck-note\">" + i18n.phrase("Check the days and time for your offer below.%@", true, `${first ? "" : (" <button type=\"button\" class=\"eck-link\" id=\"ck-hours\">" + i18n.phrase("Change hours", true) + "</button>")}`) + "</p></div>") : ""}` + "\n      " + `${first ? slowAsk() : ""}` + `${first ? "" : ("<div class=\"eck-quiet\"><span><b class=\"eck-lab\">" + i18n.phrase("QUIET TIMES", true) + "</b><small>" + `${S.quietSaved ? esc(S.quietSaved) : i18n.phrase("Optional. When do tables sit empty?", true)}` + "</small></span><button type=\"button\" class=\"eck-pill\" id=\"ck-quiet\">" + `${S.quietSaved ? i18n.ui("Change") : i18n.phrase("Set them", true)}` + "</button></div>")}` + "\n      " + `${c.fromCheck ? ("<p class=\"eck-fit\">" + i18n.phrase("From the check you did. You can change everything.", true) + "</p>") : ""}` + "\n      <p class=\"eck-lab eck-c\">" + i18n.phrase("OFF FOOD AND DRINK", true) + "</p>\n      <div class=\"eck-big\" aria-live=\"polite\">" + `${c.pct}` + "%</div>\n      <div class=\"eck-row eck-c\" role=\"group\" aria-label=\"" + i18n.phrase("Percent off", true) + "\">" + `${pctChoices(ls).map((n) => dot("eck-p", `data-p="${n}"`, c.pct === n, n, i18n.phrase("%@% off", false, `${n}`))).join("")}` + "</div>\n      <p class=\"eck-lab\">" + i18n.phrase("WHEN", true) + "</p>\n      <div class=\"eck-row eck-when\" role=\"group\" aria-label=\"" + i18n.phrase("When", true) + "\">" + `${PRESET_TIMES.map(([a, b]) => `<button type="button" class="eck-pill eck-t" data-a="${a}" data-b="${b}" aria-pressed="${isPreset && c.s === a && c.e === b}">${range(a, b)}</button>`).join("")}` + "<button type=\"button\" class=\"eck-pill\" id=\"ck-own\" aria-pressed=\"" + `${!isPreset}` + "\">" + `${isPreset ? i18n.phrase("Pick a time", true) : range(c.s, c.e)}` + "</button></div>\n      " + `${!isPreset ? `<div class="eck-row" style="gap:10px;align-items:end"><label class="field"><span>${i18n.ui("From")}</span><select id="ck-from" aria-label="${i18n.ui("From")}">${opts(c.s, 300, 1380)}</select></label><label class="field"><span>${i18n.ui("To")}</span><select id="ck-to" aria-label="${i18n.ui("To")}">${opts(c.e, 330, 1410)}</select></label></div>` : ""}` + "\n      " + `${cfgNow?.arrive_by_window === true ? ("<p class=\"eck-note\">" + i18n.phrase("Guests can arrive any time until the offer ends.", true) + "</p>") : ""}` + "\n      <p class=\"eck-lab\">" + i18n.phrase("DAYS", true) + "</p>\n      <div class=\"eck-row eck-days\" role=\"group\" aria-label=\"" + `${i18n.ui("Days")}` + "\">" + `${[1, 2, 3, 4, 5, 6, 0].map((k) => dot("eck-d", `data-d="${k}"`, c.days.includes(k), SHORT[k], DAYS[k])).join("")}` + "</div>\n      <div class=\"eck-line\"><p class=\"eck-lab\">" + `${c.first == null ? i18n.phrase("TABLES AT THIS PRICE", true) : i18n.phrase("TABLES EACH TIME", true)}` + "</p>" + `${stepper("tables", c.tables, 1, 50)}` + "</div>\n      " + `${firstCard(c, stepper)}` + "\n      <div class=\"eck-line\"><p class=\"eck-lab\">" + i18n.phrase("GUESTS PER TABLE", true) + "</p>" + `${stepper("party", c.party, 1, 12, i18n.phrase("Up to", false))}` + "</div>\n      " + `${bad ? ("<div class=\"msg\">" + i18n.phrase("That time ends before it starts. Pick an end after %@.", true, `${esc(time12(hhmm(c.s)))}`) + "</div>") : ""}` + "\n      " + `${S.msg ? note(S.msg) : ""}` + "\n      <div class=\"eck-foot\"><button class=\"eck-save\" type=\"button\" id=\"ck-save\" " + `${bad || !c.days.length ? "disabled" : ""}` + ">" + `${i18n.ui("Save")}` + "</button><button type=\"button\" class=\"eck-link eck-skip\" id=\"ck-skip\">" + (oneEdit ? i18n.phrase("Cancel", true) : i18n.phrase("Skip for now", true)) + "</button>" + (editIdx != null && liveMeals.length > 1 ? "<button type=\"button\" class=\"eck-link eck-skip\" id=\"ck-rm\">" + i18n.phrase("Remove this time", true) + "</button>" : "") + "</div></div>");
   }
   function wireCheck($, all) {
     const c = S.ck;
@@ -722,12 +638,12 @@ export default async function dealSetup(venueId, q, h) {
         try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
         catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }
       });
-      toast("Offer saved.");
+      toast(i18n.phrase("Offer saved.", false));
       navigate(`#/biz/v/${venueId}?tab=deals`);
     };
-    if ($("ck-rm")) $("ck-rm").onclick = () => busy("Saving your offer…", () => saveTimes(liveMeals.filter((_, i) => i !== editIdx), c));
+    if ($("ck-rm")) $("ck-rm").onclick = () => busy(i18n.phrase("Saving your offer…", false), () => saveTimes(liveMeals.filter((_, i) => i !== editIdx), c));
     $("ck-skip").onclick = async () => { if (oneEdit) return navigate(`#/biz/v/${venueId}?tab=deals`); S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours
-    $("ck-save").onclick = () => busy("Saving your offer…", async () => {
+    $("ck-save").onclick = () => busy(i18n.phrase("Saving your offer…", false), async () => {
       const meal = c.s < 660 ? "breakfast" : c.s < 960 ? "lunch" : "dinner";
       if (oneEdit) { const w = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables }, ms = liveMeals.slice(); if (editIdx != null) ms[editIdx] = w; else ms.push(w); return saveTimes(ms, c); }
       const win = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables };
@@ -750,7 +666,7 @@ export default async function dealSetup(venueId, q, h) {
         try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
         catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }   // a manager can't set guests per table
       });
-      toast("Offer saved.");
+      toast(i18n.phrase("Offer saved.", false));
       navigate(`#/biz/v/${venueId}?saved=1`);
     });
   }
@@ -760,7 +676,7 @@ export default async function dealSetup(venueId, q, h) {
 .eck-dot[aria-pressed=true]{background:#14171f;color:#fff}.eck-pill{height:42px;padding:0 16px;border-radius:999px;border:1px solid #e3e5ea;background:#fff;color:#14171f;font-weight:600;font-size:15px;cursor:pointer}
 .eck-pill[aria-pressed=true]{background:#14171f;color:#fff;border-color:#14171f}.eck-line{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.eck-line .eck-lab{margin:0}
 .eck-step{display:flex;align-items:center;gap:10px}.eck-step b{display:flex;align-items:baseline;justify-content:center;gap:4px;width:76px;font-weight:800}.eck-step b i{font-style:normal;font-size:26px;line-height:1}.eck-step small{font-size:14px;font-weight:600;color:#5f6673}
-.eck-when{flex-wrap:nowrap;gap:6px}.eck-when .eck-pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;height:40px;white-space:nowrap}
+.eck-when{flex-wrap:nowrap;gap:6px}html:not([lang|=en]) .eck-when{flex-wrap:wrap}.eck-when .eck-pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;height:40px;white-space:nowrap}
 .eck-days{flex-wrap:nowrap;justify-content:space-between;gap:4px}.eck-days .eck-dot{width:46px;height:40px;border-radius:20px;font-size:13px;font-weight:700}
 .eck-pm{width:40px;height:40px;border-radius:50%;border:1px solid #e3e5ea;background:#fff;font-size:22px;line-height:1;cursor:pointer}.eck-pm:disabled{opacity:.35}
 .eck-hours{border:1px solid #e3e5ea;border-radius:14px;padding:10px 12px;margin-top:4px}.eck-hours .eck-lab{margin:0 0 6px;font-size:11px}.eck-hl{margin:0;font-weight:600;font-size:14px;color:#14171f}
@@ -800,8 +716,8 @@ export default async function dealSetup(venueId, q, h) {
   // filled one clears), pointer events so a finger and a mouse both work. Saves save_quiet_hours (d 1–7 Mon = 1, h, quiet);
   // "It changes week to week" saves source "varies" (1109; a server without it refuses, and it just goes back).
   const QUIET = 9;
-  const QD = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [7, "Sun"]];
-  const qLabel = (h) => (h === 0 ? "12 am" : h < 12 ? `${h} am` : h === 12 ? "12 pm" : `${h - 12} pm`);
+  const QD = [[1, i18n.phrase("Mon", false)], [2, i18n.phrase("Tue", false)], [3, i18n.phrase("Wed", false)], [4, i18n.phrase("Thu", false)], [5, i18n.phrase("Fri", false)], [6, i18n.phrase("Sat", false)], [7, i18n.phrase("Sun", false)]];
+  const qLabel = (h) => (h === 0 ? i18n.phrase("12 am", false) : h < 12 ? i18n.phrase("%@ am", false, `${h}`) : h === 12 ? i18n.phrase("12 pm", false) : i18n.phrase("%@ pm", false, `${h - 12}`));
   // resto-preview-25 (owner 18 Dec: "And the times of low business? Do we have a full day clock? With an option to upload?"):
   // every hour of the day, 12 am to 11 pm; their open hours stand out, the rest stay pickable
   const qHours = () => Array.from({ length: 24 }, (_, i) => i);
@@ -809,7 +725,7 @@ export default async function dealSetup(venueId, q, h) {
   const qOpen = (d, hr) => { const h = hoursShown() ? hoursList() : []; if (!h.length) return true; const wd = d % 7, s0 = hr * 60, e0 = s0 + 60; return h.some((x) => (x.d === wd && x.o < e0 && x.c > s0) || (x.d === (wd + 6) % 7 && x.c > 1440 && x.c - 1440 > s0)); };
   // resto-preview-25: sales by weekday (0 = Sunday) and hour -> quiet cells. Same rule as api.suggested_quiet_hours: in the
   // hours they're open (or, with no hours known, the hours with sales), an hour under half that day's average is quiet.
-  const QFAIL = "We couldn't find order times in that file. Try an export of sales by order time, or mark the hours by hand.";
+  const QFAIL = i18n.phrase("We couldn't find order times in that file. Try an export of sales by order time, or mark the hours by hand.", false);
   const quietFrom = (hourly) => {
     const out = new Set(), known = hoursShown() && hoursList().length > 0;
     for (let d = 0; d < 7; d++) {
@@ -824,19 +740,7 @@ export default async function dealSetup(venueId, q, h) {
   function quietGridBody() {
     S.qg ||= new Set();
     const rows = qHours(), dayOpen = (d) => rows.some((h) => qOpen(d, h));
-    return `<div class="eck eq"><h1 class="eq-t">When are you quiet?</h1><p class="eq-sub">Drag your finger over the hours that are usually quiet. Tap one to change it.</p>
-      <label class="eq-up" for="eq-file"><span class="ui" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
-        <span><b>Fill it from a sales report</b><small>A CSV or Excel export from Square, Toast, Clover… We mark the slow hours. You check them.</small></span>
-        <input type="file" id="eq-file" accept=".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></label>
-      ${S.qFilled ? `<p class="eq-filled" role="status">${esc(S.qFilled)}</p>` : ""}
-      ${S.msg ? note(S.msg) : ""}
-      ${hoursShown() ? `<p class="eck-note">The whole day. White: the hours you're open, as in Your hours. Grey: closed, but you can still mark them.</p>` : `<p class="eck-note">We don't have your opening hours, so the whole day is open to mark.</p>`}
-      <div class="eq-win" id="eq-win"><div class="eq-grid" id="eq-grid" role="grid" aria-label="Quiet hours, days across, times down">
-        <span class="eq-corner"></span>${QD.map(([d, n]) => `<span class="eq-day${dayOpen(d) ? "" : " eq-shut"}">${n}${dayOpen(d) ? "" : "<small>Closed</small>"}</span>`).join("")}
-        ${rows.map((h) => `<span class="eq-h"><i>${qLabel(h)}</i></span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? "" : " eq-off"}${S.qg.has(k) ? " eq-on" : ""}" data-k="${k}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : ", closed"}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}<span class="eq-h eq-end" aria-hidden="true"><i>12 am</i></span>
-      </div></div>
-      <div class="eq-key" aria-hidden="true"><span><i class="eq-c eq-on"></i>Quiet</span><span><i class="eq-c"></i>Open</span>${hoursShown() ? `<span><i class="eq-c eq-off"></i>Closed</span>` : ""}</div>
-      <div class="eck-foot"><button class="eck-save" type="button" id="eq-save" ${S.qg.size ? "" : "disabled"}>Save my quiet times</button><button type="button" class="eck-link eck-skip" id="eq-varies">It changes week to week</button></div></div>`;
+    return ("<div class=\"eck eq\"><h1 class=\"eq-t\">" + i18n.phrase("When are you quiet?", true) + "</h1><p class=\"eq-sub\">" + i18n.phrase("Drag your finger over the hours that are usually quiet. Tap one to change it.", true) + "</p>\n      <label class=\"eq-up\" for=\"eq-file\"><span class=\"ui\" aria-hidden=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 16V4M6 10l6-6 6 6M4 20h16\"/></svg></span>\n        <span><b>" + i18n.phrase("Fill it from a sales report", true) + "</b><small>" + i18n.phrase("A CSV or Excel export from Square, Toast, Clover… We mark the slow hours. You check them.", true) + "</small></span>\n        <input type=\"file\" id=\"eq-file\" accept=\".csv,text/csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel\" hidden></label>\n      " + `${S.qFilled ? `<p class="eq-filled" role="status">${esc(S.qFilled)}</p>` : ""}` + "\n      " + `${S.msg ? note(S.msg) : ""}` + "\n      " + `${hoursShown() ? ("<p class=\"eck-note\">" + i18n.phrase("The whole day. White: the hours you're open, as in Your hours. Grey: closed, but you can still mark them.", true) + "</p>") : ("<p class=\"eck-note\">" + i18n.phrase("We don't have your opening hours, so the whole day is open to mark.", true) + "</p>")}` + "\n      <div class=\"eq-win\" id=\"eq-win\"><div class=\"eq-grid\" id=\"eq-grid\" role=\"grid\" aria-label=\"" + i18n.phrase("Quiet hours, days across, times down", true) + "\">\n        <span class=\"eq-corner\"></span>" + `${QD.map(([d, n]) => `<span class="eq-day${dayOpen(d) ? "" : " eq-shut"}">${n}${dayOpen(d) ? "" : `<small>${i18n.ui("Closed")}</small>`}</span>`).join("")}` + "\n        " + `${rows.map((h) => `<span class="eq-h"><i>${qLabel(h)}</i></span>${QD.map(([d, n]) => { const k = d * 24 + h, on = qOpen(d, h); return `<span class="eq-c${on ? "" : " eq-off"}${S.qg.has(k) ? " eq-on" : ""}" data-k="${k}" role="gridcell" aria-label="${n} ${qLabel(h)}${on ? "" : i18n.phrase(", closed", true)}" aria-selected="${S.qg.has(k)}"></span>`; }).join("")}`).join("")}` + "<span class=\"eq-h eq-end\" aria-hidden=\"true\"><i>" + i18n.phrase("12 am", true) + "</i></span>\n      </div></div>\n      <div class=\"eq-key\" aria-hidden=\"true\"><span><i class=\"eq-c eq-on\"></i>" + i18n.phrase("Quiet", true) + "</span><span><i class=\"eq-c\"></i>" + `${i18n.ui("Open")}` + "</span>" + `${hoursShown() ? `<span><i class="eq-c eq-off"></i>${i18n.ui("Closed")}</span>` : ""}` + "</div>\n      <div class=\"eck-foot\"><button class=\"eck-save\" type=\"button\" id=\"eq-save\" " + `${S.qg.size ? "" : "disabled"}` + ">" + i18n.phrase("Save my quiet times", true) + "</button><button type=\"button\" class=\"eck-link eck-skip\" id=\"eq-varies\">" + i18n.phrase("It changes week to week", true) + "</button></div></div>");
   }
   function wireQuiet($) {
     const g = $("eq-grid"), save = $("eq-save");
@@ -858,21 +762,21 @@ export default async function dealSetup(venueId, q, h) {
       win.addEventListener("scroll", () => { S.qTop = win.scrollTop; }, { passive: true });
     }
     const up = $("eq-file");
-    if (up) up.onchange = () => { const f = up.files?.[0]; up.value = ""; if (!f) return; S.msg = ""; S.qFilled = ""; busy("Reading your report…", async () => {
+    if (up) up.onchange = () => { const f = up.files?.[0]; up.value = ""; if (!f) return; S.msg = ""; S.qFilled = ""; busy(i18n.phrase("Reading your report…", false), async () => {
       let hourly = null, info = "";
-      if (/\.csv$/i.test(f.name) || f.type === "text/csv") { const r = csvHourly(await f.text()); if (r) { hourly = r.hourly; info = `${r.n} sales over ${r.days} day${r.days === 1 ? "" : "s"}`; } }
+      if (/\.csv$/i.test(f.name) || f.type === "text/csv") { const r = csvHourly(await f.text()); if (r) { hourly = r.hourly; info = i18n.phrase("%@ sales over %@ day%@", false, `${r.n}`, `${r.days}`, `${r.days === 1 ? "" : "s"}`); } }
       if (!hourly) {
-        if (!/\.(csv|xlsx|xls)$/i.test(f.name)) throw new Error("That isn't a CSV or Excel file. Export your sales as CSV or Excel and try again.");
+        if (!/\.(csv|xlsx|xls)$/i.test(f.name)) throw new Error(i18n.phrase("That isn't a CSV or Excel file. Export your sales as CSV or Excel and try again.", false));
         const id = await addFile(f, "pos"), r = await fn({ action: "read_pos", file_id: id });
-        if (!r.ok) throw new Error(r.reason === "ai_off" ? "We don't know that report's layout yet. Try an export of sales by order time, or mark the hours by hand." : QFAIL);
+        if (!r.ok) throw new Error(r.reason === "ai_off" ? i18n.phrase("We don't know that report's layout yet. Try an export of sales by order time, or mark the hours by hand.", false) : QFAIL);
         data = await rpc("deal_setup", { p_venue: venueId }).catch(() => data);
-        hourly = data?.sales_profile?.hourly || null; info = r.weeks ? `${r.weeks} week${r.weeks === 1 ? "" : "s"} of sales` : "your sales";
+        hourly = data?.sales_profile?.hourly || null; info = r.weeks ? i18n.phrase("%@ week%@ of sales", false, `${r.weeks}`, `${r.weeks === 1 ? "" : "s"}`) : i18n.phrase("your sales", false);
       }
       if (!hourly) throw new Error(QFAIL);
       const cells = quietFrom(hourly);
-      if (!cells.size) throw new Error("No hour in that report is under half the day's usual sales. Mark your quiet hours by hand.");
+      if (!cells.size) throw new Error(i18n.phrase("No hour in that report is under half the day's usual sales. Mark your quiet hours by hand.", false));
       S.qg = cells; S.qSrc = "pos"; S.qTop = null;
-      S.qFilled = `Filled in from ${info}: the hours under half that day's usual sales. Check them, change any, then save.`;
+      S.qFilled = i18n.phrase("Filled in from %@: the hours under half that day's usual sales. Check them, change any, then save.", false, `${info}`);
     }); };
     const paint = (el) => { const k = +el.dataset.k; if (mode === "fill") S.qg.add(k); else S.qg.delete(k); el.classList.toggle("eq-on", mode === "fill"); el.setAttribute("aria-selected", String(mode === "fill")); save.disabled = !S.qg.size; };
     g.addEventListener("pointerdown", (e) => { const el = cellAt(e); if (!el) return; e.preventDefault(); mode = S.qg.has(+el.dataset.k) ? "clear" : "fill"; try { g.setPointerCapture(e.pointerId); } catch (_) {} paint(el); });
@@ -889,13 +793,13 @@ export default async function dealSetup(venueId, q, h) {
       S.ck = { ...S.ck, fromCheck: false, s, e, days: [...new Set(qc.map((k) => Math.floor(k / 24) % 7))].sort((a, b) => a - b), custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
     };
     const tb = $("eq-top-back"); if (tb) tb.onclick = back;
-    save.onclick = () => busy("Saving your quiet times…", async () => {
+    save.onclick = () => busy(i18n.phrase("Saving your quiet times…", false), async () => {
       const cells = [...S.qg].sort((a, b) => a - b).map((k) => ({ d: Math.floor(k / 24), h: k % 24, kind: "quiet" }));
       await rpc("save_quiet_hours", { p_venue: venueId, p_cells: cells, p_source: S.qSrc === "pos" ? "pos" : "tapped" });   // resto-preview-25
-      S.quietSaved = `${S.qg.size} quiet hour${S.qg.size === 1 ? "" : "s"} saved`; toast("Quiet times saved."); quietToOffer(); back();
+      S.quietSaved = i18n.phrase("%@ quiet hour%@ saved", false, `${S.qg.size}`, `${S.qg.size === 1 ? "" : "s"}`); toast(i18n.phrase("Quiet times saved.", false)); quietToOffer(); back();
     });
-    $("eq-varies").onclick = () => busy("Saving…", async () => {
-      try { await rpc("save_quiet_hours", { p_venue: venueId, p_cells: [], p_source: "varies" }); S.quietSaved = "Changes week to week"; }
+    $("eq-varies").onclick = () => busy(i18n.phrase("Saving…", false), async () => {
+      try { await rpc("save_quiet_hours", { p_venue: venueId, p_cells: [], p_source: "varies" }); S.quietSaved = i18n.phrase("Changes week to week", false); }
       catch (e) { if (!/bad_source|no_quiet_hours/.test(String(e?.code || e?.message || e))) throw e; }
       back();
     });
@@ -931,16 +835,11 @@ export default async function dealSetup(venueId, q, h) {
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
     if (S.step === CHECK || S.step === QUIET) {   // like-app-02: the app's top bar (back chevron + title), no logo, no ✕
-      show(`<div class="ebs-bar">${S.step === QUIET ? `<button type="button" class="ebs-back" id="eq-top-back" aria-label="Back to your offer">${BACK_SVG}</button>` : `<a class="ebs-back" href="#/biz/v/${esc(venueId)}" aria-label="Back to your listing">${BACK_SVG}</a>`}<p class="ebs-title">${S.step === QUIET ? "Your quiet times" : "Check your offer"}</p></div>${body()}`);
+      show(`<div class="ebs-bar">${S.step === QUIET ? ("<button type=\"button\" class=\"ebs-back\" id=\"eq-top-back\" aria-label=\"" + i18n.phrase("Back to your offer", true) + "\">" + `${BACK_SVG}` + "</button>") : ("<a class=\"ebs-back\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Back to your listing", true) + "\">" + `${BACK_SVG}` + "</a>")}<p class="ebs-title">${S.step === QUIET ? i18n.phrase("Your quiet times", true) : i18n.phrase("Check your offer", true)}</p></div>${body()}`);
       if (!S.busy) wire();
       return;
     }
-    show(`<div class="dshead"><button type="button" class="dsb" id="ds-back" aria-label="Back" ${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}>${IC.back}</button>
-        <div class="dsmid"><span class="dsbrand">${S.step === CHECK ? "Check your offer" : S.step === QUIET ? "Your quiet times" : "Set your offer"}</span></div>
-        <a class="dsx" href="#/biz/v/${esc(venueId)}" aria-label="Close and go back to your listing">${IC.close}</a></div>
-      ${S.step === CHECK || S.step === QUIET ? "" : `<div class="dsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${total()}" aria-valuenow="${part()}" aria-label="Your offer, part ${part()} of ${total()}">${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}</div>
-      <div class="dsstep">Your offer · ${part()} of ${total()}</div>`}
-      ${body()}`);
+    show(("<div class=\"dshead\"><button type=\"button\" class=\"dsb\" id=\"ds-back\" aria-label=\"" + `${i18n.ui("Back")}` + "\" " + `${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}` + ">" + `${IC.back}` + "</button>\n        <div class=\"dsmid\"><span class=\"dsbrand\">" + `${S.step === CHECK ? i18n.phrase("Check your offer", true) : S.step === QUIET ? i18n.phrase("Your quiet times", true) : i18n.phrase("Set your offer", true)}` + "</span></div>\n        <a class=\"dsx\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Close and go back to your listing", true) + "\">" + `${IC.close}` + "</a></div>\n      " + `${S.step === CHECK || S.step === QUIET ? "" : ("<div class=\"dsbar\" role=\"progressbar\" aria-valuemin=\"1\" aria-valuemax=\"" + `${total()}` + "\" aria-valuenow=\"" + `${part()}` + "\" aria-label=\"" + i18n.phrase("Your offer, part %@ of %@", true, `${part()}`, `${total()}`) + "\">" + `${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}` + "</div>\n      <div class=\"dsstep\">" + i18n.phrase("Your offer · %@ of %@", true, `${part()}`, `${total()}`) + "</div>")}` + "\n      " + `${body()}`));
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
 
@@ -983,25 +882,25 @@ export default async function dealSetup(venueId, q, h) {
       if (fe) fe.onchange = () => { S.other.end = +fe.value; draw(); };
       on("fi-add", () => {
         const oc = S.other;
-        if (!oc.days.length) { S.msg = "Tap the days first."; return draw(); }
-        if (oc.end <= oc.start) { S.msg = "Pick an end time after the start time."; return draw(); }
+        if (!oc.days.length) { S.msg = i18n.phrase("Tap the days first.", false); return draw(); }
+        if (oc.end <= oc.start) { S.msg = i18n.phrase("Pick an end time after the start time.", false); return draw(); }
         const w = { meal: mealAt(hhmm(oc.start)), start: hhmm(oc.start), end: hhmm(oc.end), weekdays: [...oc.days].sort() };
         // resto-preview-23: a new time that overlaps one of their own times replaces it (no dead end); one of the rows ticked
         // above still has to be unticked, and the words say where
         if (clash(w, S.plan.windows || [])) {
           const gone = S.own.filter((x) => clash(w, [x]));
           S.own = S.own.filter((x) => !clash(w, [x])); rebuild();
-          if (clash(w, S.plan.windows || [])) { S.msg = "That overlaps a time you ticked above. Untick it, then add this one."; return draw(); }
-          if (gone.length) toast(`Replaced ${gone.map((x) => `${dayList(x.weekdays)}, ${winLabel(x)}`).join(" and ")}.`);
+          if (clash(w, S.plan.windows || [])) { S.msg = i18n.phrase("That overlaps a time you ticked above. Untick it, then add this one.", false); return draw(); }
+          if (gone.length) toast(i18n.phrase("Replaced %@.", false, `${gone.map((x) => `${dayList(x.weekdays)}, ${winLabel(x)}`).join(" and ")}`));
         }
         S.own = [...S.own, w]; rebuild(); S.other = { days: [], start: oc.start, end: oc.end }; S.msg = ""; draw();
       });
       all(".fi-rm").forEach((b) => (b.onclick = () => { S.own = S.own.filter((_, i) => i !== +b.dataset.i); rebuild(); S.msg = ""; draw(); }));
       all(".sugw").forEach((b) => (b.onchange = () => { const w = S.rec.windows[+b.dataset.i]; let ws = (S.plan.windows || []).filter((x) => !(x.meal === w.meal && x.start === w.start && x.end === w.end)); if (b.checked) ws.push(w); S.plan.windows = ws; draw(); }));
       const pf = $("ds-pos");
-      if (pf) pf.onchange = () => { const f = pf.files?.[0]; if (!f) return; busy("Reading your report…", async () => {
+      if (pf) pf.onchange = () => { const f = pf.files?.[0]; if (!f) return; busy(i18n.phrase("Reading your report…", false), async () => {
         const id = await addFile(f, "pos"), r = await fn({ action: "read_pos", file_id: id });
-        if (!r.ok) throw new Error(r.reason === "not_a_sales_report" ? "That doesn't look like a sales report. Try an export of sales by hour or by order time." : "We couldn't read that file. Try a CSV or Excel export.");
+        if (!r.ok) throw new Error(r.reason === "not_a_sales_report" ? i18n.phrase("That doesn't look like a sales report. Try an export of sales by hour or by order time.", false) : i18n.phrase("We couldn't read that file. Try a CSV or Excel export.", false));
         data = r.setup; S.rec = r.recommendation; S.plan.busy_mode = "pos"; if (r.recommendation?.windows_source === "sales") S.plan.windows = r.recommendation.windows; S.msg = "";
       }); };
       if (later && S.plan.busy_mode && S.plan.busy_mode !== "same") later.onclick = () => {   // hours-web-01: "same" = Skip for now
@@ -1019,28 +918,36 @@ export default async function dealSetup(venueId, q, h) {
       const mf = $("ds-menu");
       if (mf) mf.onchange = () => { const f = mf.files?.[0]; if (!f) return; S.plan.menu_source = { kind: "photo" }; readMenu(async () => {
         const id = await addFile(f, "menu"), r = await fn({ action: "read_menu_file", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
-        if (!r.ok) throw new Error(aiErr(r, r.reason === "not_a_menu" ? "We couldn't find a menu in that. Try a clearer photo or a PDF." : READ_FAIL));
-        S.menu = { ...r.menu, name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
+        if (!r.ok) throw new Error(aiErr(r, r.reason === "not_a_menu" ? i18n.phrase("We couldn't find a menu in that. Try a clearer photo or a PDF.", false) : READ_FAIL));
+        S.menu = { ...r.menu, sections: reviewSections(r.menu), name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
       }); };
       if (S.sub === "link") {
         go.onclick = () => { let u = $("ds-link").value.trim(); if (!u) return; if (!/^https?:/i.test(u)) u = "https://" + u;
           S.plan.menu_source = { kind: /doordash|order\.online/i.test(u) ? "doordash" : /ubereats/i.test(u) ? "ubereats" : "website", url: u };
           readMenu(async () => {
             const r = await fn({ action: "read_menu_url", venue_id: venueId, url: u, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
-            if (!r.ok) throw new Error(aiErr(r, r.open_in_app ? "That page doesn't open for us. Upload screenshots or a PDF of your menu instead, or use the Early Bird app." : r.reason === "not_a_menu" ? "We couldn't find a menu there. Try the page that lists your dishes and prices." : "We couldn't open that page. Check the link."));
-            S.menu = { ...r.menu, name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
+            if (!r.ok) throw new Error(aiErr(r, r.open_in_app ? i18n.phrase("That page doesn't open for us. Upload screenshots or a PDF of your menu instead, or use the Early Bird app.", false) : r.reason === "not_a_menu" ? i18n.phrase("We couldn't find a menu there. Try the page that lists your dishes and prices.", false) : i18n.phrase("We couldn't open that page. Check the link.", false)));
+            S.menu = { ...r.menu, sections: reviewSections(r.menu), name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
           }); };
         later.onclick = () => { S.sub = null; S.msg = ""; S.readFail = false; draw(); };
       } else if (S.sub === "type") {
-        go.onclick = () => { const secs = typedMenu($("ds-typed").value); if (!secs.length) { S.msg = "Add at least one dish with a price."; return draw(); } S.menu = { sections: secs }; S.plan.menu_source = { kind: "typed" }; S.sub = "confirm"; S.msg = ""; draw(); };
+        go.onclick = () => { const secs = typedMenu($("ds-typed").value, menuContext(data)); if (!secs.length) { S.msg = i18n.phrase("Add at least one dish with a price.", false); return draw(); } S.menu = { sections: secs }; S.plan.menu_source = { kind: "typed" }; S.sub = "confirm"; S.msg = ""; draw(); };
         later.onclick = () => { S.sub = null; draw(); };
       } else if (S.sub === "confirm") {
         go.onclick = () => {
-          // read the ticks before the "Saving…" screen replaces them
-          const keep = S.menu.sections.map((s, si) => ({ name: s.name, items: s.items.filter((_, ii) => document.querySelector(`.mi[data-s="${si}"][data-i="${ii}"]`)?.checked !== false).map((i) => ({ name: i.name, description: i.description || "", price: i.price ?? 0 })) })).filter((s) => s.items.length);
-          if (!keep.length) { S.msg = "Keep at least one dish, or go back."; return draw(); }
-          if (keep.some((s) => s.items.some((i) => !(Number(i.price) > 0)))) { S.msg = "Every dish you keep needs a price. Uncheck items without prices, or go back and add them."; return draw(); }
-          busy("Saving your menu…", async () => {
+          // Preserve edits and exclusions through a redraw. A missing row cannot be saved.
+          for (const [si, section] of S.menu.sections.entries()) {
+            for (const [ii, it] of section.items.entries()) {
+              const selector = `[data-s="${si}"][data-i="${ii}"]`;
+              it.selected = document.querySelector(".mi"+selector)?.checked === true;
+              it.correction = document.querySelector(".mi-price"+selector)?.value ?? "";
+            }
+          }
+          const keep = S.menu.sections.map(s => ({ name: s.name, items: s.items
+            .filter(i => i.selected).map(i => reviewedItem(i,menuContext(data))) })).filter(s => s.items.length);
+          if (!keep.length) { S.msg = i18n.phrase("Keep at least one dish, or go back.", false); return draw(); }
+          if (keep.some((s) => s.items.some((i) => !(i.price_minor > 0)))) { S.msg = i18n.phrase("Every dish you keep needs a price. Uncheck items without prices, or go back and add them.", false); return draw(); }
+          busy(i18n.phrase("Saving your menu…", false), async () => {
           await rpc("save_menu", { p_venue: venueId, p_sections: keep });
           data = await rpc("deal_setup", { p_venue: venueId }); S.plan.deal_items = null; S.menu = null; S.sub = null;
           await save(); S.step = 4;
@@ -1055,15 +962,15 @@ export default async function dealSetup(venueId, q, h) {
       all(".cm").forEach((b) => (b.onclick = () => { S.plan.cost_mode = b.dataset.k; draw(); }));
       const r = $("ds-fc"); if (r) r.oninput = () => { S.plan.food_cost_pct = +r.value; $("ds-pct").textContent = r.value + "%"; };
       const cf = $("ds-cost");
-      if (cf) cf.onchange = () => { const f = cf.files?.[0]; if (!f) return; busy("Working out your costs…", async () => {
+      if (cf) cf.onchange = () => { const f = cf.files?.[0]; if (!f) return; busy(i18n.phrase("Working out your costs…", false), async () => {
         const id = await addFile(f, /\.(csv|xlsx?)$/i.test(f.name) ? "costs" : "invoice"), res = await fn({ action: "read_costs", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
-        if (!res.ok) throw new Error(aiErr(res, res.reason === "no_menu_yet" ? "Add your menu first, so we know which dishes to cost." : "We couldn't find dish costs in that file."));
-        data = res.setup; S.plan.cost_mode = "per_dish"; toast(`${res.matched} dish${res.matched === 1 ? "" : "es"} costed${res.estimated ? " from your invoices (estimates)" : ""}.`);
+        if (!res.ok) throw new Error(aiErr(res, res.reason === "no_menu_yet" ? i18n.phrase("Add your menu first, so we know which dishes to cost.", false) : i18n.phrase("We couldn't find dish costs in that file.", false)));
+        data = res.setup; S.plan.cost_mode = "per_dish"; toast(i18n.phrase("%@ dish%@ costed%@.", false, `${res.matched}`, `${res.matched === 1 ? "" : "es"}`, `${res.estimated ? (" " + i18n.phrase("from your invoices (estimates)", true)) : ""}`));
       }); };
       go.onclick = () => {
         const mode = S.plan.cost_mode || "overall";
         const costs = [...all(".dc")].map((i) => ({ item_id: i.dataset.id, cost_pct: Math.min(80, Math.max(5, +i.value || 30)) }));   // before "Saving…" replaces them
-        busy("Saving…", async () => {
+        busy(i18n.phrase("Saving…", false), async () => {
           if (mode === "overall") data = await rpc("save_dish_costs", { p_venue: venueId, p_costs: [], p_overall: S.plan.food_cost_pct ?? 30 });
           if (mode === "per_dish" && costs.length) data = await rpc("save_dish_costs", { p_venue: venueId, p_costs: costs });
           await save(); S.step = 5; await loadRec();   // → staff
@@ -1079,13 +986,13 @@ export default async function dealSetup(venueId, q, h) {
       later.onclick = () => { S.plan.staff_count = 3; S.plan.staff_wage = 20; next(); };
     }
     if (S.step === 6) {
-      if (!S.rec) { go.onclick = () => busy("Working it out…", loadRec); return; }
+      if (!S.rec) { go.onclick = () => busy(i18n.phrase("Working it out…", false), loadRec); return; }
       all(".opt").forEach((b) => (b.onclick = () => { const o = S.rec.options.find((x) => x.key === b.dataset.o); S.plan.option = o.key; S.plan.deal_items = null; S.plan.tables = null; S.check = null; if (o.key === "margin" || !windows().length) S.plan.windows = o.windows; draw(); }));
       // a drink and/or one of side, starter or dessert (0275): tapping an extra replaces the other extra
       all(".ri").forEach((b) => (b.onclick = () => {
         const k = b.dataset.k, cur = items2();
         let next = cur.includes(k) ? cur.filter((x) => x !== k) : k === "drink" ? ["drink", ...cur] : [...cur.filter((x) => x === "drink"), k];
-        S.plan.required_items = next; S.plan.required_item = legacyItem(next[0]); busy("Working it out…", loadRec);
+        S.plan.required_items = next; S.plan.required_item = legacyItem(next[0]); busy(i18n.phrase("Working it out…", false), loadRec);
       }));
       go.onclick = () => { const o = option(); if (o) { S.plan.option = o.key; S.plan.deal_items = null; S.plan.tables ??= Math.min(5, o.tables || 5); if (!windows().length) S.plan.windows = o.windows; } next(); };
     }
@@ -1103,9 +1010,9 @@ export default async function dealSetup(venueId, q, h) {
       all(".fix").forEach((b) => (b.onclick = () => { S.plan.windows = [...(S.plan.windows || []), { meal: "dinner", start: "17:00", end: "18:30", weekdays: [+b.dataset.day] }]; draw(); }));
       all(".leave").forEach((b) => (b.onclick = () => { S.leave = [...(S.leave || []), +b.dataset.day]; draw(); }));
       go.onclick = () => {
-        if (uncovered().length) { S.msg = `Add a table on ${uncovered().map((d) => DAYS[d]).join(" and ")}, or leave ${uncovered().length > 1 ? "those days" : "it"} out.`; return draw(); }
-        if (wordingChanged() && !$("ds-pl")?.checked) { S.msg = "Check the fair-offer promise first."; return draw(); }
-        busy("Saving your offer…", async () => {
+        if (uncovered().length) { S.msg = i18n.phrase("Add a table on %@, or leave %@ out.", false, `${new Intl.ListFormat(i18n.locale).format(uncovered().map((d) => DAYS[d]))}`, `${uncovered().length > 1 ? i18n.phrase("those days", false) : i18n.phrase("that day", false)}`); return draw(); }
+        if (wordingChanged() && !$("ds-pl")?.checked) { S.msg = i18n.phrase("Check the fair-offer promise first.", false); return draw(); }
+        busy(i18n.phrase("Saving your offer…", false), async () => {
           const days = open().filter((d) => !(S.leave || []).includes(d));
           const setup = { meals: meals(), closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !days.includes(d)), requirements: reqs(),
             conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
@@ -1115,7 +1022,7 @@ export default async function dealSetup(venueId, q, h) {
           S.plan.step = 6; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) });
           await withTerms(venueId, () => rpc("quick_deal", { p_venue: venueId, p_setup: setup }));
           if (approved && ls.scope && scope() !== ls.scope) await saveScope(venueId, scope());
-          toast(approved ? "Saved. Diners see it now." : "Offer saved.");
+          toast(approved ? i18n.phrase("Saved. Diners see it now.", false) : i18n.phrase("Offer saved.", false));
           navigate(`#/biz/v/${venueId}${approved ? "" : "?saved=1"}`);   // first-incentive-web-02
         });
       };

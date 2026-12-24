@@ -46,6 +46,22 @@
 <link rel="preload" href="/assets/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="eb-page" content="find">
 <link rel="stylesheet" href="/assets/css/look.css?v=20261222lk4">
+<style>
+html[dir=rtl] :is(input[type=tel],input[type=email],input[autocomplete=one-time-code],.codebox){direction:ltr}
+html[dir=rtl] :is(.pl-dish,.lp-row,.ck-grp,.field,.ac-form,.ck-lines,.bk-row,.bizbody){text-align:start}
+html[dir=rtl] :is(.pl-dish,.lp-row,.ck-grp,.field,.ac-form,.ck-lines,.bk-row,.bizbody) :is(b,.nm,.d,.prices){unicode-bidi:isolate}
+html[dir=rtl] :is(.ebs-back,.dsb) svg{transform:scaleX(-1)}
+
+#site-foot .ft-low p{min-inline-size:0;overflow-wrap:anywhere}
+#site-foot .ft-low p:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+#site-foot .ft-low p:first-child a{margin:0!important;max-inline-size:100%;white-space:normal}
+#app .ac-note .linklike,#app .ac-form .btn{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+#app .ac-lead,#app .ac-form .fine{overflow-wrap:anywhere}
+#app :is(.ac-main,.ac-owner) h1{hyphens:auto;overflow-wrap:anywhere;text-wrap:balance}
+@media(max-width:420px){
+  :is(html:lang(ru),html:lang(uk)) #app .ac-main h1{font-size:clamp(22px,7vw,29px);line-height:1.15}
+}
+</style>
 </head>
 <body>
 <div id="testbar" class="testbar" hidden></div>
@@ -60,13 +76,14 @@
 <dialog id="dlg"></dialog>
 <script src="links.js?v=20261220bls1"></script>
 <!-- one cache stamp everywhere (tools/stamp.py): every importer names app.js with the same ?v=, so it runs once. -->
-<link rel="modulepreload" href="core.js?v=20261220bls1">
-<link rel="modulepreload" href="shell.js?v=20261220bls1">
-<link rel="modulepreload" href="views/find.js?v=20261220bls1">
-<link rel="modulepreload" href="views/place.js?v=20261220bls1">
-<link rel="modulepreload" href="pagedots.js?v=20261220bls1">
-<script type="module" src="app.js?v=20261220bls1"></script>
-<script src="picker.js?v=20261220bls1" defer></script>
+<link rel="modulepreload" href="core.js?v=global04">
+<link rel="modulepreload" href="shell.js?v=global04">
+<link rel="modulepreload" href="views/find.js?v=global04">
+<link rel="modulepreload" href="views/place.js?v=global04">
+<link rel="modulepreload" href="pagedots.js?v=global04">
+<link rel="modulepreload" href="language.js?v=global04">
+<script type="module" src="app.js?v=global04"></script>
+<script src="picker.js?v=global04" defer></script>
 <script src="/visit.js?v=20261220bls1" defer></script>
 <script src="/assets/js/ev.js?v=20261220bls1" defer></script>
 </body>

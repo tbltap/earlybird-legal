@@ -1,3 +1,4 @@
+import i18n from "../language.js?v=global04";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -9,85 +10,85 @@ const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friend
 
 // The app's wording for every error (Features/Admin/ListRestaurantView.swift, ListingError).
 export const ERRS = {
-  hidden_by_early_bird: "Early Bird has paused this restaurant, so its offer can't be turned back on here. Contact Early Bird if you have questions.",   // pause-web-01
-  not_available: "This isn't available for this restaurant right now. Contact Early Bird if you have questions.",
-  already_claimed: "This restaurant already has an owner on Early Bird. Ask them to add you.",
-  already_yours: "You already manage this restaurant.",
-  too_many_claims: "You have several claims waiting. Wait for those to be checked first.",
-  not_signed_in: "Sign in first.",
-  invalid_venue_name: "Add the restaurant's name.",
-  invalid_address: "Add the restaurant's address.",
-  invalid_name: "Add your name.",
-  invalid_role: "Choose owner or manager.",
-  venue_not_found: "We couldn't find that restaurant.",
-  claim_not_pending: "This claim was already decided.",
-  owners_only: "Only the owner can accept the terms.",
-  card_required: "Add a new card first. Your new card replaces this one.",
-  card_check_failed: "This card didn't work. Try another card.",
-  use_card_form: "Add your card in the card form on this page.",
-  discount_below_minimum: "Offers on Early Bird are 25% to 50% off. Choose a percent in that range.",
-  discount_above_maximum: "Offers on Early Bird are 25% to 50% off. Choose a percent in that range.",
-  bad_discount: "Choose 25%, 30%, 35%, 40%, 45% or 50% off.",
-  not_in_offer: "That isn't part of the Early Bird offer: 25% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.",
-  terms_required: "Accept the Restaurant Terms first.",
-  location_needed: "Put a pin on your door on the map first, so guests can find you.",   // errfirst-web-01: the owner can do it (H5)
-  too_many_documents: "That's the most documents you can send for one claim.",
-  claim_not_found: "This claim is no longer open.",
-  document_not_found: "That document is no longer there.",
-  invalid_path: "The photo didn't upload properly. Try again.",
-  bad_requirements: "Check the full-price items: a drink and/or one side, starter or dessert.",
-  bad_conditions: "Up to 8 conditions.",
-  too_many_photos: "That's the most photos you can add. Remove one first.",
-  already_added: "That photo is already on your page.",
-  invalid_website: "That website doesn't look right.",
+  hidden_by_early_bird: i18n.phrase("Early Bird has paused this restaurant, so its offer can't be turned back on here. Contact Early Bird if you have questions.", false),   // pause-web-01
+  not_available: i18n.phrase("This isn't available for this restaurant right now. Contact Early Bird if you have questions.", false),
+  already_claimed: i18n.phrase("This restaurant already has an owner on Early Bird. Ask them to add you.", false),
+  already_yours: i18n.phrase("You already manage this restaurant.", false),
+  too_many_claims: i18n.phrase("You have several claims waiting. Wait for those to be checked first.", false),
+  not_signed_in: i18n.phrase("Sign in first.", false),
+  invalid_venue_name: i18n.phrase("Add the restaurant's name.", false),
+  invalid_address: i18n.phrase("Add the restaurant's address.", false),
+  invalid_name: i18n.phrase("Add your name.", false),
+  invalid_role: i18n.phrase("Choose owner or manager.", false),
+  venue_not_found: i18n.phrase("We couldn't find that restaurant.", false),
+  claim_not_pending: i18n.phrase("This claim was already decided.", false),
+  owners_only: i18n.phrase("Only the owner can accept the terms.", false),
+  card_required: i18n.phrase("Add a new card first. Your new card replaces this one.", false),
+  card_check_failed: i18n.phrase("This card didn't work. Try another card.", false),
+  use_card_form: i18n.phrase("Add your card in the card form on this page.", false),
+  discount_below_minimum: i18n.phrase("Offers on Early Bird are 25% to 50% off. Choose a percent in that range.", false),
+  discount_above_maximum: i18n.phrase("Offers on Early Bird are 25% to 50% off. Choose a percent in that range.", false),
+  bad_discount: i18n.phrase("Choose 25%, 30%, 35%, 40%, 45% or 50% off.", false),
+  not_in_offer: i18n.phrase("That isn't part of the Early Bird offer: 25% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.", false),
+  terms_required: i18n.phrase("Accept the Restaurant Terms first.", false),
+  location_needed: i18n.phrase("Put a pin on your door on the map first, so guests can find you.", false),   // errfirst-web-01: the owner can do it (H5)
+  too_many_documents: i18n.phrase("That's the most documents you can send for one claim.", false),
+  claim_not_found: i18n.phrase("This claim is no longer open.", false),
+  document_not_found: i18n.phrase("That document is no longer there.", false),
+  invalid_path: i18n.phrase("The photo didn't upload properly. Try again.", false),
+  bad_requirements: i18n.phrase("Check the full-price items: a drink and/or one side, starter or dessert.", false),
+  bad_conditions: i18n.phrase("Up to 8 conditions.", false),
+  too_many_photos: i18n.phrase("That's the most photos you can add. Remove one first.", false),
+  already_added: i18n.phrase("That photo is already on your page.", false),
+  invalid_website: i18n.phrase("That website doesn't look right.", false),
   invalid_url: "One of the links doesn't look right. Check it starts with the site's address, like https://…",
-  invalid_reservation_system: "Keep the reservations system name short, like Resy or OpenTable.",
-  bad_menu_item: "Check that dish: it needs a name (up to 120 letters) and a price under $1,000.",
-  bad_menu: "Up to 40 sections and 500 dishes.",
-  menu_item_not_found: "That dish is no longer on the menu.",
-  invalid_phone: "That phone number doesn't look right.",
-  invalid_instagram: "That Instagram name doesn't look right.",
-  description_too_long: "Shorten the description a little.",
-  file_not_found: "The photo didn't upload. Try again.",
-  bad_meals: "Check the times: each meal needs at least one day, and the offer can't end before it starts.",
-  overlapping_windows: "Two of your offer times overlap on the same day. They can touch, like 5:00–6:00 and 6:00–7:00, but not overlap.",
-  overlap: "That time overlaps another offer time that day. Pick another time.",
-  bad_time: "Pick times on the quarter-hour, like 5:00, 5:15, 5:30 or 5:45, with the end after the start.",
-  bad_closed_days: "A day marked closed can't also have tables.",
-  no_open_days: "Open at least one day.",
-  page_needed: "Add a photo and a short description on your page first.",
-  listing_not_approved: "Early Bird hasn't approved your listing yet. Set up your offer and send it for review first.",
-  not_submitted: "This listing isn't waiting for review any more.",
-  listing_not_found: "This restaurant hasn't set up its listing yet.",
-  pledge_required: "Check the fair-offer promise first.",
-  bad_pledge: "The fair-offer promise has changed. Read it again and check the box.",
-  photo_not_found: "That photo is no longer there.",
-  bad_setup: "Something in your offer didn't look right. Check it and try again.",
-  not_allowed: "Only the restaurant's owner or manager can do this.",
-  too_many_checks: "That's a lot of documents in a short time. Try again later.",
-  menu_needed: "Add and confirm your menu with prices before you send the listing.",
+  invalid_reservation_system: i18n.phrase("Keep the reservations system name short, like Resy or OpenTable.", false),
+  bad_menu_item: i18n.phrase("Check that dish: it needs a name (up to 120 letters) and a price under $1,000.", false),
+  bad_menu: i18n.phrase("Up to 40 sections and 500 dishes.", false),
+  menu_item_not_found: i18n.phrase("That dish is no longer on the menu.", false),
+  invalid_phone: i18n.phrase("That phone number doesn't look right.", false),
+  invalid_instagram: i18n.phrase("That Instagram name doesn't look right.", false),
+  description_too_long: i18n.phrase("Shorten the description a little.", false),
+  file_not_found: i18n.phrase("The photo didn't upload. Try again.", false),
+  bad_meals: i18n.phrase("Check the times: each meal needs at least one day, and the offer can't end before it starts.", false),
+  overlapping_windows: i18n.phrase("Two of your offer times overlap on the same day. They can touch, like 5:00–6:00 and 6:00–7:00, but not overlap.", false),
+  overlap: i18n.phrase("That time overlaps another offer time that day. Pick another time.", false),
+  bad_time: i18n.phrase("Pick times on the quarter-hour, like 5:00, 5:15, 5:30 or 5:45, with the end after the start.", false),
+  bad_closed_days: i18n.phrase("A day marked closed can't also have tables.", false),
+  no_open_days: i18n.phrase("Open at least one day.", false),
+  page_needed: i18n.phrase("Add a photo and a short description on your page first.", false),
+  listing_not_approved: i18n.phrase("Early Bird hasn't approved your listing yet. Set up your offer and send it for review first.", false),
+  not_submitted: i18n.phrase("This listing isn't waiting for review any more.", false),
+  listing_not_found: i18n.phrase("This restaurant hasn't set up its listing yet.", false),
+  pledge_required: i18n.phrase("Check the fair-offer promise first.", false),
+  bad_pledge: i18n.phrase("The fair-offer promise has changed. Read it again and check the box.", false),
+  photo_not_found: i18n.phrase("That photo is no longer there.", false),
+  bad_setup: i18n.phrase("Something in your offer didn't look right. Check it and try again.", false),
+  not_allowed: i18n.phrase("Only the restaurant's owner or manager can do this.", false),
+  too_many_checks: i18n.phrase("That's a lot of documents in a short time. Try again later.", false),
+  menu_needed: i18n.phrase("Add and confirm your menu with prices before you send the listing.", false),
   // errfirst-web-01: refusals that had no words yet
-  no_rules: "Set up your offer first: the days, times and tables.",
-  setup_needed: "Set your days, times and tables first.",
-  document_needed: "Add a photo of your ownership document first.",
-  card_needed: "Add a card first, so guests can book.",
-  deal_not_live: "Your listing needs to be live first.",
-  terms_update_required: "The Restaurant Terms changed. Read and accept them first.",
+  no_rules: i18n.phrase("Set up your offer first: the days, times and tables.", false),
+  setup_needed: i18n.phrase("Set your days, times and tables first.", false),
+  document_needed: i18n.phrase("Add a photo of your ownership document first.", false),
+  card_needed: i18n.phrase("Add a card first, so guests can book.", false),
+  deal_not_live: i18n.phrase("Your listing needs to be live first.", false),
+  terms_update_required: i18n.phrase("The Restaurant Terms changed. Read and accept them first.", false),
 };
 // errfirst-web-01 (owner 7 Dec 2026): a refusal that needs another step first gets a button to that step.
 // [button words, where]: a section of Set up your listing (deal, page, menu, card, document, pledge), "billing", "terms"
 // (the Restaurant Terms box) or "contact" (Early Bird's contact page, for a hold only Early Bird can lift).
 export const ERR_STEP = {
-  hidden_by_early_bird: ["Contact Early Bird", "contact"], not_available: ["Contact Early Bird", "contact"],
-  listing_not_approved: ["Set up your offer", "deal"], no_rules: ["Set up your offer", "deal"],
-  setup_needed: ["Set your days and times", "deal"], day_without_tables: ["Set your days and times", "deal"],
-  deal_not_live: ["Go to Set up your listing", "pledge"],
-  page_needed: ["Add a photo and description", "page"], menu_needed: ["Add your menu", "menu"],
-  pledge_required: ["Go to Agree and send", "pledge"], bad_pledge: ["Go to Agree and send", "pledge"],
-  location_needed: ["Put the pin on the map", "pledge"],
-  document_needed: ["Add your ownership document", "document"],
-  card_required: ["Contact Early Bird", "contact"], card_needed: ["Add a card", "billing"],
-  terms_required: ["Read and accept the Terms", "terms"], terms_update_required: ["Read and accept the Terms", "terms"],
+  hidden_by_early_bird: [i18n.phrase("Contact Early Bird", false), "contact"], not_available: [i18n.phrase("Contact Early Bird", false), "contact"],
+  listing_not_approved: [i18n.phrase("Set up your offer", false), "deal"], no_rules: [i18n.phrase("Set up your offer", false), "deal"],
+  setup_needed: [i18n.phrase("Set your days and times", false), "deal"], day_without_tables: [i18n.phrase("Set your days and times", false), "deal"],
+  deal_not_live: [i18n.phrase("Go to Set up your listing", false), "pledge"],
+  page_needed: [i18n.phrase("Add a photo and description", false), "page"], menu_needed: [i18n.phrase("Add your menu", false), "menu"],
+  pledge_required: [i18n.phrase("Go to Agree and send", false), "pledge"], bad_pledge: [i18n.phrase("Go to Agree and send", false), "pledge"],
+  location_needed: [i18n.phrase("Put the pin on the map", false), "pledge"],
+  document_needed: [i18n.phrase("Add your ownership document", false), "document"],
+  card_required: [i18n.phrase("Contact Early Bird", false), "contact"], card_needed: [i18n.phrase("Add a card", false), "billing"],
+  terms_required: [i18n.phrase("Read and accept the Terms", false), "terms"], terms_update_required: [i18n.phrase("Read and accept the Terms", false), "terms"],
 };
 const vidNow = () => (/^#\/biz\/(?:v|deal)\/([^/?#]+)/.exec(location.hash) || [])[1] || "";
 export function errNote(e, vid = vidNow()) {
@@ -125,11 +126,11 @@ export async function busyForm(form, fn) {
 export function errText(e) {
   const raw = `${e?.code || ""} ${e?.message || ""}`;
   const m = /day_without_tables: ([A-Za-z, ]+)/.exec(raw);
-  if (m) { const d = m[1].trim(); return `Add at least one table on ${d}, or mark ${d.includes(",") ? "those days" : "it"} closed.`; }
+  if (m) { const d = m[1].trim(); return i18n.phrase("Add at least one table on %@, or mark %@ closed.", false, `${d}`, `${d.includes(",") ? i18n.phrase("those days", true) : "it"}`); }
   const k = Object.keys(ERRS).find((c) => raw.includes(c));
   if (k) return ERRS[k];
   const f = friendly(e);   // errfirst-web-01: never "Something went wrong"; a failure we can't name gets a short retry line
-  return /^Something went wrong/.test(f) || f === "That didn't go through. Please try again." ? "Early Bird didn't answer just now. Try again in a minute." : f;   // errfirst-web-02
+  return /^Something went wrong/.test(f) || f === "That didn't go through. Please try again." ? i18n.phrase("Early Bird didn't answer just now. Try again in a minute.", false) : f;   // errfirst-web-02
 }
 export const note = (m, k = "err") => (m ? `<div class="msg ${k}" role="${k === "err" ? "alert" : "status"}">${esc(m)}</div>` : "");
 export const uid = () => Auth.session()?.user?.id;
@@ -137,10 +138,10 @@ export const fname = (ext = "jpg") => `${Date.now().toString(36)}-${Math.random(
 
 // Pictures: about 2,000 px on the long side as JPEG (what the automated document read and the photo rules ask for).
 export async function prepareImage(file, max = 2000) {
-  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && !/\.(jpe?g|png|webp|heic)$/i.test(file.name)) throw new Error("Choose a photo (JPEG, PNG or WebP).");
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && !/\.(jpe?g|png|webp|heic)$/i.test(file.name)) throw new Error(i18n.phrase("Choose a photo (JPEG, PNG or WebP).", false));
   const url = URL.createObjectURL(file);
   try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That picture couldn't be opened. Try a JPEG or PNG.")); i.src = url; });
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(i18n.phrase("That picture couldn't be opened. Try a JPEG or PNG.", false))); i.src = url; });
     const w0 = img.naturalWidth, h0 = img.naturalHeight, k = Math.min(1, max / Math.max(w0, h0));
     // A JPEG that is already small enough is sent as it is (its camera details help the document check).
     if (k === 1 && file.type === "image/jpeg" && file.size < 3.4e6 && file.size > 20e3) return { blob: file, w: w0, h: h0 };
@@ -155,17 +156,17 @@ export async function upload(bucket, path, blob) {
   const token = await Auth.token();
   const res = await fetch(`${CFG.url}/storage/v1/object/${bucket}/${path}`, {
     method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": blob.type || "image/jpeg" }, body: blob,
-  }).catch(() => { throw new EB.ApiError("offline", "No connection. Check your internet and try again."); });
-  if (!res.ok) { const j = await res.json().catch(() => ({})); throw new EB.ApiError("upload_failed", j.message || j.error || "The upload didn't work. Try again.", res.status); }
+  }).catch(() => { throw new EB.ApiError("offline", i18n.phrase("No connection. Check your internet and try again.", false)); });
+  if (!res.ok) { const j = await res.json().catch(() => ({})); throw new EB.ApiError("upload_failed", j.message || j.error || i18n.phrase("The upload didn't work. Try again.", false), res.status); }
 }
 export async function billingCall(body) {
   const token = await Auth.token();
   const res = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/billing`, {
     method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  }).catch(() => { throw new EB.ApiError("offline", "No connection. Check your internet and try again."); });
+  }).catch(() => { throw new EB.ApiError("offline", i18n.phrase("No connection. Check your internet and try again.", false)); });
   const out = await res.json().catch(() => ({}));
-  if (!res.ok) throw new EB.ApiError(out.error || "billing_failed", out.error || "Billing couldn't open. Try again.", res.status);
+  if (!res.ok) throw new EB.ApiError(out.error || "billing_failed", out.error || i18n.phrase("Billing couldn't open. Try again.", false), res.status);
   return out;
 }
 
@@ -174,9 +175,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=20261220bls1");
-const listing = () => import("./listing.js?v=20261220bls1");
-const portal = () => import("./portal.js?v=20261220bls1");
+const onboarding = () => import("./onboarding.js?v=global04");
+const listing = () => import("./listing.js?v=global04");
+const portal = () => import("./portal.js?v=global04");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -427,7 +428,7 @@ function watchPins() {
 // THE BAR AND THEN THE NEXT BAR STARTS"): one short bar per part, side by side, under the title bar of every set-up screen. The
 // part's bar fills as the screens go by; when it is full it pops and the next part's bar starts. A bar is never empty (the app's
 // DelightStepBar start, 0.12). Reduce Motion: no growth and no pop. The parts and where we are come from the route and the screen.
-const SB_PARTS = ["Questions", "Account", "Find your restaurant", "Your offer", "Proof", "Agree"];
+const SB_PARTS = [i18n.phrase("Questions", false), i18n.phrase("Account", false), i18n.phrase("Find your restaurant", false), i18n.phrase("Your offer", false), i18n.phrase("Proof", false), i18n.phrase("Agree", false)];
 const SB_START = 0.12, SB_KEY = "eb.biz.setupbar";
 function sbWhere() {
   const h = location.hash.replace(/^#/, ""), path = h.split("?")[0];
@@ -479,7 +480,7 @@ function sbDraw() {
   const pct = Math.round(all * 100), bar = document.createElement("div");
   bar.className = "ebs-steps ebs-one"; bar.dataset.key = key;
   bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
-  bar.setAttribute("aria-valuenow", String(pct)); bar.setAttribute("aria-label", `Set-up, ${pct}% done`);
+  bar.setAttribute("aria-valuenow", String(pct)); bar.setAttribute("aria-label", i18n.phrase("Set-up, %@% done", false, `${pct}`));
   bar.innerHTML = `<i><b style="--w:${sbW(from ?? all)}"></b></i>`;
   if (old) old.replaceWith(bar); else host.insertAdjacentElement("afterend", bar);
   document.body.classList.add("ebs-steps-on");
@@ -500,22 +501,12 @@ function sbCount(part, frac) {
   if (part === 0) {
     const prog = document.querySelector(".survey-progress progress"), how = !!document.querySelector(".how-progress");
     const n = Number(prog?.value) || 1, max = Number(prog?.max) || 7, left = max - n;
-    return `${how ? "How it works" : left > 0 ? `${left} question${left === 1 ? "" : "s"} left` : "Last question"} · about ${mins} min to go`;
+    return i18n.phrase("%@ · about %@ min to go", false, `${how ? i18n.phrase("How it works", true) : left > 0 ? i18n.phrase("%@ question%@ left", true, `${left}`, `${left === 1 ? "" : "s"}`) : i18n.phrase("Last question", true)}`, `${mins}`);
   }
-  return `About ${mins} min to go`;
+  return i18n.phrase("About %@ min to go", false, `${mins}`);
 }
 const sbVenue = () => decodeURIComponent(location.hash.replace(/^#/, "").split("?")[0].split("/")[3] || "");
-const SB_BIRD = `<svg viewBox="-6 -14 112 112" role="img" aria-label="Chef bird cheering"><g fill="#553A27"><polygon points="16,54 25,74 7,74" transform="rotate(-100 16 64)"/></g>
-  <rect x="43" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/><rect x="57" y="88.5" width="4" height="9" rx="2" fill="#D93B3B"/>
-  <ellipse cx="24" cy="34" rx="8" ry="15" fill="#553A27" transform="rotate(-35 24 49)"/>
-  <ellipse cx="50" cy="56" rx="36" ry="35" fill="#6B4A33"/><ellipse cx="56" cy="67" rx="21" ry="19" fill="#FBF6EC"/>
-  <g fill="#fff" stroke="rgba(85,58,39,.35)" stroke-width="1"><circle cx="36" cy="12" r="12"/><circle cx="64" cy="12" r="13"/><circle cx="50" cy="7" r="15"/></g>
-  <ellipse cx="50" cy="15" rx="20" ry="9" fill="#fff"/><rect x="27" y="19.5" width="46" height="13" rx="3" fill="#fff" stroke="rgba(85,58,39,.35)" stroke-width="1" transform="rotate(-6 50 26)"/>
-  <polygon points="54,54.5 74,54.5 64,67.5" fill="#D93B3B"/><circle cx="64" cy="56" r="4" fill="#D93B3B"/>
-  <g fill="none" stroke="#231F1C" stroke-width="3" stroke-linecap="round"><path d="M47 45 Q52 37 57 45"/><path d="M63 45 Q68 37 73 45"/></g>
-  <polygon points="78,41.5 82.5,54.5 73.5,54.5" fill="#D93B3B" transform="rotate(90 78 48)"/><polygon points="76,50.5 79.5,61.5 72.5,61.5" fill="#D93B3B" transform="rotate(110 76 56)"/>
-  <rect x="84" y="9" width="4" height="26" rx="2" fill="#C8935A" transform="rotate(20 86 22)"/><ellipse cx="91" cy="7" rx="5.5" ry="7.5" fill="#C8935A" stroke="#553A27" stroke-width="1" transform="rotate(20 91 7)"/>
-  <ellipse cx="76" cy="32" rx="8" ry="15" fill="#553A27" transform="rotate(40 76 47)"/></svg>`;
+const SB_BIRD = ("<svg viewBox=\"-6 -14 112 112\" role=\"img\" aria-label=\"" + i18n.phrase("Chef bird cheering", true) + "\"><g fill=\"#553A27\"><polygon points=\"16,54 25,74 7,74\" transform=\"rotate(-100 16 64)\"/></g>\n  <rect x=\"43\" y=\"88.5\" width=\"4\" height=\"9\" rx=\"2\" fill=\"#D93B3B\"/><rect x=\"57\" y=\"88.5\" width=\"4\" height=\"9\" rx=\"2\" fill=\"#D93B3B\"/>\n  <ellipse cx=\"24\" cy=\"34\" rx=\"8\" ry=\"15\" fill=\"#553A27\" transform=\"rotate(-35 24 49)\"/>\n  <ellipse cx=\"50\" cy=\"56\" rx=\"36\" ry=\"35\" fill=\"#6B4A33\"/><ellipse cx=\"56\" cy=\"67\" rx=\"21\" ry=\"19\" fill=\"#FBF6EC\"/>\n  <g fill=\"#fff\" stroke=\"rgba(85,58,39,.35)\" stroke-width=\"1\"><circle cx=\"36\" cy=\"12\" r=\"12\"/><circle cx=\"64\" cy=\"12\" r=\"13\"/><circle cx=\"50\" cy=\"7\" r=\"15\"/></g>\n  <ellipse cx=\"50\" cy=\"15\" rx=\"20\" ry=\"9\" fill=\"#fff\"/><rect x=\"27\" y=\"19.5\" width=\"46\" height=\"13\" rx=\"3\" fill=\"#fff\" stroke=\"rgba(85,58,39,.35)\" stroke-width=\"1\" transform=\"rotate(-6 50 26)\"/>\n  <polygon points=\"54,54.5 74,54.5 64,67.5\" fill=\"#D93B3B\"/><circle cx=\"64\" cy=\"56\" r=\"4\" fill=\"#D93B3B\"/>\n  <g fill=\"none\" stroke=\"#231F1C\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M47 45 Q52 37 57 45\"/><path d=\"M63 45 Q68 37 73 45\"/></g>\n  <polygon points=\"78,41.5 82.5,54.5 73.5,54.5\" fill=\"#D93B3B\" transform=\"rotate(90 78 48)\"/><polygon points=\"76,50.5 79.5,61.5 72.5,61.5\" fill=\"#D93B3B\" transform=\"rotate(110 76 56)\"/>\n  <rect x=\"84\" y=\"9\" width=\"4\" height=\"26\" rx=\"2\" fill=\"#C8935A\" transform=\"rotate(20 86 22)\"/><ellipse cx=\"91\" cy=\"7\" rx=\"5.5\" ry=\"7.5\" fill=\"#C8935A\" stroke=\"#553A27\" stroke-width=\"1\" transform=\"rotate(20 91 7)\"/>\n  <ellipse cx=\"76\" cy=\"32\" rx=\"8\" ry=\"15\" fill=\"#553A27\" transform=\"rotate(40 76 47)\"/></svg>");
 async function sbFinish() {
   const vid = sbVenue(); if (!vid) return;
   let prev = null; try { prev = JSON.parse(sessionStorage.getItem(SB_KEY) || "null"); } catch { /* storage may be off */ }
@@ -527,8 +518,8 @@ async function sbFinish() {
     return `<i style="--c:${C[k % C.length]};--d:${k % 3 ? 7 : 10}px;--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r - 10).toFixed(0)}px"></i>`; }).join("");
   const fin = document.createElement("div");
   fin.className = "ebs-fin"; fin.setAttribute("role", "dialog"); fin.setAttribute("aria-modal", "true"); fin.setAttribute("aria-labelledby", "ebs-fin-h");
-  fin.innerHTML = `<div class="fb">${dots}${SB_BIRD}</div><h2 id="ebs-fin-h">${live ? "You're live!" : "You're all set!"}</h2>
-    <p>${live ? "Guests can find and book you now." : "You go live as soon as we approve your restaurant. We'll let you know."}</p><button type="button">Done</button>`;
+  fin.innerHTML = `<div class="fb">${dots}${SB_BIRD}</div><h2 id="ebs-fin-h">${live ? i18n.phrase("You're live!", true) : i18n.phrase("You're all set!", true)}</h2>
+    <p>${live ? i18n.phrase("Guests can find and book you now.", true) : i18n.phrase("You go live as soon as we approve your restaurant. We'll let you know.", true)}</p><button type="button">${i18n.ui("Done")}</button>`;
   document.body.appendChild(fin);
   requestAnimationFrame(() => requestAnimationFrame(() => fin.classList.add("up")));
   const close = () => { fin.classList.remove("up"); fin.classList.add("down"); setTimeout(() => fin.remove(), 320); };
@@ -585,8 +576,8 @@ export async function myClaims() { return (await rpc("my_venue_claims")) || []; 
 export const claimFor = (claims, venueId) => claims.find((c) => c.venue_id === venueId && c.status !== "withdrawn" && c.status !== "rejected");
 
 function viewWhy() {
-  setTitle("How Early Bird makes you money");
-  page(`${back("#/biz", Auth.session() ? "Your restaurants" : "List your restaurant")}${pitchHtml()}${finalCta()}`);
+  setTitle(i18n.phrase("How Early Bird makes you money", false));
+  page(`${back("#/biz", Auth.session() ? i18n.phrase("Your restaurants", false) : i18n.phrase("List your restaurant", false))}${pitchHtml()}${finalCta()}`);
   wireEcon();
 }
 
@@ -597,10 +588,10 @@ function viewWhy() {
 const EX = { tables: 2, perTable: 2, nights: 26, full: 75, main: 24, drink: 9, side: 11, foodPct: 30, drinkPct: 22, card: 3 };
 // The full-price items (0275): a drink and/or one of side, starter or dessert. A second item makes each guest worth more but
 // costs bookings: the backend's estimate (api.offer_impact's assumption) is about 20% fewer bookings for the second item.
-export const EXTRA = { side: "A side", starter: "A starter", dessert: "A dessert" };
+export const EXTRA = { side: i18n.phrase("A side", false), starter: i18n.phrase("A starter", false), dessert: i18n.phrase("A dessert", false) };
 const SECOND_ITEM_FACTOR = 0.8;
 const PITCH = { drink: true, extra: "" };
-export const usd = (n) => (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: n !== 0 && Math.abs(n) < 100 ? 2 : 0, minimumFractionDigits: n !== 0 && Math.abs(n) < 100 ? 2 : 0 });
+export const usd = n => Math.abs(n) < 100 && n !== 0 ? i18n.money(Math.round(n*100), "USD") : i18n.money(Math.round(n)*100, "USD", true);
 export function guestMaths(x, it = PITCH) {
   const d = it.drink ? x.drink : 0, e = it.extra ? x.side : 0, n = (it.drink ? 1 : 0) + (it.extra ? 1 : 0);
   const pays = x.main / 2 + d / 2 + e;   // food-and-drink-web-01: the drink is at the 50% too
@@ -613,114 +604,44 @@ const setupContactHref = "../restaurants/contact/";
 // Commercial model updated 24 Nov: no setup fee; restaurants pay $2 per finalized guest we bring (28 Nov: $2, was $1; the $1,080 annual plan removed by the owner 29 Nov).
 // the item picker (pitch and deal editor): a drink on or off, plus nothing / a side / a starter / a dessert
 export function itemPickHtml(it, pre) {
-  return `<label class="check"><input type="checkbox" id="${pre}-drink" ${it.drink ? "checked" : ""}><span>A drink</span></label>
-    <label class="itextra">Plus<select id="${pre}-extra"><option value="">nothing else</option>${Object.entries(EXTRA).map(([k, l]) => `<option value="${k}" ${it.extra === k ? "selected" : ""}>${l.toLowerCase()}</option>`).join("")}</select></label>`;
+  return ("<label class=\"check\"><input type=\"checkbox\" id=\"" + `${pre}` + "-drink\" " + `${it.drink ? "checked" : ""}` + "><span>" + i18n.phrase("A drink", true) + "</span></label>\n    <label class=\"itextra\">" + i18n.phrase("Plus", true) + "<select id=\"" + `${pre}` + "-extra\"><option value=\"\">" + i18n.phrase("nothing else", true) + "</option>" + `${Object.entries(EXTRA).map(([k, l]) => `<option value="${k}" ${it.extra === k ? "selected" : ""}>${l.toLowerCase()}</option>`).join("")}` + "</select></label>");
 }
 export const readPick = (pre) => ({ drink: !!document.getElementById(pre + "-drink")?.checked, extra: document.getElementById(pre + "-extra")?.value || "" });
 function billHtml(x, it) {
   const g = guestMaths(x, it);
-  return `<div class="ebill-h"><span class="badge">50% off food and drink</span>${"" /* food-and-drink-web-01 */}<span class="small muted">Example, per guest</span></div>
-      ${it.drink ? `<div><span>Drink</span><span><s>${usd(x.drink)}</s> ${usd(x.drink / 2)}</span></div>` : ""}
-      ${it.extra ? `<div><span>${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}, at full price</span><span>${usd(x.side)}</span></div>` : ""}
-      <div><span>Food</span><span><s>${usd(x.main)}</s> ${usd(x.main / 2)}</span></div>
-      <div class="tot"><span>The guest spends with you</span><span>${usd(g.pays)}</span></div>
-      <div class="minus"><span>Ingredients</span><span>−${usd(g.ingredients)}</span></div>
-      <div class="minus"><span>Card fees</span><span>−${usd(g.fees)}</span></div>
-      <div class="keep"><span>You keep</span><span>${usd(g.keep)}</span></div>`;
+  return ("<div class=\"ebill-h\"><span class=\"badge\">" + i18n.phrase("50% off food and drink", true) + "</span>" + `${""}` + "<span class=\"small muted\">" + i18n.phrase("Example, per guest", true) + "</span></div>\n      " + `${it.drink ? ("<div><span>" + i18n.phrase("Drink", true) + "</span><span><s>" + `${usd(x.drink)}` + "</s> " + `${usd(x.drink / 2)}` + "</span></div>") : ""}` + "\n      " + `${it.extra ? ("<div><span>" + i18n.phrase("%@, at full price", true, `${EXTRA[it.extra].slice(2).replace(/^./, (c) => c.toUpperCase())}`) + "</span><span>" + `${usd(x.side)}` + "</span></div>") : ""}` + "\n      <div><span>" + i18n.phrase("Food", true) + "</span><span><s>" + `${usd(x.main)}` + "</s> " + `${usd(x.main / 2)}` + "</span></div>\n      <div class=\"tot\"><span>" + i18n.phrase("The guest spends with you", true) + "</span><span>" + `${usd(g.pays)}` + "</span></div>\n      <div class=\"minus\"><span>" + i18n.phrase("Ingredients", true) + "</span><span>−" + `${usd(g.ingredients)}` + "</span></div>\n      <div class=\"minus\"><span>" + i18n.phrase("Card fees", true) + "</span><span>−" + `${usd(g.fees)}` + "</span></div>\n      <div class=\"keep\"><span>" + i18n.phrase("You keep", true) + "</span><span>" + `${usd(g.keep)}` + "</span></div>");
 }
 // what the choice does, against one drink (the usual choice): per guest and bookings, labelled an estimate
 function impactLine(x, it) {
   const n = (it.drink ? 1 : 0) + (it.extra ? 1 : 0);
   const base = guestMaths(x, { drink: true, extra: "" }), g = guestMaths(x, it);
-  if (n === 2) return `<b>Asking for a second item:</b> each guest spends about ${usd(g.pays - base.pays)} more, but fewer may book: our estimate is about ${Math.round((1 - SECOND_ITEM_FACTOR) * 100)}% fewer bookings. An estimate; we haven't measured this yet.`;
-  if (n === 0) return `<b>Nothing extra:</b> each guest spends about ${usd(base.pays - g.pays)} less than with a drink.`;
-  return "The staff, rent and power are paid either way.";
+  if (n === 2) return ("<b>" + i18n.phrase("Asking for a second item:", true) + "</b> " + i18n.phrase("each guest spends about %@ more, but fewer may book: our estimate is about %@% fewer bookings. An estimate; we haven't measured this yet.", true, `${usd(g.pays - base.pays)}`, `${Math.round((1 - SECOND_ITEM_FACTOR) * 100)}`));
+  if (n === 0) return ("<b>" + i18n.phrase("Nothing extra:", true) + "</b> " + i18n.phrase("each guest spends about %@ less than with a drink.", true, `${usd(base.pays - g.pays)}`));
+  return i18n.phrase("The staff, rent and power are paid either way.", false);
 }
 // simp-web-biz-01 (simp-08, simp-43, simp-54): no promise title, no full-price rule text, no "next time they pay full price"
 function pitchHtml() {
   const g = guestMaths(EX);
   const slot = (t, k) => `<span class="eslot ${k}">${t}</span>`;
-  return `<div class="pitch">
-  <section class="p-hero">
-    <span class="p-eyebrow">Early Bird for restaurants</span>
-    <h1>Pick your times. Guests book your tables for up to 50% off.</h1>
-    <p class="p-lede">See what two tables could bring in.</p>
-    <p class="p-sub">There is no setup fee.</p>
-    <div class="p-ctas"><a class="btn" href="${setupContactHref}" data-ev="biz-setup">We'll set it up</a><button class="btn pale" type="button" id="to-calc" data-ev="biz-calc">Work out yours</button></div>
-  </section>
-
-  <section class="p-pillars">
-    <div>${ic("tag")}<b>Restaurant pricing</b><span>Listing is free. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</span></div>
-    <div>${ic("card")}<b>Extra revenue</b><span>Money from tables that would sit empty, served by staff you're already paying.</span></div>
-    <div>${ic("person")}<b>Your guests</b><span>See how many guests book, save you and come back. Reach them with messages in Early Bird.</span></div>
-  </section>
-
-  <section class="p-sec">
-    <h2 class="p-h2">Who pays what</h2>
-    <div class="p-who">
-      <div><span>You pay</span><b class="sm">Nothing</b><em>Listing is free: no fees, no card, no monthly plan.</em></div>
-      <div><span>Guests pay</span><b class="sm">A small voucher fee</b><em>They pay it to Early Bird.</em></div>
-      <div class="keep"><span>You keep</span><b class="sm">Every dollar they spend</b><em>On food and drink, at your till.</em></div>
-    </div>
-  </section>
-
-  <section class="p-sec">
-    <h2 class="p-h2">One guest, one empty seat filled</h2>
-    <div class="ebill p-bill" id="p-bill">${billHtml(EX, PITCH)}</div>
-    <p class="p-note" id="p-impact" style="display:none">${impactLine(EX, PITCH)}</p>
-  </section>
-
-  <section class="p-sec p-calc" id="ecalc">
-    <h2 class="p-h2">What empty tables cost you</h2>
-    <div class="eresult">
-      <span class="r-lead">Example: estimated monthly earnings</span>
-      <b class="r-big" id="r-net">${usd(g.net)}</b>
-      <span class="r-year"><b id="r-year">${usd(g.net * 12)}</b> a year</span>
-      <div class="r-lines"><span><b id="r-guests">${g.guests}</b> guests</span><span><b id="r-sales">${usd(g.sales)}</b> in sales</span><span><b id="r-cost">−${usd(g.cost)}</b> ingredients and card fees</span></div>
-    </div>
-    <div class="ecalc-in">
-      ${[["tables", "Offer tables each evening", 1, 10, 1, ""], ["perTable", "Diners per table", 1, 6, 1, ""], ["nights", "Evenings a month", 4, 31, 1, ""], ["full", "How often they're booked", 20, 100, 5, "%"]].map(rng).join("")}
-    </div>
-    <details class="p-more"><summary>Your prices and costs</summary><div class="ecalc-in">
-      ${[["main", "Average food per guest", 10, 60, 1, "$"], ["drink", "Average drink", 3, 25, 1, "$"], ["side", "Average side, starter or dessert", 4, 25, 1, "$"], ["foodPct", "Food cost", 20, 45, 1, "%"], ["drinkPct", "Drink cost", 10, 40, 1, "%"]].map(rng).join("")}
-    </div></details>
-    <p class="p-note">Listing is free. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.</p>
-  </section>
-
-  <section class="p-sec">
-    <h2 class="p-h2">You choose the times</h2>
-    <p class="p-p">Pick the days, the early window and how many tables. Your busy hours stay full price. We market your tables in the Early Bird app and on eatearlybird.com.</p>
-    <div class="etimeline" aria-label="An evening at your restaurant">
-      ${[["5:00", "Early Bird", "eb"], ["5:30", "Early Bird", "eb"], ["6:00", "Early Bird", "eb"], ["6:30", "Filling up", "mid"], ["7:00", "Full price", "full"], ["8:00", "Full price", "full"]].map(([t, l, k]) => `<div><span class="elabel">${t}</span>${slot(l, k)}</div>`).join("")}</div>
-    <div class="ephone"><div class="ephone-card"><div class="ephone-top"><span class="ephone-img">${ic("fork")}</span><div><b>Your restaurant</b><span>How diners see your offer</span></div></div>
-      <div class="days ephone-days">${["Today", "Sat", "Sun", "Mon"].map((d, i) => `<div class="dcol ${i % 2 ? "alt" : ""}"><div class="dh"><span>${d}</span></div><span class="badge">50% off</span><span class="slot">5:00PM</span><span class="slot">5:30PM</span><span class="slot">6:00PM</span></div>`).join("")}</div></div></div>
-  </section>
-
-  <section class="p-sec">
-    <h2 class="p-h2">Your guests. Your relationship.</h2>
-    <p class="p-p">Guests who join show on your guest list by first name. You reach them with messages in Early Bird.</p>
-  </section>
-  </div>`;
+  return ("<div class=\"pitch\">\n  <section class=\"p-hero\">\n    <span class=\"p-eyebrow\">" + i18n.phrase("Early Bird for restaurants", true) + "</span>\n    <h1>" + i18n.phrase("Pick your times. Guests book your tables for up to 50% off.", true) + "</h1>\n    <p class=\"p-lede\">" + i18n.phrase("See what two tables could bring in.", true) + "</p>\n    <p class=\"p-sub\">" + i18n.phrase("There is no setup fee.", true) + "</p>\n    <div class=\"p-ctas\"><a class=\"btn\" href=\"" + `${setupContactHref}` + "\" data-ev=\"biz-setup\">" + i18n.phrase("We'll set it up", true) + "</a><button class=\"btn pale\" type=\"button\" id=\"to-calc\" data-ev=\"biz-calc\">" + i18n.phrase("Work out yours", true) + "</button></div>\n  </section>\n\n  <section class=\"p-pillars\">\n    <div>" + `${ic("tag")}` + "<b>" + i18n.phrase("Restaurant pricing", true) + "</b><span>" + i18n.phrase("Listing is free. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.", true) + "</span></div>\n    <div>" + `${ic("card")}` + "<b>" + i18n.phrase("Extra revenue", true) + "</b><span>" + i18n.phrase("Money from tables that would sit empty, served by staff you're already paying.", true) + "</span></div>\n    <div>" + `${ic("person")}` + "<b>" + i18n.phrase("Your guests", true) + "</b><span>" + i18n.phrase("See how many guests book, save you and come back. Reach them with messages in Early Bird.", true) + "</span></div>\n  </section>\n\n  <section class=\"p-sec\">\n    <h2 class=\"p-h2\">" + i18n.phrase("Who pays what", true) + "</h2>\n    <div class=\"p-who\">\n      <div><span>" + i18n.phrase("You pay", true) + "</span><b class=\"sm\">" + i18n.phrase("Nothing", true) + "</b><em>" + i18n.phrase("Listing is free: no fees, no card, no monthly plan.", true) + "</em></div>\n      <div><span>" + i18n.phrase("Guests pay", true) + "</span><b class=\"sm\">" + i18n.phrase("A small voucher fee", true) + "</b><em>" + i18n.phrase("They pay it to Early Bird.", true) + "</em></div>\n      <div class=\"keep\"><span>" + i18n.phrase("You keep", true) + "</span><b class=\"sm\">" + i18n.phrase("Every dollar they spend", true) + "</b><em>" + i18n.phrase("On food and drink, at your till.", true) + "</em></div>\n    </div>\n  </section>\n\n  <section class=\"p-sec\">\n    <h2 class=\"p-h2\">" + i18n.phrase("One guest, one empty seat filled", true) + "</h2>\n    <div class=\"ebill p-bill\" id=\"p-bill\">" + `${billHtml(EX, PITCH)}` + "</div>\n    <p class=\"p-note\" id=\"p-impact\" style=\"display:none\">" + `${impactLine(EX, PITCH)}` + "</p>\n  </section>\n\n  <section class=\"p-sec p-calc\" id=\"ecalc\">\n    <h2 class=\"p-h2\">" + i18n.phrase("What empty tables cost you", true) + "</h2>\n    <div class=\"eresult\">\n      <span class=\"r-lead\">" + i18n.phrase("Example: estimated monthly earnings", true) + "</span>\n      <b class=\"r-big\" id=\"r-net\">" + `${usd(g.net)}` + "</b>\n      <span class=\"r-year\"><b id=\"r-year\">" + `${usd(g.net * 12)}` + "</b> " + i18n.phrase("a year", true) + "</span>\n      <div class=\"r-lines\"><span><b id=\"r-guests\">" + `${g.guests}` + "</b> " + i18n.phrase("guests", true) + "</span><span><b id=\"r-sales\">" + `${usd(g.sales)}` + "</b> " + i18n.phrase("in sales", true) + "</span><span><b id=\"r-cost\">−" + `${usd(g.cost)}` + "</b> " + i18n.phrase("ingredients and card fees", true) + "</span></div>\n    </div>\n    <div class=\"ecalc-in\">\n      " + `${[["tables", i18n.phrase("Offer tables each evening", false), 1, 10, 1, ""], ["perTable", i18n.phrase("Diners per table", false), 1, 6, 1, ""], ["nights", i18n.phrase("Evenings a month", false), 4, 31, 1, ""], ["full", i18n.phrase("How often they're booked", false), 20, 100, 5, "%"]].map(rng).join("")}` + "\n    </div>\n    <details class=\"p-more\"><summary>" + i18n.phrase("Your prices and costs", true) + "</summary><div class=\"ecalc-in\">\n      " + `${[["main", i18n.phrase("Average food per guest", false), 10, 60, 1, "$"], ["drink", i18n.phrase("Average drink", false), 3, 25, 1, "$"], ["side", i18n.phrase("Average side, starter or dessert", false), 4, 25, 1, "$"], ["foodPct", i18n.phrase("Food cost", false), 20, 45, 1, "%"], ["drinkPct", i18n.phrase("Drink cost", false), 10, 40, 1, "%"]].map(rng).join("")}` + "\n    </div></details>\n    <p class=\"p-note\">" + i18n.phrase("Listing is free. No fees, no card, no monthly plan. Guests pay Early Bird a small fee for the voucher.", true) + "</p>\n  </section>\n\n  <section class=\"p-sec\">\n    <h2 class=\"p-h2\">" + i18n.phrase("You choose the times", true) + "</h2>\n    <p class=\"p-p\">Pick the days, the early window and how many tables. Your busy hours stay full price. We market your tables in the Early Bird app and on eatearlybird.com.</p>\n    <div class=\"etimeline\" aria-label=\"" + i18n.phrase("An evening at your restaurant", true) + "\">\n      " + `${[["5:00", "Early Bird", "eb"], ["5:30", "Early Bird", "eb"], ["6:00", "Early Bird", "eb"], ["6:30", i18n.phrase("Filling up", false), "mid"], ["7:00", i18n.phrase("Full price", false), "full"], ["8:00", i18n.phrase("Full price", false), "full"]].map(([t, l, k]) => `<div><span class="elabel">${t}</span>${slot(l, k)}</div>`).join("")}` + "</div>\n    <div class=\"ephone\"><div class=\"ephone-card\"><div class=\"ephone-top\"><span class=\"ephone-img\">" + `${ic("fork")}` + "</span><div><b>" + `${i18n.ui("Your restaurant")}` + "</b><span>" + i18n.phrase("How diners see your offer", true) + "</span></div></div>\n      <div class=\"days ephone-days\">" + `${[i18n.phrase("Today", false), i18n.phrase("Sat", false), i18n.phrase("Sun", false), i18n.phrase("Mon", false)].map((d, i) => ("<div class=\"dcol " + `${i % 2 ? "alt" : ""}` + "\"><div class=\"dh\"><span>" + `${d}` + "</span></div><span class=\"badge\">" + i18n.phrase("50% off", true) + "</span><span class=\"slot\">5:00PM</span><span class=\"slot\">5:30PM</span><span class=\"slot\">6:00PM</span></div>")).join("")}` + "</div></div></div>\n  </section>\n\n  <section class=\"p-sec\">\n    <h2 class=\"p-h2\">" + i18n.phrase("Your guests. Your relationship.", true) + "</h2>\n    <p class=\"p-p\">" + i18n.phrase("Guests who join show on your guest list by first name. You reach them with messages in Early Bird.", true) + "</p>\n  </section>\n  </div>");
 }
 function rng([k, l, mn, mx, st, u]) {
-  return `<label class="erange"><span>${l}</span><output id="o-${k}">${u === "$" ? "$" + EX[k] : EX[k] + u}</output><input type="range" id="e-${k}" min="${mn}" max="${mx}" step="${st}" value="${EX[k]}" data-u="${u}"></label>`;
+  return `<label class="erange"><span>${l}</span><output id="o-${k}">${u === "$" ? i18n.money(Math.round(Number(EX[k]) * 100), "USD", true) : i18n.number(EX[k]) + u}</output><input type="range" id="e-${k}" min="${mn}" max="${mx}" step="${st}" value="${EX[k]}" data-u="${u}"></label>`;
 }
 function finalCta() {
-  return `<section class="p-final"><h2>Tell us your restaurant. We'll build it for you.</h2><p>No setup fee. Nothing goes live until you approve it.</p>
-    <a class="btn" href="${setupContactHref}" data-ev="biz-setup">We'll set it up</a>
-    <p class="small"><a href="../restaurant-terms.html">Restaurant Terms</a> · <a href="../support.html">Questions? Ask us</a></p></section>`;
+  return ("<section class=\"p-final\"><h2>" + i18n.phrase("Tell us your restaurant. We'll build it for you.", true) + "</h2><p>" + i18n.phrase("No setup fee. Nothing goes live until you approve it.", true) + "</p>\n    <a class=\"btn\" href=\"" + `${setupContactHref}` + "\" data-ev=\"biz-setup\">" + i18n.phrase("We'll set it up", true) + "</a>\n    <p class=\"small\"><a href=\"../restaurant-terms.html\">" + i18n.phrase("Restaurant Terms", true) + "</a> · <a href=\"../support.html\">" + i18n.phrase("Questions? Ask us", true) + "</a></p></section>");
 }
 function wireEcon() {
   const box = document.getElementById("ecalc"); if (!box) return;
   const tc = document.getElementById("to-calc"); if (tc) tc.onclick = () => box.scrollIntoView({ behavior: "smooth", block: "start" });
   const calc = () => {
     const x = { ...EX };
-    box.querySelectorAll("input[type=range]").forEach((r) => { const k = r.id.slice(2); x[k] = +r.value; const u = r.dataset.u; document.getElementById("o-" + k).textContent = u === "$" ? "$" + r.value : r.value + u; });
+    box.querySelectorAll("input[type=range]").forEach((r) => { const k = r.id.slice(2); x[k] = +r.value; const u = r.dataset.u; document.getElementById("o-" + k).textContent = u === "$" ? i18n.money(Math.round(Number(r.value) * 100), "USD", true) : i18n.number(r.value) + u; });
     Object.assign(PITCH, readPick("p"));
     const g = guestMaths(x, PITCH);
     document.getElementById("p-bill").innerHTML = billHtml(x, PITCH);
     document.getElementById("p-impact").innerHTML = impactLine(x, PITCH);
-    document.getElementById("r-guests").textContent = g.guests.toLocaleString("en-US");
+    document.getElementById("r-guests").textContent = g.guests.toLocaleString(i18n.locale);
     document.getElementById("r-sales").textContent = usd(g.sales);
     document.getElementById("r-cost").textContent = "−" + usd(g.cost);
     document.getElementById("r-net").textContent = usd(g.net);
@@ -750,9 +671,9 @@ export async function viewVenue(venueId, q) {
 }
 
 /* ───────────────────────────── after going live: bookings, check-in, guests, offers ───────────────────────────── */
-export const tabsHtml = (vid, on) => `<nav class="biztabs" aria-label="Your restaurant">${[["bookings", "Bookings", "cal"], ["guests", "Guests", "person"], ["offers", "Rewards for guests", "tag"], ...(window.EB_FEATURES?.billing ? [["billing", "Billing", "card"]] : []), ["setup", "Listing", "store"]]
+export const tabsHtml = (vid, on) => `<nav class="biztabs" aria-label="${i18n.ui("Your restaurant")}">${[["bookings", i18n.phrase("Bookings", false), "cal"], ["guests", i18n.phrase("Guests", false), "person"], ["offers", i18n.phrase("Rewards for guests", false), "tag"], ...(window.EB_FEATURES?.billing ? [["billing", i18n.phrase("Billing", false), "card"]] : []), ["setup", i18n.phrase("Listing", false), "store"]]
   .map(([k, l, i]) => `<a href="#/biz/v/${vid}${k === "setup" ? "" : "?tab=" + k}" class="${k === on ? "on" : ""}" ${k === on ? 'aria-current="page"' : ""}>${ic(i)}<span>${l}</span></a>`).join("")}</nav>`;
 export async function venueHead(vid, on) {
   const prof = await rpc("venue_profile", { p_venue: vid }).catch(() => null);
-  return `${back("#/biz", "Your restaurants")}<h1 class="display bizt">${esc(prof?.name || "Your restaurant")}</h1>${tabsHtml(vid, on)}`;
+  return `${back("#/biz", i18n.phrase("Your restaurants", false))}<h1 class="display bizt">${esc(prof?.name || i18n.phrase("Your restaurant", false))}</h1>${tabsHtml(vid, on)}`;
 }

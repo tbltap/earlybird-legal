@@ -44,6 +44,10 @@ async function saveScope(venueId, scope) {
   if (scope === "food") t.push("drinks");
   return rpc("save_deal_coverage", { p_venue: venueId, p_off_types: t.sort(), p_off_items: vd?.off_items || [] });
 }
+const rulesToMeals = (rules) => { const g = new Map();   // owner-web-offer-simple-02: the running times, grouped
+  for (const r of rules || []) { if (r == null || !(r.weekday >= 0 && r.weekday <= 6)) continue; const m = { meal: r.meal || "dinner", start: String(r.start || "").slice(0, 5), end: String(r.end || "").slice(0, 5), tables: r.tables_per_slot || 1 };
+    const k = [m.meal, m.start, m.end, m.tables].join("|"); if (!g.has(k)) g.set(k, { ...m, weekdays: [] }); g.get(k).weekdays.push(+r.weekday); }
+  return [...g.values()].map((m) => ({ ...m, weekdays: [...new Set(m.weekdays)].sort() })); };
 const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals."];
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
@@ -183,6 +187,10 @@ export default async function dealSetup(venueId, q, h) {
   // like-app-05: the web sign-up's first offer (?first=1): only the offer on "Check your offer" (no quiet times, no hours
   // edit); Save and Skip go on to "Confirm it's you"
   const first = q?.first === "1";
+  // owner-web-offer-simple-02 (owner 23 Dec: one offer screen for every restaurant): a live restaurant changes one of its
+  // times (?edit=N) or adds one (?add=1) on "Check your offer"; the save keeps its other times
+  const liveMeals = (rulesToMeals(thVd?.rules).length ? rulesToMeals(thVd?.rules) : ls.setup?.meals || []).map((m) => ({ meal: m.meal || "dinner", start: String(m.start || "17:00").slice(0, 5), end: String(m.end || "18:30").slice(0, 5), weekdays: [...(m.weekdays || [])].sort(), tables: m.tables || 2 }));
+  const editIdx = approved && q?.edit != null && q.edit !== "" && liveMeals[+q.edit] ? +q.edit : null, oneEdit = approved && (editIdx != null || q?.add === "1" || q?.edit != null);
   if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
   const hoursKnown = Object.keys(data.hours || {}).length > 0;   // first-incentive-web-02: the question first; days only with no hours
   if (S.step < 2) S.step = hoursKnown ? 2 : 1;
@@ -629,6 +637,14 @@ export default async function dealSetup(venueId, q, h) {
   };
   const ckInit = () => {
     if (S.ck) return;
+    if (oneEdit) {   // owner-web-offer-simple-02: the time being changed, or a new one on the days with no time yet
+      const m = editIdx != null ? liveMeals[editIdx] : null, d0 = thVd?.discount ?? ls.setup?.discount ?? ls.discount;
+      const free = [0, 1, 2, 3, 4, 5, 6].filter((d) => !liveMeals.some((x) => x.weekdays.includes(d)));
+      const s = m ? mins(m.start) : 1020, e = m ? mins(m.end) : 1080;
+      S.ck = { pct: pctChoices(ls).includes(d0) ? d0 : 40, s, e, days: m ? [...m.weekdays] : free.length ? free : [0, 1, 2, 3, 4, 5, 6], tables: m ? m.tables : 10,
+        party: ls.setup?.max_party || 8, custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
+      return;
+    }
     // resto-preview-23: coming back to change it, the saved offer is filled in (time, days, percent, tables, guests per table)
     const w0 = (S.plan.windows || [])[0];
     if (w0 && !approved) {
@@ -678,7 +694,7 @@ export default async function dealSetup(venueId, q, h) {
       <div class="eck-line"><p class="eck-lab">GUESTS PER TABLE</p>${stepper("party", c.party, 1, 12, "Up to")}</div>
       ${bad ? `<div class="msg">That time ends before it starts. Pick an end after ${esc(time12(hhmm(c.s)))}.</div>` : ""}
       ${S.msg ? note(S.msg) : ""}
-      <div class="eck-foot"><button class="eck-save" type="button" id="ck-save" ${bad || !c.days.length ? "disabled" : ""}>Save</button><button type="button" class="eck-link eck-skip" id="ck-skip">Skip for now</button></div></div>`;
+      <div class="eck-foot"><button class="eck-save" type="button" id="ck-save" ${bad || !c.days.length ? "disabled" : ""}>Save</button><button type="button" class="eck-link eck-skip" id="ck-skip">${oneEdit ? "Cancel" : "Skip for now"}</button>${editIdx != null && liveMeals.length > 1 ? `<button type="button" class="eck-link eck-skip" id="ck-rm">Remove this time</button>` : ""}</div></div>`;
   }
   function wireCheck($, all) {
     const c = S.ck;
@@ -698,9 +714,22 @@ export default async function dealSetup(venueId, q, h) {
     if ($("ck-slow-now")) $("ck-slow-now").onclick = () => { S.msg = ""; S.slowLater = false; S.step = QUIET; draw(); window.scrollTo(0, 0); };
     if ($("ck-slow-later")) $("ck-slow-later").onclick = () => { S.slowLater = !S.slowLater; draw(); };
     if ($("ck-quiet")) $("ck-quiet").onclick = () => { S.msg = ""; S.step = QUIET; draw(); window.scrollTo(0, 0); };
-    $("ck-skip").onclick = async () => { S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours
+    // owner-web-offer-simple-02: the whole list of times goes to quick_deal (as the old form did), this one changed, added or taken out
+    const saveTimes = async (meals, c) => {
+      const used = new Set(meals.flatMap((m) => m.weekdays));
+      const setup = { meals, closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !used.has(d)), requirements: ls.setup?.requirements || [], conditions: CONDITIONS, discount: c.pct, max_party: c.party };
+      await withTerms(venueId, async () => {
+        try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
+        catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }
+      });
+      toast("Offer saved.");
+      navigate(`#/biz/v/${venueId}?tab=deals`);
+    };
+    if ($("ck-rm")) $("ck-rm").onclick = () => busy("Saving your offer…", () => saveTimes(liveMeals.filter((_, i) => i !== editIdx), c));
+    $("ck-skip").onclick = async () => { if (oneEdit) return navigate(`#/biz/v/${venueId}?tab=deals`); S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours
     $("ck-save").onclick = () => busy("Saving your offer…", async () => {
       const meal = c.s < 660 ? "breakfast" : c.s < 960 ? "lunch" : "dinner";
+      if (oneEdit) { const w = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables }, ms = liveMeals.slice(); if (editIdx != null) ms[editIdx] = w; else ms.push(w); return saveTimes(ms, c); }
       const win = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables };
       const setup = { meals: [win], closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !c.days.includes(d)), requirements: [], conditions: CONDITIONS,
         discount: c.pct, ...(approved ? {} : { scope: scope() }), max_party: c.party, ...firstKeys(c) };   // fit-save-web-01: firstKeys
@@ -875,6 +904,7 @@ export default async function dealSetup(venueId, q, h) {
   // resto-preview-23 (owner 18 Dec: "when you click back to change it u get different ui then it conflicts and u get stuck"):
   // a restaurant still setting up always comes back to "Check your offer", filled in with what it saved, not the older screens
   if (!approved && (q?.step == null || q.step === "")) S.step = CHECK;
+  if (oneEdit) S.step = CHECK;   // owner-web-offer-simple-02
   // like-app-07: "Quiet times" on the restaurant page opens the grid here; Back and Save go back to that page
   const fromReady = q?.open === "quiet";
   if (fromReady) S.step = QUIET;

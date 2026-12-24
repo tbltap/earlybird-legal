@@ -545,6 +545,7 @@ const setupFromHash = () => { const h = location.hash.replace(/^#/, ""), [path, 
 window.addEventListener("hashchange", setupFromHash);
 export default async function bizRoute(path, q) {
   setupMode(isSetupPath(path, q));
+  document.getElementById("app")?.classList.remove("ebs-grow");   // owner-web-portal-width-01: the last step's stretch, not this screen's
   if (path === "/biz") return (await onboarding()).viewBizHome();
   if (path === "/biz/why") { window.location.assign("/about/#restaurants"); return; }
   if (!Auth.session() && CFG.env !== "production" && path === "/biz/start" && ["find", "found", "google", "empty"].includes(q.preview)) return (await onboarding()).viewFind(q, true);

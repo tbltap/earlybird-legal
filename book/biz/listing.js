@@ -636,17 +636,23 @@ function wireHeld(venueId, vd) {   // od170-web-tick-01
 // switch, and "This week" under the times with Pause / Resume on each day (the Schedule page's deal_day calls, unchanged).
 // ?view=day still opens the old day list by link.
 const rulesToMeals = (rules) => { const g = new Map();   // owner-web-offer-simple-02: the running times, grouped
-  for (const r of rules || []) { if (r == null || !(r.weekday >= 0 && r.weekday <= 6)) continue; const m = { meal: r.meal || "dinner", start: String(r.start || "").slice(0, 5), end: String(r.end || "").slice(0, 5), tables: r.tables_per_slot || 1 };
-    const k = [m.meal, m.start, m.end, m.tables].join("|"); if (!g.has(k)) g.set(k, { ...m, weekdays: [] }); g.get(k).weekdays.push(+r.weekday); }
+  for (const r of rules || []) { if (r == null || !(r.weekday >= 0 && r.weekday <= 6)) continue; const m = { meal: r.meal || "dinner", start: String(r.start || "").slice(0, 5), end: String(r.end || "").slice(0, 5), tables: r.tables_per_slot || 1, discount: Number.isInteger(r.discount) ? r.discount : null };
+    // draft-pct-03: each time keeps its own % (venue_deal rules[].discount), so times with different % stay apart
+    const k = [m.meal, m.start, m.end, m.tables, m.discount].join("|"); if (!g.has(k)) g.set(k, { ...m, weekdays: [] }); g.get(k).weekdays.push(+r.weekday); }
   return [...g.values()].map((m) => ({ ...m, weekdays: [...new Set(m.weekdays)].sort() })); };
 async function viewDealsTab(venueId, q) {
   setTitle(i18n.phrase("Offer", false));
   loadingPage(venueId, i18n.phrase("Loading your offer…", false));
   let d;
   try { d = await loadDeal(venueId); } catch (e) { return fail(venueId, e); }
-  const { ls, prof, vd, cm, S, live } = d, rm = rulesToMeals(vd?.rules), meals = rm.length ? rm : S.setup.meals, paused = vd?.status === "paused";
+  // draft-pct-03: not approved yet = the cards show the saved setup's times, days and tables (coordinator 24 Dec); the deal row's are stale until approval
+  const { ls, prof, vd, cm, S, live } = d, rm = rulesToMeals(vd?.rules), meals = ls?.status !== "approved" && (S.setup.meals || []).length ? S.setup.meals : rm.length ? rm : S.setup.meals, paused = vd?.status === "paused";
   const offBill = i18n.phrase("off food and drink", false);   // food-and-drink-web-01
-  const pct = vd?.discount ? `${vd.discount}% ${offBill}` : "";
+  // draft-pct-03: not approved yet = the % the owner saved (what goes for review); the deal row's % is stale until approval
+  const pctN = ls?.status !== "approved" && Number.isInteger(ls?.discount) ? ls.discount : vd?.discount;
+  const pct = pctN ? `${pctN}% ${offBill}` : "";
+  // draft-pct-03: an approved offer shows each time's own % (it can differ by time); before approval, the saved one
+  const mPct = (m) => (ls?.status === "approved" && Number.isInteger(m?.discount) ? `${m.discount}% ${offBill}` : pct);
   const addBtn = ("<a class=\"btn sm\" href=\"#/biz/deal/" + `${esc(venueId)}${ls.status === "approved" ? "?add=1" : ""}` + "\">" + i18n.phrase("Add a time", true) + "</a>");
   let list = "", week = [];
   if (q.view === "day") {
@@ -654,7 +660,7 @@ async function viewDealsTab(venueId, q) {
     const rows = days.filter((x) => x && (x.windows || []).length).flatMap((x) => x.windows.map((w) => ({ date: x.date, ...w })));
     list = rows.length ? rows.map((w) => ("<div class=\"lp-row\"><div class=\"lp-m\"><b>" + `${esc(dayLabel(w.date))}` + `${w.one_day ? (" " + i18n.phrase("(one day only)", true)) : ""}` + "</b><span>" + i18n.phrase("%@ · %@ to %@", true, `${esc(MEALS[w.meal] || "")}`, `${esc(time12(w.start))}`, `${esc(time12(w.end))}`) + "</span></div>\n        <div>" + `${w.discount ? ("<span class=\"deal\">" + i18n.phrase("%@% off food and drink", true, `${w.discount}`) + "</span>") : ""}` + "</div><div><small>" + i18n.phrase("Tables", true) + "</small>" + `${w.tables}` + "</div>" + `${statusCell(w.paused, live, !!ls?.live)}` + "\n        <div class=\"lp-act\"><a class=\"btn sm line\" href=\"" + `${hv(venueId, "schedule")}` + "\">" + `${i18n.ui("Change")}` + "</a></div></div>")).join("") : ("<p class=\"lp-note\">" + i18n.phrase("No offer in the next two weeks.", true) + "</p>");
   } else {
-    list = meals.length ? meals.map((m, mi) => ("<div class=\"lp-row\"><div class=\"lp-m\"><b>" + `${esc(MEALS[m.meal] || i18n.phrase("Offer", false))}` + "</b><span>" + i18n.phrase("%@ · %@ to %@", true, `${esc(dayNames(m.weekdays))}`, `${esc(time12(m.start))}`, `${esc(time12(m.end))}`) + "</span></div>\n        <div>" + `${pct ? `<span class="deal">${esc(pct)}</span>` : ""}` + "</div><div><small>" + i18n.phrase("Tables each time", true) + "</small>" + `${m.tables}` + "</div>" + `${statusCell(paused, live, !!ls?.live)}` + "\n        <div class=\"lp-act\"><a class=\"btn sm line\" href=\"" + `#/biz/deal/${esc(venueId)}${ls.status === "approved" ? `?edit=${mi}` : ""}` + "\">" + `${i18n.ui("Change")}` + "</a>" + `${live ? `<a class="btn sm line" href="${hv(venueId, "pause")}">${paused ? i18n.phrase("Resume", true) : i18n.ui("Pause")}</a>` : ""}` + "</div></div>")).join("")
+    list = meals.length ? meals.map((m, mi) => ("<div class=\"lp-row\"><div class=\"lp-m\"><b>" + `${esc(MEALS[m.meal] || i18n.phrase("Offer", false))}` + "</b><span>" + i18n.phrase("%@ · %@ to %@", true, `${esc(dayNames(m.weekdays))}`, `${esc(time12(m.start))}`, `${esc(time12(m.end))}`) + "</span></div>\n        <div>" + `${mPct(m) ? `<span class="deal">${esc(mPct(m))}</span>` : ""}` + "</div><div><small>" + i18n.phrase("Tables each time", true) + "</small>" + `${m.tables}` + "</div>" + `${statusCell(paused, live, !!ls?.live)}` + "\n        <div class=\"lp-act\"><a class=\"btn sm line\" href=\"" + `#/biz/deal/${esc(venueId)}${ls.status === "approved" ? `?edit=${mi}` : ""}` + "\">" + `${i18n.ui("Change")}` + "</a>" + `${live ? `<a class="btn sm line" href="${hv(venueId, "pause")}">${paused ? i18n.phrase("Resume", true) : i18n.ui("Pause")}</a>` : ""}` + "</div></div>")).join("")
       : ("<div class=\"center\" style=\"padding:24px 0\"><h3>" + i18n.phrase("No offer yet", true) + "</h3><p class=\"muted\">" + i18n.phrase("Pick the times you want to fill. Guests get up to 50% off at the tables you pick.", true) + "</p><div class=\"btnrow\" style=\"justify-content:center\">" + `${addBtn}` + "</div></div>");
     if (false) week = await Promise.all(Array.from({ length: 7 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => ({ date, windows: [], failed: true })); }));
   }

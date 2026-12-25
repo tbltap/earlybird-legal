@@ -583,9 +583,11 @@ export default async function dealSetup(venueId, q, h) {
     if (S.ck) return;
     if (oneEdit) {   // owner-web-offer-simple-02: the time being changed, or a new one on the days with no time yet
       const m = editIdx != null ? liveMeals[editIdx] : null, d0 = thVd?.discount ?? ls.setup?.discount ?? ls.discount;
+      // draft-pct-03: not approved yet = the editor opens on the % the owner saved, not the stale deal row's
+      const d0d = ls?.status !== "approved" && Number.isInteger(ls?.discount) ? ls.discount : d0;
       const free = [0, 1, 2, 3, 4, 5, 6].filter((d) => !liveMeals.some((x) => x.weekdays.includes(d)));
       const s = m ? mins(m.start) : 1020, e = m ? mins(m.end) : 1080;
-      S.ck = { pct: pctChoices(ls).includes(d0) ? d0 : 40, s, e, days: m ? [...m.weekdays] : free.length ? free : [0, 1, 2, 3, 4, 5, 6], tables: m ? m.tables : 10,
+      S.ck = { pct: pctChoices(ls).includes(d0d) ? d0d : 40, s, e, days: m ? [...m.weekdays] : free.length ? free : [0, 1, 2, 3, 4, 5, 6], tables: m ? m.tables : 10,
         party: ls.setup?.max_party || 8, custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
       return;
     }

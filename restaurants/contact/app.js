@@ -214,6 +214,8 @@
     return null;
   }
 
+  // contact-short-01 (owner 25 Dec, "Yes, build it"): one page. No steps, Continue or Back; the tables, help and notes boxes are gone,
+  // so buildPayload sends what the untouched form sent before: 1 table, Create or claim my listing, no owner/operator, notes only from the link box.
   function bind(document, window) {
     document.documentElement.classList.remove("no-js");
     var form = document.getElementById("inquiry-form");
@@ -263,19 +265,7 @@
       };
       tsLoad();
     }
-    var nextButton = document.getElementById("next-button");
-    var backButton = document.getElementById("back-button");
     var actions = document.getElementById("step-actions");
-    var viewport = document.getElementById("step-viewport");
-    var steps = Array.prototype.slice.call(form.querySelectorAll(".form-step"));
-    var progress = form.querySelector("[role=progressbar]");
-    var notes = document.getElementById("notes");
-    var helpError = document.getElementById("help-error");
-    var tablesError = document.getElementById("tables-error");
-    var tablesInput = form.elements.tables_per_day;
-    var tablesDecrement = document.getElementById("tables-decrement");
-    var tablesIncrement = document.getElementById("tables-increment");
-    var currentStep = 0;
     if (tsKey) { actions.parentNode.insertBefore(tsHelp, actions); tsRetry.addEventListener("click", function () { tsHideHelp(); tsReset(); status.className = "status busy"; status.textContent = "Checking again…"; tsWaiting = true; if (tsTimer) window.clearTimeout(tsTimer); tsTimer = window.setTimeout(function () { if (tsWaiting && !tsToken) tsShowHelp("The quick security check is taking too long. Tap Try again."); }, 15000); }); }
     startedAt = Date.now();
     idempotencyKey = makeIdempotencyKey(window.crypto);
@@ -283,8 +273,6 @@
     function clearStatus() {
       status.className = "status";
       status.textContent = "";
-      helpError.textContent = "";
-      if (tablesError) tablesError.textContent = "";
       Array.prototype.forEach.call(form.querySelectorAll('[id^="err-"]'), function (el) { el.textContent = ""; });
       Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid="true"]'), function (el) { el.removeAttribute("aria-invalid"); });
     }
@@ -301,7 +289,7 @@
     function focusProblem(problem, allErrors) {
       // web-events-01: the field that failed a check, for assets/js/ev.js (its name only)
       try { form.dispatchEvent(new window.CustomEvent("ev:form-error", { bubbles: true, detail: { error: "check", field: problem.field } })); } catch (e) {}
-      if (allErrors) Object.keys(allErrors).forEach(function (f) { if ((STEP_FIELDS[currentStep] || []).indexOf(f) >= 0) markInline(f, allErrors[f]); });
+      if (allErrors) Object.keys(allErrors).forEach(function (f) { markInline(f, allErrors[f]); });
       var inline = markInline(problem.field, problem.message);
       if (inline) {
         /* shown under its own box */
@@ -317,82 +305,6 @@
       if (target && target.focus) { target.focus(); if (inline && inline.scrollIntoView) inline.scrollIntoView({ block: "center" }); } else status.focus();
     }
 
-    function syncTablesButtons() {
-      if (!tablesInput) return;
-      var value = wholeNumber(tablesInput.value);
-      if (tablesDecrement) tablesDecrement.disabled = Number.isInteger(value) && value <= 1;
-      if (tablesIncrement) tablesIncrement.disabled = Number.isInteger(value) && value >= 500;
-    }
-
-    function changeTablesBy(delta) {
-      if (!tablesInput) return;
-      var value = wholeNumber(tablesInput.value);
-      if (!Number.isInteger(value)) value = 1;
-      tablesInput.value = String(Math.min(500, Math.max(1, value + delta)));
-      clearStatus();
-      syncTablesButtons();
-      tablesInput.focus();
-    }
-
-    function showStep(next, shouldFocus) {
-      if (next < 0 || next >= steps.length || next === currentStep) return;
-      var previous = steps[currentStep];
-      var incoming = steps[next];
-      tsWaiting = false; if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; } tsHideHelp();
-      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var fromHeight = viewport.getBoundingClientRect().height;
-      if (!reduceMotion) viewport.style.height = fromHeight + "px";
-      previous.hidden = true;
-      incoming.hidden = false;
-      incoming.classList.add("is-entering");
-      currentStep = next;
-      document.getElementById("step-number").textContent = String(currentStep + 1);
-      document.getElementById("step-name").textContent = incoming.getAttribute("data-title") || "";
-      document.getElementById("progress-fill").style.width = String(((currentStep + 1) / steps.length) * 100) + "%";
-      progress.setAttribute("aria-valuenow", String(currentStep + 1));
-      Array.prototype.forEach.call(form.querySelectorAll(".progress-steps li"), function (li, i) { li.classList.toggle("is-on", i <= currentStep); li.classList.toggle("is-now", i === currentStep); });
-      backButton.hidden = currentStep === 0;
-      nextButton.hidden = currentStep === steps.length - 1;
-      button.hidden = currentStep !== steps.length - 1;
-      actions.classList.toggle("show-back", currentStep > 0);
-      clearStatus();
-      var finish = function () {
-        incoming.classList.remove("is-entering");
-        viewport.style.height = "auto";
-      };
-      if (reduceMotion) finish();
-      else {
-        var toHeight = incoming.offsetHeight;
-        window.requestAnimationFrame(function () {
-          viewport.style.height = toHeight + "px";
-          window.requestAnimationFrame(function () { incoming.classList.remove("is-entering"); });
-        });
-        window.setTimeout(finish, 380);
-      }
-      if (shouldFocus) {
-        var card = form.closest(".form-card");
-        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        var legend = incoming.querySelector("legend");
-        if (legend) { legend.setAttribute("tabindex", "-1"); window.setTimeout(function () { legend.focus(); }, reduceMotion ? 0 : 260); }
-      }
-    }
-
-    function advance() {
-      clearStatus();
-      var payload = buildPayload(valuesFromForm(form));
-      var stepErrors = validateStep(payload, currentStep);
-      var problem = firstError(stepErrors);
-      if (problem) { focusProblem(problem, stepErrors); return; }
-      showStep(currentStep + 1, true);
-    }
-
-    notes.addEventListener("input", function () { document.getElementById("notes-count").textContent = String(notes.value.length); });
-    if (tablesInput) {
-      tablesInput.addEventListener("input", syncTablesButtons);
-      syncTablesButtons();
-    }
-    if (tablesDecrement) tablesDecrement.addEventListener("click", function () { changeTablesBy(-1); });
-    if (tablesIncrement) tablesIncrement.addEventListener("click", function () { changeTablesBy(1); });
     form.addEventListener("input", clearStatus);
     var cityOther = document.getElementById("city");
     Array.prototype.forEach.call(form.querySelectorAll('input[name="city_choice"]'), function (radio) {
@@ -402,24 +314,23 @@
         if (radio.value === "other") cityOther.focus(); else cityOther.value = "";
       });
     });
-    // Enter on a text box moves on like Continue (iPhone's "next" key), not a silent submit of a half-done step
+    // Enter on a text box moves to the next box (the iPhone "next" key); on the last box (Email) it sends, as on the old last step
     form.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" || !event.target || event.target.tagName !== "INPUT" || event.target.type === "checkbox" || event.target.type === "radio") return;
-      if (currentStep < steps.length - 1) { event.preventDefault(); advance(); }
+      event.preventDefault();
+      var boxes = Array.prototype.filter.call(form.querySelectorAll("input[type=text], input[type=tel], input[type=email]"), function (el) { return !el.hidden && el.id !== "company-website"; });
+      var at = boxes.indexOf(event.target);
+      if (at >= 0 && at < boxes.length - 1) boxes[at + 1].focus();
+      else if (at === boxes.length - 1) { if (form.requestSubmit) form.requestSubmit(button); else button.click(); }
     });
-    nextButton.addEventListener("click", advance);
-    backButton.addEventListener("click", function () { showStep(currentStep - 1, true); });
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      if (currentStep < steps.length - 1) { advance(); return; }
       clearStatus();
       var payload = buildPayload(valuesFromForm(form));
       var errors = validate(payload);
       var problem = firstError(errors);
       if (problem) {
-        var stepWithProblem = STEP_FIELDS.findIndex(function (fields) { return fields.indexOf(problem.field) >= 0; });
-        if (stepWithProblem >= 0 && stepWithProblem !== currentStep) showStep(stepWithProblem, false);
         focusProblem(problem, errors);
         return;
       }
@@ -468,10 +379,11 @@
         document.getElementById("pitch-emphasis").textContent = "We'll take it from here.";
         document.getElementById("pitch-lede").textContent = copy.lede;
         document.getElementById("success-restaurant").textContent = payload.restaurant_name;
-        document.getElementById("success-tables").textContent = tablesLabel(payload.tables_per_day);
         document.getElementById("success-next").textContent = copy.next;
         document.getElementById("reference-id").textContent = text(result.body.reference_id, 80);
         form.hidden = true;
+        var ctSteps = document.querySelector(".ct-steps");
+        if (ctSteps) ctSteps.hidden = true;
         var success = document.getElementById("success");
         success.hidden = false; success.focus();
         try { form.dispatchEvent(new window.CustomEvent("ev:form-submit", { bubbles: true })); } catch (e) {}   // web-events-01: server said ok

@@ -34,21 +34,16 @@
     <div class="ls-bar"><span data-eb-locale="6" class="caps" id="pitch-caps">Restaurant concierge</span><a data-eb-locale="7" class="ls-x" href="/restaurants/" aria-label="Close">✕</a></div>
     <h1 class="ct-h" id="page-title"><span data-eb-locale="8" id="pitch-title">Rather talk to us?</span> <em data-eb-locale="9" id="pitch-emphasis">We'll set it up.</em></h1>
     <p data-eb-locale="10" class="ct-lede" id="pitch-lede">Tell us the basics below. We'll build your listing, then contact you to review the details and your offer. Listing is free.</p>
+    <!-- contact-short-01 (owner 25 Dec, "Yes, build it"): one page; What happens next sits above the form -->
+    <ol data-eb-locale="92" class="ct-steps" aria-label="What happens next">
+        <li><span>1</span><div><b data-eb-locale="93">We review your restaurant</b><small data-eb-locale="94">We'll look at your website, menu, and the kind of help you want.</small></div></li>
+        <li><span>2</span><div><b data-eb-locale="95">We contact you right away</b><small data-eb-locale="96">Choose phone, text, or email. We'll reach out as soon as your request arrives.</small></div></li>
+        <li><span>3</span><div><b data-eb-locale="97">We'll build your listing</b><small data-eb-locale="98">You approve the details and stay in control of your offer.</small></div></li>
+      </ol>
     <form id="inquiry-form" novalidate data-ev-form="contact">
           <div class="trap" aria-hidden="true">
             <label data-eb-locale="11" for="company-website">Leave this field empty</label>
             <input id="company-website" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <div class="flow-progress">
-            <div class="progress-copy">
-              <p data-eb-locale="12" class="caps">Step <span id="step-number">1</span> of 3</p>
-              <p data-eb-locale="13" id="step-name">Your restaurant</p>
-            </div>
-            <div data-eb-locale="14" class="progress-track" role="progressbar" aria-label="Inquiry progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
-              <span id="progress-fill"></span>
-            </div>
-            <ol class="progress-steps" aria-hidden="true"><li data-eb-locale="15" class="is-on is-now">Restaurant</li><li data-eb-locale="16">You</li><li data-eb-locale="17">Finish</li></ol>
           </div>
 
           <div class="step-viewport" id="step-viewport">
@@ -73,21 +68,9 @@
               <input id="restaurant-link" name="website_social" type="text" inputmode="url" maxlength="300" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="yoursite.com or @restaurant">
               <p data-eb-locale="27" class="hint">Optional. A website, Instagram or Google Maps page helps us find you.</p>
             </div>
-            <div class="field full">
-              <label data-eb-locale="28" for="owner-operator">Owner or operator, if known</label>
-              <select id="owner-operator" name="owner_operator_name">
-                <option value="">Not sure</option>
-                <option>Owner</option>
-                <option>Operator / Partner</option>
-                <option>General manager</option>
-                <option>Manager</option>
-                <option>Chef</option>
-                <option>Other</option>
-              </select>
-            </div>
           </fieldset>
 
-          <fieldset class="form-step" data-step="1" data-title="How to reach you" hidden>
+          <fieldset class="form-step" data-step="1" data-title="How to reach you">
             <legend data-eb-locale="29"><span>02</span>How to reach you</legend>
             <div class="field">
               <label data-eb-locale="30" for="submitter-name">Your name <i data-eb-locale="31">Required</i></label>
@@ -134,36 +117,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="form-step" data-step="2" data-title="What can we help with?" hidden>
-            <legend data-eb-locale="55"><span>03</span>What can we help with?</legend>
-            <div class="field full">
-              <label data-eb-locale="56" for="tables-per-day">How many tables would you like us to help fill each day?</label>
-              <div class="number-stepper" data-number-stepper>
-                <button data-eb-locale="57" type="button" class="stepper-button" id="tables-decrement" data-stepper-action="decrement" aria-label="Decrease tables per day">&minus;</button>
-                <input id="tables-per-day" name="tables_per_day" type="number" inputmode="numeric" min="1" max="500" step="1" value="1" required aria-describedby="tables-per-day-hint tables-error">
-                <button data-eb-locale="58" type="button" class="stepper-button" id="tables-increment" data-stepper-action="increment" aria-label="Increase tables per day">&plus;</button>
-              </div>
-              <p data-eb-locale="59" class="hint" id="tables-per-day-hint">Start with 1. You can change this later.</p>
-              <p class="field-error" id="tables-error" aria-live="polite"></p>
-            </div>
-            <div class="field full">
-              <span data-eb-locale="60" class="label">Choose all that apply</span>
-              <div class="choices help-grid" id="help-options">
-                <label><input type="checkbox" name="help_wanted" value="listing" checked><span data-eb-locale="61">Create or claim my listing</span></label>
-                <label><input type="checkbox" name="help_wanted" value="menu"><span data-eb-locale="62">Add my menu</span></label>
-                <label><input type="checkbox" name="help_wanted" value="photos"><span data-eb-locale="63">Add restaurant photos</span></label>
-                <label><input type="checkbox" name="help_wanted" value="offers"><span data-eb-locale="64">Plan your offer</span></label>
-                <label><input type="checkbox" name="help_wanted" value="bookings"><span data-eb-locale="65">Set up bookings</span></label>
-                <label><input type="checkbox" name="help_wanted" value="owner_setup"><span data-eb-locale="66">Set up owner access</span></label>
-                <label><input type="checkbox" name="help_wanted" value="other"><span data-eb-locale="67">Something else</span></label>
-              </div>
-              <p class="field-error" id="help-error" aria-live="polite"></p>
-            </div>
-            <div class="field full">
-              <label data-eb-locale="68" for="notes">Anything else we should know?</label>
-              <textarea id="notes" name="notes" rows="5" maxlength="1200" placeholder="Times you want to fill, goals, current booking tools, or any questions"></textarea>
-              <p data-eb-locale="69" class="hint"><span id="notes-count">0</span>/1,200 characters</p>
-            </div>
+          <!-- contact-short-01: section 03 is gone; its required agreement box (the server needs consent true) stays here -->
             <div class="consent field full">
               <label>
                 <input type="checkbox" id="consent" name="consent" value="true" required>
@@ -171,17 +125,12 @@
               </label>
               <p class="field-error" id="err-consent" aria-live="polite"></p>
             </div>
-          </fieldset>
           </div>
 
           <div id="form-status" class="status" role="status" aria-live="polite" tabindex="-1"></div>
           <div class="step-actions" id="step-actions">
-            <button data-eb-locale="75" class="back-button" id="back-button" type="button" aria-label="Back" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
-            </button>
-            <button class="submit" id="next-button" type="button"><span data-eb-locale="76">Continue</span></button>
             <div id="ts-box" class="ts-box"></div>
-            <button class="submit" id="submit-button" type="submit" hidden><span data-eb-locale="77">Send my request</span><i aria-hidden="true">→</i></button>
+            <button class="submit" id="submit-button" type="submit"><span data-eb-locale="77">Send my request</span><i aria-hidden="true">→</i></button>
           </div>
           <p data-eb-locale="78" class="fine">We only use these details to answer your request. See our <a data-eb-locale="79" href="/sms/">SMS Terms</a>, <a data-eb-locale="80" href="/terms.html">Terms</a>, <a data-eb-locale="81" href="/restaurant-terms.html">Restaurant Terms</a> and <a data-eb-locale="82" href="/privacy.html">Privacy Policy</a>. Early Bird is a trade name of NGASSA Holdings, LLC.</p>
         </form>
@@ -192,19 +141,12 @@
           <h2 data-eb-locale="84" id="success-title">We've got it.</h2>
           <p data-eb-locale="85" id="success-intro">We'll build the listing for <strong data-eb-locale="86" id="success-restaurant">your restaurant</strong> and contact you to review everything before it goes live.</p>
           <div class="success-detail">
-            <p data-eb-locale="87" class="caps">Your starting request</p>
-            <strong data-eb-locale="88" id="success-tables">1 table each day</strong>
             <p data-eb-locale="89" class="success-next" id="success-next">A person from our team will review your request and follow up by your selected method.</p>
           </div>
           <p data-eb-locale="90" class="reference-label">Your reference</p>
           <code id="reference-id"></code>
-          <a data-eb-locale="91" class="return" href="/restaurants/">Back to Early Bird for restaurants</a>
+          <a data-eb-locale="91" class="return" href="/restaurants/fit/">While you wait, see how many tables you could fill</a>
         </section>
-    <ol data-eb-locale="92" class="ct-steps" aria-label="What happens next">
-        <li><span>1</span><div><b data-eb-locale="93">We review your restaurant</b><small data-eb-locale="94">We'll look at your website, menu, and the kind of help you want.</small></div></li>
-        <li><span>2</span><div><b data-eb-locale="95">We contact you right away</b><small data-eb-locale="96">Choose phone, text, or email. We'll reach out as soon as your request arrives.</small></div></li>
-        <li><span>3</span><div><b data-eb-locale="97">We'll build your listing</b><small data-eb-locale="98">You approve the details and stay in control of your offer.</small></div></li>
-      </ol>
     <!-- one-path-01 (owner 25 Dec, global change 1): List your restaurant goes to the fit questions, /restaurants/fit/ -->
     <p data-eb-locale="99" class="fine" style="text-align:center;margin-top:16px">Prefer to do it yourself? <a data-eb-locale="100" class="link" href="/restaurants/fit/">List your restaurant</a></p>
     <p data-eb-locale="101" class="fine" style="text-align:center">Phone: <a class="link" href="tel:+18018336571">+1 801-833-6571</a></p>

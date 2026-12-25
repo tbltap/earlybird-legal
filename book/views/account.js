@@ -404,12 +404,13 @@ export function drawNewsCard() {
 }
 // What every restaurant you book sees on the booking step (0299): saved diet, allergies and considerations. Edit or clear
 // here (set_booking_defaults: each key sent replaces what's saved; empty clears it; `note` works before and after 0310).
+// account-allergy-01 (owner 25 Dec, "remove the alergy thing"): no Allergies field here; Save and Clear all leave out the allergies key, so the server keeps what is saved
 export function drawPrefsCard() {
   const card = document.getElementById("prefs-card"); if (!card) return;
   rpc("booking_defaults", {}).then((bd) => {
     if (!bd) return;
     const diet = bd.dietary || [], noteTxt = bd.considerations ?? bd.note ?? "";
-    card.innerHTML = ("<h2>" + i18n.phrase("Booking defaults", true) + "</h2><div class=\"panel ac-form\"><p class=\"muted\">" + i18n.phrase("Filled in on every booking, where you can change it for that booking.", true) + "</p>\n      <form id=\"prefs-f\" novalidate>\n        <fieldset class=\"ac-prefs\"><legend>" + i18n.phrase("Dietary needs", true) + "</legend>" + `${DIETS.map(([k, l]) => `<label><input type="checkbox" name="pf-diet" value="${k}" ${diet.includes(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}` + "</fieldset>\n        <label class=\"field\"><span>" + i18n.phrase("Allergies", true) + "</span><input id=\"pf-all\" type=\"text\" maxlength=\"120\" value=\"" + `${esc(bd.allergies || "")}` + "\" placeholder=\"" + i18n.phrase("e.g. peanuts, shellfish", true) + "\"></label>\n        <label class=\"field\"><span>" + i18n.phrase("Special considerations", true) + "</span><input id=\"pf-note\" type=\"text\" maxlength=\"120\" value=\"" + `${esc(noteTxt)}` + "\" placeholder=\"" + i18n.phrase("A quiet table, a high chair…", true) + "\"></label>\n        <div class=\"btnrow ac-gap\"><button class=\"btn sm\" type=\"submit\">" + `${i18n.ui("Save")}` + "</button><button class=\"btn line sm\" type=\"button\" id=\"pf-clear\">" + `${i18n.ui("Clear all")}` + "</button></div></form></div>");
+    card.innerHTML = ("<h2>" + i18n.phrase("Booking defaults", true) + "</h2><div class=\"panel ac-form\"><p class=\"muted\">" + i18n.phrase("Filled in on every booking, where you can change it for that booking.", true) + "</p>\n      <form id=\"prefs-f\" novalidate>\n        <fieldset class=\"ac-prefs\"><legend>" + i18n.phrase("Dietary needs", true) + "</legend>" + `${DIETS.map(([k, l]) => `<label><input type="checkbox" name="pf-diet" value="${k}" ${diet.includes(k) ? "checked" : ""}><span>${l}</span></label>`).join("")}` + "</fieldset>\n        <label class=\"field\"><span>" + i18n.phrase("Special considerations", true) + "</span><input id=\"pf-note\" type=\"text\" maxlength=\"120\" value=\"" + `${esc(noteTxt)}` + "\" placeholder=\"" + i18n.phrase("A quiet table, a high chair…", true) + "\"></label>\n        <div class=\"btnrow ac-gap\"><button class=\"btn sm\" type=\"submit\">" + `${i18n.ui("Save")}` + "</button><button class=\"btn line sm\" type=\"button\" id=\"pf-clear\">" + `${i18n.ui("Clear all")}` + "</button></div></form></div>");
     card.hidden = false;
     const save = async (vals) => {
       try { await rpc("set_booking_defaults", { p_defaults: vals }); toast(i18n.phrase("Saved.", false)); drawPrefsCard(); }
@@ -418,9 +419,9 @@ export function drawPrefsCard() {
     document.getElementById("prefs-f").onsubmit = (e) => {
       e.preventDefault();
       const t = (id) => document.getElementById(id).value.trim().slice(0, 120);
-      save({ dietary: [...document.querySelectorAll('input[name="pf-diet"]:checked')].map((x) => x.value), allergies: t("pf-all"), note: t("pf-note") });
+      save({ dietary: [...document.querySelectorAll('input[name="pf-diet"]:checked')].map((x) => x.value), note: t("pf-note") });
     };
-    document.getElementById("pf-clear").onclick = () => save({ dietary: [], allergies: "", note: "" });
+    document.getElementById("pf-clear").onclick = () => save({ dietary: [], note: "" });
   }).catch(() => {});
 }
 export async function viewAccount() {

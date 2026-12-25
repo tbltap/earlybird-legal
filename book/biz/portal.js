@@ -53,7 +53,10 @@ export function portalMenu(vid, links = {}) {
   // (the setup checklist) shows until the place is live (portalShell leaves it out once live).
   const items = [["bookings", "clock", i18n.phrase("Today", false), t("bookings")], ["setup", "page", i18n.phrase("Your listing", false), `#/biz/v/${vid}`], ["deals", "pct", i18n.phrase("Offer", false), t("deals")],
     ["page", "page", i18n.phrase("Your page", false), t("page")], ["menu", "dish", i18n.phrase("Menu", false), t("menu")], ["codes", "puck", i18n.phrase("Check-in puck", false), t("codes")],
-    ...(window.EB_FEATURES?.billing ? [["billing", "card", i18n.phrase("Billing", false), t("billing")]] : [])];
+    // owner-conflicts-03: Results, Your guests, What guests like, Reviews and Statement on the menu, by their own names (were link-only)
+    ["results", "up", i18n.phrase("Results", false), t("results")], ["guests", "users", i18n.phrase("Your guests", false), t("guests")],
+    ["likes", "tag", i18n.phrase("What guests like", false), t("likes")], ["reviews", "chat", i18n.phrase("Reviews", false), t("reviews")],
+    ...(window.EB_FEATURES?.billing ? [["billing", "card", i18n.phrase("Billing", false), t("billing")], ["statement", "bars", i18n.phrase("Statement", false), t("statement")]] : [])];
   return [["", items.concat(...Object.values(links || {}))]];
 }
 
@@ -437,7 +440,8 @@ export async function viewBillingTab(vid, q) {
       : plan.status === "ending" ? [i18n.phrase("Listing is free", false), i18n.phrase("No fees, no card, no monthly plan.", false)] : null;
     void t;   // free-partner-biz-01 (owner 11 Dec 2026): no monthly-plan tile
   }
-  if (r.status && r.status !== "active") items.push([i18n.phrase("Status", false), "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
+  // owner-conflicts-03: no raw "cancelled" status tile; listing is free, so an ended plan owes nothing
+  if (r.status && r.status !== "active" && !["cancelled", "canceled"].includes(r.status)) items.push([i18n.phrase("Status", false), "pause", esc(r.status.replaceAll("_", " ")), "", "", ""]);
   // card-check-01 (owner 6 Dec: "when they join get the payment method and authorize it for 5 dollars dont charge to make
   // sure itll work then make sure we always have a method on file"): the card is added and replaced here with Stripe's card
   // form (billing card_setup, confirmSetup, card_save), never Stripe Checkout, so billing v28 checks every new card with a

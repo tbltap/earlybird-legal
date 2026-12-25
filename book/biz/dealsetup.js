@@ -471,9 +471,17 @@ export default async function dealSetup(venueId, q, h) {
   const ogKey = (w) => [w.meal, w.start, w.end, w.tables, w.weekdays.join(","), w.run].join("|");
   const ogPctOf = (w) => S.og.wp[ogKey(w)] ?? (ogChoices.includes(w.run) ? w.run : S.og.pct);
   const ogTop = () => (S.og.mode === "same" ? S.og.pct : Math.max(...ogWinsNow().map(ogPctOf)));
-  // the rest's % is below the highest; it starts on the saved one, else max(30, highest - 20), at least 5 under, never under 10%
-  const ogLaters = () => ogChoices.filter((p) => p < ogTop());
-  const ogLater = () => { const ls2 = ogLaters(); if (ls2.includes(S.og.later)) return S.og.later; const t = ogTop(), d = Math.max(10, Math.min(Math.max(30, t - 20), t - 5)); return ls2.filter((p) => p <= d).pop() ?? ls2[ls2.length - 1] ?? null; };
+  // owner-conflicts-03 (was: below the highest %, else max(30, highest - 20)): the rest's % is below every time's first % (the lowest),
+  // so later tables never get more than a first table. It starts on the saved one, else the app's rule: max(10, lowest - 20),
+  // at least 5 under. With a 10% time nothing is lower, so Yes is off (TIERQ's can).
+  const ogLow = () => (S.og.mode === "same" ? S.og.pct : Math.min(...ogWinsNow().map(ogPctOf)));
+  // owner-conflicts-03 (run 15, case H): until the owner changes the tier or the % of the times, the saved rest is kept as it is, even when it
+  // is not below the lowest (a 30% time with a saved rest of 30%): it is one of the choices and picked, and an untouched Save sends
+  // it unchanged. low0 = the lowest % when the steps first showed (ogWire); a time added lower than that also ends the keep.
+  const ogKeep = () => !S.og.changed && Number.isInteger(S.og.later) && ogLow() >= S.og.low0;
+  const ogLaters = () => { const ls2 = ogChoices.filter((p) => p < ogLow()); return ogKeep() && !ls2.includes(S.og.later) ? [...ls2, S.og.later].sort((a, b) => a - b) : ls2; };
+  const ogLater = () => { const ls2 = ogLaters(); if (ls2.includes(S.og.later)) return S.og.later; const t = ogLow(), d = Math.min(Math.max(10, t - 20), t - 5); return ls2.filter((p) => p <= d).pop() ?? ls2[ls2.length - 1] ?? null; };
+  const ogRestOpts = () => ogLaters().map((n) => ogOpt("data-og-l", n, ogLater() === n, `${n}%`)).join("");
   // first_tables 1-10 (the server's bounds) when tiered, else 0; later_percent only when tiered. Sent once the saved tier is known
   // (deal_first_tables_get, or the kept setup) or the owner answered the question; else nothing, so the server keeps its own.
   const ogTierKeys = () => (!(S.og.tierKnown || S.og.tierTouched) ? {} : S.og.tier && ogLaters().length ? { first_tables: Math.min(10, Math.max(1, S.og.first)), later_percent: ogLater() } : { first_tables: 0 });
@@ -493,6 +501,9 @@ export default async function dealSetup(venueId, q, h) {
     if (!document.getElementById("og-css")) { const st = document.createElement("style"); st.id = "og-css"; st.textContent = OG_CSS; document.head.appendChild(st); }
   };
   const ogH = (h) => (i18n.language === "en" ? `${h % 12 || 12}${h < 12 || h === 24 ? " am" : " pm"}` : time12(hhmm((h % 24) * 60)));
+  // owner-conflicts-03 (owner 24 Dec: "...there isnt conflicting ui please"): the offer grids' rows, one rule: the opening hours when known
+  // (as before), else the fit check's rows, 7 am to 10 pm (/restaurants/fit/, h 7-22), plus any hour already picked
+  const ogSpan = (lo, hi) => ((approved ? data.hours && Object.keys(data.hours).length : hoursShown() && hoursList().length) ? [lo, hi] : [Math.min(lo, 7), Math.max(hi, 23)]);
   const ogCount = () => S.og.g.reduce((n, m) => { for (let h = 0; h < 24; h++) n += m >> h & 1; return n; }, 0);
   const ogCountText = (n) => (n ? (n === 1 ? i18n.phrase("One quiet hour a week", false) : i18n.phrase("%@ quiet hours a week", false, `${n}`)) : i18n.phrase("Pick at least one hour.", false));
   const ogMsg = () => (S.msg ? (S.err && S.msg === errText(S.err) ? errNote(S.err, venueId) : note(S.msg)) : "");
@@ -519,22 +530,27 @@ export default async function dealSetup(venueId, q, h) {
       return ogHead(i18n.phrase("First tables get more?", true), i18n.phrase("The first few tables booked get your offer. The rest get a lower one.", true))
         + ogOpt("data-og-tier", "1", on, i18n.phrase("Yes", true), "o m", !can) + ogOpt("data-og-tier", "0", !on, i18n.phrase("No", true))
         + `<div id="og-more"${on ? "" : " hidden"}><div class="ow"><b>${i18n.phrase("How many tables get it?", true)}</b><div class="oc" role="group">${Array.from({ length: 10 }, (_, i) => ogOpt("data-og-f", i + 1, S.og.first === i + 1, `${i + 1}`)).join("")}</div></div>`
-        + `<div class="ow"><b>${i18n.phrase("Then the rest get", true)}</b><div class="oc" role="group">${ogLaters().map((n) => ogOpt("data-og-l", n, ogLater() === n, `${n}%`)).join("")}</div></div></div>`
+        + `<div class="ow"><b>${i18n.phrase("Then the rest get", true)}</b><div class="oc" role="group" id="og-rest">${ogRestOpts()}</div></div></div>`
         + `<p class="s ql">${i18n.phrase("You can add or pause an offer on the day if things change. We stop advertising it.", true)}</p>` + ogFoot("og-save", esc(i18n.ui("Save")));
     }
     // setup-offer-steps-02: before approval the rows and closed hours come from the opening hours (naRows)
     const n = ogCount(), { lo, hi, open } = approved ? og0 : naRows();
     let cells = "<i></i>" + OG_COLS.map((d) => `<b>${esc(SHORT[d])}</b>`).join("");
-    for (let h = lo; h < hi; h++) {
+    // owner-conflicts-03: rows from ogSpan (the fit check's 7 am-10 pm when the opening hours aren't known)
+    const [glo, ghi] = ogSpan(lo, hi);
+    for (let h = glo; h < ghi; h++) {
       cells += `<i>${esc(ogH(h))}</i>`;
       for (const d of OG_COLS) cells += open(d, h) ? `<button type="button" data-c="${d},${h}" aria-pressed="${!!(S.og.g[d] >> h & 1)}" aria-label="${esc(`${DAYS[d]} ${ogH(h)}–${ogH(h + 1)}`)}"></button>` : "<span class=\"x\" aria-hidden=\"true\"></span>";
     }
     return ("<section class=\"ogq\"><div class=\"qh\"><h1 tabindex=\"-1\">" + i18n.phrase("When do you want more guests coming in?", true) + "</h1><p class=\"s\">" + i18n.phrase("Tap or drag over your slow times, when tables sit empty and the staff are already working. Each day can be different. Your offers run then.", true) + "</p></div><div class=\"qa\">"
-      + `<div class="qg" id="og-g" role="group" aria-label="${esc(i18n.phrase("Quiet hours, Monday to Sunday, %@ to %@", false, ogH(lo), ogH(hi)))}">${cells}</div><p class="qx" id="og-t" aria-live="polite">${esc(ogCountText(n))}</p>`
+      // owner-conflicts-03: the label names the rows shown
+      + `<div class="qg" id="og-g" role="group" aria-label="${esc(i18n.phrase("Quiet hours, Monday to Sunday, %@ to %@", false, ogH(glo), ogH(ghi)))}">${cells}</div><p class="qx" id="og-t" aria-live="polite">${esc(ogCountText(n))}</p>`
       // setup-offer-steps-02: before approval no Cancel on the grid; Skip for now under Next
       + `${ogMsg()}${approved ? `<button class="k" type="button" id="og-cancel">${i18n.phrase("Cancel", true)}</button>` : ""}<button class="o qnx" type="button" id="og-next" ${n ? "" : "disabled"}>${i18n.phrase("Next", true)}</button>${naSkipBtn()}</div></section>`);
   }
   function ogWire() {
+    // owner-conflicts-03: the lowest % when the steps first show (for ogKeep)
+    if (S.og && S.og.low0 == null) S.og.low0 = ogLow();
     const $ = (id) => document.getElementById(id), back = () => navigate(`#/biz/v/${venueId}?tab=deals`), saving = i18n.phrase("Saving your offer…", false);
     // a tap presses one option of its group (no redraw, so nothing moves)
     const group = (attr, key, f) => { const bs = document.querySelectorAll(`[${attr}]`); bs.forEach((b) => (b.onclick = () => { if (b.disabled) return; f(b.dataset[key]); bs.forEach((x) => { if (key !== "ogWp" || x.dataset.ogWp.split(":")[0] === b.dataset.ogWp.split(":")[0]) x.setAttribute("aria-pressed", String(x === b)); }); })); };
@@ -543,13 +559,18 @@ export default async function dealSetup(venueId, q, h) {
     if ($("og-skip")) $("og-skip").onclick = naSkip;
     if (S.step !== GRID) {
       $("og-back").onclick = () => go(ogPrev(S.step));
-      if (S.step === MODEQ) group("data-og-mode", "ogMode", (v) => { S.og.mode = v; });
-      if (S.step === OFFQ) group("data-og-p", "ogP", (v) => { S.og.pct = +v; S.og.pctSet = true; });
-      if (S.step === WINQ) { const ws = ogWinsNow(); group("data-og-wp", "ogWp", (v) => { const [i, p] = v.split(":").map(Number); S.og.wp[ogKey(ws[i])] = p; }); }
+      // owner-conflicts-03: a change here changes the % of the times (ogKeep)
+      if (S.step === MODEQ) group("data-og-mode", "ogMode", (v) => { if (v !== S.og.mode) S.og.changed = true; S.og.mode = v; });
+      if (S.step === OFFQ) group("data-og-p", "ogP", (v) => { if (+v !== S.og.pct) S.og.changed = true; S.og.pct = +v; S.og.pctSet = true; });
+      if (S.step === WINQ) { const ws = ogWinsNow(); group("data-og-wp", "ogWp", (v) => { const [i, p] = v.split(":").map(Number); if (p !== ogPctOf(ws[i])) S.og.changed = true; S.og.wp[ogKey(ws[i])] = p; }); }
       if (S.step === TIERQ) {
-        group("data-og-tier", "ogTier", (v) => { S.og.tier = v === "1"; S.og.tierTouched = true; const m = $("og-more"); if (m) m.hidden = !S.og.tier; });
-        group("data-og-f", "ogF", (v) => { S.og.first = +v; S.og.tierTouched = true; });
-        group("data-og-l", "ogL", (v) => { S.og.later = +v; S.og.tierTouched = true; });
+        // owner-conflicts-03: a change to Yes/No, the tables or the rest ends the saved rest's keep (ogKeep); "Then the rest get" then redraws
+        // with the lower choices only, the default picked. Tapping what is already picked changes nothing.
+        const chg = (f) => { const k = ogKeep(); f(); if (k && !ogKeep()) { const r = $("og-rest"); if (r) { r.innerHTML = ogRestOpts(); group("data-og-l", "ogL", rest); } } };
+        const rest = (v) => chg(() => { if (+v !== ogLater()) S.og.changed = true; S.og.later = +v; S.og.tierTouched = true; });
+        group("data-og-tier", "ogTier", (v) => chg(() => { if ((v === "1") !== S.og.tier) S.og.changed = true; S.og.tier = v === "1"; S.og.tierTouched = true; const m = $("og-more"); if (m) m.hidden = !S.og.tier; }));
+        group("data-og-f", "ogF", (v) => chg(() => { if (+v !== S.og.first) S.og.changed = true; S.og.first = +v; S.og.tierTouched = true; }));
+        group("data-og-l", "ogL", rest);
         // setup-offer-steps-02: before approval Save writes what "Check your offer" wrote (naSave)
         $("og-save").onclick = () => busy(saving, () => (approved ? saveTimes(ogMeals(ogWinsNow(), S.og.mode === "same" ? () => S.og.pct : ogPctOf), { ...live0, pct: ogTop(), more: ogTierKeys() }) : naSave()));
         return;
@@ -869,7 +890,8 @@ export default async function dealSetup(venueId, q, h) {
   // fit-save-web-01: the first tables at the offer's percent, the ones after that lower (0813, 1265). c.first: undefined = not asked
   // here (nothing is sent), 0 = off. The lower percent: at least 5 points less, never under 10%.
   function keptSetup() { try { return JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { return null; } }
-  const laterOf = (c) => Math.max(10, Math.min(c.later ?? Math.max(30, c.pct - 20), c.pct - 5));
+  // owner-conflicts-03: the old screen's default for the rest, the app's rule max(10, % - 20) (was max(30, % - 20)); still at least 5 under
+  const laterOf = (c) => Math.max(10, Math.min(c.later ?? Math.max(10, c.pct - 20), c.pct - 5));
   const drops = (c) => c.first > 0 && laterOf(c) < c.pct && c.tables > c.first;
   const firstKeys = (c) => (c.first == null ? {} : c.first > 0 && c.pct > 10 ? { first_tables: Math.min(c.first, 10), later_percent: laterOf(c) } : { first_tables: 0 });
   const firstCard = (c, stepper) => {

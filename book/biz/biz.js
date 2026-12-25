@@ -129,7 +129,8 @@ export function errText(e) {
   if (m) { const d = m[1].trim(); return i18n.phrase("Add at least one table on %@, or mark %@ closed.", false, `${d}`, `${d.includes(",") ? i18n.phrase("those days", true) : "it"}`); }
   const k = Object.keys(ERRS).find((c) => raw.includes(c));
   if (k) return ERRS[k];
-  if (/violates|constraint|relation "|column "|duplicate key|syntax error|permission denied/i.test(raw)) return i18n.phrase("Early Bird didn't answer just now. Try again in a minute.", false);   // venue-setup-fixes-01: no raw database text
+  // owner-conflicts-03: a database timeout (57014, "canceling statement due to statement timeout") gets the same retry line
+  if (/violates|constraint|relation "|column "|duplicate key|syntax error|permission denied|canceling statement|statement timeout/i.test(raw)) return i18n.phrase("Early Bird didn't answer just now. Try again in a minute.", false);   // venue-setup-fixes-01: no raw database text
   const f = friendly(e);   // errfirst-web-01: never "Something went wrong"; a failure we can't name gets a short retry line
   return /^Something went wrong/.test(f) || f === "That didn't go through. Please try again." ? i18n.phrase("Early Bird didn't answer just now. Try again in a minute.", false) : f;   // errfirst-web-02
 }
@@ -550,7 +551,9 @@ export default async function bizRoute(path, q) {
   // "Set up your account"; the answers stay in this browser until sign-in (survey.js), then go to the account.
   if (!Auth.session() && ["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const sv = await import("./survey.js" + new URL(import.meta.url).search);
-    if (!sv.signedOutSurveyDone()) return sv.startSurvey((await onboarding()).panel, () => viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" }), { signedOut: true });
+    // owner-conflicts-03 (owner: the fit flow is "the official intake flow ... all roads lead from there"): signed out with no answers yet,
+    // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
+    if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {

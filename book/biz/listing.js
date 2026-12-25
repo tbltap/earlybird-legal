@@ -710,7 +710,9 @@ const rulesToMeals = (rules) => { const g = new Map();   // owner-web-offer-simp
 // No anytime key in listing_status = a server without it: no card. The line is built from the numbers (window % = listing_status.discount).
 const anytimeLine = (win, any) => (any && win ? i18n.phrase("%@% at these times · %@% anytime", false, `${win}`, `${any}`) : any ? i18n.phrase("%@% anytime", false, `${any}`) : win ? i18n.phrase("%@% at these times", false, `${win}`) : "");
 const anytimeSees = (ls, any) => { const t = anytimeLine(ls.discount, any); return t ? i18n.phrase("Guests see: %@", false, t) : ""; };
-const anytimeHtml = (ls) => (ls && "anytime" in ls ? ("<div class=\"lp-card\" id=\"at-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Anytime offer", true) + "</h2></div>" + pctSelect("at-pct", ls.anytime?.discount ?? null, pctChoices(ls), "<option value=\"\">" + i18n.phrase("None", true) + "</option>")
+// owner-conflicts-03: the select sits under the "Anytime offer" heading with no "Percent off" label, so "None" reads as no anytime offer,
+// not as the offer's %; "Guests see" below gives the real %
+const anytimeHtml = (ls) => (ls && "anytime" in ls ? ("<div class=\"lp-card\" id=\"at-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Anytime offer", true) + "</h2></div>" + pctSelect("at-pct", ls.anytime?.discount ?? null, pctChoices(ls), "<option value=\"\">" + i18n.phrase("None", true) + "</option>", "")
   + "<p class=\"small\" id=\"at-line\">" + esc(anytimeSees(ls, ls.anytime?.discount ?? null)) + "</p><div id=\"at-msg\"></div><div class=\"btnrow\"><button class=\"btn line\" type=\"button\" id=\"at-save\">" + `${i18n.ui("Save")}` + "</button></div></div>") : "");
 function wireAnytime(venueId, ls, saved = false) {
   const sel = document.getElementById("at-pct"), b = document.getElementById("at-save"); if (!sel || !b) return;

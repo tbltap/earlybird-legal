@@ -156,12 +156,15 @@ async function viewReviews(vid, q) {
       ${(x.good_for || []).length ? ("<small class=\"pt-meta\">" + i18n.phrase("Good for: %@", true, `${esc(x.good_for.join(", "))}`) + "</small>") : ""}
       ${x.reply ? ("<div class=\"pt-reply\"><b>" + i18n.phrase("Your reply", true) + "</b><p>" + `${esc(x.reply.text)}` + "</p></div>") : ""}
       ${r.can_reply ? `<div class="pt-act"><button class="btn sm ${x.reply ? "pt-ghost" : ""} rv-open" type="button">${x.reply ? i18n.phrase("Edit reply", true) : i18n.phrase("%@Reply", true, `${pic("reply")}`)}</button></div>` : ""}</article>`).join("");
+  // owner-conflicts-03: the rating (venues.rating_avg / rating_count, 0394) counts each guest's review or public Tried ranking; "Reviews in all"
+  // counts written reviews only. So a rating can have more guests than reviews: its count says ratings, as the guest page does
+  const rN = r.rating ? i18n.phrase("· %@ rating%@", false, `${num(r.review_count)}`, `${r.review_count === 1 ? "" : "s"}`).replace(/^·\s*/, "") : "";
   const body = `
-    ${tiles([[i18n.phrase("Rating", false), "star", r.rating ? `${rate10(r.rating)}` : "—", "", r.rating ? `(${num(r.review_count)})` : i18n.phrase("no rating yet", false), ""],
+    ${tiles([[i18n.phrase("Rating", false), "star", r.rating ? `${rate10(r.rating)}` : "—", "", r.rating ? rN : i18n.phrase("no rating yet", false), ""],
       [i18n.phrase("Reviews in all", false), "chat", num(r.review_total), "", i18n.phrase("from guests", false), ""],
       [i18n.phrase("Waiting for a reply", false), "reply", num(waiting), "", waiting ? i18n.phrase("shown first below", false) : "", ""],
       [i18n.phrase("Replied", false), "check", num(replied), "", i18n.phrase("in this list", false), ""]])}
-    ${darkCard(i18n.phrase("All reviews", false), list.length ? ("<p class=\"pt-sum\">" + i18n.phrase("%@%@ in all.%@", true, `${r.rating ? `${rate10(r.rating)} (${num(r.review_count)}) · ` : ""}`, `${pl(r.review_total || 0, "review")}`, `${(r.review_total || 0) > list.length ? (" " + i18n.phrase("Showing the %@ newest.", true, `${list.length}`)) : ""}`) + "</p>" + `${rows}`) : ("<p class=\"pt-none\">" + i18n.phrase("No reviews yet. They show here after guests visit.", true) + "</p>"),
+    ${darkCard(i18n.phrase("All reviews", false), list.length ? ("<p class=\"pt-sum\">" + i18n.phrase("%@%@ in all.%@", true, `${r.rating ? `${rate10(r.rating)} · ${rN} · ` : ""}`, `${pl(r.review_total || 0, "review")}`, `${(r.review_total || 0) > list.length ? (" " + i18n.phrase("Showing the %@ newest.", true, `${list.length}`)) : ""}`) + "</p>" + `${rows}`) : ("<p class=\"pt-none\">" + i18n.phrase("No reviews yet. They show here after guests visit.", true) + "</p>"),
       { right: `<span class="pt-note0">${r.can_reply ? i18n.phrase("Replies waiting first, then newest", true) : i18n.phrase("Only an owner or manager can reply", true)}</span>`, foot: list.length ? i18n.phrase("Ratings only count reviews from checked-in visits. Reviews without one still list here.", false) : "" })}`;
   showPortal(venue, "reviews", i18n.phrase("Reviews", false), body);
   document.querySelectorAll(".rv-open").forEach((b) => { b.onclick = () => {
@@ -435,24 +438,28 @@ const LINE_KIND = { ad: i18n.phrase("Ads", false), credit: i18n.phrase("Venuu ca
 async function viewStatement(vid, q) {
   setTitle(i18n.phrase("Statement", false));
   const back = [`#/biz/v/${vid}?tab=billing`, i18n.phrase("Billing", false)];
-  loadingFrame(vid, "billing", i18n.phrase("Statement", false), { back });
+  // owner-conflicts-03: the side menu marks Statement, not Billing
+  loadingFrame(vid, "statement", i18n.phrase("Statement", false), { back });
   const m = /^\d{4}-\d{2}-01$/.test(q.month || "") ? q.month : null;
   let s, venue;
   try { [s, venue] = await Promise.all([rpc("statement", { p_venue: vid, p_month: m }), venueInfo(vid)]); }
-  catch (e) { return failFrame(vid, "billing", i18n.phrase("Statement", false), e); }
+  // owner-conflicts-03: the side menu marks Statement, not Billing
+  catch (e) { return failFrame(vid, "statement", i18n.phrase("Statement", false), e); }
   const mo = s.month || m || "";
   const step = (k) => { const d = new Date(mo + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + k, 1); return d.toISOString().slice(0, 10); };
   const mName = mo ? new Date(mo + "T12:00:00Z").toLocaleDateString(i18n.locale, { month: "long", year: "numeric", timeZone: "UTC" }) : i18n.phrase("This month", false);
   const stTxt = { open: i18n.phrase("This month so far", false), closed: i18n.phrase("Final", false), upcoming: i18n.phrase("Not started", false) }[s.status] || "";
   const lines = s.lines || [];
   const nav = mo ? ("<div class=\"pt-daynav\"><a class=\"pt-round\" href=\"#/biz/v/" + `${vid}` + "?tab=statement&month=" + `${step(-1)}` + "\" aria-label=\"" + i18n.phrase("Month before", true) + "\">" + `${pic("back")}` + "</a><b>" + `${esc(mName)}` + "</b>" + `${s.status !== "open" ? ("<a class=\"pt-round\" href=\"#/biz/v/" + `${vid}` + "?tab=statement&month=" + `${step(1)}` + "\" aria-label=\"" + i18n.phrase("Next month", true) + "\">" + `${pic("next")}` + "</a>") : ""}` + "</div>") : "";
+  // owner-conflicts-03: listing is free; the Bill tile shows only when there is something to pay
   const body = `
-    ${tiles([[i18n.phrase("Bill", false), "card", money(s.bill_cents), "", stTxt, ""],
+    ${tiles([...(s.bill_cents > 0 ? [[i18n.phrase("Bill", false), "card", money(s.bill_cents), "", stTxt, ""]] : []),
       [i18n.phrase("Ads", false), "bars", money(s.spend_cents), "", s.budget_cents ? i18n.phrase("of %@ budget", false, `${money(s.budget_cents)}`) : i18n.phrase("no ad budget", false), ""],
       [i18n.phrase("Reward credits", false), "tag", money(s.offers_funded_cents), "", i18n.phrase("paid to guests as credit", false), ""]])}
     ${darkCard(mName, lines.length ? lines.map((l) => `<div class="pt-row pt-line"><div class="pt-mc"><b>${esc(l.label || LINE_KIND[l.kind] || cap(l.kind))}</b><span>${esc(LINE_KIND[l.kind] || cap(l.kind))} · ${esc(short(l.date))}</span></div><div class="pt-c pt-r">${l.cents < 0 ? "−" : ""}${money(Math.abs(l.cents || 0))}</div></div>`).join("")
         + ("<div class=\"pt-row pt-line pt-total\"><div class=\"pt-mc\"><b>" + i18n.phrase("Bill", true) + "</b></div><div class=\"pt-c pt-r\"><b>" + `${money(s.bill_cents)}` + "</b></div></div>")
         : ("<p class=\"pt-none\">" + i18n.phrase("Nothing on this statement%@.", true, `${s.status === "open" ? " yet" : ""}`) + "</p>"),
       { right: `<span class="pt-note0">${esc(stTxt)}${s.payment_status ? ` · ${esc(cap(s.payment_status))}` : ""}</span>`, foot: i18n.phrase("This statement covers ads and reward credits.", false) })}`;
-  showPortal(venue, "billing", i18n.phrase("Statement", false), body, { back, extra: nav });
+  // owner-conflicts-03: the side menu marks Statement, not Billing
+  showPortal(venue, "statement", i18n.phrase("Statement", false), body, { back, extra: nav });
 }

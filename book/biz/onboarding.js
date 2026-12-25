@@ -491,7 +491,8 @@ export async function viewClaim(id) {
     if (!confirmInline("wd", i18n.phrase("Tap again to withdraw", false))) return;
     // settings-qa: was `.catch(() => {})` and went back as if it worked; now a failed withdraw says so and stays.
     try { await rpc("withdraw_venue_claim", { p_claim: c.id }); navigate("#/biz"); }
-    catch (err) { toast(friendly(err)); }
+    // owner-conflicts-03: errText, not friendly: no raw database text
+    catch (err) { toast(errText(err)); }
   };
 }
 

@@ -318,8 +318,11 @@ export default async function dealSetup(venueId, q, h) {
     S.qg = new Set(cells.filter((x) => x && x.kind === "quiet" && +x.d >= 1 && +x.d <= 7 && +x.h >= 0 && +x.h < 24).map((x) => +x.d * 24 + +x.h));
     if (!S.quietSaved) { const q = st?.sections?.quiet?.data, n = S.qg.size;   // and Check your offer says they are saved, not "Optional"
       S.quietSaved = q?.source === "varies" ? i18n.phrase("Changes week to week", false) : n ? i18n.phrase("%@ quiet hour%@ saved", false, `${n}`, `${n === 1 ? "" : "s"}`) : ""; }
+    // setup-offer-steps-02: they fill the empty grid before approval (naQuiet)
+    if (naQuiet()) return;
     if (!S.busy && (S.step === QUIET || S.step === CHECK)) draw(); }).catch(() => {});
-  rpc("owner_hours", { p_venue: venueId }).then((r) => { if (r?.hours && Object.keys(r.hours).length) { S.ownerPairs = r.hours; if (!S.busy && (S.step === CHECK || S.step === QUIET)) draw(); } }).catch(() => { /* not an editor yet (a claim), or an older server */ });
+  // setup-offer-steps-02: the hours grid before approval redraws with them too (its closed hours)
+  rpc("owner_hours", { p_venue: venueId }).then((r) => { if (r?.hours && Object.keys(r.hours).length) { S.ownerPairs = r.hours; if (!S.busy && (S.step === CHECK || S.step === QUIET || (S.og?.na && S.step === "og-grid"))) draw(); } }).catch(() => { /* not an editor yet (a claim), or an older server */ });
   if (!hoursKnown && !S.plan.hours && !S.plan.open_days && Array.isArray(gHours) && gHours.length) {
     const h = {};
     gHours.forEach((x) => { if (x && x.d >= 0 && x.d <= 6 && /^\d\d:\d\d$/.test(x.o || "") && /^\d\d:\d\d$/.test(x.c || "") && !h[x.d]) h[x.d] = [x.o, x.c]; });
@@ -460,9 +463,11 @@ export default async function dealSetup(venueId, q, h) {
   // times, each time's %, the highest % on top and the first-tables tier. Change your offer (?offer=1) starts at the same/different
   // question with the running times. Cancel saves nothing.
   const GRID = "og-grid", MODEQ = "og-mode", OFFQ = "og-offer", WINQ = "og-wins", TIERQ = "og-tier", OG_STEPS = [GRID, MODEQ, OFFQ, WINQ, TIERQ];
-  const OG_COLS = [1, 2, 3, 4, 5, 6, 0], ogLive = ogLiveOf(thVd?.rules).length ? ogLiveOf(thVd?.rules) : liveMeals.map((m) => ({ ...m, run: null })), og0 = ogRows(ogLive, data.hours);
+  // setup-offer-steps-02: not approved yet = the offer saved in the set-up (naLive), not the deal row's
+  const OG_COLS = [1, 2, 3, 4, 5, 6, 0], ogLive = !approved ? naLive() : ogLiveOf(thVd?.rules).length ? ogLiveOf(thVd?.rules) : liveMeals.map((m) => ({ ...m, run: null })), og0 = ogRows(ogLive, data.hours);
   const ogRuns = [...new Set(ogLive.map((w) => w.run).filter(Number.isInteger))], ogChoices = pctChoices(ls);
-  const ogWinsNow = () => (S.og.alone ? ogLive.map((w) => ({ ...w })) : ogWins(S.og.g, ogLive));
+  // setup-offer-steps-02: naNew = the tables of new times before anything was saved
+  const ogWinsNow = () => (S.og.alone ? ogLive.map((w) => ({ ...w })) : naNew(ogWins(S.og.g, ogLive)));
   const ogKey = (w) => [w.meal, w.start, w.end, w.tables, w.weekdays.join(","), w.run].join("|");
   const ogPctOf = (w) => S.og.wp[ogKey(w)] ?? (ogChoices.includes(w.run) ? w.run : S.og.pct);
   const ogTop = () => (S.og.mode === "same" ? S.og.pct : Math.max(...ogWinsNow().map(ogPctOf)));
@@ -497,7 +502,8 @@ export default async function dealSetup(venueId, q, h) {
   const ogHead = (t, s) => `<section class="ogq"><div class="qh"><h1 tabindex="-1">${t}</h1><p class="s">${s}</p></div><div class="qa">`;
   const ogOpt = (attr, val, on, label, cls = "o m", off = false) => `<button class="${cls}" type="button" ${attr}="${val}" aria-pressed="${on}"${off ? " disabled" : ""}>${label}</button>`;
   // offer-grid-04: Back (or Cancel) above Next, as the fit flow's bar
-  const ogFoot = (id, label) => `${ogMsg()}<button class="k" type="button" id="og-back">${ogPrev(S.step) ? esc(i18n.ui("Back")) : i18n.phrase("Cancel", true)}</button><button class="o qnx" type="button" id="${id}">${label}</button></div></section>`;
+  // setup-offer-steps-02: before approval, Skip for now under Next and Save (naSkipBtn)
+  const ogFoot = (id, label) => `${ogMsg()}<button class="k" type="button" id="og-back">${ogPrev(S.step) ? esc(i18n.ui("Back")) : i18n.phrase("Cancel", true)}</button><button class="o qnx" type="button" id="${id}">${label}</button>${naSkipBtn()}</div></section>`;
   const ogWinLabel = (w) => `${dayList(w.weekdays)} · ${range(mins(w.start), mins(w.end))}`;
   function ogBody() {
     if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
@@ -516,7 +522,8 @@ export default async function dealSetup(venueId, q, h) {
         + `<div class="ow"><b>${i18n.phrase("Then the rest get", true)}</b><div class="oc" role="group">${ogLaters().map((n) => ogOpt("data-og-l", n, ogLater() === n, `${n}%`)).join("")}</div></div></div>`
         + `<p class="s ql">${i18n.phrase("You can add or pause an offer on the day if things change. We stop advertising it.", true)}</p>` + ogFoot("og-save", esc(i18n.ui("Save")));
     }
-    const n = ogCount(), { lo, hi, open } = og0;
+    // setup-offer-steps-02: before approval the rows and closed hours come from the opening hours (naRows)
+    const n = ogCount(), { lo, hi, open } = approved ? og0 : naRows();
     let cells = "<i></i>" + OG_COLS.map((d) => `<b>${esc(SHORT[d])}</b>`).join("");
     for (let h = lo; h < hi; h++) {
       cells += `<i>${esc(ogH(h))}</i>`;
@@ -524,13 +531,16 @@ export default async function dealSetup(venueId, q, h) {
     }
     return ("<section class=\"ogq\"><div class=\"qh\"><h1 tabindex=\"-1\">" + i18n.phrase("When do you want more guests coming in?", true) + "</h1><p class=\"s\">" + i18n.phrase("Tap or drag over your slow times, when tables sit empty and the staff are already working. Each day can be different. Your offers run then.", true) + "</p></div><div class=\"qa\">"
       + `<div class="qg" id="og-g" role="group" aria-label="${esc(i18n.phrase("Quiet hours, Monday to Sunday, %@ to %@", false, ogH(lo), ogH(hi)))}">${cells}</div><p class="qx" id="og-t" aria-live="polite">${esc(ogCountText(n))}</p>`
-      + `${ogMsg()}<button class="k" type="button" id="og-cancel">${i18n.phrase("Cancel", true)}</button><button class="o qnx" type="button" id="og-next" ${n ? "" : "disabled"}>${i18n.phrase("Next", true)}</button></div></section>`);
+      // setup-offer-steps-02: before approval no Cancel on the grid; Skip for now under Next
+      + `${ogMsg()}${approved ? `<button class="k" type="button" id="og-cancel">${i18n.phrase("Cancel", true)}</button>` : ""}<button class="o qnx" type="button" id="og-next" ${n ? "" : "disabled"}>${i18n.phrase("Next", true)}</button>${naSkipBtn()}</div></section>`);
   }
   function ogWire() {
     const $ = (id) => document.getElementById(id), back = () => navigate(`#/biz/v/${venueId}?tab=deals`), saving = i18n.phrase("Saving your offer…", false);
     // a tap presses one option of its group (no redraw, so nothing moves)
     const group = (attr, key, f) => { const bs = document.querySelectorAll(`[${attr}]`); bs.forEach((b) => (b.onclick = () => { if (b.disabled) return; f(b.dataset[key]); bs.forEach((x) => { if (key !== "ogWp" || x.dataset.ogWp.split(":")[0] === b.dataset.ogWp.split(":")[0]) x.setAttribute("aria-pressed", String(x === b)); }); })); };
     const go = (st) => { S.msg = ""; if (!st) return back(); S.step = st; draw(); };
+    // setup-offer-steps-02: Skip for now
+    if ($("og-skip")) $("og-skip").onclick = naSkip;
     if (S.step !== GRID) {
       $("og-back").onclick = () => go(ogPrev(S.step));
       if (S.step === MODEQ) group("data-og-mode", "ogMode", (v) => { S.og.mode = v; });
@@ -540,7 +550,8 @@ export default async function dealSetup(venueId, q, h) {
         group("data-og-tier", "ogTier", (v) => { S.og.tier = v === "1"; S.og.tierTouched = true; const m = $("og-more"); if (m) m.hidden = !S.og.tier; });
         group("data-og-f", "ogF", (v) => { S.og.first = +v; S.og.tierTouched = true; });
         group("data-og-l", "ogL", (v) => { S.og.later = +v; S.og.tierTouched = true; });
-        $("og-save").onclick = () => busy(saving, () => saveTimes(ogMeals(ogWinsNow(), S.og.mode === "same" ? () => S.og.pct : ogPctOf), { ...live0, pct: ogTop(), more: ogTierKeys() }));
+        // setup-offer-steps-02: before approval Save writes what "Check your offer" wrote (naSave)
+        $("og-save").onclick = () => busy(saving, () => (approved ? saveTimes(ogMeals(ogWinsNow(), S.og.mode === "same" ? () => S.og.pct : ogPctOf), { ...live0, pct: ogTop(), more: ogTierKeys() }) : naSave()));
         return;
       }
       $("og-next").onclick = () => go(ogNext(S.step));
@@ -557,8 +568,86 @@ export default async function dealSetup(venueId, q, h) {
     ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => G.addEventListener(t, () => { mode = null; }));
     G.addEventListener("click", (e) => { const c = e.target.closest("[data-c]"), p = at(c); if (p && !e.detail) flip(c, p); });
     $("og-next").onclick = () => { ogOne(); go(ogNext(GRID)); };
-    $("og-cancel").onclick = back;
+    // setup-offer-steps-02: no Cancel before approval
+    if ($("og-cancel")) $("og-cancel").onclick = back;
   }
+  // setup-offer-steps-02 (owner 24 Dec, on "Check your offer" before approval: "this looks complex i thought we had a simplified veriion?"):
+  // a restaurant not approved yet sets its offer on offer-grid-04's steps (hours grid, same or different, %, first tables, Save) under
+  // the set-up's bar, in place of "Check your offer". Save writes what that screen wrote: save_deal_setup's plan (times, %, tables,
+  // step 7), the opening hours (saveHours), then quick_deal behind the Terms, or for the sign-up (?first=1) this tab's copy and
+  // "Confirm it's you". Skip for now as it did. Times and % as offer-grid-04 makes them; one % for all = no % on each time (as before).
+  // The grid starts on the offer saved before (this tab's copy, else the saved draft, else the plan's times), else the saved quiet
+  // times, else the restaurant check's hours grid, else empty. Hours the restaurant is closed (the hours "Your hours" listed) are dashed.
+  // setup-offer-steps-02: the hours grid fits any width before approval (see naInit)
+  const NA_CSS = ".dsw:has(.ebs-bar) .ogq .qg{grid-template-columns:44px repeat(7,minmax(0,1fr))}.dsw:has(.ebs-bar) .ogq .qg .x{width:auto;min-width:0;display:block}";
+  function naDraft() { return ls.setup_source === "saved" && Array.isArray(ls.setup?.meals) ? ls.setup : null; }
+  function naLive() {
+    const k = keptSetup(), d = naDraft(), ms = (k?.meals || []).length ? k.meals : (d?.meals || []).length ? d.meals : S.plan.windows || [];
+    return ms.filter((m) => m && (m.weekdays || []).length).map((m) => ({ meal: m.meal || "dinner", start: String(m.start || "17:00").slice(0, 5), end: String(m.end || "18:30").slice(0, 5),
+      weekdays: [...new Set(m.weekdays.map(Number))].sort(), tables: m.tables || S.plan.tables || 10, run: Number.isInteger(m.discount) ? m.discount : null }));
+  }
+  // saved quiet cells (d 1–7, Monday = 1) and the check's grid (Monday first, bit h = the h:00 hour) as the grid's (weekday 0 = Sunday)
+  const naQG = () => { if (!S.qg?.size) return null; const g = [0, 0, 0, 0, 0, 0, 0]; for (const k of S.qg) g[Math.floor(k / 24) % 7] |= 1 << (k % 24); return g; };
+  const naFitGrid = (r) => { const a = r?.answers?.quiet_grid; if (!Array.isArray(a) || a.length !== 7 || !a.every((x) => Number.isInteger(x) && x >= 0)) return null;
+    const g = [0, 0, 0, 0, 0, 0, 0]; a.forEach((m, i) => { g[(i + 1) % 7] = m & 0xFFFFFF; }); return g.some(Boolean) ? g : null; };
+  function naQuiet() {   // quiet times that come in after the grid opened fill it, while nothing is saved or picked
+    if (!S.og?.na || ogLive.length || S.og.g.some(Boolean)) return false;
+    const g = naQG(); if (!g) return false;
+    S.og.g = g; S.og.g0 = g.slice(); if (S.step === GRID && !S.busy) draw(); return true;
+  }
+  function naInit() {
+    const k = keptSetup(), d = naDraft(), runs = [...new Set(ogLive.map((w) => w.run).filter(Number.isInteger))];
+    const p0 = [S.plan.discount, k?.discount, d?.discount, S.fit?.pct].find((p) => ogChoices.includes(p)) ?? 40;
+    const ft = [k?.first_tables, d?.first_tables].find(Number.isInteger), lt = [k?.later_percent, d?.later_percent].find(Number.isInteger), fit = ft == null && S.fit ? S.fit : null;
+    const g = ogLive.length ? ogRows(ogLive, null).g : naQG() || S.fitQ || [0, 0, 0, 0, 0, 0, 0];
+    S.og = { na: true, g, g0: g.slice(), alone: false, mode: runs.length > 1 ? "diff" : "same", pct: runs.length === 1 && ogChoices.includes(runs[0]) ? runs[0] : p0, wp: {},
+      tier: ft != null ? ft > 0 : !!fit && fit.first > 0, first: ft > 0 ? ft : fit?.first > 0 ? fit.first : 3, later: lt ?? fit?.later ?? null, tierKnown: ft != null || !!fit, tierTouched: false };
+    S.step = GRID;
+    if (!document.getElementById("og-css")) { const st = document.createElement("style"); st.id = "og-css"; st.textContent = OG_CSS; document.head.appendChild(st); }
+    // setup-offer-steps-02: the grid fits the set-up's column (331px on a 375 phone). book.css's .x (a 42px close button) made the
+    // dashed closed hours 42px wide, so a day with a closed hour could not shrink: 44 + 7 x 42 = 381px. Before approval only (under
+    // the set-up's top bar, .ebs-bar): the dashed cells take the column's width and the day columns can shrink (minmax(0,1fr)).
+    if (!document.getElementById("na-css")) { const st = document.createElement("style"); st.id = "na-css"; st.textContent = NA_CSS; document.head.appendChild(st); }
+  }
+  // the grid's rows and open hours from the opening hours "Check your offer" listed (hoursList: saved, Google Maps' or the listing's)
+  const naRows = () => {
+    const hl = hoursShown() ? hoursList() : [], g = S.og.g, g0 = S.og.g0;
+    let lo = hl.length ? 24 : 11, hi = hl.length ? 0 : 21;
+    for (const x of hl) { lo = Math.min(lo, Math.floor(x.o / 60)); hi = Math.max(hi, Math.min(24, Math.ceil(x.c / 60))); }
+    for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) if ((g[d] | g0[d]) >> h & 1) { lo = Math.min(lo, h); hi = Math.max(hi, h + 1); }
+    if (lo >= hi) { lo = 11; hi = 21; }
+    return { lo, hi, open: (d, h) => !hl.length || !!(g0[d] >> h & 1) || hl.some((x) => x.d === d && x.o < (h + 1) * 60 && Math.min(x.c, 1440) > h * 60) };
+  };
+  // new times get the tables the screen started on (the check's, else 10) when nothing was saved before
+  const naNew = (ws) => (approved || ogLive.length ? ws : ws.map((w) => ({ ...w, tables: S.fit?.tables || 10 })));
+  const naBar = () => ("<div class=\"ebs-bar\"><a class=\"ebs-back\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Back to your listing", true) + "\">" + `${BACK_SVG}` + "</a><p class=\"ebs-title\">" + i18n.phrase("Set your offer", true) + "</p></div>");
+  const naSkipBtn = () => (approved ? "" : `<button class="k" type="button" id="og-skip">${i18n.phrase("Skip for now", true)}</button>`);
+  const naSkip = async () => { S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours
+  const naSave = async () => {
+    const ws = ogWinsNow(), top = ogTop(), more = ogTierKeys(), later = more.first_tables > 0 ? more.later_percent : null;
+    const meals = S.og.mode === "same" ? ws.map((w) => ({ meal: w.meal, start: w.start, end: w.end, weekdays: w.weekdays, tables: w.tables })) : ogMeals(ws, ogPctOf);
+    const used = new Set(meals.flatMap((m) => m.weekdays));
+    const setup = { meals, closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !used.has(d)), requirements: [], conditions: CONDITIONS,
+      discount: top, scope: scope(), max_party: keptSetup()?.max_party || 8, ...more };
+    S.plan.windows = ws.map((w) => ({ meal: w.meal, start: w.start, end: w.end, weekdays: w.weekdays })); S.plan.discount = top; S.plan.tables = Math.max(...ws.map((w) => w.tables));
+    S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null);
+    await saveHours();
+    if (first) {
+      const line = (m) => { const p = m.discount ?? top, dl = [1, 2, 3, 4, 5, 6, 0].filter((d) => m.weekdays.includes(d)).map((d) => SHORT[d]).join(", ");
+        return `${p}% off${later != null && later < p && m.tables > more.first_tables ? `, then ${later}% off` : ""} food and drink · ${dl} · ${range(mins(m.start), mins(m.end))} · ${m.tables} table${m.tables === 1 ? "" : "s"}`; };
+      try {
+        sessionStorage.setItem(`eb.firstdeal.${venueId}`, meals.map(line).join(" / "));
+        sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup));
+      } catch { /* private browser */ }
+      return navigate(`#/biz/confirm/${venueId}`);
+    }
+    await withTerms(venueId, async () => {
+      try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
+      catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }
+    });
+    toast(i18n.phrase("Offer saved.", false));
+    navigate(`#/biz/v/${venueId}?saved=1`);
+  };
   // incentive-simple-01 (owner 7 Dec 2026: "CAN WE SIMPLIFY IT"): start with the incentive itself, no explainer screen.
   function pickBody() {
     return ("<h1 class=\"q\">" + i18n.phrase("How much off?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Guests get this much off at the times you pick. You can change it any time.", true) + "</p>\n      <div class=\"pills\" role=\"group\" aria-label=\"" + i18n.phrase("Percent off", true) + "\">" + `${pctChoices(ls).map((n) => ("<button type=\"button\" class=\"pill pk\" data-p=\"" + `${n}` + "\" aria-pressed=\"" + `${pct() === n}` + "\">" + i18n.phrase("%@% off", true, `${n}`) + "</button>")).join("")}` + "</div>\n      <p class=\"sub small\" style=\"margin-top:14px\">" + `${esc(scopeHint())}` + "</p>\n      " + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip for now", false))}`);
@@ -1045,12 +1134,17 @@ export default async function dealSetup(venueId, q, h) {
   if (!approved && !(S.plan.windows || []).length && S.plan.discount == null && !keptSetup()) {
     const r = await Promise.race([import("./survey.js" + new URL(import.meta.url).search).then((m) => m.saveFitCheck?.()).then(() => rpc("my_restaurant_fit_check", { p_venue: venueId })), new Promise((ok) => setTimeout(ok, 3000, null))]).catch(() => null);
     S.fit = fitFill(r);
+    // setup-offer-steps-02: the check's hours grid, if its numbers are used
+    S.fitQ = S.fit ? naFitGrid(r) : null;
   }
+  // setup-offer-steps-02: not approved yet = the steps, not "Check your offer"
+  if (!approved && S.step === CHECK) naInit();
   const total = () => (hoursKnown ? 2 : 3);   // first-incentive-web-02: the question, then the incentive (days first with no hours)
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
     // offer-grid-04: the fit flow's questions, nothing else on the page
-    if (OG_STEPS.includes(S.step)) { show(ogBody()); if (!S.busy) ogWire(); return; }
+    // setup-offer-steps-02: before approval under the set-up's top bar (its progress bar and "About N min to go" go under it)
+    if (OG_STEPS.includes(S.step)) { show((approved ? "" : naBar()) + ogBody()); if (!S.busy) ogWire(); return; }
     if (S.step === CHECK || S.step === QUIET) {   // like-app-02: the app's top bar (back chevron + title), no logo, no ✕
       show(`<div class="ebs-bar">${S.step === QUIET ? ("<button type=\"button\" class=\"ebs-back\" id=\"eq-top-back\" aria-label=\"" + i18n.phrase("Back to your offer", true) + "\">" + `${BACK_SVG}` + "</button>") : ("<a class=\"ebs-back\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Back to your listing", true) + "\">" + `${BACK_SVG}` + "</a>")}<p class="ebs-title">${S.step === QUIET ? i18n.phrase("Your quiet times", true) : i18n.phrase("Check your offer", true)}</p></div>${body()}`);
       if (!S.busy) wire();

@@ -85,6 +85,8 @@
 .pt-dark{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(18px,2.4vw,32px);min-width:0}
 .pt-dark a:not(.btn){color:var(--paper)}
 .pt-dh{padding-bottom:18px}
+/* owner-gaps-02: dark card headings in the card's own light text (look.css sets h2 to #111) */
+.pt-dark .pt-dh h2{color:var(--paper)}
 .pt-note0{font-size:13px;opacity:.75}
 .pt-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:center;border-top:1px solid var(--muted);padding:18px 0}
 .pt-mc b{display:block;font-size:19px;font-weight:500}

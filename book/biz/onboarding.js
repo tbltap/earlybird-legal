@@ -166,7 +166,7 @@ export async function viewFind(q, onboarding = false) {
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0, ot = null;
   const outside = new Map();   // claimsearch-web-01: one outside search per text
-  const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? "disabled" : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
+  const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? 'aria-disabled="true" style="opacity:.6;cursor:default"' : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
     <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? i18n.phrase("Has an owner", true) : r.my_claim ? esc(r.my_claim === "pending" ? i18n.phrase("Claim sent", false) : r.my_claim) : i18n.phrase("That's mine", true)) : r.autofill?.source === "google" ? i18n.phrase("This is us", true) : i18n.phrase("Add it", true)}</span></button>`;
   const renderResults = (data, noteText = "") => {
     const ours = data.early_bird || [], others = nearFirst([...(data.venuu || []), ...(data.google || [])], nearSoFar());
@@ -181,7 +181,8 @@ export async function viewFind(q, onboarding = false) {
     out.innerHTML = `${ours.length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("On Early Bird", true) + "</p>" + `${ours.map((r, i) => resultRow(r, "claim", i)).join("")}`) : ""}
       ${others.length ? (`${(data.venuu || []).length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("Not on Early Bird yet", true) + "</p>") : ""}` + `${others.map((r, i) => resultRow(r, "add", i)).join("")}` + "<p class=\"fine muted ob-credit\">" + (String(data.attribution || "").startsWith("©") ? esc(data.attribution) : i18n.phrase("Results from %@", true, `${esc(data.attribution || (data.google?.length ? i18n.phrase("Google Maps", false) : "Venuu"))}`)) + "</p>") : ""}
       ${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
-    out.querySelectorAll('[data-kind="claim"]').forEach((b) => { b.onclick = () => claimSheet(ours[+b.dataset.i]); });
+    // owner-gaps-02: the tapped row, so the message shows under it
+    out.querySelectorAll('[data-kind="claim"]').forEach((b) => { b.onclick = () => claimSheet(ours[+b.dataset.i], b); });
     out.querySelectorAll('[data-kind="add"]').forEach((b) => { b.onclick = async () => {
       const r = others[+b.dataset.i], action = b.querySelector(".bizresult-action");
       b.disabled = true; const old = action.innerHTML; action.textContent = i18n.tr("Loading…");
@@ -237,8 +238,13 @@ export async function viewFind(q, onboarding = false) {
   inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} if (inp.value) search();
   // The claim form takes the panel's place as step 2 ("About you"); "Back to the search" brings the search back.
   const sheetOpen = (on) => { document.getElementById("bf-head").hidden = on; document.querySelector(".ob-next").hidden = on; setStep(on ? 2 : 1); if (on) manual.hidden = true; };
-  function claimSheet(r) {
-    if (r.claimed) return;
+  function claimSheet(r, row) {
+    // owner-gaps-02: a place that has an owner says so and how to reach us (the row is aria-disabled, not disabled, so the tap arrives)
+    if (r.claimed) {
+      out.querySelector(".ob-owned")?.remove();
+      row?.insertAdjacentHTML("afterend", "<div class=\"msg info ob-owned\" role=\"status\"><span>" + i18n.phrase("This restaurant already has an owner on Early Bird. If it's yours, %@.", true, "<a class=\"link\" href=\"/restaurants/contact/\">" + i18n.phrase("contact us", true) + "</a>") + "</span></div>");
+      return;
+    }
     sheetOpen(true);
     out.innerHTML = ("<form class=\"ob-form\" id=\"bf-claim\" novalidate data-ev-form=\"biz_claim\"><h2>" + i18n.phrase("About you", true) + "</h2><p class=\"ls-sub\">" + i18n.phrase("You're claiming", true) + " <b>" + `${esc(r.name)}` + "</b><br><span class=\"muted small\">" + `${esc(r.address || "")}` + "</span></p>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bc-name\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" maxlength=\"120\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bc-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bc-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      " + `${r.phone_hint ? ("<p class=\"small muted ls-hint\">" + i18n.phrase("Signed in with the restaurant's own phone number (ending %@)? You can start setting up straight away.", true, `${esc(r.phone_hint)}`) + "</p>") : ""}` + "\n      " + `${setupAcknowledgements("bc")}` + "\n      <div id=\"bc-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Claim %@", true, `${esc(r.name)}`) + "</button>\n      <button class=\"btn line block\" type=\"button\" id=\"bc-cancel\">" + i18n.phrase("Back to the search", true) + "</button></form>");
     document.getElementById("bc-cancel").onclick = () => { sheetOpen(false); return search(); };

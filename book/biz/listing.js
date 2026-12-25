@@ -1,5 +1,7 @@
 import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global04";
 import { menuFromCsv } from "../menuImport.js?v=global04";
+// owner-guest-photos-01: this browser's device id, sent with api.place_guest_photos like the site's other device calls
+import { deviceId } from "../core.js?v=global04";
 import i18n from "../language.js?v=global04";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the listing setup (deal, page, photos, menu, the fair-deal promise and sending), and the portal
@@ -363,6 +365,19 @@ function wirePage(venueId, p, after) {
   };
 }
 
+/* ── photos from guests on Your page: read-only, below the owner's own (api.place_guest_photos) ── */
+// owner-guest-photos-01: a count and the guests' photos, or one muted line; any error leaves the section out
+async function guestPhotosSection(venueId) {
+  const at = document.getElementById("ph-msg"); if (!at) return;
+  let photos;
+  try { photos = ((await rpc("place_guest_photos", { p_venue: venueId, p_device: deviceId }))?.photos || []).filter((ph) => ph && ph.url); } catch { return; }
+  if (!at.isConnected) return;   // the owner already left this page
+  document.getElementById("gp-sec")?.remove();
+  at.insertAdjacentHTML("afterend", "<div id=\"gp-sec\" style=\"margin-top:18px\"><div class=\"lp-fh\"><h3>" + i18n.phrase("Photos from guests", true) + "</h3></div>" + (photos.length
+    ? "<p class=\"small muted\">" + (photos.length === 1 ? i18n.phrase("1 photo from guests", true) : i18n.phrase("%@ photos from guests", true, i18n.number(photos.length))) + "</p><div class=\"bizphotos\">" + photos.map((ph) => "<figure><img src=\"" + esc(ph.url) + "\" alt=\"\" loading=\"lazy\"></figure>").join("") + "</div>"
+    : "<p class=\"small muted\">" + i18n.phrase("No guest photos yet.", true) + "</p>") + "</div>");
+}
+
 /* ── the portal's Page screen ── */
 async function viewPageTab(venueId, q) {
   setTitle(i18n.tr("Your page"));
@@ -377,6 +392,8 @@ async function viewPageTab(venueId, q) {
   wirePage(venueId, prof, () => viewVenue(venueId, q));
   wireHours(venueId);
   photosCard(venueId, hv(venueId, "menu"), null);
+  // owner-guest-photos-01: guests' photos under the owner's own
+  guestPhotosSection(venueId);
   if (q.photos) toPhotos();
 }
 

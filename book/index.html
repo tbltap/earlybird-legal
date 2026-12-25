@@ -17,6 +17,10 @@
 <script>/* waitlist-off-01 (owner 20 Dec 2026): Find a table opens the home page (blank-site-01) */
 (function () { var go = function () {
   var h = location.hash, q = location.search; if (/[?&](pay|code|error|token_hash)=/.test(q) || /access_token=|error=|refresh_token=/.test(h)) return false;
+  /* owner-preview-01 (coordinator 24 Dec, after the web evaluation): a restaurant owner who opened their portal in this tab can open
+     restaurant pages ("View as a guest") instead of landing on the blank home */
+  try { if (/^#\/biz/.test(h)) sessionStorage.setItem("eb.web.ownerview", "1");
+        if (/^#\/r\//.test(h) && sessionStorage.getItem("eb.web.ownerview") === "1") return false; } catch (e) {}
   if (!/^(#?\/?|#\/?\?.*|#\/(deals|r|a|post|posts|book)([\/?].*)?)$/.test(h)) return false;
   var s = (q.match(/[?&](?:src|utm_source)=([A-Za-z0-9_.-]{1,60})/) || h.match(/[?&]src=([A-Za-z0-9_.-]{1,60})/) || [])[1] || "find-a-table";
   location.replace("/?src=" + s); return true; };

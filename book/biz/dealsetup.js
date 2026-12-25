@@ -225,6 +225,12 @@ export default async function dealSetup(venueId, q, h) {
   // spans), else the listing's one span (deal_setup merges a break into one span and cuts a close after midnight to 23:59).
   const gPairs = {};
   if (Array.isArray(gHours)) gHours.forEach((x) => { if (x && x.d >= 0 && x.d <= 6 && /^\d\d:\d\d$/.test(x.o || "") && /^\d\d:\d\d$/.test(x.c || "") && x.o !== x.c && (gPairs[x.d] ||= []).length < 2) gPairs[x.d].push([x.o, x.c]); });
+  // venue-setup-more-02: the quiet-times grid starts with the hours saved before, so saving again never wipes them
+  rpc("onboarding_state", { p_venue: venueId }).then((st) => { const cells = st?.sections?.quiet?.data?.cells; if (!Array.isArray(cells) || S.qg?.size) return;
+    S.qg = new Set(cells.filter((x) => x && x.kind === "quiet" && +x.d >= 1 && +x.d <= 7 && +x.h >= 0 && +x.h < 24).map((x) => +x.d * 24 + +x.h));
+    if (!S.quietSaved) { const q = st?.sections?.quiet?.data, n = S.qg.size;   // and Check your offer says they are saved, not "Optional"
+      S.quietSaved = q?.source === "varies" ? i18n.phrase("Changes week to week", false) : n ? i18n.phrase("%@ quiet hour%@ saved", false, `${n}`, `${n === 1 ? "" : "s"}`) : ""; }
+    if (!S.busy && (S.step === QUIET || S.step === CHECK)) draw(); }).catch(() => {});
   rpc("owner_hours", { p_venue: venueId }).then((r) => { if (r?.hours && Object.keys(r.hours).length) { S.ownerPairs = r.hours; if (!S.busy && (S.step === CHECK || S.step === QUIET)) draw(); } }).catch(() => { /* not an editor yet (a claim), or an older server */ });
   if (!hoursKnown && !S.plan.hours && !S.plan.open_days && Array.isArray(gHours) && gHours.length) {
     const h = {};

@@ -382,7 +382,7 @@ async function viewPageTab(venueId, q) {
 
 /* ── opening hours (od-137, 0694: api.owner_hours / owner_set_hours). Guests see them; incentivized tables show only while open ── */
 const HOUR_OPTS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
-const hourSel = (v, cls, label) => `<select class="${cls}" aria-label="${esc(label)}" style="width:auto;min-width:0;display:inline-block;margin:0;padding:6px 28px 6px 10px">${HOUR_OPTS.map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${esc(time12(t))}</option>`).join("")}</select>`;
+const hourSel = (v, cls, label) => `<select class="${cls}" aria-label="${esc(label)}" style="width:auto;min-width:0;display:inline-block;margin:0;padding:6px 28px 6px 10px">${(HOUR_OPTS.includes(v) || !/^\d\d:\d\d$/.test(v || "") ? HOUR_OPTS : [...HOUR_OPTS, v].sort()).map((t) => `<option value="${t}" ${t === v ? "selected" : ""}>${esc(time12(t))}</option>`).join("")}</select>`;
 const hoursCardHtml = () => ("<div class=\"lp-card\" id=\"hr-card\" data-set=\"od137-web-01\"><div class=\"lp-fh\"><h3>" + `${i18n.ui("Opening hours")}` + "</h3></div><div id=\"hr-body\"><p class=\"loading\">" + i18n.phrase("Loading your hours…", true) + "</p></div></div>");
 const HOUR_ERR = { "bad_hours: no_open_day": i18n.phrase("Pick at least one open day.", false), "bad_hours: overlap": i18n.phrase("The break must end before your second hours start.", false),
   "bad_hours: open_equals_close": i18n.phrase("Opening and closing can't be the same time.", false) };
@@ -399,6 +399,7 @@ async function wireHours(venueId) {
     return null;
   };
   const draw = (msg) => {
+    if (!body.isConnected) return;   // venue-setup-more-02: the owner already left this page
     body.innerHTML = ("<p class=\"small muted\">" + i18n.phrase("Guests see these hours. Your offer only shows while you're open. A closing time earlier than the opening time means after midnight.", true) + "</p>" + `${order.every((d) => !st[d].length) ? note(i18n.phrase("No opening hours yet. Add them, or guests won't see your offer.", false)) : ""}` + "\n      <div class=\"lp-rows\">" + `${order.map((d) => { const ps = st[d]; return ("<div class=\"lp-row hr-row\" data-d=\"" + `${d}` + "\"><div class=\"lp-m\"><b>" + `${DAYS[d]}` + "</b>\n        <span>" + `${ps.length ? ps.map((p, i) => ("<span class=\"hr-pair\" data-i=\"" + `${i}` + "\" style=\"display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0\">" + i18n.phrase("%@ to %@%@", true, `${hourSel(p[0], "hr-o", i18n.phrase("%@ opens", false, `${DAYS[d]}`))}`, `${hourSel(p[1], "hr-c", i18n.phrase("%@ closes", false, `${DAYS[d]}`))}`, `${i ? (" <button type=\"button\" class=\"btn sm line hr-rmb\">" + i18n.phrase("Remove break", true) + "</button>") : ""}`) + "</span>")).join("<br>") : `<span class="muted">${i18n.ui("Closed")}</span>`}` + "</span></div>\n        <div class=\"lp-act\">" + `${ps.length === 1 ? ("<button type=\"button\" class=\"btn sm line hr-brk\">" + i18n.phrase("Add a break", true) + "</button>") : ""}` + "<button type=\"button\" class=\"sw hr-on\" role=\"switch\" aria-checked=\"" + `${ps.length > 0}` + "\" aria-label=\"" + i18n.phrase("Open on %@", true, `${DAYS[d]}`) + "\"><i></i></button></div></div>"); }).join("")}` + "</div>\n      <div id=\"hr-msg\">" + `${msg || ""}` + "</div><div class=\"btnrow\"><button class=\"btn\" type=\"button\" id=\"hr-save\">" + i18n.phrase("Save hours", true) + "</button></div>");
     body.querySelectorAll(".hr-row").forEach((row) => {
       const d = +row.dataset.d;
@@ -494,6 +495,7 @@ async function wireMenu(venueId, opts = {}) {
     };
   };
   const wire = (pending) => {
+    if (!document.getElementById("mn-sample")) return;   // venue-setup-more-02: the owner already left this page
     document.getElementById("mn-sample").onclick = (e) => {
       e.preventDefault();
       const csv = "section,name,description,price\nStarters,Burrata,Heirloom tomato and basil,16\nMains,Rigatoni,Pork ragu and parmesan,24\nDesserts,Tiramisu,,10\n";

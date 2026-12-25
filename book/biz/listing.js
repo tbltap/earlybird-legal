@@ -506,7 +506,7 @@ async function wireMenu(venueId, opts = {}) {
       const name = document.getElementById("me-name").value.trim(), price = readPrice(document.getElementById("me-price").value, menuContext(menu)), msg = document.getElementById("me-msg");
       if (!name || !price) { msg.innerHTML = note(i18n.phrase("Add a name and a price.", false)); return; }
       await busyForm(e.currentTarget, async () => { try {
-        menu = await rpc("save_menu_item", { p_venue: venueId, p_item: { ...(item ? { id: item.id } : {}), section: document.getElementById("me-sec").value.trim() || "Menu", name, description: document.getElementById("me-desc").value.trim(), ...menuFields(price), ...(drinkTouched || item?.drink_set ? { is_drink: dsw.getAttribute("aria-checked") === "true" } : {}) } });
+        menu = await rpc("save_menu_item", { p_venue: venueId, p_item: { ...(item ? { id: item.id } : {}), section: document.getElementById("me-sec").value.trim() || "Menu", name, description: document.getElementById("me-desc").value.trim(), ...menuFields(price), ...(drinkTouched || item?.drink_set || !item ? { is_drink: dsw.getAttribute("aria-checked") === "true" } : {}) } });
         menu = await withDrinks(venueId, menu); toast(i18n.phrase("Dish saved.", false)); draw(null);
       } catch (err) { msg.innerHTML = note(/bad_menu/.test(err.code || "") ? i18n.phrase("Each dish needs a name (up to 120 letters) and a valid menu price.", false) : errText(err)); } });
     };

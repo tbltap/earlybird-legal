@@ -519,13 +519,15 @@ async function sbFinish() {
   if (!agreed) return;   // venue-setup-fixes-01: opening the commitment page is not agreeing
   try { sessionStorage.setItem(SB_KEY, JSON.stringify({ part: 6, frac: 0 })); } catch { /* storage may be off */ }
   const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null), live = !!ls?.live;
+  // live-bookable-01: live, but its booking link has "I keep my Early Bird tables free" off = not "You're live!" (guests can't book yet)
+  const vd = live ? await rpc("venue_deal", { p_venue: vid }).catch(() => null) : null, almost = !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd && !vd.tables_held);
   const C = ["#6B4A33", "#D93B3B", "#553A27", "#C8935A", "#14171f", "#b9bec8"];
   const dots = Array.from({ length: 16 }, (_, k) => { const a = (k / 16) * Math.PI * 2 + 0.2, r = 92 + (k % 3) * 16;
     return `<i style="--c:${C[k % C.length]};--d:${k % 3 ? 7 : 10}px;--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r - 10).toFixed(0)}px"></i>`; }).join("");
   const fin = document.createElement("div");
   fin.className = "ebs-fin"; fin.setAttribute("role", "dialog"); fin.setAttribute("aria-modal", "true"); fin.setAttribute("aria-labelledby", "ebs-fin-h");
-  fin.innerHTML = `<div class="fb">${dots}${SB_BIRD}</div><h2 id="ebs-fin-h">${live ? i18n.phrase("You're live!", true) : i18n.phrase("You're all set!", true)}</h2>
-    <p>${live ? i18n.phrase("Guests can find and book you now.", true) : i18n.phrase("You go live as soon as we approve your restaurant. We'll let you know.", true)}</p><button type="button">${i18n.ui("Done")}</button>`;
+  fin.innerHTML = `<div class="fb">${dots}${SB_BIRD}</div><h2 id="ebs-fin-h">${live && !almost ? i18n.phrase("You're live!", true) : i18n.phrase("You're all set!", true)}</h2>
+    <p>${almost ? i18n.phrase("Almost live: tick “I keep my Early Bird tables free” so guests can book", true) : live ? i18n.phrase("Guests can find and book you now.", true) : i18n.phrase("You go live as soon as we approve your restaurant. We'll let you know.", true)}</p><button type="button">${i18n.ui("Done")}</button>`;
   document.body.appendChild(fin);
   requestAnimationFrame(() => requestAnimationFrame(() => fin.classList.add("up")));
   const close = () => { fin.classList.remove("up"); fin.classList.add("down"); setTimeout(() => fin.remove(), 320); };

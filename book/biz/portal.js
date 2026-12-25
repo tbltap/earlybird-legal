@@ -70,7 +70,7 @@ const claims = () => {
 };
 export const cachedVenue = (vid) => VC.get(vid) || { id: vid, name: "", others: [] };
 export async function venueInfo(vid) {
-  const [prof, cl] = await Promise.all([rpc("venue_profile", { p_venue: vid }).catch(() => null), claims()]);
+  const [prof, cl, vd] = await Promise.all([rpc("venue_profile", { p_venue: vid }).catch(() => null), claims(), rpc("venue_deal", { p_venue: vid }).catch(() => null)]);   // live-bookable-01: vd for the tick
   const mine = (cl || []).filter((c) => c.venue_id && c.status === "approved" && c.venue_status !== "closed"); // canonical-places
   const here = mine.find((c) => c.venue_id === vid);
   const photo = (prof?.photos || []).find((p) => p.is_cover) || (prof?.photos || [])[0];
@@ -78,6 +78,7 @@ export async function venueInfo(vid) {
     live: prof ? prof.status === "live" : here?.venue_status === "live" && here?.listing_status === "approved", // canonical-places: never "Live" when closed
     paused: here?.listing_status === "approved" && here?.venue_status !== "live",   // live-web-01: same rule as "Your restaurants"
     others: mine.filter((c) => c.venue_id !== vid).map((c) => ({ id: c.venue_id, name: c.venue_name || i18n.phrase("Your restaurant", false) })) };
+  v.bookable = !(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd && !vd.tables_held);   // live-bookable-01: guests can book only with "I keep my Early Bird tables free" on (od170)
   VC.set(vid, v);
   return v;
 }
@@ -89,7 +90,7 @@ export function portalShell(venue, active, title, body, opts = {}) {
   const groups = portalMenu(vid, opts.links).map(([g, items]) => `<div class="pt-grp">${g ? `<div class="pt-gh">${g}</div>` : ""}
     ${items.filter(([k]) => !(k === "setup" && venue.live)).map(([k, i, l, h]) => `<a href="${h}"${k === active ? ' class="on" aria-current="page"' : ""}>${pic(i)}<span>${esc(l)}</span></a>`).join("")}</div>`).join("");
   const others = venue.others || [];
-  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live ? `<em>${i18n.ui("Live")}</em>` : ""}`;   // live-web-01; owner-web-fixes-03 (19): no badge when not live, as the app's sidebar
+  const vcard = `<div class="pt-vimg">${venue.photo ? `<img src="${esc(venue.photo)}" alt="" onerror="this.remove()">` : ""}</div><b>${esc(venue.name || "")}</b>${venue.live && (venue.bookable ?? VC.get(vid)?.bookable) !== false ? `<em>${i18n.ui("Live")}</em>` : ""}`;   // live-web-01; owner-web-fixes-03 (19): no badge when not live, as the app's sidebar
   const switcher = others.length
     ? ("<details class=\"pt-venue\"><summary>" + `${vcard}` + `${pic("down")}` + "</summary><div class=\"pt-vlist\"><span class=\"small muted\">" + i18n.phrase("Switch restaurant", true) + "</span>" + `${others.map((o) => `<a href="#/biz/v/${esc(o.id)}?tab=${esc(active === "setup" ? "bookings" : active)}">${esc(o.name)}</a>`).join("")}` + "<a href=\"#/biz\">" + i18n.phrase("All your restaurants", true) + "</a></div></details>")
     : `<div class="pt-venue">${vcard}</div>`;
@@ -108,6 +109,9 @@ export function showPortal(venue, active, title, body, opts) {
     for (const sel of [".pt-side .pt-venue", ".pt-side nav"]) { const a = cur.querySelector(sel), b = next.querySelector(sel); if (a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b); }
     cur.querySelector(".pt-main").replaceWith(next.querySelector(".pt-main"));
   } else showRaw(html);
+  // live-bookable-01: a screen that drew the badge without knowing the tick (listing.js venueOf) checks it here; held off = no Live badge
+  if (venue.live && venue.bookable === undefined && VC.get(venue.id)?.bookable === undefined) rpc("venue_deal", { p_venue: venue.id }).then((vd) => {
+    if ((vd && String(vd.reservation_url || "").trim() && "tables_held" in vd && !vd.tables_held)) document.querySelectorAll(".pt-venue em").forEach((e) => e.remove()); }, () => {});
   const side = document.getElementById("pt-side"), burger = document.querySelector(".pt-burger"), scrim = document.querySelector(".pt-scrim");
   const set = (open) => { side.classList.toggle("open", open); scrim.hidden = !open; burger.setAttribute("aria-expanded", String(open)); };
   burger.onclick = () => set(!side.classList.contains("open"));

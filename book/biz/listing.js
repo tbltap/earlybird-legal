@@ -348,7 +348,8 @@ function wirePage(venueId, p, after) {
     try {
       await rpc("save_venue_profile", { p_venue: venueId, p_description: v("pg-desc") ?? null, p_phone: v("pg-phone") ?? null, p_website: v("pg-web") ?? null, p_instagram: v("pg-ig") ?? null,
         ...(document.getElementById("pg-order") ? { p_ordering_url: v("pg-order") } : {}), ...(document.getElementById("pg-resv") ? { p_reservation_url: v("pg-resv"), p_reservation_system: v("pg-rsys") } : {}) });
-      msg.innerHTML = note(i18n.phrase("Saved.", false), "ok"); toast(i18n.phrase("Page saved.", false));
+      // place-basics-web-03: Cuisine and Price are saved with the page (one set_place_basics, only what changed)
+      if (await pbSave(venueId, msg)) { msg.innerHTML = note(i18n.phrase("Saved.", false), "ok"); toast(i18n.phrase("Page saved.", false)); }
     } catch (e) { msg.innerHTML = errNote(e); }
     save.disabled = false;
   };
@@ -380,6 +381,66 @@ async function guestPhotosSection(venueId) {
     : "<p class=\"small muted\">" + i18n.phrase("No guest photos yet.", true) + "</p>") + "</div>");
 }
 
+/* ── place-basics-web-03: Cuisine and Price on Your page (api.place_basics / api.set_place_basics, 1471) ── */
+// place-basics-web-03 (owner 24 Dec: "can we have a way to fill it in or the owners can fill it in???"): in About and contact,
+// under Description, in the fit flow's style (coordinator 24 Dec). Cuisine: up to 3 from the server's list (tap to pick or
+// unpick; at 3 the rest are off). Price: $ to $$$$ (tap the picked one again for none). "Save your page" sends one
+// set_place_basics with only what changed (null = leave as is). If place_basics fails (a server without 1471), neither shows.
+let PB = null;
+const PB_TIERS = ["$", "$$", "$$$", "$$$$"];
+// place-basics-web-03 (owner 24 Dec: "i want to make sure it is all in the same style as the other fields please"): each field is
+// the card's own field (label.field, its name in the first span, the grey line in the site's .hint after the choices); the label's
+// for= names the group, so a tap on the name presses nothing. Buttons as tall as the card's inputs, .o / .o.m pressed black.
+const PB_CSS = ".lp .pbq .two,.lp .pbq .sc{display:grid;gap:8px}.lp .pbq .two{grid-template-columns:repeat(2,minmax(0,1fr))}.lp .pbq .sc{grid-template-columns:repeat(4,minmax(0,1fr))}"
+  + ".lp .pbq .o{display:flex;align-items:center;width:100%;min-height:50px;box-sizing:border-box;text-align:left;font:inherit;font-size:15px;font-weight:600;line-height:1.25;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:6px 14px;margin:0;cursor:pointer;transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s}"
+  + ".lp .pbq .sc .o{justify-content:center;text-align:center;padding:6px 0}.lp .pbq .o:hover{box-shadow:0 2px 0 #111}.lp .pbq .o:active{transform:scale(.98)}"
+  + ".lp .pbq .o.m[aria-pressed=true]{background:#111;color:#fff}.lp .pbq .o[disabled]{opacity:.4;cursor:default;box-shadow:none;transform:none}";
+const pbHtml = () => {
+  // place-basics-web-03: the card's field look (label.field > span, then the choices, then the grey .hint)
+  const full = PB.pick.length >= PB.max, q = (id, h, s, cls, opts) => "<label class=\"field pbq\" for=\"" + id + "\"><span>" + h + "</span><span class=\"" + cls + "\" id=\"" + id + "\" role=\"group\" aria-label=\"" + h + "\">" + opts + "</span><span class=\"hint\">" + s + "</span></label>";
+  return q("pb-cu", i18n.phrase("Cuisine", true), i18n.phrase("Pick up to 3. Tap again to clear.", true), "two", PB.choices.map((c, i) => { const on = PB.pick.includes(c); return `<button type="button" class="o m" data-pb-c="${i}" aria-pressed="${on}"${!on && full ? " disabled" : ""}>${esc(c)}</button>`; }).join(""))
+    + q("pb-pr", i18n.phrase("Price", true), i18n.phrase("Tap again to clear.", true), "sc", PB_TIERS.map((t, i) => `<button type="button" class="o m" data-pb-t="${i + 1}" aria-pressed="${PB.tier === i + 1}">${t}</button>`).join(""));
+};
+function pbDraw(focus) {
+  const box = document.getElementById("pb-box"); if (!box) return;
+  box.innerHTML = pbHtml();
+  box.querySelectorAll("[data-pb-c]").forEach((b) => { b.onclick = () => { const c = PB.choices[+b.dataset.pbC]; PB.pick = PB.pick.includes(c) ? PB.pick.filter((x) => x !== c) : PB.pick.length < PB.max ? [...PB.pick, c] : PB.pick; pbDraw(`[data-pb-c="${b.dataset.pbC}"]`); }; });
+  box.querySelectorAll("[data-pb-t]").forEach((b) => { b.onclick = () => { const t = +b.dataset.pbT; PB.tier = PB.tier === t ? 0 : t; pbDraw(`[data-pb-t="${t}"]`); }; });
+  if (focus) box.querySelector(focus)?.focus();
+}
+const pbState = (venueId, b) => {
+  const name = (x) => b.choices.find((c) => c.toLowerCase() === String(x).toLowerCase()), pick = [...new Set((b.cuisines || []).map(name).filter(Boolean))];
+  return { venue: venueId, choices: b.choices, max: b.max_cuisines || 3, pick, pick0: pick.slice(), tier: b.price_tier || 0, tier0: b.price_tier || 0 };
+};
+async function wireBasics(venueId) {
+  let b;
+  try { b = await rpc("place_basics", { p_venue: venueId }); } catch (e) { return; }
+  const desc = document.getElementById("pg-desc")?.closest("label");
+  if (!desc || !b || !Array.isArray(b.choices)) return;   // the owner already left this page, or no list: no fields
+  document.getElementById("pb-box")?.remove();
+  PB = pbState(venueId, b);
+  if (!document.getElementById("pb-css")) { const st = document.createElement("style"); st.id = "pb-css"; st.textContent = PB_CSS; document.head.appendChild(st); }
+  desc.insertAdjacentHTML("afterend", "<div id=\"pb-box\"></div>");
+  pbDraw();
+}
+// true = nothing to send or sent; false = the error is in msg
+async function pbSave(venueId, msg) {
+  if (!PB || PB.venue !== venueId || !document.getElementById("pb-box")) return true;
+  const cu = PB.pick.join("\n") !== PB.pick0.join("\n") ? PB.pick : null, pr = PB.tier !== PB.tier0 ? PB.tier : null;
+  if (cu == null && pr == null) return true;
+  try {
+    const r = await rpc("set_place_basics", { p_venue: venueId, p_cuisines: cu, p_price_tier: pr });
+    if (r && Array.isArray(r.choices)) PB = pbState(venueId, r); else { PB.pick0 = PB.pick.slice(); PB.tier0 = PB.tier; }
+    pbDraw();
+    return true;
+  } catch (e) {
+    const raw = `${e?.code || ""} ${e?.message || ""}`, E = { too_many_cuisines: i18n.phrase("Pick up to 3 cuisines.", false), unknown_cuisine: i18n.phrase("Pick cuisines from the list.", false), bad_price_tier: i18n.phrase("Pick a price from the list.", false), not_allowed: i18n.phrase("Only the restaurant's owner or a manager can do this.", false) };
+    const k = Object.keys(E).find((c) => raw.includes(c));
+    msg.innerHTML = k ? note(E[k]) : errNote(e);
+    return false;
+  }
+}
+
 /* ── the portal's Page screen ── */
 async function viewPageTab(venueId, q) {
   setTitle(i18n.tr("Your page"));
@@ -396,6 +457,8 @@ async function viewPageTab(venueId, q) {
   photosCard(venueId, hv(venueId, "menu"), null);
   // owner-guest-photos-01: guests' photos under the owner's own
   guestPhotosSection(venueId);
+  // place-basics-web-03: Cuisine and Price under Description (no fields if the server has no place_basics)
+  wireBasics(venueId);
   if (q.photos) toPhotos();
 }
 

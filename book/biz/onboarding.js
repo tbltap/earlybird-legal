@@ -71,6 +71,14 @@ export async function viewBizHome() {
   cardPage(("<p class=\"loading\">" + i18n.phrase("Loading your restaurants…", true) + "</p>"));
   // canonical-places: a closed restaurant is gone from the list (same rule as the app and api.my_venues).
   const claims = (await myClaims()).filter((c) => c.status !== "withdrawn" && c.venue_status !== "closed");
+  // owner-list-01: places they own or manage without a claim (made owner by Early Bird, invited, handed over), as the app does (api.my_venues).
+  // An admin's my_venues is every deal venue, so an admin (or an unknown answer) adds none.
+  const admin = await rpc("is_admin").then((r) => r !== false, () => true);
+  const managed = admin ? [] : ((await rpc("my_venues").catch(() => [])) || []).filter((v) => (v.role === "owner" || v.role === "manager") && v.status !== "closed" && !claims.some((c) => c.venue_id === v.id));
+  const extra = await Promise.all(managed.map(async (v) => { const ls = await rpc("listing_status", { p_venue: v.id }).catch(() => null);
+    return { id: "managed-" + v.id, venue_id: v.id, venue_name: v.name, venue_address: v.area || v.city || "", status: "approved", is_new_venue: false,
+      listing_status: ls?.status || (v.status === "live" ? "approved" : ""), venue_status: v.status }; }));
+  claims.push(...extra);
   const row = (c) => {
     const st = c.status === "pending" && !c.is_new_venue ? "Waiting for your document" : c.status === "rejected" ? "Not approved" : c.listing_status === "approved" ? (c.venue_status === "live" ? "Live" : "Paused") : c.listing_status === "submitted" ? "Being checked" : c.listing_status === "sent_back" ? "Needs changes" : "Setting up";
     // like-app-08e: a restaurant still setting up opens its app-style page; a live one its Bookings; a paused one its tabs.

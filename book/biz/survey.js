@@ -64,7 +64,8 @@ export function saveFitCheck() {
   if (!a || typeof a !== "object" || a.v !== 1 || !(age > -2 * 864e5 && age <= 30 * 864e5)) { remove(FIT); return Promise.resolve(); }
   if (!Auth.session()?.user?.id) return Promise.resolve();
   const gone = () => { try { if (localStorage.getItem(FIT) === raw) localStorage.removeItem(FIT); } catch { /* Storage may be unavailable. */ } };
-  return fitSaving ||= rpc("restaurant_fit_check_save", { p_answers: a }).then(gone, (e) => { if (e?.code === "invalid_answers") gone(); }).finally(() => { fitSaving = null; });
+  // fit-keep-01 (coordinator 24 Dec): a refused save keeps this browser's copy for the next visit; only a saved copy leaves.
+  return fitSaving ||= rpc("restaurant_fit_check_save", { p_answers: a }).then(gone, () => {}).finally(() => { fitSaving = null; });
 }
 export const signedOutSurveyDone = () => read(ANON) != null;
 export function saveSignedOutSurvey() {

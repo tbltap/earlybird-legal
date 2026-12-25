@@ -2,7 +2,8 @@
 (function () {
   "use strict";
   var CFG = window.EB_CONFIG, APP = document.getElementById("app"), BAR = document.getElementById("bar");
-  var SKEY = "eb.web.session", APP_LINK = "https://eatearlybird.com/?src=puck";   // waitlist-only-01 (owner 17 Dec 2026)
+  // guest-paths-01 (owner 25 Dec 2026, "i like all of them build then get live"): "See the app" opens the App Store (was the home page, waitlist-only-01). The venuu.menu Worker copy is not changed here.
+  var SKEY = "eb.web.session", APP_LINK = "https://apps.apple.com/app/eat-early-bird/id6837489878";
   // a function: on venuu.menu its links point at eatearlybird.com (ebu, below)
   function smsLine() { return 'Early Bird texts 1 sign-in code per request. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. By continuing you agree to the <a href="' + ebu("/terms.html") + '" target="_blank" rel="noopener">Terms</a> and <a href="' + ebu("/privacy.html") + '" target="_blank" rel="noopener">Privacy Policy</a>.'; }
 

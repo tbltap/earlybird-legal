@@ -2,7 +2,8 @@
 // app-store-live-01 (owner 8 Dec 2026): the iPhone app is on the App Store; appstore is the link, testflight kept as an alias for
 // older pages and the puck page. android = empty until Google Play is live; the badge hides.
 // waitlist-only-01 (owner 17 Dec 2026): the store link is off; both open the Coming soon page (waitlist-off-01). Store page: apps.apple.com/app/ + eat-early-bird/ + id6837489878
-window.EB_LINKS = { appstore: "https://eatearlybird.com/?src=app-button", testflight: "https://eatearlybird.com/?src=app-button", android: "" };
+// guest-paths-01 (owner 25 Dec 2026, "i like all of them build then get live"): both open the App Store, the same link as About › For guests
+window.EB_LINKS = { appstore: "https://apps.apple.com/app/eat-early-bird/id6837489878", testflight: "https://apps.apple.com/app/eat-early-bird/id6837489878", android: "" };
 
 // Features that need a server change not yet on live (GO-LIVE.md). Turn on after the migration is applied there.
 // emailChange: migration 0402 (api.email_change_*), live since 29 Nov 2026 (owner yes, email-change-02). Off: the "Change my email" button is hidden.

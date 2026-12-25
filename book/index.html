@@ -23,7 +23,8 @@
         if (/^#\/r\//.test(h) && sessionStorage.getItem("eb.web.ownerview") === "1") return false; } catch (e) {}
   if (!/^(#?\/?|#\/?\?.*|#\/(deals|r|a|post|posts|book)([\/?].*)?)$/.test(h)) return false;
   var s = (q.match(/[?&](?:src|utm_source)=([A-Za-z0-9_.-]{1,60})/) || h.match(/[?&]src=([A-Za-z0-9_.-]{1,60})/) || [])[1] || "find-a-table";
-  location.replace("/?src=" + s); return true; };
+  /* guest-paths-01 (owner 25 Dec 2026, "i like all of them build then get live"): guest links the web can't open (find, map, place, checkout, /v/, /b/, /go/, /e/find, /a/) land on About › For guests, not the blank home */
+  location.replace("/about/?src=" + s + "#guests"); return true; };
   window.addEventListener("hashchange", function (e) { if (go()) e.stopImmediatePropagation(); }); if (go()) document.documentElement.style.visibility = "hidden"; })();</script>
 <!-- find-lazy-03: config + the early lists run before the stylesheets (an inline script waits for stylesheets above it) -->
 <script src="config.js?v=20261220bls1"></script>

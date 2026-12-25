@@ -640,6 +640,32 @@ const rulesToMeals = (rules) => { const g = new Map();   // owner-web-offer-simp
     // draft-pct-03: each time keeps its own % (venue_deal rules[].discount), so times with different % stay apart
     const k = [m.meal, m.start, m.end, m.tables, m.discount].join("|"); if (!g.has(k)) g.set(k, { ...m, weekdays: [] }); g.get(k).weekdays.push(+r.weekday); }
   return [...g.values()].map((m) => ({ ...m, weekdays: [...new Set(m.weekdays)].sort() })); };
+// anytime-web-01 (owner 24 Dec 2026: "...ask for them to give one offer for any time so we can market them as 50 percent for these times and 20 for anytime"):
+// the Anytime offer card under Your times: api.set_anytime_offer (p_percent one of offer_discounts, or null for none), read from listing_status.anytime.
+// No anytime key in listing_status = a server without it: no card. The line is built from the numbers (window % = listing_status.discount).
+const anytimeLine = (win, any) => (any && win ? i18n.phrase("%@% at these times · %@% anytime", false, `${win}`, `${any}`) : any ? i18n.phrase("%@% anytime", false, `${any}`) : win ? i18n.phrase("%@% at these times", false, `${win}`) : "");
+const anytimeSees = (ls, any) => { const t = anytimeLine(ls.discount, any); return t ? i18n.phrase("Guests see: %@", false, t) : ""; };
+const anytimeHtml = (ls) => (ls && "anytime" in ls ? ("<div class=\"lp-card\" id=\"at-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Anytime offer", true) + "</h2></div>" + pctSelect("at-pct", ls.anytime?.discount ?? null, pctChoices(ls), "<option value=\"\">" + i18n.phrase("None", true) + "</option>")
+  + "<p class=\"small\" id=\"at-line\">" + esc(anytimeSees(ls, ls.anytime?.discount ?? null)) + "</p><div id=\"at-msg\"></div><div class=\"btnrow\"><button class=\"btn line\" type=\"button\" id=\"at-save\">" + `${i18n.ui("Save")}` + "</button></div></div>") : "");
+function wireAnytime(venueId, ls, saved = false) {
+  const sel = document.getElementById("at-pct"), b = document.getElementById("at-save"); if (!sel || !b) return;
+  const pick = () => (sel.value ? +sel.value : null);
+  sel.onchange = () => { document.getElementById("at-line").textContent = anytimeSees(ls, pick()); };
+  if (saved) document.getElementById("at-msg").innerHTML = note(i18n.phrase("Saved.", false), "ok");
+  b.onclick = async () => {
+    const msg = document.getElementById("at-msg"), p = pick(); b.disabled = true; msg.innerHTML = "";
+    try {
+      const r = await withTerms(venueId, () => rpc("set_anytime_offer", { p_venue: venueId, p_percent: p }));
+      const ls2 = await rpc("listing_status", { p_venue: venueId }).catch(() => null);
+      if (ls2 && "anytime" in ls2) Object.assign(ls, ls2); else ls.anytime = r && r.anytime && typeof r.anytime === "object" ? r.anytime : { discount: p, line: null };
+      document.getElementById("at-card").outerHTML = anytimeHtml(ls); wireAnytime(venueId, ls, true);
+    } catch (e) {
+      const raw = `${e?.code || ""} ${e?.message || ""}`;
+      msg.innerHTML = raw.includes("not_allowed") ? note(i18n.phrase("Only the restaurant's owner can do this.", false)) : raw.includes("anytime_discount") ? note(i18n.phrase("Pick an offer from the list.", false)) : errNote(e);
+      b.disabled = false;
+    }
+  };
+}
 async function viewDealsTab(venueId, q) {
   setTitle(i18n.phrase("Offer", false));
   loadingPage(venueId, i18n.phrase("Loading your offer…", false));
@@ -667,13 +693,17 @@ async function viewDealsTab(venueId, q) {
   const weekRows = week.filter((x) => (x.windows || []).length).map((x) => { const off = x.windows.every((w) => w.paused);
     return ("<div class=\"lp-row\"><div class=\"lp-m\"><b>" + `${esc(dayLabel(x.date))}` + "</b><span>" + `${x.windows.map((w) => i18n.phrase("%@ to %@%@", false, `${esc(time12(w.start))}`, `${esc(time12(w.end))}`, `${w.one_day ? (" " + i18n.phrase("(this day only)", true)) : ""}`)).join(", ")}` + "</span></div>\n      <div></div><div><small>" + i18n.phrase("Tables", true) + "</small>" + `${x.windows.map((w) => w.tables).join(", ")}` + "</div>" + `${statusCell(off, live, !!ls?.live)}` + "\n      <div class=\"lp-act\">" + `${live ? `<button class="btn sm line wk-day" type="button" data-date="${esc(x.date)}" data-act="${off ? "resume" : "pause"}">${off ? i18n.phrase("Resume", true) : i18n.ui("Pause")}</button>` : ""}` + "</div></div>"); }).join("");
   // od165-web-02: Your times fine print is simp-42's text (restaurants pick Food only or The whole bill)
-  page(frame(venueOf(venueId, ls, prof), "deals", i18n.phrase("Offer", false), ("\n    " + "\n    <div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Your times", true) + "</h2>" + `${meals.length || q.view === "day" ? addBtn : ""}` + "</div><div class=\"lp-rows\">" + `${list}` + "</div>\n      <p class=\"lp-fine\">" + i18n.phrase("Up to 50% off, at the tables and times you pick.", true) + "</p></div>\n    " + `${heldShown(vd) ? heldHtml(!!vd.tables_held) : ""}` + "\n    " + `${week.length ? ("<div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("This week", true) + "</h2></div><div id=\"wk-msg\"></div><div class=\"lp-rows\">" + `${weekRows || (week.some((x) => x.failed) ? ("<p class=\"lp-note\">" + i18n.phrase("Couldn't load this week.", true) + " <a class=\"link\" href=\"" + hv(venueId, "deals", "&again=" + Date.now()) + "\">" + i18n.ui("Try again") + "</a></p>") : ("<p class=\"lp-note\">" + i18n.phrase("No offer this week.", true) + "</p>"))}` + "</div></div>") : ""}`)));
+  page(frame(venueOf(venueId, ls, prof), "deals", i18n.phrase("Offer", false), ("\n    " + "\n    <div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Your times", true) + "</h2>" + `${meals.length || q.view === "day" ? addBtn : ""}` + "</div><div class=\"lp-rows\">" + `${list}` + "</div>\n      <p class=\"lp-fine\">" + i18n.phrase("Up to 50% off, at the tables and times you pick.", true) + "</p></div>\n    " +
+    // anytime-web-01: the Anytime offer card, under Your times
+    `${anytimeHtml(ls)}` + "\n    " + `${heldShown(vd) ? heldHtml(!!vd.tables_held) : ""}` + "\n    " + `${week.length ? ("<div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("This week", true) + "</h2></div><div id=\"wk-msg\"></div><div class=\"lp-rows\">" + `${weekRows || (week.some((x) => x.failed) ? ("<p class=\"lp-note\">" + i18n.phrase("Couldn't load this week.", true) + " <a class=\"link\" href=\"" + hv(venueId, "deals", "&again=" + Date.now()) + "\">" + i18n.ui("Try again") + "</a></p>") : ("<p class=\"lp-note\">" + i18n.phrase("No offer this week.", true) + "</p>"))}` + "</div></div>") : ""}`)));
   document.querySelectorAll(".wk-day").forEach((b) => { b.onclick = async () => {
     b.disabled = true;
     try { await rpc("deal_day", { p_venue: venueId, p_date: b.dataset.date, p_action: b.dataset.act }); toast(b.dataset.act === "pause" ? i18n.phrase("Day paused.", false) : i18n.phrase("Day resumed.", false)); viewDealsTab(venueId, q); }
     catch (e) { document.getElementById("wk-msg").innerHTML = errNote(e); b.disabled = false; }
   }; });
   if (heldShown(vd)) wireHeld(venueId, vd);   // od170-web-tick-01
+  // anytime-web-01
+  wireAnytime(venueId, ls);
   if (q.tick && heldShown(vd)) { document.getElementById("th-card")?.scrollIntoView({ block: "center" }); document.getElementById("th-on")?.focus({ preventScroll: true }); }   // od170-web-tick-02: Today's "Go to the tick"
 }
 

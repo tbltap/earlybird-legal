@@ -155,6 +155,10 @@ export async function viewVenue(slug, q) {
   const chip = (s) => (tierOn(s) ? i18n.phrase("%@% off, then %@%", false, `${s.tier.top}`, `${s.tier.later}`) : offTag(s.discount));
   const tierLeft = (s) => (tierOn(s) ? ` · ${s.tier.left === 1 ? i18n.phrase("Last one at %@%", true, `${s.tier.top}`) : i18n.phrase("%@ left at %@%", true, `${s.tier.left}`, `${s.tier.top}`)}` : "");
   const meals = [...(deal?.meals?.length ? deal.meals : ["dinner"])];   // A-59: one-day windows in other meals are added after the first load
+  // guest-anytime-01 (owner 24 Dec 2026): deal.anytime = {discount, line, meals}, only when set. The line under the deal line, as the app, and its meals in the picker (times come from availability).
+  const anyPct = joined ? Number(deal.anytime?.discount) || 0 : 0;
+  const anyLine = !anyPct ? "" : pct ? i18n.phrase("%@% at these times · %@% anytime", true, `${pct}`, `${anyPct}`) : i18n.phrase("%@% anytime", true, `${anyPct}`);
+  for (const m of Array.isArray(deal?.anytime?.meals) ? deal.anytime.meals : []) if (["breakfast", "lunch", "dinner"].includes(m) && !meals.includes(m)) meals.push(m);
   const maxD = partyMax(Math.min(deal?.max_diners || BOOKING_PARTY_MAX, S.config.max_party || BOOKING_PARTY_MAX));
   const F = { meal: meals.includes(q.meal) ? q.meal : meals.includes("dinner") ? "dinner" : meals[0], diners: clampParty(q.diners, 2, maxD), days: null, loading: joined, di: 0, sel: null };
   const photos = photoList(v), today = todayAt(v.timezone), dow = dateObj(today).getUTCDay();
@@ -325,6 +329,8 @@ export async function viewVenue(slug, q) {
     } else if (nx) {
       el.innerHTML = ("<div class=\"v-offer\"><span class=\"notyet\">" + i18n.phrase("No deal today", true) + "</span><div class=\"o-txt\"><b>" + i18n.phrase("No deal times today", true) + "</b><span>" + i18n.phrase("The next day with a deal is %@.", true, `${esc(dayWord(nx.date))}`) + "</span></div><button type=\"button\" class=\"btn line\" data-day=\"" + `${nx.date}` + "\">" + i18n.phrase("See %@", true, `${esc(dayWord(nx.date))}`) + "</button></div>\n        <div class=\"v-more\"><span>" + i18n.phrase("Next day with a deal: %@, %@", true, `${esc(dayWord(nx.date))}`, `${esc(dealLine(deal, pctOf(nx)))}`) + "</span><button type=\"button\" class=\"btn line sm\" data-to=\"pl-forecast\" data-ev=\"times\">" + i18n.phrase("View times", true) + "</button></div>");
     } else el.innerHTML = ("<div class=\"v-offer\"><span class=\"notyet\">" + i18n.phrase("No deal times", true) + "</span><div class=\"o-txt\"><b>" + i18n.phrase("No deal times in the next %@ days", true, `${days.length || 8}`) + "</b><span>" + i18n.phrase("Try another meal.", true) + "</span></div></div>");
+    // guest-anytime-01: the anytime line under the offer line, same text style
+    if (anyLine) el.querySelector(".o-txt")?.insertAdjacentHTML("beforeend", `<span>${anyLine}</span>`);
     el.querySelectorAll("[data-to]").forEach((a) => (a.onclick = () => scrollTo(a.dataset.to)));
     el.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => { F.di = Math.max(0, days.findIndex((d) => d.date === b.dataset.day)); F.sel = null; drawFc(); scrollTo("pl-forecast"); }));
   }
@@ -345,6 +351,8 @@ export async function viewVenue(slug, q) {
     const box = (x, i) => { const p = pctOf(x); return `<button type="button" class="pl-dbox${i === F.di ? " on" : ""}" data-dbox="${i}"><span>${esc(dayLbl(x.date))}</span>${p ? `<b>${p}%</b>` : `<em>${fullOf(x) ? i18n.ui("Sold out") : i18n.phrase("No deal", true)}</em>`}</button>`; };
     const card = (w, i) => ("<div class=\"pl-dcard\"><div class=\"t\">" + `${pic("timer")}` + "<b>" + i18n.phrase("%@% off %@", true, `${w.pct}`, `${what}`) + "</b>" + `${w.left <= 3 ? ("<span class=\"cue\">" + i18n.phrase("%@ left", true, `${w.left}`) + "</span>") : ""}` + "</div>\n      <p class=\"s\">" + `${w.n > 1 ? i18n.phrase("Arrive between %@ – %@", true, `${esc(t12(w.first.time))}`, `${esc(t12(w.last.time))}`) : i18n.phrase("Arrive at %@", true, `${esc(t12(w.first.time))}`)}` + "</p>" + `${tierOn(w.first) ? `<p class="tier">${esc(chip(w.first) + tierLeft(w.first))}</p>` : ""}` + "<p class=\"tb\">" + i18n.phrase("Tables for 1 to %@", true, `${maxD}`) + "</p>\n      <a class=\"pl-cta" + `${i ? " line" : ""}` + "\" href=\"" + `${href(d.date, w.first)}` + "\" data-ev=\"book\">" + i18n.phrase("Claim · %@ left", true, `${w.left}`) + "</a></div>");
     el.innerHTML = ("<div class=\"pl-dboxes\">" + `${days.map(box).join("")}` + "</div>\n      <p class=\"pl-how\">" + i18n.phrase("Claim a time, show up in it, and the deal comes off %@.", true, `${what}`) + " <button type=\"button\" class=\"link\" id=\"pl-rules\">" + i18n.phrase("Deal rules", true) + "</button></p>\n      <h2 class=\"pl-lbl\">" + `${esc(lbl)}` + "</h2>" + `${ws.length ? `<div class="pl-cards">${ws.map(card).join("")}</div>` : `<p class="pl-none">${d && fullOf(d) ? i18n.phrase("Sold out this day.", true) : i18n.phrase("No deal times left this day.", true)}</p>`}`);
+    // guest-anytime-01: the anytime line under the deal line (phones), same text style
+    if (anyLine) el.querySelector(".pl-how")?.insertAdjacentHTML("afterend", `<p class="pl-how">${anyLine}</p>`);
     el.querySelectorAll("[data-dbox]").forEach((b) => (b.onclick = () => { F.di = +b.dataset.dbox; F.sel = null; drawFc(); }));
     el.querySelector("#pl-rules").onclick = () => pop(("<div class=\"head\"><h2>" + i18n.phrase("Deal rules", true) + "</h2><button type=\"button\" class=\"x\" data-close aria-label=\"" + `${i18n.ui("Close")}` + "\">&#10005;</button></div><ul class=\"pl-rules\">" + `${(deal.conditions || []).map((c) => `<li>${esc(c)}</li>`).join("")}` + "</ul>"), "small-sheet");
     paintBook();

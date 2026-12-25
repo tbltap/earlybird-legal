@@ -297,7 +297,7 @@ export default async function dealSetup(venueId, q, h) {
   // offer-grid-04 (owner 24 Dec): a live restaurant's Add a time / Change open the fit flow's hours grid, then its offer
   // questions; Change your offer (?offer=1) the offer questions alone. Not approved = as before.
   const pctEdit = approved && !oneEdit && q?.offer === "1";
-  if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
+  if (!(q?.wait === "1" && S.step === 3) && S.step >= 3 && S.step <= 6) S.step =   /* review-steps-01: ?step=3&wait=1 keeps the menu import */ (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
   const hoursKnown = Object.keys(data.hours || {}).length > 0;   // first-incentive-web-02: the question first; days only with no hours
   if (S.step < 2) S.step = hoursKnown ? 2 : 1;
   if (!approved && !(S.plan.windows || []).length && !Array.isArray(S.plan.required_items)) S.plan.required_items = [];   // nothing extra to order to start, as on iPhone
@@ -1164,6 +1164,8 @@ export default async function dealSetup(venueId, q, h) {
   const total = () => (hoursKnown ? 2 : 3);   // first-incentive-web-02: the question, then the incentive (days first with no hours)
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
+    // review-steps-01: opened from the review steps' Menu (?step=3&wait=1): once the menu step is left (saved, kept or skipped), back there
+    if (q?.wait === "1" && S.step !== 3) return navigate(`#/biz/wait/${encodeURIComponent(venueId)}?at=menu`);
     // offer-grid-04: the fit flow's questions, nothing else on the page
     // setup-offer-steps-02: before approval under the set-up's top bar (its progress bar and "About N min to go" go under it)
     if (OG_STEPS.includes(S.step)) { show((approved ? "" : naBar()) + ogBody()); if (!S.busy) ogWire(); return; }

@@ -521,6 +521,8 @@ async function sbFinish() {
   const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null), live = !!ls?.live;
   // live-bookable-01: live, but its booking link has "I keep my Early Bird tables free" off = not "You're live!" (guests can't book yet)
   const vd = live ? await rpc("venue_deal", { p_venue: vid }).catch(() => null) : null, almost = !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd && !vd.tables_held);
+  // review-steps-01: sent for review, not live yet = the "while we review" steps (Congrats … Done) in place of "You're all set!", once
+  if (!live) { location.replace(`#/biz/wait/${encodeURIComponent(vid)}`); return; }
   const C = ["#6B4A33", "#D93B3B", "#553A27", "#C8935A", "#14171f", "#b9bec8"];
   const dots = Array.from({ length: 16 }, (_, k) => { const a = (k / 16) * Math.PI * 2 + 0.2, r = 92 + (k % 3) * 16;
     return `<i style="--c:${C[k % C.length]};--d:${k % 3 ? 7 : 10}px;--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r - 10).toFixed(0)}px"></i>`; }).join("");
@@ -575,6 +577,8 @@ export default async function bizRoute(path, q) {
   if (path === "/biz/o" || path.startsWith("/biz/o/")) return (await onboarding()).viewOwnerLink(path.slice(7));
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
+  // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
+  if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.
   if (path.startsWith("/biz/deal/")) return (await import("./dealsetup.js" + new URL(import.meta.url).search)).default(path.slice(10), q, { upload, note, errText, back });

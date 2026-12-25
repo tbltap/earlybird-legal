@@ -32,7 +32,12 @@ html,body{height:100%}body{margin:0;background:#fff;color:#111;font:13px/1.4 -ap
 </head>
 <body><div class="b">
 <!-- owner-gaps-02: start button, English in every language (no data-eb-locale) -->
-<main><h1><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="340" height="135"></h1><a class="go" href="/book/#/biz">List your restaurant</a></main>
+<!-- one-path-01 (owner 25 Dec, global change 1): List your restaurant goes to the fit questions, /restaurants/fit/; signed in, it still opens your restaurants (/book/#/biz) -->
+<main><h1><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="340" height="135"></h1><a class="go" href="/restaurants/fit/">List your restaurant</a></main>
+<script>
+/* one-path-01: a browser signed in on the booking site (eb.web.session, as book/core.js) keeps the old link to its restaurants */
+try { if (localStorage.getItem("eb.web.session")) document.querySelector(".b .go").href = "/book/#/biz"; } catch (e) {}
+</script>
 <footer><nav data-eb-locale="1" aria-label="Links"><a data-eb-locale="2" href="/book/#/signin?next=%23%2Fbiz">Sign in</a><a data-eb-locale="3" href="/about/#restaurants">About</a><a data-eb-locale="4" href="/restaurants/margin/">Yield calculator</a><a data-eb-locale="5" href="/terms.html">Terms</a><a data-eb-locale="6" href="/privacy.html">Privacy</a><a data-eb-locale="7" href="/support.html">Support</a></nav></footer>
 </div>
 <script>/* The letter board, as in the app's opening (LetterFlips.swift, motion approved by the owner 20 Dec): every box spins, then the letters settle one at a time.

@@ -989,15 +989,16 @@ export async function viewReady(venueId) {
   setTitle(i18n.tr("Your restaurant"));
   const opts = { label: i18n.phrase("Your restaurant", false), closeHref: "#/biz" };
   panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, opts);
-  const [c, st, gaps, prof] = await Promise.all([myClaimFor(venueId), rpc("onboarding_state", { p_venue: venueId }).catch(() => null),
-    rpc("page_gaps", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null)]);
+  const [c, st, gaps, prof, lsNow] = await Promise.all([myClaimFor(venueId), rpc("onboarding_state", { p_venue: venueId }).catch(() => null),
+    rpc("page_gaps", { p_venue: venueId }).catch(() => null), rpc("venue_profile", { p_venue: venueId }).catch(() => null),
+    rpc("listing_status", { p_venue: venueId }).catch(() => null)]);   // offer-row-01: the offer the server has saved
   const ss = (k) => { try { return sessionStorage.getItem(`eb.${k}.${venueId}`); } catch { return null; } };
   const sec = st?.sections || {};
   const name = c?.venue_name || prof?.name || i18n.phrase("Your restaurant", false);
   const pending = c?.status === "pending", verified = c?.status === "approved";
   const manager = c?.role === "manager" || ss("ownerneeded") === "1";
   const kept = (() => { try { return JSON.parse(ss("firstsetup") || "null"); } catch { return null; } })();
-  const offer = sec.offer?.data || kept;
+  const offer = (lsNow?.setup?.meals || []).length ? lsNow.setup : (sec.offer?.data || kept);   // offer-row-01: an offer saved anywhere counts
   const committed = !!sec.golive || ss("committed") === "1";
   const canAdd = gaps ? gaps.can_add_now !== false : !pending;
   // the top line: what they're set up for (owner), or for a manager, that the owner still has to commit (coordinator, 17 Dec)

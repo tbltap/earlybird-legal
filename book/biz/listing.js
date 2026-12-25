@@ -70,7 +70,8 @@ export async function viewSetup(venueId, q) {
   // terms-at-deal-01: the listing never asks for the Terms (they come with the deal: Send, Save and the deal setup).
   // resto-preview-29 (owner 18 Dec: listing is free): no "A card on file for billing" row or step while the server's card rule is off (biz-card-rule-01)
   ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms" && (c.key !== "card" || needCard));
-  const S = { setup: normSetup(ls.setup), dirty: false };
+  // offer-grid-04: keepWords = an approved restaurant's details editor saves its own conditions
+  const S = { setup: normSetup(ls.setup), dirty: false, keepWords: ls.status === "approved" };
   // A new restaurant can set everything up while its claim waits for the document (0153): don't show it as verified yet.
   if (claim.status === "pending") ls.checklist = (ls.checklist || []).map((c) => (c.key === "verified" ? { ...c, done: false } : c));
   // H12: ownership shows once. "Verified as the restaurant" and "Ownership document checked" were two rows for one step
@@ -241,7 +242,8 @@ function readDeal(S) {
   s.closed_days = [...document.querySelectorAll("#d-closed .daychip.on")].map((b) => +b.dataset.k);
   const list = (v) => v.split(",").map((x) => x.trim()).filter(Boolean);
   if (document.getElementById("d-drink")) s.requirements = reqsFromPick(readPick("d"), S.reqsBefore ?? (S.reqsBefore = s.requirements));
-  s.conditions = STD_CONDITIONS.slice();
+  // offer-grid-04 (coordinator 24 Dec): a live restaurant keeps its own conditions (listing_status.setup), or the server asks for the promise again
+  s.conditions = S.keepWords && (s.conditions || []).length ? s.conditions : STD_CONDITIONS.slice();
   const pe = document.getElementById("d-pct"); if (pe) s.discount = +pe.value;   // reverse-happy-hour
   return s;
 }
@@ -680,6 +682,9 @@ async function viewDealsTab(venueId, q) {
   // draft-pct-03: an approved offer shows each time's own % (it can differ by time); before approval, the saved one
   const mPct = (m) => (ls?.status === "approved" && Number.isInteger(m?.discount) ? `${m.discount}% ${offBill}` : pct);
   const addBtn = ("<a class=\"btn sm\" href=\"#/biz/deal/" + `${esc(venueId)}${ls.status === "approved" ? "?add=1" : ""}` + "\">" + i18n.phrase("Add a time", true) + "</a>");
+  // offer-grid-05: listing.js is as offer-grid-04 (the grid fix is in dealsetup.js, OG_CSS)
+  // offer-grid-04 (coordinator 24 Dec): an approved offer's % is changed on the fit flow's offer questions, next to Add a time (as bar() puts two buttons)
+  const headBtns = ls.status === "approved" ? ("<div class=\"btnrow\" style=\"margin:0\">" + addBtn + "<a class=\"btn sm line\" href=\"#/biz/deal/" + `${esc(venueId)}` + "?offer=1\">" + i18n.phrase("Change your offer", true) + "</a></div>") : addBtn;
   let list = "", week = [];
   if (q.view === "day") {
     const days = await Promise.all(Array.from({ length: 14 }, (_, i) => { const date = isoDay(i); return rpc("deal_day", { p_venue: venueId, p_date: date, p_action: "status" }).then((r) => ({ date, ...r })).catch(() => null); }));
@@ -693,7 +698,7 @@ async function viewDealsTab(venueId, q) {
   const weekRows = week.filter((x) => (x.windows || []).length).map((x) => { const off = x.windows.every((w) => w.paused);
     return ("<div class=\"lp-row\"><div class=\"lp-m\"><b>" + `${esc(dayLabel(x.date))}` + "</b><span>" + `${x.windows.map((w) => i18n.phrase("%@ to %@%@", false, `${esc(time12(w.start))}`, `${esc(time12(w.end))}`, `${w.one_day ? (" " + i18n.phrase("(this day only)", true)) : ""}`)).join(", ")}` + "</span></div>\n      <div></div><div><small>" + i18n.phrase("Tables", true) + "</small>" + `${x.windows.map((w) => w.tables).join(", ")}` + "</div>" + `${statusCell(off, live, !!ls?.live)}` + "\n      <div class=\"lp-act\">" + `${live ? `<button class="btn sm line wk-day" type="button" data-date="${esc(x.date)}" data-act="${off ? "resume" : "pause"}">${off ? i18n.phrase("Resume", true) : i18n.ui("Pause")}</button>` : ""}` + "</div></div>"); }).join("");
   // od165-web-02: Your times fine print is simp-42's text (restaurants pick Food only or The whole bill)
-  page(frame(venueOf(venueId, ls, prof), "deals", i18n.phrase("Offer", false), ("\n    " + "\n    <div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Your times", true) + "</h2>" + `${meals.length || q.view === "day" ? addBtn : ""}` + "</div><div class=\"lp-rows\">" + `${list}` + "</div>\n      <p class=\"lp-fine\">" + i18n.phrase("Up to 50% off, at the tables and times you pick.", true) + "</p></div>\n    " +
+  page(frame(venueOf(venueId, ls, prof), "deals", i18n.phrase("Offer", false), ("\n    " + "\n    <div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("Your times", true) + "</h2>" + `${meals.length || q.view === "day" ? headBtns : ""}` + "</div><div class=\"lp-rows\">" + `${list}` + "</div>\n      <p class=\"lp-fine\">" + i18n.phrase("Up to 50% off, at the tables and times you pick.", true) + "</p></div>\n    " +
     // anytime-web-01: the Anytime offer card, under Your times
     `${anytimeHtml(ls)}` + "\n    " + `${heldShown(vd) ? heldHtml(!!vd.tables_held) : ""}` + "\n    " + `${week.length ? ("<div class=\"lp-card\"><div class=\"lp-fh\"><h2>" + i18n.phrase("This week", true) + "</h2></div><div id=\"wk-msg\"></div><div class=\"lp-rows\">" + `${weekRows || (week.some((x) => x.failed) ? ("<p class=\"lp-note\">" + i18n.phrase("Couldn't load this week.", true) + " <a class=\"link\" href=\"" + hv(venueId, "deals", "&again=" + Date.now()) + "\">" + i18n.ui("Try again") + "</a></p>") : ("<p class=\"lp-note\">" + i18n.phrase("No offer this week.", true) + "</p>"))}` + "</div></div>") : ""}`)));
   document.querySelectorAll(".wk-day").forEach((b) => { b.onclick = async () => {

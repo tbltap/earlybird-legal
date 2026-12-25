@@ -52,6 +52,91 @@ const rulesToMeals = (rules) => { const g = new Map();   // owner-web-offer-simp
     const k = [m.meal, m.start, m.end, m.tables].join("|"); if (!g.has(k)) g.set(k, { ...m, weekdays: [] }); g.get(k).weekdays.push(+r.weekday); }
   return [...g.values()].map((m) => ({ ...m, weekdays: [...new Set(m.weekdays)].sort() })); };
 const CONDITIONS = ["Arrive in your booked time and check in.", "Can't be combined with other deals."];
+// offer-grid-04 (owner 24 Dec: "where u select the hours you are looking to fill in the about the about is the flow i like most"):
+// the fit flow's hours grid (/restaurants/fit/, #qg). One cell is one hour; g[weekday] is a bit mask (weekday 0 = Sunday,
+// bit h = the h:00 hour). A running time fills the hours from its start's hour to the hour holding its last bookable minute
+// (end 14:00 → the 1 pm cell; end 18:30 → the 6 pm cell).
+const ogMealAt = (m) => (m < 630 ? "breakfast" : m < 870 ? "lunch" : "dinner");
+const ogCover = (w) => { const a = Math.floor(mins(w.start) / 60); return [a, Math.max(a, Math.ceil(mins(w.end) / 60) - 1) + 1]; };
+const ogRows = (ms, hours) => {
+  const hs = hours && Object.keys(hours).length ? hours : null, span = {}, g = [0, 0, 0, 0, 0, 0, 0];
+  let lo = hs ? 24 : 11, hi = hs ? 0 : 21;
+  if (hs) for (const [d, x] of Object.entries(hs)) { const o = mins(x[0]); let c = mins(x[1]); if (c <= o) c = 1440; span[d] = [Math.floor(o / 60), Math.min(24, Math.ceil(c / 60))]; lo = Math.min(lo, span[d][0]); hi = Math.max(hi, span[d][1]); }
+  for (const w of ms) { const [a, b] = ogCover(w); lo = Math.min(lo, a); hi = Math.max(hi, b); for (const d of w.weekdays) for (let h = a; h < b; h++) g[d] |= 1 << h; }
+  if (lo >= hi) { lo = 11; hi = 21; }
+  const run = g.slice(), open = (d, h) => !hs || !!(run[d] >> h & 1) || (!!span[d] && h >= span[d][0] && h < span[d][1]);
+  return { g, lo, hi, open };
+};
+// offer-grid-04: the running times with each one's own % (venue_deal rules[].discount), so times with different % stay apart
+const ogLiveOf = (rules) => { const g = new Map();
+  for (const r of rules || []) { if (r == null || !(r.weekday >= 0 && r.weekday <= 6)) continue; const m = { meal: r.meal || "dinner", start: String(r.start || "").slice(0, 5), end: String(r.end || "").slice(0, 5), tables: r.tables_per_slot || 1, run: Number.isInteger(r.discount) ? r.discount : null };
+    const k = [m.meal, m.start, m.end, m.tables, m.run].join("|"); if (!g.has(k)) g.set(k, { ...m, weekdays: [] }); g.get(k).weekdays.push(+r.weekday); }
+  return [...g.values()].map((m) => ({ ...m, weekdays: [...new Set(m.weekdays)].sort() })); };
+// offer-grid-04: the times the grid makes, per day. (a) A running time whose cells are all still picked is kept exactly (minutes,
+// meal, tables, its own %) and its cells are taken out. (b) A running time with any cell unpicked is dropped. (c) The picked cells
+// left form runs, cut before 11:00 and 15:00; a run h1..h2 is h1:00 to h2:30, named by its start (before 10:30 breakfast, before
+// 14:30 lunch, else dinner), with the most tables any running time has (else 10) and no % yet (run null). (d) The same window
+// with the same % on several days is one time with those days.
+const ogWins = (g, ms) => {
+  const by = new Map(), most = ms.reduce((n, w) => Math.max(n, w.tables || 0), 0) || 10;
+  const add = (d, w) => { const k = [w.meal, w.start, w.end, w.tables, w.run].join("|"); if (!by.has(k)) by.set(k, { ...w, weekdays: [] }); by.get(k).weekdays.push(d); };
+  const bits = ([a, b]) => { let m = 0; for (let h = a; h < b; h++) m |= 1 << h; return m; };
+  for (let d = 0; d < 7; d++) {
+    let left = g[d];
+    for (const w of ms) {
+      if (!w.weekdays.includes(d)) continue;
+      const m = bits(ogCover(w));
+      if ((g[d] & m) === m) { add(d, { meal: w.meal, start: w.start, end: w.end, tables: w.tables, run: w.run ?? null }); left &= ~m; }
+    }
+    for (let h = 0; h < 24; h++) {
+      if (!(left >> h & 1) || (h > 0 && left >> (h - 1) & 1)) continue;
+      let t = h; while (t < 24 && left >> t & 1) t++;
+      const cuts = [h, ...[11, 15].filter((c) => c > h && c < t), t];
+      for (let i = 0; i + 1 < cuts.length; i++) add(d, { meal: ogMealAt(cuts[i] * 60), start: hhmm(cuts[i] * 60), end: hhmm((cuts[i + 1] - 1) * 60 + 30), tables: most, run: null });
+    }
+  }
+  return [...by.values()].sort((x, y) => mins(x.start) - mins(y.start) || mins(x.end) - mins(y.end) || x.weekdays[0] - y.weekdays[0]);
+};
+// offer-grid-04: the meals quick_deal gets: every time with its % (pctOf(time)); the run marker is not sent
+const ogMeals = (wins, pctOf) => wins.map((w) => ({ meal: w.meal, start: w.start, end: w.end, tables: w.tables, weekdays: w.weekdays, discount: pctOf(w) }));
+// offer-grid-04: the fit flow's look (restaurants/fit/index.html at phone width), kept to these questions; closed hours dashed;
+// .oc = a grid of smaller option buttons (a time's %, how many tables, the rest's %), as the fit flow's .sc
+// offer-grid-04 (owner 24 Dec: "i want to make sure it is all in the same style as the other fields please"; LOCAL check run 13, D):
+// the question 28px as the fit flow's phone .qh h1 (:is(h1,#_lk) lifts it over look.css's 36px h1); the page #FDFDFB as the fit
+// flow's (over setup mode's white) while a question shows; .oc rows never leave one button alone (6 in a row, 7-8 in fours,
+// 9-10 in fives, else fives); Back above Next, centred on the phone and at the left from 880px, as the fit flow's bar
+// offer-grid-05 (run 14, picture f4): book.css's round close button `.x{width:42px}` reached the dashed closed-hour cells, so a day
+// column with a closed hour could not shrink below 42px (uneven columns, a phone overflows). Day columns are minmax(0,1fr) and the
+// dashed cells width:auto, as the set-up offer steps fix (02) did under the set-up bar only; now everywhere the grid shows. Same look otherwise.
+const OG_CSS = ".dsw .ogq{font:17px/1.5 -apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"Helvetica Neue\",Arial,sans-serif;color:#111;padding-top:8px}"
+  + "body:has(.dsw .ogq),body:has(.dsw .ogq) :is(main#app,main>.col,.owner-shell,.pt-app){background:#FDFDFB!important}"
+  + ".dsw .ogq h1{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;font-stretch:75%;font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;letter-spacing:-.01em;margin:16px 0 6px;color:#111}.dsw .ogq h1:is(h1,#_lk){font-size:28px!important;line-height:1!important}"
+  + ".dsw .ogq .s{color:#6b6b6b;font-size:15px;line-height:1.35;font-weight:400;letter-spacing:-.012em;margin:0}"
+  + ".dsw .ogq .qg{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px;margin-top:14px;touch-action:none;user-select:none;-webkit-user-select:none}"
+  + ".dsw .ogq .qg b{font-size:12px;font-weight:600;text-align:center;color:#6b6b6b;padding:2px 0}"
+  + ".dsw .ogq .qg i{font-style:normal;font-size:11.5px;color:#6b6b6b;text-align:right;padding-right:6px;line-height:24px;white-space:nowrap}"
+  + ".dsw .ogq .qg button{height:24px;border:0;border-radius:6px;background:#efefef;padding:0;margin:0;cursor:pointer}"
+  + ".dsw .ogq .qg button[aria-pressed=true]{background:#111}"
+  + ".dsw .ogq .qg .x{width:auto;min-width:0;display:block;height:24px;border-radius:6px;box-sizing:border-box;border:1px dashed #cfcfcf;background:transparent}"
+  + ".dsw .ogq .qx{font-size:14.5px;color:#6b6b6b;margin:8px 0 0}"
+  + ".dsw .ogq .o{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;font-weight:600;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:16px 20px;margin-top:12px;cursor:pointer;transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s}"
+  + ".dsw .ogq .o:hover{box-shadow:0 2px 0 #111}.dsw .ogq .o:active{transform:scale(.98)}"
+  + ".dsw .ogq .o.m[aria-pressed=true]{background:#111;color:#fff}"
+  + ".dsw .ogq .o.m[disabled]{opacity:.4;cursor:default;box-shadow:none;transform:none}"
+  + ".dsw .ogq .ow{margin-top:22px}.dsw .ogq .ow>b{display:block;font-weight:600}"
+  + ".dsw .ogq .oc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.dsw .ogq .oc .o{margin:0;padding:14px 0;text-align:center}"
+  + ".dsw .ogq .oc:has(>.o:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}"
+  + ".dsw .ogq .oc:has(>.o:nth-child(7):last-child),.dsw .ogq .oc:has(>.o:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}"
+  + ".dsw .ogq .ql{margin-top:20px}"
+  + ".dsw .ogq .o.qnx{text-align:center;background:#111;color:#fff;border:0;letter-spacing:.01em;box-shadow:0 1px 2px rgba(0,0,0,.2)}"
+  + ".dsw .ogq .o.qnx:hover{background:#2a2a2a}.dsw .ogq .o.qnx[disabled]{opacity:.4!important;cursor:default}"
+  + ".dsw .ogq .k{font:inherit;color:#111;background:none;border:0;text-decoration:underline;cursor:pointer;display:block;padding:6px 12px;margin:16px auto 6px}"
+  + ".dsw .ogq .k+.o.qnx{margin-top:0}"
+  + "@keyframes oglift{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+  + ".dsw .ogq .qh>*,.dsw .ogq .qa>*{animation:oglift .34s cubic-bezier(.22,1,.36,1) both}.dsw .ogq .qh>*{animation-delay:.2s}.dsw .ogq .qh>*:nth-child(2){animation-delay:.24s}"
+  + "@media(prefers-reduced-motion:reduce){.dsw .ogq .qh>*,.dsw .ogq .qa>*{animation:none}}"
+  + "@media(min-width:880px){.dsw .ogq .k{margin:16px 0 8px;padding:6px 0}}"
+  + "@media(min-width:900px){.dsw .ogq .qg{gap:4px}.dsw .ogq .qg button,.dsw .ogq .qg .x{height:28px}.dsw .ogq .qg i{line-height:28px}}";
 // The quiet times to tap, as quick_deal windows (first and last booking). One per meal per day.
 const CHIPS = [
   { id: "breakfast", title: i18n.phrase("Breakfast", false), meal: "breakfast", start: "08:00", end: "10:00" },
@@ -209,6 +294,9 @@ export default async function dealSetup(venueId, q, h) {
   // times (?edit=N) or adds one (?add=1) on "Check your offer"; the save keeps its other times. The times are the running ones.
   const liveMeals = (rulesToMeals(thVd?.rules).length ? rulesToMeals(thVd?.rules) : ls.setup?.meals || []).map((m) => ({ meal: m.meal || "dinner", start: String(m.start || "17:00").slice(0, 5), end: String(m.end || "18:30").slice(0, 5), weekdays: [...(m.weekdays || [])].sort(), tables: m.tables || 2 }));
   const editIdx = approved && q?.edit != null && q.edit !== "" && liveMeals[+q.edit] ? +q.edit : null, oneEdit = approved && (editIdx != null || q?.add === "1" || q?.edit != null);
+  // offer-grid-04 (owner 24 Dec): a live restaurant's Add a time / Change open the fit flow's hours grid, then its offer
+  // questions; Change your offer (?offer=1) the offer questions alone. Not approved = as before.
+  const pctEdit = approved && !oneEdit && q?.offer === "1";
   if (S.step >= 3 && S.step <= 6) S.step = (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
   const hoursKnown = Object.keys(data.hours || {}).length > 0;   // first-incentive-web-02: the question first; days only with no hours
   if (S.step < 2) S.step = hoursKnown ? 2 : 1;
@@ -348,6 +436,129 @@ export default async function dealSetup(venueId, q, h) {
   }
   const opts = (sel, lo, hi) => { let s = ""; for (let m = lo; m <= hi; m += 30) s += `<option value="${m}" ${m === sel ? "selected" : ""}>${time12(hhmm(m))}</option>`; return s; };
 
+  // offer-grid-04: the running offer's % and guests per table, as "Check your offer" opened them for a live restaurant
+  const d0 = thVd?.discount ?? ls.setup?.discount ?? ls.discount, live0 = { pct: pctChoices(ls).includes(d0) ? d0 : 40, party: ls.setup?.max_party || 8 };
+  // offer-grid-04 (coordinator 24 Dec, LOCAL check): a live offer is saved with its own conditions and requirements, or the server
+  // asks for the fair-offer promise again (pledge_required) though nothing changed. Conditions: the deal's own (venue_deal.conditions,
+  // what the server compares), else the kept setup's (listing_status.setup), else the standard ones. Requirements: the kept setup's.
+  const liveWords = () => ({ requirements: ls.setup?.requirements || [], conditions: Array.isArray(thVd?.conditions) && thVd.conditions.length ? thVd.conditions
+    : Array.isArray(ls.setup?.conditions) && ls.setup.conditions.length ? ls.setup.conditions : CONDITIONS });
+  // offer-grid-04: the whole list of times goes to quick_deal (moved here from wireCheck)
+  // offer-grid-04: the live offer's own words (liveWords) and the first-tables tier (c.more) go with the times
+  const saveTimes = async (meals, c) => {
+    const used = new Set(meals.flatMap((m) => m.weekdays));
+    const setup = { meals, closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !used.has(d)), ...liveWords(), discount: c.pct, max_party: c.party, ...(c.more || {}) };
+    await withTerms(venueId, async () => {
+      try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
+      catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }
+    });
+    toast(i18n.phrase("Offer saved.", false));
+    navigate(`#/biz/v/${venueId}?tab=deals`);
+  };
+  // offer-grid-04 (owner 24 Dec): Add a time / Change open the fit flow's hours grid, then "Same offer for all your times?" (skipped
+  // with one time), then one offer or an offer for each time, then "First tables get more?", then Save: one quick_deal with the
+  // times, each time's %, the highest % on top and the first-tables tier. Change your offer (?offer=1) starts at the same/different
+  // question with the running times. Cancel saves nothing.
+  const GRID = "og-grid", MODEQ = "og-mode", OFFQ = "og-offer", WINQ = "og-wins", TIERQ = "og-tier", OG_STEPS = [GRID, MODEQ, OFFQ, WINQ, TIERQ];
+  const OG_COLS = [1, 2, 3, 4, 5, 6, 0], ogLive = ogLiveOf(thVd?.rules).length ? ogLiveOf(thVd?.rules) : liveMeals.map((m) => ({ ...m, run: null })), og0 = ogRows(ogLive, data.hours);
+  const ogRuns = [...new Set(ogLive.map((w) => w.run).filter(Number.isInteger))], ogChoices = pctChoices(ls);
+  const ogWinsNow = () => (S.og.alone ? ogLive.map((w) => ({ ...w })) : ogWins(S.og.g, ogLive));
+  const ogKey = (w) => [w.meal, w.start, w.end, w.tables, w.weekdays.join(","), w.run].join("|");
+  const ogPctOf = (w) => S.og.wp[ogKey(w)] ?? (ogChoices.includes(w.run) ? w.run : S.og.pct);
+  const ogTop = () => (S.og.mode === "same" ? S.og.pct : Math.max(...ogWinsNow().map(ogPctOf)));
+  // the rest's % is below the highest; it starts on the saved one, else max(30, highest - 20), at least 5 under, never under 10%
+  const ogLaters = () => ogChoices.filter((p) => p < ogTop());
+  const ogLater = () => { const ls2 = ogLaters(); if (ls2.includes(S.og.later)) return S.og.later; const t = ogTop(), d = Math.max(10, Math.min(Math.max(30, t - 20), t - 5)); return ls2.filter((p) => p <= d).pop() ?? ls2[ls2.length - 1] ?? null; };
+  // first_tables 1-10 (the server's bounds) when tiered, else 0; later_percent only when tiered. Sent once the saved tier is known
+  // (deal_first_tables_get, or the kept setup) or the owner answered the question; else nothing, so the server keeps its own.
+  const ogTierKeys = () => (!(S.og.tierKnown || S.og.tierTouched) ? {} : S.og.tier && ogLaters().length ? { first_tables: Math.min(10, Math.max(1, S.og.first)), later_percent: ogLater() } : { first_tables: 0 });
+  // one time: no same/different question; its one offer starts on that time's %
+  const ogOne = () => { const ws = ogWinsNow(); if (ws.length !== 1) return; if (!S.og.pctSet) S.og.pct = ogPctOf(ws[0]); S.og.mode = "same"; };
+  const editInit = () => {
+    const ft = ls.setup?.first_tables;
+    S.og = { g: og0.g.slice(), alone: pctEdit, mode: ogRuns.length > 1 ? "diff" : "same", pct: ogRuns.length === 1 && ogChoices.includes(ogRuns[0]) ? ogRuns[0] : live0.pct, wp: {},
+      tier: Number.isInteger(ft) && ft > 0, first: Number.isInteger(ft) && ft > 0 ? ft : 3, later: Number.isInteger(ls.setup?.later_percent) ? ls.setup.later_percent : null, tierKnown: Number.isInteger(ft), tierTouched: false };
+    if (pctEdit) ogOne();
+    S.step = pctEdit ? (ogWinsNow().length > 1 ? MODEQ : OFFQ) : GRID;
+    rpc("deal_first_tables_get", { p_venue: venueId }).then((r) => {
+      if (!r || !Number.isInteger(r.first_tables) || S.og.tierTouched) return;
+      Object.assign(S.og, { tier: r.first_tables > 0, first: r.first_tables > 0 ? r.first_tables : S.og.first, later: r.later_percent ?? r.later_effective ?? S.og.later, tierKnown: true });
+      if (S.step === TIERQ && !S.busy) draw();
+    }).catch(() => { /* an older server: the kept setup's, or nothing sent */ });
+    if (!document.getElementById("og-css")) { const st = document.createElement("style"); st.id = "og-css"; st.textContent = OG_CSS; document.head.appendChild(st); }
+  };
+  const ogH = (h) => (i18n.language === "en" ? `${h % 12 || 12}${h < 12 || h === 24 ? " am" : " pm"}` : time12(hhmm((h % 24) * 60)));
+  const ogCount = () => S.og.g.reduce((n, m) => { for (let h = 0; h < 24; h++) n += m >> h & 1; return n; }, 0);
+  const ogCountText = (n) => (n ? (n === 1 ? i18n.phrase("One quiet hour a week", false) : i18n.phrase("%@ quiet hours a week", false, `${n}`)) : i18n.phrase("Pick at least one hour.", false));
+  const ogMsg = () => (S.msg ? (S.err && S.msg === errText(S.err) ? errNote(S.err, venueId) : note(S.msg)) : "");
+  // where Next and Back go; null = leave (Cancel)
+  const ogNext = (st) => (st === GRID ? (ogWinsNow().length > 1 ? MODEQ : OFFQ) : st === MODEQ ? (S.og.mode === "same" ? OFFQ : WINQ) : TIERQ);
+  const ogPrev = (st) => (st === TIERQ ? (S.og.mode === "same" ? OFFQ : WINQ) : (st === OFFQ || st === WINQ) && ogWinsNow().length > 1 ? MODEQ : S.og.alone ? null : st === GRID ? null : GRID);
+  const ogHead = (t, s) => `<section class="ogq"><div class="qh"><h1 tabindex="-1">${t}</h1><p class="s">${s}</p></div><div class="qa">`;
+  const ogOpt = (attr, val, on, label, cls = "o m", off = false) => `<button class="${cls}" type="button" ${attr}="${val}" aria-pressed="${on}"${off ? " disabled" : ""}>${label}</button>`;
+  // offer-grid-04: Back (or Cancel) above Next, as the fit flow's bar
+  const ogFoot = (id, label) => `${ogMsg()}<button class="k" type="button" id="og-back">${ogPrev(S.step) ? esc(i18n.ui("Back")) : i18n.phrase("Cancel", true)}</button><button class="o qnx" type="button" id="${id}">${label}</button></div></section>`;
+  const ogWinLabel = (w) => `${dayList(w.weekdays)} · ${range(mins(w.start), mins(w.end))}`;
+  function ogBody() {
+    if (S.busy) return `<p class="busy">${esc(S.busy)}</p>`;
+    const nx = i18n.phrase("Next", true);
+    if (S.step === MODEQ) return ogHead(i18n.phrase("Same offer for all your times?", true), i18n.phrase("One offer for every time, or a different one for each.", true))
+      + ogOpt("data-og-mode", "same", S.og.mode === "same", i18n.phrase("Same offer for all times", true)) + ogOpt("data-og-mode", "diff", S.og.mode === "diff", i18n.phrase("Different offers for different times", true)) + ogFoot("og-next", nx);
+    if (S.step === OFFQ) return ogHead(i18n.phrase("What offer would get someone to try you for the first time?", true), S.og.alone ? i18n.phrase("Off food and drink.", true) : i18n.phrase("Off food and drink, at the hours you picked.", true))
+      + ogChoices.map((n) => ogOpt("data-og-p", n, S.og.pct === n, `${n}%`)).join("") + ogFoot("og-next", nx);
+    if (S.step === WINQ) return ogHead(i18n.phrase("What offer would get someone to try you for the first time?", true), i18n.phrase("Off food and drink. Pick one for each time.", true))
+      + ogWinsNow().map((w, i) => `<div class="ow"><b>${esc(ogWinLabel(w))}</b><div class="oc" role="group" aria-label="${esc(ogWinLabel(w))}">${ogChoices.map((n) => ogOpt("data-og-wp", `${i}:${n}`, ogPctOf(w) === n, `${n}%`)).join("")}</div></div>`).join("") + ogFoot("og-next", nx);
+    if (S.step === TIERQ) {
+      const can = ogLaters().length > 0, on = S.og.tier && can;
+      return ogHead(i18n.phrase("First tables get more?", true), i18n.phrase("The first few tables booked get your offer. The rest get a lower one.", true))
+        + ogOpt("data-og-tier", "1", on, i18n.phrase("Yes", true), "o m", !can) + ogOpt("data-og-tier", "0", !on, i18n.phrase("No", true))
+        + `<div id="og-more"${on ? "" : " hidden"}><div class="ow"><b>${i18n.phrase("How many tables get it?", true)}</b><div class="oc" role="group">${Array.from({ length: 10 }, (_, i) => ogOpt("data-og-f", i + 1, S.og.first === i + 1, `${i + 1}`)).join("")}</div></div>`
+        + `<div class="ow"><b>${i18n.phrase("Then the rest get", true)}</b><div class="oc" role="group">${ogLaters().map((n) => ogOpt("data-og-l", n, ogLater() === n, `${n}%`)).join("")}</div></div></div>`
+        + `<p class="s ql">${i18n.phrase("You can add or pause an offer on the day if things change. We stop advertising it.", true)}</p>` + ogFoot("og-save", esc(i18n.ui("Save")));
+    }
+    const n = ogCount(), { lo, hi, open } = og0;
+    let cells = "<i></i>" + OG_COLS.map((d) => `<b>${esc(SHORT[d])}</b>`).join("");
+    for (let h = lo; h < hi; h++) {
+      cells += `<i>${esc(ogH(h))}</i>`;
+      for (const d of OG_COLS) cells += open(d, h) ? `<button type="button" data-c="${d},${h}" aria-pressed="${!!(S.og.g[d] >> h & 1)}" aria-label="${esc(`${DAYS[d]} ${ogH(h)}–${ogH(h + 1)}`)}"></button>` : "<span class=\"x\" aria-hidden=\"true\"></span>";
+    }
+    return ("<section class=\"ogq\"><div class=\"qh\"><h1 tabindex=\"-1\">" + i18n.phrase("When do you want more guests coming in?", true) + "</h1><p class=\"s\">" + i18n.phrase("Tap or drag over your slow times, when tables sit empty and the staff are already working. Each day can be different. Your offers run then.", true) + "</p></div><div class=\"qa\">"
+      + `<div class="qg" id="og-g" role="group" aria-label="${esc(i18n.phrase("Quiet hours, Monday to Sunday, %@ to %@", false, ogH(lo), ogH(hi)))}">${cells}</div><p class="qx" id="og-t" aria-live="polite">${esc(ogCountText(n))}</p>`
+      + `${ogMsg()}<button class="k" type="button" id="og-cancel">${i18n.phrase("Cancel", true)}</button><button class="o qnx" type="button" id="og-next" ${n ? "" : "disabled"}>${i18n.phrase("Next", true)}</button></div></section>`);
+  }
+  function ogWire() {
+    const $ = (id) => document.getElementById(id), back = () => navigate(`#/biz/v/${venueId}?tab=deals`), saving = i18n.phrase("Saving your offer…", false);
+    // a tap presses one option of its group (no redraw, so nothing moves)
+    const group = (attr, key, f) => { const bs = document.querySelectorAll(`[${attr}]`); bs.forEach((b) => (b.onclick = () => { if (b.disabled) return; f(b.dataset[key]); bs.forEach((x) => { if (key !== "ogWp" || x.dataset.ogWp.split(":")[0] === b.dataset.ogWp.split(":")[0]) x.setAttribute("aria-pressed", String(x === b)); }); })); };
+    const go = (st) => { S.msg = ""; if (!st) return back(); S.step = st; draw(); };
+    if (S.step !== GRID) {
+      $("og-back").onclick = () => go(ogPrev(S.step));
+      if (S.step === MODEQ) group("data-og-mode", "ogMode", (v) => { S.og.mode = v; });
+      if (S.step === OFFQ) group("data-og-p", "ogP", (v) => { S.og.pct = +v; S.og.pctSet = true; });
+      if (S.step === WINQ) { const ws = ogWinsNow(); group("data-og-wp", "ogWp", (v) => { const [i, p] = v.split(":").map(Number); S.og.wp[ogKey(ws[i])] = p; }); }
+      if (S.step === TIERQ) {
+        group("data-og-tier", "ogTier", (v) => { S.og.tier = v === "1"; S.og.tierTouched = true; const m = $("og-more"); if (m) m.hidden = !S.og.tier; });
+        group("data-og-f", "ogF", (v) => { S.og.first = +v; S.og.tierTouched = true; });
+        group("data-og-l", "ogL", (v) => { S.og.later = +v; S.og.tierTouched = true; });
+        $("og-save").onclick = () => busy(saving, () => saveTimes(ogMeals(ogWinsNow(), S.og.mode === "same" ? () => S.og.pct : ogPctOf), { ...live0, pct: ogTop(), more: ogTierKeys() }));
+        return;
+      }
+      $("og-next").onclick = () => go(ogNext(S.step));
+      return;
+    }
+    // the fit flow's tap and drag: the first cell sets on or off, dragging paints the same over the others (closed hours are not cells)
+    const G = $("og-g"), at = (c) => (c && c.dataset && c.dataset.c && G.contains(c) ? c.dataset.c.split(",").map(Number) : null);
+    const sync = () => { const n = ogCount(); $("og-t").textContent = ogCountText(n); $("og-next").disabled = !n; };
+    const flip = (c, p) => { S.og.g[p[0]] ^= 1 << p[1]; c.setAttribute("aria-pressed", String(!!(S.og.g[p[0]] >> p[1] & 1))); sync(); };
+    let mode = null;
+    const paint = (c) => { const p = at(c); if (p && !!(S.og.g[p[0]] >> p[1] & 1) !== mode) flip(c, p); };
+    G.addEventListener("pointerdown", (e) => { const c = e.target.closest("[data-c]"), p = at(c); if (!p) return; e.preventDefault(); mode = !(S.og.g[p[0]] >> p[1] & 1); paint(c); try { G.setPointerCapture(e.pointerId); } catch (z) { /* fine */ } });
+    G.addEventListener("pointermove", (e) => { if (mode !== null) paint(document.elementFromPoint(e.clientX, e.clientY)); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => G.addEventListener(t, () => { mode = null; }));
+    G.addEventListener("click", (e) => { const c = e.target.closest("[data-c]"), p = at(c); if (p && !e.detail) flip(c, p); });
+    $("og-next").onclick = () => { ogOne(); go(ogNext(GRID)); };
+    $("og-cancel").onclick = back;
+  }
   // incentive-simple-01 (owner 7 Dec 2026: "CAN WE SIMPLIFY IT"): start with the incentive itself, no explainer screen.
   function pickBody() {
     return ("<h1 class=\"q\">" + i18n.phrase("How much off?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Guests get this much off at the times you pick. You can change it any time.", true) + "</p>\n      <div class=\"pills\" role=\"group\" aria-label=\"" + i18n.phrase("Percent off", true) + "\">" + `${pctChoices(ls).map((n) => ("<button type=\"button\" class=\"pill pk\" data-p=\"" + `${n}` + "\" aria-pressed=\"" + `${pct() === n}` + "\">" + i18n.phrase("%@% off", true, `${n}`) + "</button>")).join("")}` + "</div>\n      <p class=\"sub small\" style=\"margin-top:14px\">" + `${esc(scopeHint())}` + "</p>\n      " + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip for now", false))}`);
@@ -641,23 +852,15 @@ export default async function dealSetup(venueId, q, h) {
     if ($("ck-slow-later")) $("ck-slow-later").onclick = () => { S.slowLater = !S.slowLater; draw(); };
     if ($("ck-quiet")) $("ck-quiet").onclick = () => { S.msg = ""; S.step = QUIET; draw(); window.scrollTo(0, 0); };
     // owner-web-offer-simple-02: the whole list of times goes to quick_deal (as the old form did), this one changed, added or taken out
-    const saveTimes = async (meals, c) => {
-      const used = new Set(meals.flatMap((m) => m.weekdays));
-      const setup = { meals, closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !used.has(d)), requirements: ls.setup?.requirements || [], conditions: CONDITIONS, discount: c.pct, max_party: c.party };
-      await withTerms(venueId, async () => {
-        try { return await rpc("quick_deal", { p_venue: venueId, p_setup: setup }); }
-        catch (e) { if (!/not_allowed|max_party/.test(String(e?.message || e?.code || e))) throw e; const { max_party, ...rest } = setup; return rpc("quick_deal", { p_venue: venueId, p_setup: rest }); }
-      });
-      toast(i18n.phrase("Offer saved.", false));
-      navigate(`#/biz/v/${venueId}?tab=deals`);
-    };
+    // offer-grid-04: saveTimes is now above pickBody (the hours grid and the offer questions save with it too)
     if ($("ck-rm")) $("ck-rm").onclick = () => busy(i18n.phrase("Saving your offer…", false), () => saveTimes(liveMeals.filter((_, i) => i !== editIdx), c));
     $("ck-skip").onclick = async () => { if (oneEdit) return navigate(`#/biz/v/${venueId}?tab=deals`); S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours
     $("ck-save").onclick = () => busy(i18n.phrase("Saving your offer…", false), async () => {
       const meal = c.s < 660 ? "breakfast" : c.s < 960 ? "lunch" : "dinner";
       if (oneEdit) { const w = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables }, ms = liveMeals.slice(); if (editIdx != null) ms[editIdx] = w; else ms.push(w); return saveTimes(ms, c); }
       const win = { meal, start: hhmm(c.s), end: hhmm(c.e), weekdays: [...c.days].sort(), tables: c.tables };
-      const setup = { meals: [win], closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !c.days.includes(d)), requirements: [], conditions: CONDITIONS,
+      // offer-grid-04: a live restaurant keeps its own conditions and requirements (liveWords)
+      const setup = { meals: [win], closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !c.days.includes(d)), ...(approved ? liveWords() : { requirements: [], conditions: CONDITIONS }),
         discount: c.pct, ...(approved ? {} : { scope: scope() }), max_party: c.party, ...firstKeys(c) };   // fit-save-web-01: firstKeys
       S.plan.windows = [{ meal, start: win.start, end: win.end, weekdays: win.weekdays }]; S.plan.discount = c.pct; S.plan.tables = c.tables;
       S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null);
@@ -819,7 +1022,8 @@ export default async function dealSetup(venueId, q, h) {
   // resto-preview-23 (owner 18 Dec: "when you click back to change it u get different ui then it conflicts and u get stuck"):
   // a restaurant still setting up always comes back to "Check your offer", filled in with what it saved, not the older screens
   if (!approved && (q?.step == null || q.step === "")) S.step = CHECK;
-  if (oneEdit) S.step = CHECK;   // owner-web-offer-simple-02
+  // offer-grid-04: Add a time / Change open the hours grid, Change your offer the offer questions (were Check your offer)
+  if (oneEdit || pctEdit) editInit();
   // like-app-07: "Quiet times" on the restaurant page opens the grid here; Back and Save go back to that page
   const fromReady = q?.open === "quiet";
   if (fromReady) S.step = QUIET;
@@ -845,6 +1049,8 @@ export default async function dealSetup(venueId, q, h) {
   const total = () => (hoursKnown ? 2 : 3);   // first-incentive-web-02: the question, then the incentive (days first with no hours)
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
+    // offer-grid-04: the fit flow's questions, nothing else on the page
+    if (OG_STEPS.includes(S.step)) { show(ogBody()); if (!S.busy) ogWire(); return; }
     if (S.step === CHECK || S.step === QUIET) {   // like-app-02: the app's top bar (back chevron + title), no logo, no ✕
       show(`<div class="ebs-bar">${S.step === QUIET ? ("<button type=\"button\" class=\"ebs-back\" id=\"eq-top-back\" aria-label=\"" + i18n.phrase("Back to your offer", true) + "\">" + `${BACK_SVG}` + "</button>") : ("<a class=\"ebs-back\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Back to your listing", true) + "\">" + `${BACK_SVG}` + "</a>")}<p class="ebs-title">${S.step === QUIET ? i18n.phrase("Your quiet times", true) : i18n.phrase("Check your offer", true)}</p></div>${body()}`);
       if (!S.busy) wire();
@@ -1026,7 +1232,8 @@ export default async function dealSetup(venueId, q, h) {
         busy(i18n.phrase("Saving your offer…", false), async () => {
           const days = open().filter((d) => !(S.leave || []).includes(d));
           const setup = { meals: meals(), closed_days: [0, 1, 2, 3, 4, 5, 6].filter((d) => !days.includes(d)), requirements: reqs(),
-            conditions: CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
+            // offer-grid-04: a live restaurant keeps its own conditions (liveWords); the guest orders stay as picked here
+            conditions: approved ? liveWords().conditions : CONDITIONS,   // offer-only (0265): the standard three, as the iOS setup
             discount: pct(), ...(approved ? {} : { scope: scope() }),   // reverse-happy-hour
             ...(wordingChanged() ? { pledge: ls.pledge?.version } : {}) };
           S.plan.discount = pct(); S.plan.scope = scope();

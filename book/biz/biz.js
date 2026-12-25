@@ -407,6 +407,7 @@ function pinNow() {
   for (const [sel, unit] of PIN_UNITS) {
     document.querySelectorAll(sel).forEach((b) => {
       if (b.closest(".ebs-pin") || b.closest(".rdy-card")) return;
+      if (b.closest("details:not([open])")) return;   // agree-box-01: a button in a closed section is not pinned (it stretched the closed box)
       const nodes = unit(b).filter(Boolean), bar = document.createElement("div");
       bar.className = "ebs-pin"; nodes[0].before(bar); nodes.forEach((n) => bar.appendChild(n)); grow(bar);
     });

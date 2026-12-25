@@ -586,7 +586,7 @@ export default async function dealSetup(venueId, q, h) {
     if (w0 && !approved) {
       let kept = null; try { kept = JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { /* private browser */ }
       const s0 = mins(w0.start), e0 = mins(w0.end), km = kept?.meals?.[0];
-      S.ck = { pct: S.plan.discount ?? kept?.discount ?? 40, s: s0, e: e0, days: [...(w0.weekdays || [])].sort(), tables: S.plan.tables || km?.tables || 10,
+      S.ck = { picked: true, pct: S.plan.discount ?? kept?.discount ?? 40, s: s0, e: e0, days: [...(w0.weekdays || [])].sort(), tables: S.plan.tables || km?.tables || 10,
         ...(Number.isInteger(kept?.first_tables) ? { first: kept.first_tables, later: kept.later_percent } : {}),
         party: kept?.max_party || 8, custom: !PRESET_TIMES.some(([a, b]) => a === s0 && b === e0) };
       return;
@@ -619,12 +619,12 @@ export default async function dealSetup(venueId, q, h) {
     if (ft) ft.onchange = changed(() => { c.first = ft.checked ? Math.min(3, c.tables) : 0; draw(); $("ck-ft")?.focus({ preventScroll: true }); });
     if (lt) lt.onchange = changed(() => { c.later = +lt.value; draw(); $("ck-later")?.focus({ preventScroll: true }); });
     all(".eck-p").forEach((b) => (b.onclick = () => { c.fromCheck = false; c.pct = +b.dataset.p; S.plan.discount = c.pct; draw(); }));
-    all(".eck-t").forEach((b) => (b.onclick = () => { c.fromCheck = false; c.s = +b.dataset.a; c.e = +b.dataset.b; c.custom = false; S.msg = ""; draw(); }));
-    const own = $("ck-own"); if (own) own.onclick = () => { c.fromCheck = false; c.custom = true; draw(); };
+    all(".eck-t").forEach((b) => (b.onclick = () => { c.fromCheck = false; c.picked = true; c.s = +b.dataset.a; c.e = +b.dataset.b; c.custom = false; S.msg = ""; draw(); }));
+    const own = $("ck-own"); if (own) own.onclick = () => { c.fromCheck = false; c.picked = true; c.custom = true; draw(); };
     const f = $("ck-from"), t = $("ck-to");
-    if (f) f.onchange = () => { c.s = +f.value; if (c.e <= c.s) c.e = Math.min(c.s + 60, 1410); draw(); };
-    if (t) t.onchange = () => { c.e = +t.value; draw(); };
-    all(".eck-d").forEach((b) => (b.onclick = () => { c.fromCheck = false; const d = +b.dataset.d; c.days = c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d].sort(); draw(); }));
+    if (f) f.onchange = () => { c.picked = true; c.s = +f.value; if (c.e <= c.s) c.e = Math.min(c.s + 60, 1410); draw(); };
+    if (t) t.onchange = () => { c.picked = true; c.e = +t.value; draw(); };
+    all(".eck-d").forEach((b) => (b.onclick = () => { c.fromCheck = false; c.picked = true; const d = +b.dataset.d; c.days = c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d].sort(); draw(); }));
     all(".eck-pm").forEach((b) => (b.onclick = () => { c.fromCheck = false; const k = b.dataset.s, lim = k === "tables" ? [1, 50] : k === "first" ? [1, Math.min(10, c.tables)] : [1, 12]; c[k] = Math.min(lim[1], Math.max(lim[0], (k === "first" ? Math.min(c.first, c.tables) : c[k]) + +b.dataset.d)); draw(); }));
     const h = $("ck-hours"); if (h) h.onclick = () => { S.ret = CHECK; S.step = 1; S.msg = ""; draw(); };
     if ($("ck-slow-now")) $("ck-slow-now").onclick = () => { S.msg = ""; S.slowLater = false; S.step = QUIET; draw(); window.scrollTo(0, 0); };
@@ -789,7 +789,8 @@ export default async function dealSetup(venueId, q, h) {
     // to the end of the last. Only while setting up; they can still change it on "Check your offer".
     const quietToOffer = () => {
       const qc = [...S.qg]; if (!qc.length || approved || fromReady) return;
-      ckInit(); const hs = qc.map((k) => k % 24), s = Math.min(...hs) * 60, e = Math.min(24 * 60 - 1, (Math.max(...hs) + 1) * 60);
+      ckInit(); if (S.ck.picked) return;   // venue-setup-fixes-01: never replace a time or days the owner chose
+      const hs = qc.map((k) => k % 24), s = Math.min(...hs) * 60, e = Math.min(24 * 60 - 1, (Math.max(...hs) + 1) * 60);
       S.ck = { ...S.ck, fromCheck: false, s, e, days: [...new Set(qc.map((k) => Math.floor(k / 24) % 7))].sort((a, b) => a - b), custom: !PRESET_TIMES.some(([a, b]) => a === s && b === e) };
     };
     const tb = $("eq-top-back"); if (tb) tb.onclick = back;

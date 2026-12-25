@@ -129,6 +129,7 @@ export function errText(e) {
   if (m) { const d = m[1].trim(); return i18n.phrase("Add at least one table on %@, or mark %@ closed.", false, `${d}`, `${d.includes(",") ? i18n.phrase("those days", true) : "it"}`); }
   const k = Object.keys(ERRS).find((c) => raw.includes(c));
   if (k) return ERRS[k];
+  if (/violates|constraint|relation "|column "|duplicate key|syntax error|permission denied/i.test(raw)) return i18n.phrase("Early Bird didn't answer just now. Try again in a minute.", false);   // venue-setup-fixes-01: no raw database text
   const f = friendly(e);   // errfirst-web-01: never "Something went wrong"; a failure we can't name gets a short retry line
   return /^Something went wrong/.test(f) || f === "That didn't go through. Please try again." ? i18n.phrase("Early Bird didn't answer just now. Try again in a minute.", false) : f;   // errfirst-web-02
 }
@@ -367,6 +368,7 @@ body.eb-setup .mg-dot{background:#14171f}body.eb-setup .mg-line.us span{backgrou
 body.eb-setup .lp-fbar{display:flex;align-items:center;gap:14px;margin:4px 0 6px}body.eb-setup .lp-fbar h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
 body.eb-setup .lp-focus>.lp-sub{margin:0 0 14px;color:#5b6170}
 body.eb-setup .lp-focus .lp-check,body.eb-setup .lp-focus .lp-hero,body.eb-setup .lp-focus>.msg,body.eb-setup .lp-focus .lp-card,body.eb-setup .lp-focus .lp-sec,body.eb-setup .lp-focus>p.small{display:none}
+body.eb-setup .lp-focus #mn-form{display:block}
 body.eb-setup .lp-focus.f-page #s-page,body.eb-setup .lp-focus.f-page #s-menu,body.eb-setup .lp-focus.f-menu #s-page,body.eb-setup .lp-focus.f-menu #s-menu,body.eb-setup .lp-focus.f-deal #s-deal{display:block;border:1px solid #e3e5ea;border-radius:16px;margin:0 0 14px}
 body.eb-setup .lp-focus .pt-photos{display:none}body.eb-setup .lp-focus .lp-sec>summary .n{display:none}body.eb-setup .lp-focus .lp-sec>summary{pointer-events:none}
 body.eb-setup .lp-focus .btn{background:#fff;color:#14171f;border:1.5px solid #d8dce4;box-shadow:none}
@@ -511,6 +513,8 @@ async function sbFinish() {
   const vid = sbVenue(); if (!vid) return;
   let prev = null; try { prev = JSON.parse(sessionStorage.getItem(SB_KEY) || "null"); } catch { /* storage may be off */ }
   if (prev?.part !== 5) return;   // only straight after Agree, once
+  let agreed = false; try { agreed = sessionStorage.getItem(`eb.committed.${vid}`) === "1"; } catch { /* storage may be off */ }
+  if (!agreed) return;   // venue-setup-fixes-01: opening the commitment page is not agreeing
   try { sessionStorage.setItem(SB_KEY, JSON.stringify({ part: 6, frac: 0 })); } catch { /* storage may be off */ }
   const ls = await rpc("listing_status", { p_venue: vid }).catch(() => null), live = !!ls?.live;
   const C = ["#6B4A33", "#D93B3B", "#553A27", "#C8935A", "#14171f", "#b9bec8"];

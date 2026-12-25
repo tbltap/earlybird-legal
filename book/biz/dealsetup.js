@@ -541,8 +541,10 @@ export default async function dealSetup(venueId, q, h) {
   const PRESET_TIMES = [[660, 720], [840, 1020], [1020, 1080]];
   // global12b: outside English, the language's own clock (time12 = i18n.time), e.g. fr "17:00–18:30"
   const hm24 = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  const range = (s, e) => i18n.language !== "en" ? `${time12(hm24(s))}–${time12(hm24(e))}` : rangeEn(s, e);
-  const rangeEn = (s, e) => { const t = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}`; }, ap = (m) => (Math.floor(m / 60) % 24 < 12 ? "am" : "pm"); return ap(s) === ap(e) ? `${t(s)}–${t(e)} ${ap(e)}` : `${t(s)} ${ap(s)}–${t(e)} ${ap(e)}`; };
+  const range = (s, e) => i18n.language !== "en" ? `${hm24(s)}–${hm24(e)}` : rangeEn(s, e);   // offer-hours-words-02: 24-hour outside English (no "12 a.m.")
+  const rangeEn = (s, e) => { const t = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}`; }, ap = (m) => (Math.floor(m / 60) % 24 < 12 ? "am" : "pm"); const w = (m) => (m % 1440 === 0 ? "midnight" : m % 1440 === 720 ? "noon" : ""), one = (m) => w(m) || `${t(m)} ${ap(m)}`;   // offer-hours-words-02
+    if (w(s) || w(e) || Math.floor(s / 720) !== Math.floor(e / 720)) return `${one(s)}–${one(e)}`;
+    return ap(s) === ap(e) ? `${t(s)}–${t(e)} ${ap(e)}` : `${t(s)} ${ap(s)}–${t(e)} ${ap(e)}`; };
   const hoursList = () => {   // resto-preview-26: [{ d, o, c, late }], up to two spans a day, c past 1440 = after midnight
     const out = [], same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
     for (const d of open()) {

@@ -54,7 +54,7 @@ export function footerCitiesHtml(cities = []) {
 const PRE_LAUNCH = () => Date.now() < Date.UTC(2027, 0, 18, 8);
 // restaurant-incentivized-01: restaurant pages say "incentivized tables"; guest pages keep "deals"
 const ftNote = () => (location.pathname.startsWith("/restaurants/") || location.hash.startsWith("#/biz"))
-  ? i18n.phrase("25% to 50% off, in the windows and times you pick.", false)   // free-partner-02 (owner, 11 Dec 2026)
+  ? i18n.phrase("10% to 50% off, in the windows and times you pick.", false)   // free-partner-02 (owner, 11 Dec 2026)
   : PRE_LAUNCH() ? i18n.phrase("Each place shows its deal before you book.", false)
   : i18n.phrase("Deals are up to 50% off food and drink.", false);
 export function footerHtml({ cities = [] } = {}) {

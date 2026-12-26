@@ -170,6 +170,11 @@ export function splitCity(text) {
   if (m && t.length - m[0].length >= 2) { const city = m[1].toLowerCase(); return [t.slice(0, t.length - m[0].length).trim(), city === "nyc" ? "New York" : city === "la" ? "Los Angeles" : m[1]]; }
   return [t, ""];
 }
+// fit-pilot-01 (owner, 25 Dec 2026: "go into the listing flow right from there"): what their plan already filled in, kept for this tab by /restaurants/fit/
+const planNote = () => { try { const n = JSON.parse(sessionStorage.getItem("eb.biz.plan-note") || "null");
+  if (!n || typeof n.times !== "string" || !n.times || !Number.isInteger(n.tables) || !Number.isInteger(n.off)) return "";
+  return `<div class="lp-card" id="bf-plan" style="padding:14px 18px;margin:0 0 14px"><b>${i18n.phrase("Already filled in from your plan", true)}</b><p class="small" style="margin:6px 0 0">✓ ${esc(n.times.slice(0, 200))}<br>✓ ${i18n.phrase("Up to %@ tables, %@% off", true, `${n.tables}`, `${n.off}`)}</p></div>`;
+} catch { return ""; } };
 export async function viewFind(q, onboarding = false) {
   setTitle(i18n.phrase("Find your restaurant", false));
   linkJoin(!!q.join);
@@ -177,7 +182,7 @@ export async function viewFind(q, onboarding = false) {
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || readJoin()?.name || "";
   const preview = CFG.env !== "production" ? PREVIEW_SEARCH[q.preview] : null;
   const startQuery = preview?.q || q.q || "";
-  panel(("<div id=\"bf-head\"><h2>" + i18n.phrase("Find your restaurant", true) + "</h2>\n    <label class=\"ls-f ob-search\">" + `${ic("search")}` + "<input id=\"bf-q\" type=\"search\" placeholder=\"" + i18n.phrase("Restaurant name and city", true) + "\" aria-label=\"" + i18n.phrase("Restaurant name and city", true) + "\" autocomplete=\"off\" value=\"" + `${esc(startQuery)}` + "\"></label></div>\n    <p class=\"small ls-or\" id=\"bf-manual\">" + `${MANUAL_LINE}` + "</p>\n    <div id=\"bf-res\" class=\"ls-list ob-results\" aria-live=\"polite\"></div>"),
+  panel(("<div id=\"bf-head\"><h2>" + i18n.phrase("Find your restaurant", true) + "</h2>\n    <label class=\"ls-f ob-search\">" + `${ic("search")}` + "<input id=\"bf-q\" type=\"search\" placeholder=\"" + i18n.phrase("Restaurant name and city", true) + "\" aria-label=\"" + i18n.phrase("Restaurant name and city", true) + "\" autocomplete=\"off\" value=\"" + `${esc(startQuery)}` + "\"></label></div>\n    " + planNote() + "<p class=\"small ls-or\" id=\"bf-manual\">" + `${MANUAL_LINE}` + "</p>\n    <div id=\"bf-res\" class=\"ls-list ob-results\" aria-live=\"polite\"></div>"),
     { step: 1, backHref: "#/biz", label: i18n.phrase("Find your restaurant", false) });
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0, ot = null;

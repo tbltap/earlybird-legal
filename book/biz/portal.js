@@ -18,12 +18,14 @@ const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friend
 
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dayName = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString(i18n.locale, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
-const reqText = (b) => (b.option === "nodrink" ? i18n.phrase("20% off, nothing extra to order", false) : i18n.phrase("%@% off%@", false, `${b.discount || 50}`, `${(b.requirements || []).length ? " · " + b.requirements.map((r) => i18n.phrase("%@ %@ per diner", false, `${r.per_person || 1}`, `${String(r.label || "").toLowerCase()}`)).join(", ") : ""}`));
+// bookings-look-02: the offer pill, and what comes with it. A table with no offer (no_deal, or no percent sent) is full price.
+const offPct = (b) => (b.no_deal ? 0 : b.option === "nodrink" ? 20 : b.discount || 0);
+const reqText = (b) => (!offPct(b) ? "" : b.option === "nodrink" ? i18n.phrase("nothing extra to order", false) : (b.requirements || []).map((r) => i18n.phrase("%@ %@ per person", false, `${r.per_person || 1}`, `${String(r.label || "").toLowerCase()}`)).join(", "));
 
 /* ───────────────────────────── the frame ───────────────────────────── */
 export const ensureCss = () => {
   if (document.getElementById("css-portal")) return;
-  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=20261220bls1"; document.head.appendChild(l);
+  const l = document.createElement("link"); l.id = "css-portal"; l.rel = "stylesheet"; l.href = "/assets/css/portal.css?v=bklook02"; document.head.appendChild(l);
 };
 ensureCss();
 
@@ -40,6 +42,7 @@ const I = {
   out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   page: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   puck: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', down: '<path d="M6 9l6 6 6-6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', link: '<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>',
   store: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>', check: '<path d="M5 12l5 5 9-10"/>',
 };
 export const pic = (n, cls = "") => `<svg class="pt-ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || I.page}</svg>`;
@@ -296,45 +299,67 @@ export async function viewBookingsTab(vid, q) {
   const canScan = !Array.isArray(codes) || codes.some((c) => c.kind === "puck" || c.kind === "menu");
   const d = r.date, list = r.bookings || [];
   const url = (date) => `#/biz/v/${vid}?tab=bookings&date=${date}`;
-  const st = { confirmed: ["", i18n.phrase("Booked", false)], redeemed: ["ok", i18n.phrase("Checked in", false)], no_show: ["bad", i18n.phrase("No-show", false)] };
   const diners = list.filter((b) => b.status !== "no_show").reduce((a, b) => a + (b.diners || 0), 0);
   const inn = list.filter((b) => b.status === "redeemed");
   const seated = inn.reduce((a, b) => a + (b.seated_diners || b.diners || 0), 0);
   const late = list.filter((b) => b.status === "no_show" || (b.status === "confirmed" && (b.phase === "running_late" || b.phase === "missed"))).length;
   const toCome = list.filter((b) => b.status === "confirmed" && (b.phase === "upcoming" || b.phase === "check_in_open")).length;
   const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const ppl = (n) => (n === 1 ? i18n.phrase("%@ person", false, `${n}`) : i18n.phrase("%@ people", false, `${n}`));
   // Diners booked at each time (from venue_bookings; no-shows left out).
   const times = [...new Set(list.map((b) => b.time))].sort();
   const byTime = times.map((t) => list.filter((b) => b.time === t && b.status !== "no_show").reduce((a, b) => a + (b.diners || 0), 0));
   const dayNav = ("<div class=\"pt-daynav\"><a class=\"pt-round\" href=\"" + `${url(addDays(d, -1))}` + "\" aria-label=\"" + i18n.phrase("Day before", true) + "\">" + `${pic("back")}` + "</a><b>" + `${esc(dayName(d))}` + "</b><a class=\"pt-round\" href=\"" + `${url(addDays(d, 1))}` + "\" aria-label=\"" + i18n.phrase("Next day", true) + "\">" + `${pic("next")}` + "</a></div>");
   const toggle = q.date ? `<div class="pt-seg"><a href="#/biz/v/${vid}?tab=bookings">${i18n.ui("Today")}</a><span class="on">${esc(dayName(d).split(",")[0])}</span></div>` : "";
-  // A guest who checked in can't be marked as not there (owner, 30 Nov 2026): the row says when they checked in and has no
-  // No-show button (only confirmed bookings get one); the server refuses it too ("checked_in: …").
-  // The time is shown only in the restaurant's own time: the server's label (checked_in_label, e.g. "6:02 PM") or the
-  // venue's timezone; never this computer's clock.
-  const inLabel = (b) => { const at = b.checked_in_at || b.redeemed_at, tz = b.timezone || venue?.timezone; let t = b.checked_in_label || "";
-    try { if (!t && at && tz) t = new Date(at).toLocaleTimeString(i18n.locale, { hour: "numeric", minute: "2-digit", timeZone: tz }); } catch { t = ""; }
-    return i18n.phrase("Checked in ✓%@", false, `${t ? " " + t : ""}`); };
-  const rows = list.map((b) => `<div class="pt-row pt-bk" data-id="${esc(b.id)}">
-        <div class="pt-mc"><b>${esc(time12(b.time))}</b><span>${esc(b.guest)}</span></div>
-        <div class="pt-c">${b.diners} ${b.diners === 1 ? i18n.phrase("diner", true) : i18n.phrase("diners", true)}${b.visit_label ? `<small class="pt-pill ${b.first_visit ? "ok" : ""}">${esc(b.visit_label)}</small>` : ""}</div>
-        <div class="pt-c"><span class="pt-deal">${esc(reqText(b))}</span>${b.special_request ? `<small class="pt-req">“${esc(b.special_request)}”</small>` : ""}</div>
-        <div class="pt-act"><span class="pt-st ${st[b.status]?.[0] || ""}">${b.status === "redeemed" ? esc(inLabel(b)) : esc(st[b.status]?.[1] || b.status)}</span>
-          ${b.status === "confirmed" ? ("<button class=\"btn sm bk-in\" type=\"button\" data-code=\"" + `${esc(b.code)}` + "\" data-diners=\"" + `${b.diners}` + "\">" + i18n.phrase("Check in %@", true, `${b.diners}`) + "</button><button class=\"btn sm pt-ghost bk-ns\" type=\"button\" id=\"ns-" + `${esc(b.id)}` + "\" data-id=\"" + `${esc(b.id)}` + "\">" + i18n.phrase("No-show", true) + "</button>") : b.can_mark_no_show ? ("<button class=\"btn sm pt-ghost bk-ns\" type=\"button\" id=\"ns-" + `${esc(b.id)}` + "\" data-id=\"" + `${esc(b.id)}` + "\">" + i18n.phrase("No-show", true) + "</button>") : ""}</div></div>`).join("");
-  showPortal(venue, "bookings", T, ("<div id=\"th-home-slot\" hidden></div>" + `${nowCard}` + "<div id=\"pt-photos-slot\"></div>" + `${notLive}` + "\n    " + `${tiles([[q.date ? i18n.phrase("Booked", false) : i18n.phrase("Booked today", false), "cal", num(list.length), pl(diners, "diner"), "booked", ""],
+  // bookings-look-02 (owner 26 Dec 2026, "Yes, build it"): light rows with a letter, icons and the offer; buttons that say what happens.
+  // A button shows only when the server would take it. A guest who checked in can't be marked as not there (owner, 30 Nov 2026);
+  // the server refuses it too ("checked_in: …"). Times are in the restaurant's own time: the server's label (checked_in_label) or
+  // the venue's timezone; never this computer's clock.
+  const inTime = (b) => { const at = b.checked_in_at || b.redeemed_at, tz = b.timezone || venue?.timezone; if (b.checked_in_label) return b.checked_in_label;
+    try { return at && tz ? new Date(at).toLocaleTimeString(i18n.locale, { hour: "numeric", minute: "2-digit", timeZone: tz }) : ""; } catch { return ""; } };
+  const over = (b) => b.phase === "running_late" || b.phase === "missed";
+  // A set time: "Didn't come" from the booking time. Come now, Free now and whole-window bookings: only once that window is over.
+  const setTime = (b) => !b.come_now && !b.free_now && b.on_time_until === b.late_from;
+  const canGone = (b) => b.can_mark_no_show || (b.status === "confirmed" && (setTime(b) ? b.late_minutes != null : over(b)));
+  const isLate = (b) => over(b) || (setTime(b) && b.late_minutes > 0);
+  const chip = (b) => { const [c, i, w] = b.status === "redeemed" ? ["here", "check", !inTime(b) ? i18n.phrase("Here", false) : b.phase === "done" ? i18n.phrase("Came at %@", false, inTime(b)) : i18n.phrase("Here since %@", false, inTime(b))]
+      : b.status === "no_show" ? ["gone", "x", i18n.phrase("Didn’t come", false)]
+      : isLate(b) ? ["late", "clock", setTime(b) && b.late_minutes ? i18n.phrase("%@ min late", false, `${b.late_minutes}`) : i18n.phrase("Late", false)]
+      : ["", "", b.can_check_in ? i18n.phrase("Expected", false) : i18n.phrase("Expected at %@", false, time12(b.time))];
+    return `<span class="tb-s ${c}">${i ? pic(i) : ""}${esc(w)}</span>`; };
+  // Also on the restaurant's OpenTable, Resy or other site: outside_booked {site, guest_says, not_found_at}, sent only when the
+  // server's switch is on.
+  const oSite = (o) => ({ opentable: "OpenTable", resy: "Resy" })[o.site];
+  const TOLD = `<b>${i18n.phrase("We’ll look into it. The booking still counts.", true)}</b>`;
+  const oLine = (b) => { const o = b.outside_booked; if (!o) return ""; const s = oSite(o) || i18n.phrase("your other booking site", true);
+    return `<div class="tb-x">${pic("link")}<span>${o.guest_says ? i18n.phrase("The guest says they also booked on %@.", true, s) : i18n.phrase("Should also be on %@. The guest hasn’t said they booked it.", true, s)} ${o.not_found_at ? TOLD
+      : b.status === "confirmed" ? `<button type="button" class="tb-l bk-nf" data-id="${esc(b.id)}">${i18n.phrase("Not in your %@? Tell us", true, oSite(o) || i18n.phrase("other booking site", true))}</button>` : ""}</span></div>`; };
+  const rowBtns = (b) => { const a = b.status === "confirmed" && b.can_check_in, n = canGone(b);
+    return a || n ? `<div class="tb-b tb-main">${a ? `<button class="btn sm bk-in" type="button">${pic("check")}${i18n.phrase("They’re here", true)}</button>` : ""}${n ? `<button class="btn sm line bk-ns" type="button">${i18n.phrase("Didn’t come", true)}</button>` : ""}</div>` : ""; };
+  // The server sends guest_last_initial and guest_photo (a file in the private "avatars" bucket) only when this restaurant may see
+  // them. Without them: the first name, and its letter in the circle.
+  const photoPath = (b) => (/^[0-9a-f-]{36}\/[\w./-]+$/i.test(b.guest_photo || "") ? b.guest_photo : "");
+  const rows = list.map((b) => { const first = String(b.guest || i18n.phrase("Guest", false)), name = b.guest_last_initial ? `${first} ${b.guest_last_initial}.` : first, off = offPct(b), req = reqText(b);
+    return `<div class="tb-r ${b.status === "no_show" ? "off" : ""}" data-id="${esc(b.id)}" role="group" aria-label="${esc(name)}">
+        <div class="tb-a" aria-hidden="true">${esc([...first][0].toUpperCase())}</div>
+        <div class="tb-w"><div class="tb-n"><b>${esc(name)}</b>${b.first_visit ? `<span class="tb-f">${esc(b.visit_label || i18n.phrase("First visit", false))}</span>` : ""}</div>
+          <div class="tb-ms"><span class="tb-m">${pic("clock")}${esc(time12(b.time))}</span><span class="tb-m">${pic("users")}${esc(ppl(b.diners))}</span>${off ? `<span class="tb-o">${pic("tag")}${i18n.phrase("%@% off", true, `${off}`)}</span>` : `<span class="tb-m">${pic("tag")}${i18n.phrase("Full price", true)}</span>`}${req ? `<span class="tb-q">${esc(req)}</span>` : ""}</div>
+          ${b.special_request ? `<div class="tb-x">${pic("chat")}<span>“${esc(b.special_request)}”</span></div>` : ""}${oLine(b)}</div>
+        <div class="tb-st">${chip(b)}</div>${rowBtns(b)}</div>`; }).join("");
+  const listCard = `<section class="tb-card"><div class="tb-h"><h2>${esc(q.date ? i18n.phrase("Bookings", false) : i18n.phrase("Today's bookings", false))}</h2>${list.length ? `<span>${esc(`${pl(list.length, "booking")} · ${ppl(diners)}`)}</span>` : ""}</div>${rows
+    || `<div class="tb-e">${pic("cal")}<b>${q.date ? i18n.phrase("No bookings on this day", true) : i18n.phrase("No bookings today", true)}</b>${q.date ? "" : `<span>${i18n.phrase("New bookings show up here.", true)}</span>`}</div>`}</section>`;
+  showPortal(venue, "bookings", T, ("<div id=\"th-home-slot\" hidden></div>" + `${nowCard}` + "<div id=\"pt-photos-slot\"></div>" + `${notLive}` + "\n    " + `${tiles([[q.date ? i18n.phrase("Booked", false) : i18n.phrase("Booked today", false), "cal", num(list.length), ppl(diners), "booked", ""],
       [i18n.phrase("Checked in", false), "users", num(inn.length), i18n.phrase("%@ seated", false, `${seated}`), i18n.phrase("so far", false), ""],
-      [i18n.phrase("Late or missed", false), "pause", num(late), late ? pl(late, "booking") : "none", i18n.phrase("late or no-show", false), ""],
-      [i18n.phrase("Still to come", false), "clock", num(toCome), toCome ? pl(toCome, "booking") : "none", i18n.phrase("not here yet", false), ""]])}` + "\n    <div id=\"ci-msg\"></div>\n    " + `${lineChart({ title: i18n.phrase("Guests booked, by time", false), vals: byTime, labels: times.map((t) => time12(t)), right: `<span class="pt-period">${esc(dayName(d))}</span>`,
-      foot: list.length ? i18n.phrase("%@ in %@", false, `${pl(diners, "diner")}`, `${pl(list.length, "booking")}`) : "", empty: i18n.phrase("No Early Bird bookings on this day.", false) })}` + "\n    " + `${darkCard(q.date ? i18n.phrase("Bookings", false) : i18n.phrase("Today's bookings", false), list.length ? rows : ("<p class=\"pt-none\">" + i18n.phrase("No Early Bird bookings on this day.", true) + "</p>"),
-      { right: ("<span class=\"pt-note0\">" + i18n.phrase("%@ booking%@ · %@ diner%@", true, `${list.length}`, `${list.length === 1 ? "" : "s"}`, `${diners}`, `${diners === 1 ? "" : "s"}`) + "</span>") })}` + "\n    <p class=\"fine\">" + i18n.phrase("%@ You can mark a no-show once the booking time has passed.", true, `${canScan ? i18n.phrase("Guests check in by scanning the Venuu puck on their table. If a guest can't, tap Check in.", true) : i18n.phrase("When guests arrive, tap Check in.", true)}`) + "</p>"),
+      [i18n.phrase("Late or missed", false), "pause", num(late), late ? pl(late, "booking") : "none", i18n.phrase("late or didn’t come", false), ""],
+      [i18n.phrase("Still to come", false), "clock", num(toCome), toCome ? pl(toCome, "booking") : "none", i18n.phrase("not here yet", false), ""]])}` + "\n    " + `${lineChart({ title: i18n.phrase("Guests booked, by time", false), vals: byTime, labels: times.map((t) => time12(t)), right: `<span class="pt-period">${esc(dayName(d))}</span>`,
+      foot: list.length ? i18n.phrase("%@ in %@", false, ppl(diners), `${pl(list.length, "booking")}`) : "", empty: i18n.phrase("No Early Bird bookings on this day.", false) })}` + "\n    " + `${listCard}` + "\n    <p class=\"fine\">" + `${canScan ? i18n.phrase("Most guests check in on their own phone. If a guest can’t, tap “They’re here”.", true) : i18n.phrase("When guests arrive, tap “They’re here”.", true)}` + "</p>"),
     { toggle, extra: dayNav });
   photosP.then((ps) => { const el = document.getElementById("pt-photos-slot"); if (el) el.outerHTML = photosCardHtml(ps, { place: `#/biz/v/${vid}?tab=page&photos=1`, dishes: `#/biz/v/${vid}?tab=menu` }); });
   if (nowCard) wireFillNow(vid, venue);   // fill-tables-now (0625)
   rpc("venue_deal", { p_venue: vid }).then((vd) => { const el = document.getElementById("th-home-slot"); if (el) el.outerHTML = heldOffNotice(vid, vd); }).catch(() => {});   // od170-web-tick-02
   const redeem = async (code, seated, msgEl) => {
-    const shown = () => msgEl.scrollIntoView({ behavior: "smooth", block: "center" });   // owner-web-fixes-01 (item 17)
-    seated = Math.round(Number(seated));
-    if (!Number.isFinite(seated) || seated < 1 || seated > 8) { msgEl.innerHTML = note(i18n.phrase("Enter 1 to 8 seated diners.", false)); shown(); return; }
+    const shown = () => msgEl.scrollIntoView({ behavior: "smooth", block: "nearest" });   // owner-web-fixes-01 (item 17); bookings-look-02: in the guest's row
+    seated = Math.round(Number(seated));   // the booking's own party size; the server checks it (up to 12 today, so no limit of 8 here)
     try {
       let x;
       try { x = await rpc("redeem_booking_seated", { p_venue: vid, p_code: code, p_seated: seated }); }
@@ -344,20 +369,52 @@ export async function viewBookingsTab(vid, q) {
       }
       if (!x.ok) { msgEl.innerHTML = note(x.message || i18n.phrase("That code didn't work.", false)); shown(); return; }
       toast(x.created ? i18n.phrase("%@ checked in.", false, `${x.booking?.guest || i18n.phrase("Guest", true)}`) : i18n.phrase("Already checked in.", false));
-      viewBookingsTab(vid, { ...q, date: x.booking?.date || d });
+      viewBookingsTab(vid, q);   // bookings-look-02: the same day, still "Today's bookings"
     } catch (e) { msgEl.innerHTML = errNote(e); shown(); }
   };
+  // bookings-look-02: one short question in the guest's row before anything is saved (it can't be undone). One open at a time.
   // owner (fraud): restaurants never type a seated count; check-in counts the booking's party size
-  document.querySelectorAll(".bk-in").forEach((b) => { b.onclick = () => redeem(b.dataset.code, b.dataset.diners, document.getElementById("ci-msg")); });
-  document.querySelectorAll(".bk-ns").forEach((b) => { b.onclick = async () => {
-    if (!confirmInline(b.id, i18n.phrase("Tap again: mark no-show", false))) return;
-    // restaurant-card (owner: bill-unchecked-48h-01): a no-show is a report Early Bird checks with the guest, within 48 hours
-    const NS = { report_too_late: i18n.phrase("It's been more than 48 hours, so you can't report this one.", false), already_reported: i18n.phrase("You already reported this one.", false) };
-    try { const r = await rpc("mark_no_show", { p_venue: vid, p_booking: b.dataset.id });
-      toast(r?.already_reported ? NS.already_reported : r?.reported ? i18n.phrase("No-show reported. We'll check with the guest.", false) : i18n.phrase("Marked as a no-show.", false)); viewBookingsTab(vid, q); }
-    catch (e) { const ci = /checked_in: (.+)/.exec(e.message || ""), k = Object.keys(NS).find((x) => `${e.code || ""} ${e.message || ""}`.includes(x));
-      toast(k ? NS[k] : ci ? ci[1] : /too_early/.test(e.code || "") ? i18n.phrase("You can mark a no-show once the booking time has passed.", false) : errText(e)); b.textContent = i18n.phrase("No-show", false); delete b.dataset.armed; if (ci) viewBookingsTab(vid, q); }
+  const back = () => document.querySelectorAll(".tb-c").forEach((c) => { c.parentElement.classList.remove("ask"); c.remove(); });
+  const ask = (btn, title, line, yes, run) => {
+    back(); const row = btn.closest(".tb-r"); row.classList.add("ask");
+    row.insertAdjacentHTML("beforeend", `<div class="tb-c" role="group" aria-label="${esc(title)}"><div><b>${esc(title)}</b><span>${esc(line)}</span></div><div class="tb-b"><button class="btn sm" type="button">${esc(yes)}</button><button class="btn sm line" type="button">${i18n.phrase("Go back", true)}</button></div><div class="tb-msg" role="alert"></div></div>`);
+    const c = row.lastElementChild, [go1, no] = c.querySelectorAll("button"), lock = (on) => { go1.disabled = no.disabled = on; };
+    no.onclick = () => { back(); btn.focus(); };
+    go1.onclick = async () => { lock(true); try { await run(c.querySelector(".tb-msg")); } finally { lock(false); } };
+    go1.focus({ preventScroll: true }); c.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  const of = (el) => list.find((x) => String(x.id) === el.closest(".tb-r").dataset.id);
+  // "They're here" checks in at once: no question. The buttons go off until the server answers, so a double tap is one check-in.
+  document.querySelectorAll(".bk-in").forEach((el) => { el.onclick = async () => { const b = of(el), row = el.closest(".tb-r"), all = row.querySelectorAll(".tb-main button");
+    back(); row.querySelector(":scope > .tb-msg")?.remove(); row.insertAdjacentHTML("beforeend", `<div class="tb-msg" role="alert"></div>`);
+    all.forEach((x) => { x.disabled = true; }); try { await redeem(b.code, b.diners, row.lastElementChild); } finally { all.forEach((x) => { x.disabled = false; }); } }; });
+  // Photos: a link that lasts 10 minutes, asked for with this person's own sign-in. If storage says no, the letter stays.
+  (async () => {
+    const paths = [...new Set(list.map(photoPath).filter(Boolean))]; if (!paths.length) return;
+    try {
+      const res = await fetch(`${CFG.url}/storage/v1/object/sign/avatars`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${await Auth.token()}`, "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 600, paths }) });
+      const urls = new Map((res.ok ? await res.json() : []).filter((x) => x.signedURL).map((x) => [x.path, `${CFG.url}/storage/v1${x.signedURL}`]));
+      list.forEach((b) => { const u = urls.get(photoPath(b)), a = u && document.querySelector(`.tb-r[data-id="${CSS.escape(String(b.id))}"] .tb-a`); if (!a) return;
+        const im = new Image(); im.alt = ""; im.onload = () => a.replaceChildren(im); im.src = u; });
+    } catch { /* the letters stay */ }
+  })();
+  // Tells Early Bird, once per booking. One tap, so the button goes off at once.
+  document.querySelectorAll(".bk-nf").forEach((el) => { el.onclick = async () => {
+    el.disabled = true;
+    try { await rpc("venue_outside_not_found", { p_venue: vid, p_booking: el.dataset.id }); el.outerHTML = TOLD; }
+    catch (e) { const gone = /not_found/.test(`${e?.code || ""} ${e?.message || ""}`); toast(gone ? i18n.phrase("This booking has changed. Here’s the latest list.", false) : errText(e));
+      if (gone) viewBookingsTab(vid, q); else el.disabled = false; }
   }; });
+  document.querySelectorAll(".bk-ns").forEach((el) => { el.onclick = () => { const b = of(el);
+    ask(el, i18n.phrase("%@ didn’t come?", false, b.guest), i18n.phrase("You can’t undo this. They don’t get their booking fee back.", false), i18n.phrase("Yes, didn’t come", false), async (msg) => {
+    // restaurant-card (owner: bill-unchecked-48h-01): where it applies, this is a report Early Bird checks with the guest, within 48 hours
+    const NS = { report_too_late: i18n.phrase("It's been more than 48 hours, so you can't report this one.", false), already_reported: i18n.phrase("You already reported this one.", false) };
+    try { const r = await rpc("mark_no_show", { p_venue: vid, p_booking: b.id });
+      toast(r?.already_reported ? NS.already_reported : r?.reported ? i18n.phrase("Thanks. We’ll check with the guest.", false) : i18n.phrase("Saved. %@ didn’t come.", false, b.guest)); viewBookingsTab(vid, q); }
+    catch (e) { const all = `${e.code || ""} ${e.message || ""}`, ci = /checked_in: (.+)/.exec(e.message || ""), k = Object.keys(NS).find((x) => all.includes(x)), old = /not_confirmed|not_found/.test(all);
+      if (ci || old) { toast(ci ? ci[1] : i18n.phrase("This booking has changed. Here’s the latest list.", false)); return viewBookingsTab(vid, q); }
+      msg.innerHTML = note(k ? NS[k] : /too_early/.test(all) ? i18n.phrase("You can tap “Didn’t come” once the booking time has passed.", false) : errText(e)); }
+  }); }; });
 }
 
 // "Your listing isn't live yet: <the next step>" for a restaurant that isn't live, from listing_status (the setup page's call).

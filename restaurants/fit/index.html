@@ -69,6 +69,7 @@ html:not(.js) .pl-s,html:not(.js) .pl-cta{display:none}
 .fp{padding:14px 16px 12px}.fp h3{align-items:baseline}.fp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}.fp-2>div{background:#F1EBFF;border-radius:14px;padding:9px 14px;font-size:14.5px;line-height:1.3}.fp-2 b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;margin-bottom:2px}
 .fp-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:600}.fp table{width:100%;border-collapse:collapse;margin-top:4px;font-size:16px;font-variant-numeric:tabular-nums}.fp th,.fp td{text-align:right;padding:6px 0;border-top:1px solid #e6e6e6;font-weight:400}.fp th:first-child,.fp td:first-child{text-align:left}.fp thead th{font-size:14px;line-height:1.25;color:#666;border-top:0;vertical-align:bottom;padding:4px 0 7px 8px}.fp thead th:first-child{padding-left:0}
 .fp tr.on td,.fp tr.on th{font-weight:700}.fp-d{display:flex;align-items:center;gap:10px;border-top:1px solid #e6e6e6;padding:5px 0;font-size:16px}.fp-d>span:first-child{width:3em;font-weight:600}.fp-d>b{flex:1;text-align:right;font-weight:400;font-variant-numeric:tabular-nums}.fp-d .pl-n b{min-width:1.4em;text-align:center}.fp-l{background:none;border:0;padding:8px 0;font:inherit;font-size:15px;font-weight:600;text-decoration:underline;color:#111;min-height:40px}[hidden].fp-h,.fp table[hidden],.fp-d[hidden],.pl-n button[hidden]{display:none}
+.fp thead th#fpc{font-weight:600;color:#111;font-size:15px}
 .fp-n{font-size:14.5px;line-height:1.4;color:#666;margin-top:8px!important}
 </style>
 <script type="module" data-eb-page="restaurants/fit/index.html" src="/book/public-locale.js?v=global04"></script>
@@ -197,7 +198,7 @@ window.EBView = (() => {
 <div class="fp-h"><span id="fp5"></span><span class="pl-n"><button type="button" id="fless" aria-label="Fewer tables">−</button><b id="fpn" aria-live="polite"></b><button type="button" id="fmore" aria-label="More tables">+</button></span></div>
 <div id="fpd" role="group" aria-label="Tables by day" hidden></div>
 <button type="button" class="fp-l" id="fpx"></button>
-<table><thead><tr><th scope="col">If they book</th><th scope="col" id="fp6"></th><th scope="col" id="fp7">All new guests</th></tr></thead><tbody id="fpt"></tbody></table>
+<table><thead><tr><th scope="col" id="fpc"></th><th scope="col" id="fp6"></th><th scope="col" id="fp7">All new guests</th></tr></thead><tbody id="fpt"></tbody></table>
 <p class="fp-n" id="fp8"></p></div><p class="pl-sm">At every other time, guests pay full price. Your menu prices stay the same.</p>
 <p class="pl-big" id="py"></p><p class="pl-sub" id="pyn"></p><button type="button" class="pl-u" data-math>See the math and studies</button>
 <p class="pl-k">3 · Bring them back</p><h2>Turn new guests into regulars</h2><p>See which guests want to hear from you, and invite them back with a perk made for regulars.</p><p class="pl-sm" style="margin-top:8px">Bringing back someone who already likes you usually costs less than finding someone new.</p><p style="margin-top:8px"><b>Optional, $49 a month.</b> Listing and offers stay free.</p>
@@ -295,7 +296,7 @@ function profit(m) { var set = function (i, t) { $(i).textContent = t; }, one = 
   set("fp5", day ? "Tables you offer a day" : "Tables each slow time"); set("fpn", String(m.n)); $("fless").disabled = m.n <= 1; $("fmore").disabled = m.n >= m.max;
   var w = week(m), X = $("fpd"), one_ = grid().filter(Boolean).length < 2; $("fpn").parentNode.parentNode.hidden = !!w; X.hidden = !w; $("fpx").hidden = one_ && !w; set("fpx", w ? "Same every day" : "Different on some days?");
   if (w) { var fo = d.activeElement && d.activeElement.dataset ? d.activeElement.dataset.bd : ""; X.textContent = "";
-    var hd = d.createElement("div"); hd.className = "fp-h"; hd.textContent = "Tables you offer" + (day ? "" : " each slow time"); X.appendChild(hd);
+    var hd = d.createElement("div"); hd.className = "fp-h"; hd.textContent = (day ? "Tables you offer" : "Tables each slow time") + ", and profit a day"; X.appendChild(hd);
     w.R.forEach(function (r) { var q = d.createElement("div"), a = d.createElement("span"), v = d.createElement("b"), s = d.createElement("span"), t = d.createElement("b"); q.className = "fp-d"; s.className = "pl-n"; a.textContent = dn(r.i); v.textContent = whole(r.day); t.textContent = r.n; t.setAttribute("aria-live", "polite");
       var bt = function (x) { var b = d.createElement("button"); b.type = "button"; b.dataset.bd = r.i + "," + x; b.textContent = x < 0 ? "−" : "+"; b.setAttribute("aria-label", (x < 0 ? "Fewer" : "More") + " tables, " + FULL[r.i]); b.disabled = x < 0 ? r.n <= 1 : r.n >= m.max; return b; };
       s.append(bt(-1), t, bt(1)); q.append(a, v, s); X.appendChild(q); });
@@ -303,11 +304,12 @@ function profit(m) { var set = function (i, t) { $(i).textContent = t; }, one = 
   var L = [m.n, Math.ceil(m.n / 2), 1].filter(function (k, i, a) { return a.indexOf(k) === i; }).sort(function (a, b) { return a - b; }), there = (A.now === "" || A.now === "ns" ? 2 : +A.now) * m.hours;
   /* fewer booked: 44 in 100 regulars, no more than come in now, never better than its share of the full day */
   var part = function (k) { var g = Math.min(k * SHARE, there); return k === m.n ? m.day : Math.min(m.day * k / m.n, ((k - g) * m.kept - g * m.off) * m.table / 100); };
-  var mix = w ? w.reg > 0 : m.reg > 0, B = $("fpt"); $("fp7").hidden = !mix; set("fp6", mix ? "Some are regulars" : day ? "You make a day" : "You make each time"); B.textContent = "";
-  if (w) { set("fp6", mix ? "Some are regulars" : "You make a week"); var wr = d.createElement("tr"), wh = d.createElement("th"); wr.className = "on"; wh.scope = "row"; wh.textContent = w.N + " a week"; wr.appendChild(wh); (mix ? [w.week, w.N * one] : [w.week]).forEach(function (v) { var c = d.createElement("td"); c.textContent = whole(v); wr.appendChild(c); }); B.appendChild(wr); }
+  set("fpc", "Bottom-line profit " + (w ? "a week" : day ? "a day" : "each time"));   /* fit-words-02 (owner 26 Dec 2026: "bottom line profit ... would make sense to a restaurant owner") */
+  var mix = w ? w.reg > 0 : m.reg > 0, B = $("fpt"); $("fp7").hidden = !mix; set("fp6", mix ? "Some are regulars" : "You add"); B.textContent = "";
+  if (w) { set("fp6", mix ? "Some are regulars" : "You add"); var wr = d.createElement("tr"), wh = d.createElement("th"); wr.className = "on"; wh.scope = "row"; wh.textContent = w.N + " a week"; wr.appendChild(wh); (mix ? [w.week, w.N * one] : [w.week]).forEach(function (v) { var c = d.createElement("td"); c.textContent = whole(v); wr.appendChild(c); }); B.appendChild(wr); }
   else L.forEach(function (k) { var tr = d.createElement("tr"), h = d.createElement("th"); h.scope = "row"; h.textContent = k + (k === 1 ? " table" : " tables"); tr.appendChild(h); if (k === m.n) tr.className = "on";
     (mix ? [part(k), k * one] : [part(k)]).forEach(function (v) { var c = d.createElement("td"); c.textContent = whole(v); tr.appendChild(c); }); B.appendChild(tr); });
-  set("fp8", "Estimated extra " + (w ? "if every table books" : day ? "a day" : "each slow time") + ". " + (mix ? "Up to 44 in 100 may be regulars who’d pay full price. " : "") + "Your free month shows how many tables " + pct(m.off) + " really fills."); }
+  set("fp8", "Estimated" + (w ? " if every table books" : "") + ", after food and the offer, with the same rent and staff. " + (mix ? "Up to 44 in 100 may be regulars who’d pay full price. " : "") + "Your free month shows how many tables " + pct(m.off) + " really fills."); }
 function draw() { var m = model(), w = week(m), who = A.name, set = function (i, t) { $(i).textContent = t; };
   set("ph", who ? who + (/s$/i.test(who) ? "’" : "’s") + " risk‑free pilot" : "Your risk‑free pilot");
   set("pr1", pct(A.win === "any" ? 20 : 50)); set("pr2", A.win === "any" ? "One table, any time you’re open" : "One table, slow times only");

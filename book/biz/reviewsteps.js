@@ -1,29 +1,35 @@
 import i18n from "../language.js?v=global04";
-// review-steps-01 (owner 25 Dec 2026, "i like all of them build then get live"; review/2026-12-25-while-we-review/PLAN.md and its mocks):
+// review-steps-02 (owner 25 Dec 2026, "i like all of them build then get live"; review/2026-12-25-while-we-review/PLAN.md and its mocks;
+// replaces review-steps-01, whose answers moved to the per-restaurant server calls of review/2026-12-25-reviewanswers01):
 // the "while we review" steps, shown once right after a listing is sent for review (biz.js sbFinish, after Agree and join):
 // Congrats → About your restaurant (one question per screen) → Menu and photos → Done. Every screen has Back and Skip for now.
 // Route: #/biz/wait/<venue id>[?at=menu] (?at=menu = back from the setup's menu import, dealsetup.js ?step=3&wait=1).
-// - About your restaurant: the fit check's own questions and answers (restaurants/fit/), saved once at the end of the step through
-//   api.restaurant_fit_check_save (it keeps one answers object per person and allows 20 saves a day). The server replaces the whole
-//   object, so the saved answers are read first (api.my_restaurant_fit_check) and only the questions answered here are added.
-//   Nothing is picked for the owner, and a skipped question is not sent. No saved check (the save needs its suggested offer and
-//   tables) = the step is left out, as a step that can't save is never shown. "New customers, or more frequent visits?" (q17)
-//   has no key on the server, so it is left out.
+// - About your restaurant: the fit check's own questions and answers (restaurants/fit/, q17 "New customers, or more frequent visits?"
+//   included: 13), shown for every restaurant and saved once at the end of the step through api.venue_review_save (one answers object
+//   per restaurant, 20 saves a day). The server replaces the whole object, so the saved answers are read first (api.venue_review_get)
+//   and only the questions answered here are added. Nothing is picked for the owner, a skipped question is not sent, and nothing
+//   answered = no save call.
+// - Step marks (about, menu, photos: done or skipped) go to api.venue_review_step. Only if that call fails are they kept in this
+//   browser (localStorage), as review-steps-01 did.
 // - Menu and photos: the same code as the setup and Your page: the setup's menu import (website, photo or PDF, typing; dealsetup.js
 //   step 3), the CSV import with "Get an example file" (listing.js wireMenu: menuFromCsv + api.save_menu) and the photo upload
 //   (listing.js photosHtml + wirePhotos: api.add_venue_photo).
 // - Perks for regulars and the example receipt: built, but off (PERKS_STEP). There is no web endpoint that can save them for a
 //   restaurant today (api.save_visit_perk needs the Guest retention plan; nothing stores a receipt), so the step never shows.
 import { wireMenu, photosHtml, wirePhotos } from "./listing.js?v=global04";
-import { errNote } from "./biz.js?v=global04";
+import { errNote, note } from "./biz.js?v=global04";
 const EB = window.EB;
 const { rpc, esc, ic, navigate, setTitle, showPage } = EB;
 
-const PERKS_STEP = false;   // off: see the NOTE of review-steps-01 for what the server needs first
+const PERKS_STEP = false;   // off: see the NOTE of review-steps-01 for what the server needs first (unchanged in review-steps-02)
 const LOGO = `<img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" style="width:4.75rem;height:auto;display:block">`;
 const KEY = (vid) => `eb.biz.wait.${vid}`;
 const load = (vid) => { try { return JSON.parse(localStorage.getItem(KEY(vid)) || "{}") || {}; } catch { return {}; } };
 const keep = (vid, st) => { try { localStorage.setItem(KEY(vid), JSON.stringify(st)); } catch { /* storage may be off */ } };
+// the new calls' errors that biz.js has no words for (not_signed_in and not_allowed use biz.js's own)
+const RS_ERRS = () => ({ invalid_answers: i18n.phrase("One of these answers couldn't be saved. Go back, pick again, and try again.", false),
+  invalid_step: i18n.phrase("That step couldn't be saved. Try again.", false), too_many_tries: i18n.phrase("That's a lot of saves for one day. Try again tomorrow.", false) });
+const rsErr = (e, vid) => { const raw = `${e?.code || ""} ${e?.message || ""}`, k = Object.keys(RS_ERRS()).find((c) => raw.includes(c)); return k ? note(RS_ERRS()[k]) : errNote(e, vid); };
 
 // The fit check's questions (restaurants/fit/index.html), in the plan's order: easy taps first, then goals, then regulars last.
 const Q = () => [
@@ -39,6 +45,8 @@ const Q = () => [
     o: [[45, i18n.phrase("About 45 minutes", true)], [60, i18n.phrase("About an hour", true)], [75, i18n.phrase("About 75 minutes", true)], [90, i18n.phrase("An hour and a half or more", true)]] },
   { k: "prime_cost", h: i18n.phrase("What is your prime cost?", true), s: i18n.phrase("Food, drink and staff together, as a share of sales. If a $100 order takes $30 of ingredients and $30 of staff pay, it’s 60%.", true),
     o: [[55, i18n.phrase("55% or less", true)], [60, i18n.phrase("56% to 60%", true)], [65, i18n.phrase("61% to 65%", true)], [70, i18n.phrase("Over 65%", true)]] },
+  { k: "new_or_frequent", h: i18n.phrase("New customers, or more frequent visits?", true), s: "",   // q17, the plan's 7th
+    o: [["new", i18n.phrase("New customers", true)], ["freq", i18n.phrase("Visit frequency", true)], ["both", i18n.phrase("Both", true)]] },
   { k: "ideal_guests", m: true, h: i18n.phrase("Who is your ideal guest?", true), s: i18n.phrase("Pick all that apply.", true),
     o: [["st", i18n.phrase("Students", true)], ["yp", i18n.phrase("Young professionals", true)], ["fa", i18n.phrase("Families", true)], ["cp", i18n.phrase("Couples", true)], ["oa", i18n.phrase("Older adults", true)], ["vt", i18n.phrase("Visitors and tourists", true)]] },
   { k: "flexible_help", h: i18n.phrase("Would you like help bringing in people with flexible schedules?", true), s: i18n.phrase("People who might otherwise order online or cook at home, coming in to dine at your restaurant.", true),
@@ -105,15 +113,23 @@ export default async function reviewSteps(vid, q = {}) {
   if (!document.getElementById("css-rs")) { const st = document.createElement("style"); st.id = "css-rs"; st.textContent = RS_CSS; document.head.appendChild(st); }
   const show = (inner) => showPage(`<div class="rs">${inner}</div>`, { wash: false, size: "rs-owner" });
   show(`<p class="loading">${i18n.ui("Loading…")}</p>`);
-  const [ls, prof, fit] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_profile", { p_venue: vid }).catch(() => null),
-    rpc("my_restaurant_fit_check", {}).catch(() => null)]);
+  const [ls, prof, rv] = await Promise.all([rpc("listing_status", { p_venue: vid }).catch(() => null), rpc("venue_profile", { p_venue: vid }).catch(() => null),
+    rpc("venue_review_get", { p_venue: vid }).catch(() => null)]);
   const name = ls?.venue_name || prof?.name || i18n.phrase("Your restaurant", false);
   const QS = Q(), N = QS.length;
-  // a saved check with its suggestion = the save can work (the server refuses an object without suggested_offer and suggested_tables)
-  const aboutOn = !!(fit && fit.answers && typeof fit.answers === "object" && Number.isInteger(fit.suggested_offer) && Number.isInteger(fit.suggested_tables));
+  const aboutOn = true;   // review-steps-02: every restaurant (the per-restaurant save needs no fit check)
   const steps = [...(aboutOn ? ["about"] : []), "menu", ...(PERKS_STEP ? ["perks"] : [])];
-  const S = { at: q.at === "menu" ? "menu" : "congrats", qi: 0, ans: {}, st: load(vid), msg: "", menuN: null, perk: new Set() };
+  // the step marks: the server's (venue_review_step) over anything this browser kept when a mark call failed
+  // (review-steps-01 kept "about" as {n, of}: not a mark, so it is left out)
+  const kept = Object.fromEntries(Object.entries(load(vid)).filter(([, v]) => typeof v === "string"));
+  const S = { at: q.at === "menu" ? "menu" : "congrats", qi: 0, ans: {}, st: { ...kept, ...(rv?.steps || {}) }, msg: "", menuN: null, perk: new Set(),
+    got: rv?.answers || null, sent: [] };
   const save = () => keep(vid, S.st);
+  const mark = async (k, state) => {   // one step mark; the browser memory only when the call fails (its error shows on the next screen)
+    S.st[k] = state;
+    try { const r = await rpc("venue_review_step", { p_venue: vid, p_step: k, p_state: state }); if (r?.steps) Object.assign(S.st, r.steps); return ""; }
+    catch (e) { save(); return rsErr(e, vid); }
+  };
   const total = steps.length;
   const stepNo = (k) => steps.indexOf(k) + 1;
 
@@ -131,7 +147,7 @@ export default async function reviewSteps(vid, q = {}) {
     if (over()) h.classList.add("rs-longer");
     h.focus({ preventScroll: true });
   };
-  const go = (at) => { S.at = at; S.msg = ""; draw(); window.scrollTo(0, 0); };
+  const go = (at, msg = "") => { S.at = at; S.msg = msg; draw(); window.scrollTo(0, 0); };
   const after = (k) => { const i = steps.indexOf(k); return i >= 0 && i + 1 < steps.length ? steps[i + 1] : "done"; };
   const before = (k) => { const i = steps.indexOf(k); return i > 0 ? steps[i - 1] : "congrats"; };
   const firstOf = (k) => (k === "about" ? "q" : k === "menu" ? "menu" : k === "perks" ? "perks" : k);
@@ -146,13 +162,15 @@ export default async function reviewSteps(vid, q = {}) {
     const form = (k, v) => (Array.isArray(v) ? QS.find((x) => x.k === k).o.map(([x]) => x).filter((x) => v.includes(x)).join(",") : v);
     const picked = Object.fromEntries(Object.entries(S.ans).map(([k, v]) => [k, form(k, v)]).filter(([, v]) => v !== undefined && v !== null && v !== ""));
     const n = Object.keys(picked).length;
-    if (!n) { S.st.about = { n: 0, of: N }; save(); return true; }
+    const undone = S.sent.filter((k) => !(k in picked));   // saved a moment ago on this visit, then skipped: taken out again
+    if (!n && !undone.length) return S.st.about === "done" ? "" : mark("about", "skipped");   // nothing answered: no save call, and answers from before still count
     try {
-      const cur = await rpc("my_restaurant_fit_check", {});
-      if (!cur || !cur.answers) throw new Error(i18n.phrase("That didn't work. Try again.", false));
-      await rpc("restaurant_fit_check_save", { p_answers: { ...cur.answers, ...picked, v: 1 } });
-      S.st.about = { n, of: N }; save(); return true;
-    } catch (e) { S.msg = errNote(e, vid); return false; }
+      const cur = await rpc("venue_review_get", { p_venue: vid });
+      if (!cur || typeof cur.answers !== "object" || !cur.answers) throw new Error(i18n.phrase("That didn't work. Try again.", false));
+      const r = await rpc("venue_review_save", { p_venue: vid, p_answers: { ...Object.fromEntries(Object.entries(cur.answers).filter(([k]) => !undone.includes(k))), ...picked, v: 1 } });
+      S.got = r?.answers || picked; S.sent = Object.keys(picked);
+    } catch (e) { S.msg = rsErr(e, vid); return false; }
+    return mark("about", Object.keys(S.got).length ? "done" : "skipped");
   }
 
   function drawCongrats() {
@@ -169,7 +187,11 @@ export default async function reviewSteps(vid, q = {}) {
       ${foot(i18n.phrase("Start", false))}`);
     fitHead();
     on("rs-back", () => navigate(`#/biz/ready/${encodeURIComponent(vid)}`));
-    on("rs-skip", () => { for (const k of steps) if (!S.st[k]) S.st[k] = "skipped"; save(); go("done"); });
+    on("rs-skip", async () => {   // every step not marked yet = skipped
+      const ks = ["about", "menu", "photos"].filter((k) => !S.st[k]);
+      const errs = (await Promise.all(ks.map((k) => mark(k, "skipped")))).filter(Boolean);
+      go("done", errs[0] || "");
+    });
     on("rs-go", () => { if (steps[0] === "about") S.qi = 0; go(firstOf(steps[0])); });
   }
 
@@ -198,7 +220,7 @@ export default async function reviewSteps(vid, q = {}) {
     const out = async () => {   // past the last question: the step ends and its answers are saved once
       if (S.qi < N - 1) { S.qi++; return go("q"); }
       const g = document.getElementById("rs-go"); if (g) g.disabled = true;
-      if (await saveAbout()) go(nextAt("about")); else draw();
+      const r = await saveAbout(); if (r !== false) go(nextAt("about"), r || ""); else draw();
     };
     on("rs-back", () => { if (S.qi > 0) { S.qi--; go("q"); } else go("congrats"); });
     on("rs-skip", () => { delete S.ans[qq.k]; out(); });
@@ -226,8 +248,8 @@ export default async function reviewSteps(vid, q = {}) {
     fitHead();
     wireMenu(vid, { wait: (d) => { S.menuN = d.saved; const g = document.getElementById("rs-go"); if (g) g.disabled = !d.saved || !!d.pending; return csvHtml(d); } });
     on("rs-back", () => go(prevAt(k)));
-    on("rs-skip", () => { if (!S.st.menu) S.st.menu = "skipped"; save(); go("photos"); });
-    on("rs-go", () => { S.st.menu = "done"; save(); go("photos"); });
+    on("rs-skip", async () => go("photos", S.st.menu === "done" ? "" : await mark("menu", "skipped")));
+    on("rs-go", async () => go("photos", await mark("menu", "done")));
   }
 
   async function drawPhotos() {
@@ -248,8 +270,8 @@ export default async function reviewSteps(vid, q = {}) {
     fitHead();
     wirePhotos(vid, () => drawPhotos());
     on("rs-back", () => go("menu"));
-    on("rs-skip", () => { if (S.st.photos !== "done") S.st.photos = "skipped"; save(); go(nextAt(k)); });
-    on("rs-go", () => { S.st.photos = "done"; save(); go(nextAt(k)); });
+    on("rs-skip", async () => go(nextAt(k), S.st.photos === "done" ? "" : await mark("photos", "skipped")));
+    on("rs-go", async () => go(nextAt(k), await mark("photos", "done")));
   }
 
   // Perks for regulars (off: PERKS_STEP). The price line comes before any choice (owner, via the coordinator, 25 Dec).
@@ -291,16 +313,19 @@ export default async function reviewSteps(vid, q = {}) {
     const dishes = (menu?.sections || []).reduce((a, s) => a + (s.items || []).length, 0), photos = (p?.photos || []).length;
     const tick = `<span class="n ok" aria-hidden="true">${ic("check")}</span>`, skip = `<span class="n sk" aria-hidden="true">${DASH}</span>`;
     const rows = [];
-    if (aboutOn) { const a = S.st.about; rows.push(a && a.n ? [tick, i18n.phrase("About your restaurant", true), i18n.phrase("%@ of %@ answered", true, `${a.n}`, `${a.of || N}`)] : [skip, i18n.phrase("About your restaurant", true), i18n.phrase("Skipped.", true)]); }
+    if (aboutOn) {   // the count is the restaurant's saved answers to these questions (venue_review_get / the save's reply)
+      const got = S.got || (await rpc("venue_review_get", { p_venue: vid }).catch(() => null))?.answers || {}, a = QS.filter((x) => got[x.k] !== undefined && got[x.k] !== null).length;
+      rows.push(S.st.about === "done" && a ? [tick, i18n.phrase("About your restaurant", true), i18n.phrase("%@ of %@ answered", true, `${a}`, `${N}`)] : [skip, i18n.phrase("About your restaurant", true), i18n.phrase("Skipped.", true)]);
+    }
     const mp = S.st.menu === "done" || S.st.photos === "done";
     rows.push(mp ? [tick, i18n.phrase("Menu and photos", true), i18n.phrase("%@ dishes, %@ photos", true, `${dishes}`, `${photos}`)] : [skip, i18n.phrase("Menu and photos", true), i18n.phrase("Skipped. Add it any time under Menu and Your page.", true)]);
     if (PERKS_STEP) rows.push(S.st.perks === "done" ? [tick, i18n.phrase("Perks for regulars", true), ""] : [skip, i18n.phrase("Perks for regulars", true), i18n.phrase("Skipped. Add it any time under Offers.", true)]);
-    S.st.seen = true; save();
+    keep(vid, { ...load(vid), seen: true });   // this browser only, as before (the server's "seen" is per step)
     show(`${top(1, i18n.ui("Done"))}<div class="rs-main">
       <h1 id="rs-h" tabindex="-1">${i18n.phrase("That's all for now.", true)}</h1>
       <p class="rs-st" role="status">${CLOCK}<span><b>${i18n.phrase("We're checking your listing.", true)}</b> ${i18n.phrase("We'll let you know when it's live.", true)}</span></p>
       <ul class="rs-list">${rows.map(([n, b, s]) => `<li>${n}<div><b>${b}</b>${s ? `<small>${s}</small>` : ""}</div></li>`).join("")}</ul></div>
-      <div class="rs-foot"><div class="rs-links"><button type="button" id="rs-back">${i18n.ui("Back")}</button><span></span></div><a class="rs-go" href="#/biz/v/${esc(vid)}?tab=bookings">${i18n.phrase("Go to Today", true)}</a></div>`);
+      <div class="rs-foot">${S.msg}<div class="rs-links"><button type="button" id="rs-back">${i18n.ui("Back")}</button><span></span></div><a class="rs-go" href="#/biz/v/${esc(vid)}?tab=bookings">${i18n.phrase("Go to Today", true)}</a></div>`);
     fitHead();
     on("rs-back", () => { const l = steps[steps.length - 1]; if (l === "about") S.qi = N - 1; go(lastOf(l)); });   // the last step there is
   }

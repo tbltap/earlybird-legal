@@ -640,7 +640,13 @@ export default async function dealSetup(venueId, q, h) {
     return { lo, hi, open: (d, h) => !hl.length || !!(g0[d] >> h & 1) || hl.some((x) => x.d === d && x.o < (h + 1) * 60 && Math.min(x.c, 1440) > h * 60) };
   };
   // new times get the tables the screen started on (the check's, else 10) when nothing was saved before
-  const naNew = (ws) => (approved || ogLive.length ? ws : ws.map((w) => ({ ...w, tables: S.fit?.tables || 10 })));
+  // fit-days-01 (owner 26 Dec 2026: "different days have different numbers of tables"): with the check's numbers, each day gets the tables
+  // picked for it on the plan page (this browser only, 30 days); a time whose days differ becomes one time per number of tables.
+  const byDay = (() => { try { const r = JSON.parse(localStorage.getItem("eb.biz.tables-by-day") || "null"), age = Date.now() - Date.parse(r?.at);
+    return r?.v === 1 && age > -2 * 864e5 && age <= 30 * 864e5 && Array.isArray(r.days) && r.days.length === 7 && r.days.every((n) => Number.isInteger(n) && n >= 0 && n <= 20) ? r.days : null; } catch { return null; } })();
+  const naNew = (ws) => (approved || ogLive.length ? ws : ws.flatMap((w) => { const t0 = S.fit?.tables || 10; if (!S.fit || !byDay) return [{ ...w, tables: t0 }];
+    const by = new Map(); for (const d of w.weekdays) { const n = byDay[(d + 6) % 7] || t0; if (!by.has(n)) by.set(n, []); by.get(n).push(d); }
+    return [...by].map(([tables, weekdays]) => ({ ...w, tables, weekdays })); }));
   const naBar = () => ("<div class=\"ebs-bar\"><a class=\"ebs-back\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Back to your listing", true) + "\">" + `${BACK_SVG}` + "</a><p class=\"ebs-title\">" + i18n.phrase("Set your offer", true) + "</p></div>");
   const naSkipBtn = () => (approved ? "" : `<button class="k" type="button" id="og-skip">${i18n.phrase("Skip for now", true)}</button>`);
   const naSkip = async () => { S.msg = ""; S.plan.step = 7; await rpc("save_deal_setup", { p_venue: venueId, p_plan: clean(S.plan) }).catch(() => null); navigate(first ? `#/biz/confirm/${venueId}` : `#/biz/v/${venueId}`); };   // nothing saved as an offer or as hours

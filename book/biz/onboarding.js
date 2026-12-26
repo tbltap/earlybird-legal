@@ -258,7 +258,7 @@ export async function viewFind(q, onboarding = false) {
   nearMe().then(() => { if (nearNow && inp.value.trim().length >= 2 && document.getElementById("bf-q") === inp && !document.getElementById("bf-head").hidden) search(); });   // resto-find-manual-top-01: once known, search again near them
   inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {} if (inp.value) search();
   // The claim form takes the panel's place as step 2 ("About you"); "Back to the search" brings the search back.
-  const sheetOpen = (on) => { document.getElementById("bf-head").hidden = on; document.querySelector(".ob-next").hidden = on; setStep(on ? 2 : 1); if (on) manual.hidden = true; };
+  const sheetOpen = (on) => { document.getElementById("bf-head").hidden = on; { const nx = document.querySelector(".ob-next"); if (nx) nx.hidden = on; }   /* claim-fix-01: that box is gone since 8 Dec */ setStep(on ? 2 : 1); if (on) manual.hidden = true; };
   function claimSheet(r, row) {
     // owner-gaps-02: a place that has an owner says so and how to reach us (the row is aria-disabled, not disabled, so the tap arrives)
     if (r.claimed) {

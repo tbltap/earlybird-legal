@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop these emails | Early Bird</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a43">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261220bls1"><link rel="icon" type="image/png" sizes="64x64" href="/img/favicon.png?v=20261220bls1">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=20261220bls1">
+<!-- stop-page-02, was stop-page-01 (owner 25 Dec, "i like all of them build then get live"): the stop link in Early Bird's results, follow-up and weekly report emails -->
+<style>
+body{margin:0;font:16px/1.6 "Open Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#272b2e;background:#fff}
+main{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}
+h1{font:400 34px/1.15 "Abril Fatface",Georgia,serif;color:#0f2a43;margin:0 0 12px}
+p{margin:0 0 18px}
+.note{font-size:14px;color:#5f6673}
+button{font:700 16px/1 inherit;font-family:inherit;background:#265682;color:#fff;border:0;border-radius:3px;padding:14px 24px;cursor:pointer;margin:6px}
+a{color:#265682}
+</style>
+<script src="/book/config.js?v=20261220bls1"></script>
+<link rel="stylesheet" href="/assets/css/look.css?v=20261222lk4">
+</head>
+<body>
+<main>
+  <h1 id="title">Stop these emails?</h1>
+  <p id="message">Tap the button and we won't send you these emails again.</p>
+  <p id="again"></p>
+  <p class="note"><a href="/">eatearlybird.com</a></p>
+</main>
+<script>
+// stop-page-02 (26 Dec 2026): nothing happens until the button is tapped, because some mail programs open links by themselves; and things that
+// click tracking sticks onto the code are ignored. Every stop link is https://eatearlybird.com/stop?t=<36 hex> (eb-owner-core 1509, setting email.stop_url). The page reads t
+// once, takes it out of the address bar, and sends it only to api.email_stop (Early Bird's API, from book/config.js), which puts that
+// address on the never-email list and answers {ok}. The token is never stored, logged, put in a link or sent anywhere else, and the
+// page sends no referrer. No analytics scripts on this page.
+(function () {
+  var CFG = window.EB_CONFIG || {};
+  var t = "";
+  try { t = (/^([0-9a-f]{36})(?![0-9a-z])/i.exec((new URLSearchParams(location.search).get("t") || "").trim()) || ["", ""])[1].toLowerCase(); } catch (e) { t = ""; }
+  try { history.replaceState(null, "", location.pathname); } catch (e) { /* old browser */ }
+  var title = document.getElementById("title"), message = document.getElementById("message"), again = document.getElementById("again"), retry = null;
+  function show(a, b) { title.textContent = a; message.textContent = b; }
+  function bad() { show("This link doesn't work", "It may be old or incomplete. Write to support@eatearlybird.com and we'll take you off the list."); }
+  if (!/^[0-9a-f]{36}$/.test(t) || !CFG.url) { bad(); return; }
+  var stop = document.createElement("button"); stop.type = "button"; stop.textContent = "Stop these emails"; stop.onclick = go; again.appendChild(stop);
+  var busy = false;
+  function go() {
+    if (busy) return; busy = true;
+    show("Unsubscribing…", "One moment."); stop.hidden = true; if (retry) retry.hidden = true;
+    fetch(CFG.url + "/rest/v1/rpc/email_stop", {
+      method: "POST",
+      headers: { apikey: CFG.key, Authorization: "Bearer " + CFG.key, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+      body: JSON.stringify({ p_token: t })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error("error"); return j; });
+    }).then(function (r) {
+      busy = false; if (r && r.ok === true) show("You're unsubscribed.", "We won't send you these emails again.");
+      else bad();
+    }).catch(function () {
+      busy = false; show("You're not unsubscribed yet", "Early Bird didn't answer just now. Tap Try again, or write to support@eatearlybird.com and we'll take you off the list.");
+      if (!retry) { retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Try again"; retry.onclick = go; again.appendChild(retry); }
+      retry.hidden = false;
+    });
+  }
+})();
+</script>
+</body>
+</html>

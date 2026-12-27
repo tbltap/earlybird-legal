@@ -56,7 +56,10 @@ export async function loadLanguage(preferred, fetcher = fetch) {
   } catch { /* English remains usable even when a locale file is offline. */ }
   finally { clearTimeout(timeout); }
 
+  // savings-web-03: "instant savings", not "% off" (owner). A language without the new words keeps its old ones.
+  const before = {"How %@ looks to guests in the Early Bird app: on the map with %@% instant savings": "How %@ looks to guests in the Early Bird app: on the map with %@% off", "How much do guests save?": "How much off?", "%@% instant savings": "%@% off", "on food and drink at %@": "food and drink at %@", "INSTANT SAVINGS ON FOOD AND DRINK": "OFF FOOD AND DRINK", "instant savings on food and drink": "off food and drink", "%@% instant savings on food and drink": "%@% off food and drink", "Guests get it as instant savings on food and drink.": "Guests get the percent off food and drink.", "Instant savings on food and drink.": "Off food and drink.", "Instant savings on food and drink, at the hours you picked.": "Off food and drink, at the hours you picked.", "50% instant savings on food and drink": "50% off food and drink", "%@%@% instant savings on food and drink%@": "%@%@% off food and drink%@"};
   const tr = key => {
+    if (!Object.prototype.hasOwnProperty.call(dictionary, key) && Object.prototype.hasOwnProperty.call(before, key)) return Object.prototype.hasOwnProperty.call(dictionary, before[key]) ? tr(before[key]) : key;
     const translated = Object.prototype.hasOwnProperty.call(dictionary, key) ? dictionary[key] : null;
     return typeof translated === "string" && translated.trim() ? translated : key;
   };

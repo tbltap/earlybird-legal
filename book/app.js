@@ -378,6 +378,8 @@ export async function route() {
     // Restaurants listing themselves (eatearlybird.com/restaurants): its own module, loaded only when opened.
     // person-links-01: "Who opened your link" (staff only; the server checks)
     if (path === "/people") return Auth.session() ? await (await import("./views/people.js?v=global04")).viewPeople() : await viewSignIn({ ...q, next: "#/people" });
+    // web-stops01: "Where they stop" (staff only; the server checks)
+    if (path === "/stops") return Auth.session() ? await (await import("./views/stops.js?v=global04")).viewStops() : await viewSignIn({ ...q, next: "#/stops" });
     if (path === "/biz" || path.startsWith("/biz/")) return await (await import("./biz/biz.js" + new URL(import.meta.url).search)).default(path, q);
     if (await inviteFirst(path)) return;   // invite-only-book-02: not in yet → the invite gate first
     if (Auth.session() && store.get(IKEY)) claimInvite();

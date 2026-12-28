@@ -282,10 +282,40 @@ const heldOffNotice = (vid, vd) => (vd && String(vd.reservation_url || "").trim(
   ? ("<div class=\"msg info pt-notlive\" role=\"status\" id=\"th-home\"><div><b>" + i18n.phrase("Guests can't book you in Early Bird yet", true) + "</b><br>" + i18n.phrase("Tick \"I keep my Early Bird tables free\" to start taking bookings.", true) + "\n    <div class=\"pt-btns\" style=\"margin-top:10px\"><a class=\"btn sm\" href=\"#/biz/v/" + `${esc(vid)}` + "?tab=deals&tick=1\">" + i18n.phrase("Go to the tick", true) + "</a></div></div></div>") : "");
 
 /* ───────────────────────────── Today: bookings and check-in ───────────────────────────── */
+// weekcard01 (owner 28 Dec, "Yes, that's it"; drawing review/2026-12-27-mock-weekly-card-returning/card-details-choice.png, screen 1): "Last week" at the top of Today.
+// Off unless EB_FEATURES.weekCard (links.js). From api.owner_quiet_week (1511; the restaurant's owner only; the last full Monday to Sunday in its own time).
+// Hidden on no answer, an error, no guests, or when new + came back is not the total.
+export function weekCardHtml(vid, w) {
+  const n = (x) => (Number.isInteger(x) && x >= 0 ? x : NaN), g = n(w?.guests), nw = n(w?.new_guests), back = n(w?.returning_guests);
+  if (!(g > 0) || nw + back !== g) return "";
+  const who = g === 1 ? i18n.phrase("1 guest", false) : i18n.phrase("%@ guests", false, num(g));
+  const tile = (v, label, look) => `<div style="flex:1;min-width:0;border-radius:14px;padding:12px 14px;font-size:15px;${look}"><b style="display:block;font-size:40px;line-height:1;font-weight:800">${esc(num(v))}</b>${esc(label)}</div>`;
+  const row = "display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:14px 0;margin:0;min-height:48px;font:inherit;font-weight:600;color:var(--ink);text-align:start;text-decoration:none;cursor:pointer";
+  const box = "border:1px solid var(--line);margin-bottom:12px";
+  return `<div id="pt-week"><section class="pt-card pt-week" aria-label="${esc(i18n.phrase("Last week", false))}" style="${box};padding-bottom:4px">
+    <h3 style="margin-bottom:4px">${esc(i18n.phrase("Last week", false))}</h3><p style="margin:0;font-size:17px">${i18n.phrase("Early Bird brought you %@ at your quiet times.", true, `<b>${esc(who)}</b>`)}</p>
+    <div style="display:flex;gap:10px;margin:14px 0 12px">${tile(nw, i18n.phrase("new", false), "background:var(--deal);color:var(--deal-ink)")}${tile(back, i18n.phrase("came back", false), "background:var(--well);color:var(--ink)")}</div>
+    <p class="small muted" style="margin:0 0 14px">${i18n.phrase("New means their first visit through Early Bird.", true)}</p>
+    <button type="button" id="pt-week-back" aria-expanded="false" aria-controls="pt-week-early" style="${row}">${i18n.phrase("Returning guests", true)}<span aria-hidden="true">›</span></button>
+    <a href="#/biz/v/${esc(vid)}?tab=results" style="${row}">${i18n.phrase("See your results", true)}<span aria-hidden="true">›</span></a></section>
+    <section class="pt-card" id="pt-week-early" style="${box}" hidden><h3 style="margin-bottom:4px">${i18n.phrase("Too early to tell", true)}</h3>
+    <p class="small muted" style="margin:0">${i18n.phrase("We mostly see visits at your quiet times, so we can't tell yet who is a regular. No guesses until we can.", true)}</p></section></div>`;
+}
+function fillWeekCard(vid) {
+  const slot = () => document.getElementById("pt-week-slot");
+  rpc("owner_quiet_week", { p_venue: vid }).then((w) => {
+    const el = slot(), html = weekCardHtml(vid, w); if (!el) return; if (!html) return el.remove();
+    el.outerHTML = html;
+    const b = document.getElementById("pt-week-back"), more = document.getElementById("pt-week-early");
+    b.onclick = () => { more.hidden = !more.hidden; b.setAttribute("aria-expanded", String(!more.hidden)); };
+  }).catch(() => slot()?.remove());
+}
+
 export async function viewBookingsTab(vid, q) {
   setTitle(i18n.tr("Bookings"));
   const T = q.date ? i18n.phrase("Bookings", false) : i18n.phrase("Today", false);
   loadingFrame(vid, "bookings", T);
+  const weekOn = !q.date && window.EB_FEATURES?.weekCard === true;   // weekcard01
   const photosP = photoState(vid);
   let r, venue, codes;
   try { [r, venue, codes] = await Promise.all([rpc("venue_bookings", { p_venue: vid, p_date: /^\d{4}-\d{2}-\d{2}$/.test(q.date || "") ? q.date : null }), venueInfo(vid),
@@ -348,7 +378,7 @@ export async function viewBookingsTab(vid, q) {
         <div class="tb-st">${chip(b)}</div>${rowBtns(b)}</div>`; }).join("");
   const listCard = `<section class="tb-card"><div class="tb-h"><h2>${esc(q.date ? i18n.phrase("Bookings", false) : i18n.phrase("Today's bookings", false))}</h2>${list.length ? `<span>${esc(`${pl(list.length, "booking")} · ${ppl(diners)}`)}</span>` : ""}</div>${rows
     || `<div class="tb-e">${pic("cal")}<b>${q.date ? i18n.phrase("No bookings on this day", true) : i18n.phrase("No bookings today", true)}</b>${q.date ? "" : `<span>${i18n.phrase("New bookings show up here.", true)}</span>`}</div>`}</section>`;
-  showPortal(venue, "bookings", T, ("<div id=\"th-home-slot\" hidden></div>" + `${nowCard}` + "<div id=\"pt-photos-slot\"></div>" + `${notLive}` + "\n    " + `${tiles([[q.date ? i18n.phrase("Booked", false) : i18n.phrase("Booked today", false), "cal", num(list.length), ppl(diners), "booked", ""],
+  showPortal(venue, "bookings", T, ((weekOn ? "<div id=\"pt-week-slot\"></div>" : "") + "<div id=\"th-home-slot\" hidden></div>" + `${nowCard}` + "<div id=\"pt-photos-slot\"></div>" + `${notLive}` + "\n    " + `${tiles([[q.date ? i18n.phrase("Booked", false) : i18n.phrase("Booked today", false), "cal", num(list.length), ppl(diners), "booked", ""],
       [i18n.phrase("Checked in", false), "users", num(inn.length), i18n.phrase("%@ seated", false, `${seated}`), i18n.phrase("so far", false), ""],
       [i18n.phrase("Late or missed", false), "pause", num(late), late ? pl(late, "booking") : "none", i18n.phrase("late or didn’t come", false), ""],
       [i18n.phrase("Still to come", false), "clock", num(toCome), toCome ? pl(toCome, "booking") : "none", i18n.phrase("not here yet", false), ""]])}` + "\n    " + `${lineChart({ title: i18n.phrase("Guests booked, by time", false), vals: byTime, labels: times.map((t) => time12(t)), right: `<span class="pt-period">${esc(dayName(d))}</span>`,
@@ -356,6 +386,7 @@ export async function viewBookingsTab(vid, q) {
     { toggle, extra: dayNav });
   photosP.then((ps) => { const el = document.getElementById("pt-photos-slot"); if (el) el.outerHTML = photosCardHtml(ps, { place: `#/biz/v/${vid}?tab=page&photos=1`, dishes: `#/biz/v/${vid}?tab=menu` }); });
   if (nowCard) wireFillNow(vid, venue);   // fill-tables-now (0625)
+  if (weekOn) fillWeekCard(vid);   // weekcard01
   rpc("venue_deal", { p_venue: vid }).then((vd) => { const el = document.getElementById("th-home-slot"); if (el) el.outerHTML = heldOffNotice(vid, vd); }).catch(() => {});   // od170-web-tick-02
   const redeem = async (code, seated, msgEl) => {
     const shown = () => msgEl.scrollIntoView({ behavior: "smooth", block: "nearest" });   // owner-web-fixes-01 (item 17); bookings-look-02: in the guest's row

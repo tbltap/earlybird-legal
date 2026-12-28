@@ -16,4 +16,4 @@ window.EB_LINKS = { appstore: "https://apps.apple.com/app/eat-early-bird/id68374
 // boxes on the table puck page ("Get messages" ticked, texts unticked). Off: none of it shows.
 // passkeys: "Sign in with Face ID" and the "Keep your account safe" step (account-safe-01). Off until checked on a real
 // device against live (local passkeys are off). Off: no button, no step; sign-in works as before.
-window.EB_FEATURES = Object.assign({ emailChange: true, membership: true, billing: true, messages: true, passkeys: false }, window.EB_FEATURES || {});
+window.EB_FEATURES = Object.assign({ emailChange: true, membership: true, billing: true, messages: true, passkeys: false, weekCard: true }, window.EB_FEATURES || {});   // weekCard: weekcard01, the restaurant's "Last week" card on Today

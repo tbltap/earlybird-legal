@@ -144,6 +144,8 @@
   // email" (need the live auth email templates, card stack-keeper-01); SHOW_APP = "Open in the Early Bird app" (needs the app
   // release with /t/ links). Off hides them completely; nothing else changes.
   var SHOW_EMAIL = false, SHOW_APP = false;
+  // web-menu01 (owner, 27 Dec 2026, "Yes, build it"): the menu first, check-in one line; a tap opens the same sign-in as before.
+  var MENU_FIRST = true, ciOpen = false;
   // restaurant messages: on once the server is live (0438; it also gives join_venue, the name-link join, the same two choices)
   var MSGS = !!(window.EB_FEATURES && window.EB_FEATURES.messages);
   var P = null, C = null, step = "start", phone = "", name = "", email = "", emailStep = "", share = false, msgsOn = true, textsOn = false, msg = "", checkMsg = "", receiptMsg = "", emailMsg = "", sending = false;
@@ -323,6 +325,7 @@
     if (!b) {
       if (!P.venue.page || !canCheck()) return "";
       // signed out: the same phone-code steps as Venuu rewards, here above the menu (the rewards box then points up here)
+      if (!P.signed_in && MENU_FIRST && !ciOpen) return '<button type="button" id="ciopen" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:28px 0 0;padding:14px 16px;font:inherit;font-size:15px;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;cursor:pointer"><span>Have a booking here today?</span><b style="flex:none;text-decoration:underline">Check in</b></button>';
       if (!P.signed_in) return '<div class="pk-box pk-ciask"><h2>Have a booking here today?</h2><div class="muted">Sign in to check in.</div>' +
         signIn(msg ? '<div class="err" role="alert">' + esc(msg) + "</div>" : "", "Text me a code") + "</div>";
       return '<p class="muted small pk-nobook">You don’t have an Early Bird booking here today.</p>';
@@ -521,7 +524,7 @@
       // same screen and the same "we texted a code" for everyone, so a stranger never learns whether a number has an
       // account. After the code (or the account's own password) the page asks only what this guest hasn't done yet.
       // the sign-in is already in the check-in box above (one set of fields on the page)
-      h += ciAsk() ? '<p class="muted small" style="margin-top:12px">Sign in above with your mobile number to get Venuu rewards.</p>' : signIn(err);
+      h += ciAsk() && (!MENU_FIRST || ciOpen) ? '<p class="muted small" style="margin-top:12px">Sign in above with your mobile number to get Venuu rewards.</p>' : signIn(err);
       return h + "</div>";
     }
     // A restaurant that isn't on Early Bird (venue.page false): no restaurant to join and nothing shared with it; Venuu
@@ -655,6 +658,7 @@
     if (q("texts")) q("texts").onchange = function () { textsOn = this.checked; };
     if (q("name")) q("name").oninput = function () { name = this.value; };
     var tooMany = function (e) { return e.code === "too_many_attempts" ? "Too many tries. Wait a few minutes and try again." : "We couldn't check you in. Try again."; };
+    if (q("ciopen")) q("ciopen").onclick = function () { ciOpen = true; render(); var f = q("code") || q("pw") || q("phone"); if (f) f.focus({ preventScroll: true }); };
     if (q("checkin") && !PUCK) q("checkin").onclick = function () {
       // a name link: by location (api.check_in checks the time window and the distance to the restaurant)
       var btn = this, nogeo = function () { checkMsg = "Turn on location to check in, or scan the Venuu puck at the host stand."; render(); };

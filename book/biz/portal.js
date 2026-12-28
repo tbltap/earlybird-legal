@@ -436,6 +436,8 @@ export async function viewBookingsTab(vid, q) {
     catch (e) { const gone = /not_found/.test(`${e?.code || ""} ${e?.message || ""}`); toast(gone ? i18n.phrase("This booking has changed. Here’s the latest list.", false) : errText(e));
       if (gone) viewBookingsTab(vid, q); else el.disabled = false; }
   }; });
+  // web-cantseat01: "Can't seat this guest?", only where the server says this person can cancel this booking (1736)
+  if (list.some((b) => b.status === "confirmed")) import("./cantseat.js" + new URL(import.meta.url).search).then((m) => m.cantSeat({ vid, list, date: d, onDay: !!q.date, dayName, back, reload: () => viewBookingsTab(vid, q) })).catch(() => {});
   document.querySelectorAll(".bk-ns").forEach((el) => { el.onclick = () => { const b = of(el);
     ask(el, i18n.phrase("%@ didn’t come?", false, b.guest), i18n.phrase("You can’t undo this. They don’t get their booking fee back.", false), i18n.phrase("Yes, didn’t come", false), async (msg) => {
     // restaurant-card (owner: bill-unchecked-48h-01): where it applies, this is a report Early Bird checks with the guest, within 48 hours

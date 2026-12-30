@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global04";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global04";
-import i18n from "../language.js?v=global04";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global05";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global05";
+import i18n from "../language.js?v=global05";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global04";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=global04";
-import { errNote, BACK_SVG } from "./biz.js?v=global04";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms } from "./onboarding.js?v=global05";
+import { errNote, BACK_SVG } from "./biz.js?v=global05";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -469,7 +469,7 @@ export default async function dealSetup(venueId, q, h) {
   // setup-offer-steps-02: naNew = the tables of new times before anything was saved
   const ogWinsNow = () => (S.og.alone ? ogLive.map((w) => ({ ...w })) : naNew(ogWins(S.og.g, ogLive)));
   const ogKey = (w) => [w.meal, w.start, w.end, w.tables, w.weekdays.join(","), w.run].join("|");
-  const ogPctOf = (w) => S.og.wp[ogKey(w)] ?? (ogChoices.includes(w.run) ? w.run : S.og.pct);
+  const ogPctOf = (w) => S.og.wp[ogKey(w)] ?? (ogChoices.includes(w.run) ? w.run : S.yes?.at(w)?.off ?? S.og.pct);   // web-planchat16: the offer they said yes to for that time
   const ogTop = () => (S.og.mode === "same" ? S.og.pct : Math.max(...ogWinsNow().map(ogPctOf)));
   // owner-conflicts-03 (was: below the highest %, else max(30, highest - 20)): the rest's % is below every time's first % (the lowest),
   // so later tables never get more than a first table. It starts on the saved one, else the app's rule: max(10, lowest - 20),
@@ -542,7 +542,7 @@ export default async function dealSetup(venueId, q, h) {
       cells += `<i>${esc(ogH(h))}</i>`;
       for (const d of OG_COLS) cells += open(d, h) ? `<button type="button" data-c="${d},${h}" aria-pressed="${!!(S.og.g[d] >> h & 1)}" aria-label="${esc(`${DAYS[d]} ${ogH(h)}–${ogH(h + 1)}`)}"></button>` : "<span class=\"x\" aria-hidden=\"true\"></span>";
     }
-    return ("<section class=\"ogq\"><div class=\"qh\"><h1 tabindex=\"-1\">" + i18n.phrase("When do you want more guests coming in?", true) + "</h1><p class=\"s\">" + i18n.phrase("Tap or drag over your slow times, when tables sit empty and the staff are already working. Each day can be different. Your offers run then.", true) + "</p></div><div class=\"qa\">"
+    return ("<section class=\"ogq\"><div class=\"qh\"><h1 tabindex=\"-1\">" + i18n.phrase("When do you want more guests coming in?", true) + "</h1><p class=\"s\">" + i18n.phrase("Tap or drag over your slow times, when tables sit empty and the staff are already working. Each day can be different. Your offers run then.", true) + "</p>" + (S.yes && !ogLive.length ? `<p class="s" id="og-yes"><b>${i18n.phrase("Already filled in from your plan", true)}</b>${S.yes.orders ? `<br>${i18n.phrase("Up to %@ extra orders an hour", true, S.yes.orders)}` : ""}</p>` : "") + "</div><div class=\"qa\">"
       // owner-conflicts-03: the label names the rows shown
       + `<div class="qg" id="og-g" role="group" aria-label="${esc(i18n.phrase("Quiet hours, Monday to Sunday, %@ to %@", false, ogH(glo), ogH(ghi)))}">${cells}</div><p class="qx" id="og-t" aria-live="polite">${esc(ogCountText(n))}</p>`
       // setup-offer-steps-02: before approval no Cancel on the grid; Skip for now under Next
@@ -618,11 +618,13 @@ export default async function dealSetup(venueId, q, h) {
   }
   function naInit() {
     const k = keptSetup(), d = naDraft(), runs = [...new Set(ogLive.map((w) => w.run).filter(Number.isInteger))];
-    const p0 = [S.plan.discount, k?.discount, d?.discount, S.fit?.pct].find((p) => ogChoices.includes(p)) ?? 40;
+    const p0 = [S.plan.discount, k?.discount, d?.discount, S.yes?.pct, S.fit?.pct].find((p) => ogChoices.includes(p)) ?? 40;
     const ft = [k?.first_tables, d?.first_tables].find(Number.isInteger), lt = [k?.later_percent, d?.later_percent].find(Number.isInteger), fit = ft == null && S.fit ? S.fit : null;
-    const g = ogLive.length ? ogRows(ogLive, null).g : naQG() || S.fitQ || [0, 0, 0, 0, 0, 0, 0];
+    const g = ogLive.length ? ogRows(ogLive, null).g : naQG() || S.yes?.g || S.fitQ || [0, 0, 0, 0, 0, 0, 0];
     S.og = { na: true, g, g0: g.slice(), alone: false, mode: runs.length > 1 ? "diff" : "same", pct: runs.length === 1 && ogChoices.includes(runs[0]) ? runs[0] : p0, wp: {},
       tier: ft != null ? ft > 0 : !!fit && fit.first > 0, first: ft > 0 ? ft : fit?.first > 0 ? fit.first : 3, later: lt ?? fit?.later ?? null, tierKnown: ft != null || !!fit, tierTouched: false };
+    // web-planchat16: they said yes to one offer for each time: no lower offer for later tables unless they pick it here
+    if (S.yes && !ogLive.length) { if (new Set(ogWinsNow().map(ogPctOf)).size > 1) S.og.mode = "diff"; if (ft == null) Object.assign(S.og, { tier: false, tierKnown: true }); }
     S.step = GRID;
     if (!document.getElementById("og-css")) { const st = document.createElement("style"); st.id = "og-css"; st.textContent = OG_CSS; document.head.appendChild(st); }
     // setup-offer-steps-02: the grid fits the set-up's column (331px on a 375 phone). book.css's .x (a 42px close button) made the
@@ -644,7 +646,8 @@ export default async function dealSetup(venueId, q, h) {
   // picked for it on the plan page (this browser only, 30 days); a time whose days differ becomes one time per number of tables.
   const byDay = (() => { try { const r = JSON.parse(localStorage.getItem("eb.biz.tables-by-day") || "null"), age = Date.now() - Date.parse(r?.at);
     return r?.v === 1 && age > -2 * 864e5 && age <= 30 * 864e5 && Array.isArray(r.days) && r.days.length === 7 && r.days.every((n) => Number.isInteger(n) && n >= 0 && n <= 20) ? r.days : null; } catch { return null; } })();
-  const naNew = (ws) => (approved || ogLive.length ? ws : ws.flatMap((w) => { const t0 = S.fit?.tables || 10; if (!S.fit || !byDay) return [{ ...w, tables: t0 }];
+  const naNew = (ws) => (approved || ogLive.length ? ws : ws.flatMap((w) => { const t0 = S.fit?.tables || 10; if (S.yes) return S.yes.split(w, t0);   // web-planchat16
+    if (!S.fit || !byDay) return [{ ...w, tables: t0 }];
     const by = new Map(); for (const d of w.weekdays) { const n = byDay[(d + 6) % 7] || t0; if (!by.has(n)) by.set(n, []); by.get(n).push(d); }
     return [...by].map(([tables, weekdays]) => ({ ...w, tables, weekdays })); }));
   const naBar = () => ("<div class=\"ebs-bar\"><a class=\"ebs-back\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Back to your listing", true) + "\">" + `${BACK_SVG}` + "</a><p class=\"ebs-title\">" + i18n.phrase("Set your offer", true) + "</p></div>");
@@ -1159,11 +1162,25 @@ export default async function dealSetup(venueId, q, h) {
     }
     return pctChoices(ls).includes(pct) ? f : null;
   };
+  // web-planchat16: the times they said yes to on /restaurants/fit/. g = the grid (0 = Sunday); at(w) = their time that covers this one;
+  // split = one time per number of tables: 5 at first, for every kind of place (owner, 29 Dec 2026: "we advertise five, to keep the offers limited"), fewer when they gave fewer. They can change it.
+  // Anything missing, old or strange: the screen starts as before.
+  const yesFill = (r) => {
+    const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi, days = (Date.now() - Date.parse(r?.said_at || r?.at)) / 864e5, ws = r?.windows;
+    if (!Array.isArray(ws) || !ws.length || !(days > -2 && days <= 90) || !ws.every((w) => w && Array.isArray(w.days) && w.days.length && w.days.every((d) => int(d, 0, 6)) && int(w.from, 0, 22) && int(w.to, w.from + 1, 23) && ogChoices.includes(w.off) && (int(w.tables, 1, 20) || int(w.orders_an_hour, 1, 200)))) return null;
+    const g = [0, 0, 0, 0, 0, 0, 0]; for (const w of ws) for (const d of w.days) for (let h = w.from; h < w.to; h++) g[(d + 1) % 7] |= 1 << h;
+    const on = (d, h) => ws.find((w) => w.days.includes((d + 6) % 7) && w.from <= h && h < w.to), hr = (w) => Math.floor(mins(w.start) / 60);
+    const os = [...new Set(ws.map((w) => w.orders_an_hour).filter(Boolean))].sort((a, b) => a - b);
+    return { g, pct: ws.reduce((b, w) => (w.days.length > b.days.length ? w : b)).off, orders: os.length ? `${os[os.length - 1]}` : "", at: (w) => on(w.weekdays[0], hr(w)),
+      split: (w, t0) => { const by = new Map(); for (const d of w.weekdays) { const y = on(d, hr(w)), k = `${Math.min(5, y?.tables || 5)}|${y?.off || ""}`; if (!by.has(k)) by.set(k, []); by.get(k).push(d); } return [...by].map(([k, weekdays]) => ({ ...w, tables: parseInt(k, 10), weekdays })); } };
+  };
   if (!approved && !(S.plan.windows || []).length && S.plan.discount == null && !keptSetup()) {
+    const yes = Promise.race([import("./survey.js" + new URL(import.meta.url).search).then((m) => m.listingYes?.(venueId)), new Promise((ok) => setTimeout(ok, 3000, null))]).catch(() => null);
     const r = await Promise.race([import("./survey.js" + new URL(import.meta.url).search).then((m) => m.saveFitCheck?.()).then(() => rpc("my_restaurant_fit_check", { p_venue: venueId })), new Promise((ok) => setTimeout(ok, 3000, null))]).catch(() => null);
     S.fit = fitFill(r);
     // setup-offer-steps-02: the check's hours grid, if its numbers are used
     S.fitQ = S.fit ? naFitGrid(r) : null;
+    S.yes = yesFill(await yes);
   }
   // setup-offer-steps-02: not approved yet = the steps, not "Check your offer"
   if (!approved && S.step === CHECK) naInit();

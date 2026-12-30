@@ -1,19 +1,20 @@
-import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global04";
-import { menuFromCsv } from "../menuImport.js?v=global04";
+import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global05";
+import { menuFromCsv } from "../menuImport.js?v=global05";
 // owner-guest-photos-01: this browser's device id, sent with api.place_guest_photos like the site's other device calls
-import { deviceId } from "../core.js?v=global04";
-import i18n from "../language.js?v=global04";
+import { deviceId } from "../core.js?v=global05";
+import i18n from "../language.js?v=global05";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the listing setup (deal, page, photos, menu, the fair-deal promise and sending), and the portal
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=global04";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=global05";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=global04";
-import * as Portal from "./portal.js?v=global04";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=global05";
+import { timezoneSheet } from "./timezone.js?v=global05";   // signup-abroad01
+import * as Portal from "./portal.js?v=global05";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -154,6 +155,7 @@ export async function viewSetup(venueId, q) {
   }
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
   // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.
+  const tzB = document.getElementById("p-tz"); if (tzB) tzB.onclick = async () => { if (await timezoneSheet(venueId)) viewVenue(venueId, q); };   // signup-abroad01
   const pinB = document.getElementById("p-pin");
   if (pinB) pinB.onclick = async () => { if (await pinSheet(venueId, prof.address || "")) viewVenue(venueId, q); };
   // H14: while it's being checked, look again every 15 seconds for the first 3 minutes, then every minute up to 15 minutes,
@@ -644,7 +646,8 @@ async function viewMenuTab(venueId, q) {
 }
 
 /* ── the fair-deal promise and sending ── */
-const BLOCK = { setup_needed: i18n.phrase("Set your days, times and tables.", false), menu_needed: i18n.phrase("Add and confirm your menu with prices.", false), page_needed: i18n.phrase("Add a photo and a short description on your page.", false),
+const TZ_BTN = () => ("<div class=\"btnrow\"><button class=\"btn line sm\" type=\"button\" id=\"p-tz\" style=\"white-space:normal\">" + i18n.phrase("Choose your time zone", true) + "</button></div>");   // signup-abroad01
+const BLOCK = { timezone_needed: i18n.phrase("Choose your time zone, so your offers run at the right hours.", false), setup_needed: i18n.phrase("Set your days, times and tables.", false), menu_needed: i18n.phrase("Add and confirm your menu with prices.", false), page_needed: i18n.phrase("Add a photo and a short description on your page.", false),
   location_needed: i18n.phrase("Put a pin on your door on the map, so guests can find you.", false), document_needed: i18n.phrase("Add a photo of your ownership document.", false), verified_needed: i18n.phrase("Show that you run the restaurant.", false),
   card_needed: i18n.phrase("Add a card, so guests can book.", false) };
 // errfirst-web-01: each "Before you send it" line links to the step where it gets done.
@@ -656,9 +659,9 @@ function sendHtml(ls, venueId) {
   // terms_required isn't a blocker here: Send asks for the Terms itself, in the pop-up (terms-at-deal-01)
   const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => ({ t: b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b, s: BSTEP[b] })).filter((b) => b.t);
   // selfserve-golive-01 (owner "Yes, go live automatically", 0485): the only thing left can be the card for billing.
-  if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || i18n.phrase("Sent. We're checking it now.", false))}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? ("<p class=\"small\">" + i18n.phrase("Add a card, so guests can book.", true) + "</p>") : ""}`;
+  if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || i18n.phrase("Sent. We're checking it now.", false))}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? ("<p class=\"small\">" + i18n.phrase("Add a card, so guests can book.", true) + "</p>") : ""}${ls.checking?.reason === "timezone_needed" ? TZ_BTN() : ""}`;
   if (ls.live || ls.status === "approved") return ("<p class=\"small\">" + i18n.phrase("Sent and approved. %@", true, `${pl.agreed ? i18n.phrase("The fair-offer promise covers your offer as it is.", true) : i18n.phrase("If you change what each diner orders or the conditions, check the box again when you save.", true)}`) + "</p>" + `${pledgeBox(pl, ls.venue_name)}`);
-  return (`${pledgeBox(pl, ls.venue_name)}` + "\n    " + `${blockers.length ? ("<div class=\"msg info\"><b>" + i18n.phrase("Before you send it:", true) + "</b><ul class=\"bizblock\">" + `${blockers.map((b) => `<li>${b.s ? `<a class="link" href="#/biz/v/${esc(venueId)}?open=${b.s}" data-errstep="${b.s}">${esc(b.t)}</a>` : esc(b.t)}</li>`).join("")}` + "</ul>" + `${(ls.blockers || []).includes("location_needed") ? ("<div class=\"btnrow\"><button class=\"btn line sm\" type=\"button\" id=\"p-pin\">" + i18n.phrase("Put the pin on the map", true) + "</button></div>") : ""}` + "</div>") : ""}` + "\n    <div id=\"p-msg\"></div><button class=\"btn\" type=\"button\" id=\"p-go\" " + `${blockers.length ? "disabled" : ""}` + ">" + i18n.phrase("Send it", true) + "</button>\n    <p class=\"small muted\">" + i18n.phrase("When you send it, we check it automatically. It goes live by itself as soon as every step is done.%@", true, `${cardOpen(ls) ? (" " + i18n.phrase("That includes a card.", true)) : (" " + i18n.phrase("No card is needed.", true))}`) + "</p>");
+  return (`${pledgeBox(pl, ls.venue_name)}` + "\n    " + `${blockers.length ? ("<div class=\"msg info\"><b>" + i18n.phrase("Before you send it:", true) + "</b><ul class=\"bizblock\">" + `${blockers.map((b) => `<li>${b.s ? `<a class="link" href="#/biz/v/${esc(venueId)}?open=${b.s}" data-errstep="${b.s}">${esc(b.t)}</a>` : esc(b.t)}</li>`).join("")}` + "</ul>" + `${(ls.blockers || []).includes("location_needed") ? ("<div class=\"btnrow\"><button class=\"btn line sm\" type=\"button\" id=\"p-pin\">" + i18n.phrase("Put the pin on the map", true) + "</button></div>") : ""}` + ((ls.blockers || []).includes("timezone_needed") ? TZ_BTN() : "") + "</div>") : ""}` + "\n    <div id=\"p-msg\"></div><button class=\"btn\" type=\"button\" id=\"p-go\" " + `${blockers.length ? "disabled" : ""}` + ">" + i18n.phrase("Send it", true) + "</button>\n    <p class=\"small muted\">" + i18n.phrase("When you send it, we check it automatically. It goes live by itself as soon as every step is done.%@", true, `${cardOpen(ls) ? (" " + i18n.phrase("That includes a card.", true)) : (" " + i18n.phrase("No card is needed.", true))}`) + "</p>");
 }
 const pledgeBox = (pl, name) => (pl.version ? ("<div class=\"pledge\"><div class=\"title\">" + `${esc(pl.title || i18n.phrase("Our fair-offer promise", false))}` + "</div><ul>" + `${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}` + "</ul>\n  <label class=\"check\" for=\"p-ok\"><input type=\"checkbox\" id=\"p-ok\" name=\"p-ok\" required aria-labelledby=\"p-ok-l\"><span id=\"p-ok-l\">" + `${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, name || "our restaurant"))}` + "</span></label>\n  <p class=\"small\"><a href=\"" + `${esc(termsHref(pl.terms_url))}` + "\" target=\"_blank\" rel=\"noopener\">" + i18n.phrase("Read it in the Restaurant Terms", true) + "</a></p></div>") : "");
 function wireSend(venueId, S, ls, after) {

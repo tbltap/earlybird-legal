@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global04";
+import i18n from "../language.js?v=global05";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -31,6 +31,7 @@ export const ERRS = {
   bad_discount: i18n.phrase("Choose 10%, 15%, 20%, 25%, 30%, 35%, 40%, 45% or 50% off.", false),
   not_in_offer: i18n.phrase("That isn't part of the Early Bird offer: 10% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.", false),
   terms_required: i18n.phrase("Accept the Restaurant Terms first.", false),
+  timezone_needed: i18n.phrase("Choose your time zone, so your offers run at the right hours.", false), bad_timezone: i18n.phrase("That time zone doesn't fit where your restaurant is on the map. Choose another city.", false),   // signup-abroad01
   location_needed: i18n.phrase("Put a pin on your door on the map first, so guests can find you.", false),   // errfirst-web-01: the owner can do it (H5)
   too_many_documents: i18n.phrase("That's the most documents you can send for one claim.", false),
   claim_not_found: i18n.phrase("This claim is no longer open.", false),
@@ -86,6 +87,7 @@ export const ERR_STEP = {
   page_needed: [i18n.phrase("Add a photo and description", false), "page"], menu_needed: [i18n.phrase("Add your menu", false), "menu"],
   pledge_required: [i18n.phrase("Go to Agree and send", false), "pledge"], bad_pledge: [i18n.phrase("Go to Agree and send", false), "pledge"],
   location_needed: [i18n.phrase("Put the pin on the map", false), "pledge"],
+  timezone_needed: [i18n.phrase("Choose your time zone", false), "pledge"],   // signup-abroad01
   document_needed: [i18n.phrase("Add your ownership document", false), "document"],
   card_required: [i18n.phrase("Contact Early Bird", false), "contact"], card_needed: [i18n.phrase("Add a card", false), "billing"],
   terms_required: [i18n.phrase("Read and accept the Terms", false), "terms"], terms_update_required: [i18n.phrase("Read and accept the Terms", false), "terms"],
@@ -177,9 +179,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=global04");
-const listing = () => import("./listing.js?v=global04");
-const portal = () => import("./portal.js?v=global04");
+const onboarding = () => import("./onboarding.js?v=global05");
+const listing = () => import("./listing.js?v=global05");
+const portal = () => import("./portal.js?v=global05");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the

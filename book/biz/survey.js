@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global04";
+import i18n from "../language.js?v=global05";
 // Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
 // this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;
@@ -62,14 +62,69 @@ export function saveFitCheck() {
   if (raw == null) return Promise.resolve();
   const a = read(FIT), age = Date.now() - Date.parse(a?.at);
   if (!a || typeof a !== "object" || a.v !== 1 || !(age > -2 * 864e5 && age <= 30 * 864e5)) { remove(FIT); return Promise.resolve(); }
-  if (!Auth.session()?.user?.id) return Promise.resolve();
+  const who = Auth.session()?.user?.id;   // web-planchat24: nobody's until somebody signs in; then theirs only
+  if (!who) return Promise.resolve();
+  if (a.u && a.u !== who) { remove(FIT); return Promise.resolve(); }
+  if (!a.u) { a.u = who; try { raw = JSON.stringify(a); localStorage.setItem(FIT, raw); } catch { return Promise.resolve(); } }
+  const { u, ...said } = a;
   const gone = () => { try { if (localStorage.getItem(FIT) === raw) localStorage.removeItem(FIT); } catch { /* Storage may be unavailable. */ } };
   // fit-keep-01 (coordinator 24 Dec): a refused save keeps this browser's copy for the next visit; only a saved copy leaves.
-  return fitSaving ||= rpc("restaurant_fit_check_save", { p_answers: a }).then(gone, () => {}).finally(() => { fitSaving = null; });
+  return fitSaving ||= rpc("restaurant_fit_check_save", { p_answers: said }).then(gone, () => {}).finally(() => { fitSaving = null; });
 }
-export const signedOutSurveyDone = () => read(ANON) != null;
+// web-planchat16: their "Yes, list my times" on /restaurants/fit/ (the times, the offer for each, tables or orders an hour, when they tapped).
+// Kept in this browser until sign-in, then on the account (api.restaurant_listing_yes_save) and out of the browser. Same rules as the check above:
+// older than 30 days or broken = removed, never sent; a refused save keeps this browser's copy for the next visit.
+// web-planchat24: it belongs to nobody until somebody signs in. The first one who does gets it (u = their user id, never sent); for anybody after them it is removed. Signing out removes it too (core.js).
+export const LISTING_YES = true;   // the switch, on together with the form. true only on the owner's own yes, after the server step
+const YES = "eb.biz.listing-yes";
+let yesSaving = null;
+const YES_ALL = [YES, "eb.biz.goal-plan", "eb.biz.tables-by-day"];
+const myYes = () => {
+  const a = read(YES), age = Date.now() - Date.parse(a?.at), who = Auth.session()?.user?.id;
+  if (!a) return null;
+  if (!(a.v === 1 && age > -2 * 864e5 && age <= 30 * 864e5)) { remove(YES); return null; }
+  if (a.u && a.u !== who) { if (who) YES_ALL.forEach(remove); return null; }   // somebody else's
+  if (who && !a.u) { a.u = who; try { localStorage.setItem(YES, JSON.stringify(a)); } catch { return null; } }   // the first sign-in
+  return a;
+};
+export function saveListingYes() {
+  if (!LISTING_YES) return Promise.resolve();
+  const a = myYes(); if (!a || !Auth.session()?.user?.id) return Promise.resolve();
+  const { u, ...said } = a, raw = JSON.stringify(a), gone = () => { if (JSON.stringify(read(YES)) === raw) YES_ALL.forEach(remove); };   // saved: the browser's copies of the plan go too
+  return yesSaving ||= rpc("restaurant_listing_yes_save", { p_yes: said }).then(gone, () => {}).finally(() => { yesSaving = null; });
+}
+// The box for promotional texts on the form's account step: their yes (or no) goes to the account they made there, once, then out of the browser (also when the server refuses it; only a bad connection is tried again, for 30 days at most).
+const TEXTS = "eb.biz.texts-yes";
+let textsSaving = null;
+export function saveTextsYes() {
+  const a = read(TEXTS), u = Auth.session()?.user?.id; if (!a) return Promise.resolve();
+  if (!LISTING_YES || !(Date.now() - Date.parse(a.at) <= 30 * 864e5) || (u && u !== a.user)) { remove(TEXTS); return Promise.resolve(); }
+  if (!u) return Promise.resolve();
+  const { user, ...said } = a;
+  return textsSaving ||= rpc("restaurant_texts_yes_save", { p_said: said }).then(() => remove(TEXTS), (e) => { if (e?.status === 400) remove(TEXTS); }).finally(() => { textsSaving = null; });
+}
+// for the first offer screen: what they said yes to, from the account, else this browser's copy (not signed in yet, or the server can't be reached)
+export async function listingYes(venueId) {
+  if (!LISTING_YES) return null;
+  const mine = myYes(); await saveListingYes();
+  return (await rpc("my_restaurant_listing_yes", { p_venue: venueId }).catch(() => null)) || mine;
+}
+// web-planchat24: answers older than 30 days leave this browser, whoever's they are
+function dropOld() {
+  let keys = []; try { keys = Object.keys(localStorage); } catch { return; }
+  for (const k of keys) {
+    const survey = k.startsWith("eb.biz.restaurant-survey.");
+    if (!survey && !["fit-check", "listing-yes", "goal-plan", "tables-by-day", "texts-yes", "trivia-reward", "form-tab"].some((x) => k === "eb.biz." + x)) continue;
+    const a = read(k); if (survey && a && typeof a === "object" && !a.at) { a.at = new Date().toISOString(); write(k, a); continue; }
+    const age = Date.now() - Date.parse(a?.at); if (!(age > -2 * 864e5 && age <= 30 * 864e5)) remove(k);
+  }
+}
+export const signedOutSurveyDone = () => { dropOld(); return read(ANON) != null; };
 export function saveSignedOutSurvey() {
+  dropOld();   // web-planchat24
   saveFitCheck();   // fit-save-web-01
+  saveListingYes();   // web-planchat16
+  saveTextsYes();
   const id = Auth.session()?.user?.id, answers = read(ANON);
   if (!id || !answers) return;
   remove(ANON); visited.add(id);

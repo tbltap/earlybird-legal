@@ -1,11 +1,12 @@
-import i18n from "../language.js?v=global04";
+import i18n from "../language.js?v=global05";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global04";
-import { showRaw } from "../app.js?v=global04";
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global05";
+import { showRaw } from "../app.js?v=global05";
+import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global05";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -172,8 +173,8 @@ export function splitCity(text) {
 }
 // fit-pilot-01 (owner, 25 Dec 2026: "go into the listing flow right from there"): what their plan already filled in, kept for this tab by /restaurants/fit/
 const planNote = () => { try { const n = JSON.parse(sessionStorage.getItem("eb.biz.plan-note") || "null");
-  if (!n || typeof n.times !== "string" || !n.times || !Number.isInteger(n.tables) || !Number.isInteger(n.off)) return "";
-  return `<div class="lp-card" id="bf-plan" style="padding:14px 18px;margin:0 0 14px"><b>${i18n.phrase("Already filled in from your plan", true)}</b><p class="small" style="margin:6px 0 0">✓ ${esc(n.times.slice(0, 200))}<br>✓ ${i18n.phrase("Up to %@ tables, %@% off", true, `${n.tables}`, `${n.off}`)}</p></div>`;
+  if (!n || typeof n.times !== "string" || !n.times || !(Number.isInteger(n.tables) || Number.isInteger(n.orders)) || !Number.isInteger(n.off)) return "";   // web-planchat16: orders = cafes and fast casual
+  return `<div class="lp-card" id="bf-plan" style="padding:14px 18px;margin:0 0 14px"><b>${i18n.phrase("Already filled in from your plan", true)}</b><p class="small" style="margin:6px 0 0">✓ ${esc(n.times.slice(0, 200))}<br>✓ ${Number.isInteger(n.orders) ? i18n.phrase("Up to %@ extra orders an hour, %@% offer", true, `${n.orders}`, `${n.off}`) : i18n.phrase("Up to %@ tables, %@% off", true, `${n.tables}`, `${n.off}`)}</p></div>`;
 } catch { return ""; } };
 export async function viewFind(q, onboarding = false) {
   setTitle(i18n.phrase("Find your restaurant", false));
@@ -209,7 +210,7 @@ export async function viewFind(q, onboarding = false) {
       b.disabled = true; const old = action.innerHTML; action.textContent = i18n.tr("Loading…");
       try {
         let a = r.autofill || r;
-        if (a.source === "google" && a.place_id && !preview) a = (await restaurantFunction({ action: "details", place_id: a.place_id })).autofill || a;
+        if (a.source === "google" && a.place_id && !preview) a = (await restaurantFunction({ action: "details", place_id: a.place_id, ...(await abroadOn() ? { anywhere: true } : {}) })).autofill || a;
         savePrefill(a); go("/biz/new", { prefill: "1", ...(CFG.env !== "production" ? { preview: "new" } : {}) });
       } catch (e) { b.disabled = false; action.innerHTML = old; toast(e.message); }
     }; });
@@ -244,9 +245,9 @@ export async function viewFind(q, onboarding = false) {
       if (my !== seq || outside.has(key)) return;
       outside.set(key, null);
       try {
-        const o = await restaurantFunction({ action: "outside_search", q: name, city: city || undefined, lat: at?.lat ?? null, lng: at?.lng ?? null });
+        const o = await restaurantFunction({ action: "outside_search", q: name, city: city || undefined, lat: at?.lat ?? null, lng: at?.lng ?? null, ...(await abroadOn() ? { anywhere: true } : {}) });
         const rows = (o.places || []).map((p) => ({ name: p.name, address: p.address || "",
-          autofill: { source: p.source, source_id: p.place_id || null, place_id: p.place_id || null, name: p.name, address: p.address || null, lat: p.lat, lng: p.lng } }));
+          autofill: { source: p.source, source_id: p.place_id || null, place_id: p.place_id || null, name: p.name, address: p.address || null, lat: p.lat, lng: p.lng, ...(p.country ? { country: p.country } : {}) } }));
         const found = { early_bird: [], venuu: [], google: rows, attribution: o.attribution || null };
         outside.set(key, found);
         if (my === seq && rows.length) renderResults(found);
@@ -300,14 +301,16 @@ export async function viewNew(q = {}) {
   setTitle(prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false));
   linkJoin();
   const p = await rpc("profile").catch(() => ({}));
+  const abroad = !!Auth.session() && await abroadOn();   // signup-abroad01
   const join = readJoin();
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || join?.name || "";
-  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill?.source === "google" ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + i18n.phrase("Street, city, state, ZIP", true) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
+  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill?.source === "google" ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + (abroad ? i18n.phrase("Street, city, country", true) : i18n.phrase("Street, city, state, ZIP", true)) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>" + (abroad ? timezoneField("bn-z", prefill?.timezone) : "") + "\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
     { step: 2, backHref: "#/biz/start", label: prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false) });
+  if (abroad) wireTimezone("bn-z");
   document.getElementById("bn").onsubmit = async (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById("bn-msg"), btn = e.target.querySelector("button");
-    const miss = !v("bn-v") ? ["bn-v", i18n.phrase("Add the restaurant's name.", false)] : !v("bn-a") ? ["bn-a", i18n.phrase("Add the restaurant's address.", false)] : !v("bn-n") ? ["bn-n", i18n.phrase("Add your name.", false)] : null;
+    const miss = !v("bn-v") ? ["bn-v", i18n.phrase("Add the restaurant's name.", false)] : !v("bn-a") ? ["bn-a", i18n.phrase("Add the restaurant's address.", false)] : abroad && !v("bn-z") ? ["bn-z", i18n.phrase("Choose your time zone.", false)] : !v("bn-n") ? ["bn-n", i18n.phrase("Add your name.", false)] : null;
     if (miss) { msg.innerHTML = note(miss[1]); document.getElementById(miss[0]).focus(); return; }
     if (!document.getElementById("bn-rights").checked) { rightsNote(msg, "bn-rights"); return; }   // resto-preview-29
     btn.disabled = true; msg.innerHTML = note(i18n.phrase("Adding it…", false), "info");
@@ -318,6 +321,8 @@ export async function viewNew(q = {}) {
       await linkJoin();
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
         p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
+      // signup-abroad01: refused (not possible at that place) = asked again; closed = the listing page asks, and it can't go live without it
+      if (abroad && c.venue_id) await rpc("set_venue_timezone", { p_venue: c.venue_id, p_timezone: v("bn-z"), p_country: prefill?.country || null }).catch(() => timezoneSheet(c.venue_id));
       try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
       // hours-web-01 (owner 17 Dec: "have the hours and the days that they're open come from that"): Google's opening hours
       // go to "Which days are you open?" (dealsetup.js), where the owner checks them; kept in this tab only until then
@@ -339,7 +344,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global04")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global05")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p>"); return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an

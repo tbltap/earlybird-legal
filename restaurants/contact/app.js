@@ -227,7 +227,7 @@
     // If the check fails (blocked script, Cloudflare error, refused or expired token) the form says so and shows a
     // "Try again" button; pressing Send while the check is still running sends by itself once it passes (3 Dec).
     var tsKey = (window.EB_CONFIG && window.EB_CONFIG.turnstileSiteKey) || "", tsToken = "", tsId = null;
-    var tsBox = document.getElementById("ts-box"), tsFailed = false, tsWaiting = false, tsTimer = null, tsScript = null;
+    var tsBox = document.getElementById("ts-box"), tsFailed = false, tsWaiting = false, tsTimer = null, tsScript = null, tsBoxOpen = false;
     if (!tsBox) tsKey = "";
     var tsHelp = document.createElement("div");
     tsHelp.className = "ts-help"; tsHelp.id = "ts-help"; tsHelp.hidden = true; tsHelp.setAttribute("role", "alert");
@@ -240,6 +240,13 @@
       status.className = "status"; status.textContent = "";
       tsHelpText.textContent = message; tsHelp.hidden = false;
     }
+    // web-contactwait01: 25 seconds, not 15 (a slow phone needs them), counted anew when Cloudflare's script is there. Once its box shows there is no limit, and the line says to tap it.
+    function tsWait() {
+      if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; }
+      if (!tsWaiting) return;
+      if (tsBoxOpen) { status.className = "status busy"; status.textContent = "Tap the box to show you're a real person. Then this sends by itself."; return; }
+      tsTimer = window.setTimeout(function () { if (tsWaiting && !tsToken) { tsShowHelp("The quick security check is taking too long. Tap Try again."); tsRetry.focus(); } }, 25000);
+    }
     function tsHideHelp() { tsHelp.hidden = true; }
     function tsLoad() {
       if (tsScript) tsScript.remove();
@@ -249,7 +256,7 @@
       document.head.appendChild(tsScript);
     }
     var tsReset = function () {
-      tsToken = "";
+      tsToken = ""; tsBoxOpen = false;
       if (window.turnstile && tsId !== null) { try { window.turnstile.reset(tsId); tsFailed = false; } catch (e) { tsFailed = true; } }
       else if (window.turnstile) { tsFailed = false; window.ebTsReady(); }
       else { tsFailed = false; tsLoad(); }
@@ -257,16 +264,18 @@
     if (tsKey) {
       window.ebTsReady = function () {
         try {
-          tsId = window.turnstile.render("#ts-box", { sitekey: tsKey, appearance: "interaction-only",
-            callback: function (t) { tsToken = t; tsFailed = false; tsHideHelp(); if (tsWaiting) { tsWaiting = false; if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; } if (form.requestSubmit) form.requestSubmit(button); else button.click(); } },
+          tsId = window.turnstile.render("#ts-box", { sitekey: tsKey, appearance: "interaction-only", size: document.getElementById("step-actions").clientWidth < 300 ? "compact" : "flexible",   // the wide box needs 300 px
+            "before-interactive-callback": function () { tsBoxOpen = true; tsWait(); }, "after-interactive-callback": function () { tsBoxOpen = false; },
+            callback: function (t) { tsToken = t; tsBoxOpen = false; tsFailed = false; tsHideHelp(); if (tsWaiting) { tsWaiting = false; if (tsTimer) { window.clearTimeout(tsTimer); tsTimer = null; } if (form.requestSubmit) form.requestSubmit(button); else button.click(); } },
             "expired-callback": function () { tsToken = ""; },
             "error-callback": function () { tsToken = ""; tsFailed = true; if (tsWaiting || !tsHelp.hidden) tsShowHelp("The quick security check didn't finish. Tap Try again."); return true; } });
         } catch (e) { tsFailed = true; }
+        tsWait();
       };
       tsLoad();
     }
     var actions = document.getElementById("step-actions");
-    if (tsKey) { actions.parentNode.insertBefore(tsHelp, actions); tsRetry.addEventListener("click", function () { tsHideHelp(); tsReset(); status.className = "status busy"; status.textContent = "Checking again…"; tsWaiting = true; if (tsTimer) window.clearTimeout(tsTimer); tsTimer = window.setTimeout(function () { if (tsWaiting && !tsToken) tsShowHelp("The quick security check is taking too long. Tap Try again."); }, 15000); }); }
+    if (tsKey) { actions.parentNode.insertBefore(tsHelp, actions); tsRetry.addEventListener("click", function () { tsHideHelp(); tsReset(); status.className = "status busy"; status.textContent = "Checking again…"; tsWaiting = true; tsWait(); }); }
     startedAt = Date.now();
     idempotencyKey = makeIdempotencyKey(window.crypto);
 
@@ -342,11 +351,10 @@
 
       if (tsKey) {
         if (!tsToken) {
-          if (tsFailed || !window.turnstile) { tsShowHelp(tsFailed ? "The quick security check didn't finish. Tap Try again." : "We couldn't load the quick security check. Check your connection, then tap Try again."); tsRetry.focus(); return; }
+          if (tsFailed || (!window.turnstile && !tsScript)) { tsShowHelp(tsFailed ? "The quick security check didn't finish. Tap Try again." : "We couldn't load the quick security check. Check your connection, then tap Try again."); tsRetry.focus(); return; }
           tsHideHelp(); tsWaiting = true;
           status.className = "status busy"; status.textContent = "Checking you're a real person… this sends by itself in a moment.";
-          if (tsTimer) window.clearTimeout(tsTimer);
-          tsTimer = window.setTimeout(function () { if (tsWaiting && !tsToken) { tsShowHelp("The quick security check is taking too long. Tap Try again."); tsRetry.focus(); } }, 15000);
+          tsWait();
           return;
         }
         tsHideHelp();

@@ -1,8 +1,8 @@
 // signup-abroad01 (29 Dec 2026): the restaurant's time zone. Asked at sign-up while the server's switch listing.signup_abroad is on, and on the
 // listing page when the server says timezone_needed. Never guessed: filled in only from Google's details for the place they picked, and they see
 // the time there before they go on; else empty.
-import i18n from "../language.js?v=global07";
-import { note, errNote } from "./biz.js?v=global07";
+import i18n from "../language.js?v=global08";
+import { note, errNote } from "./biz.js?v=global08";
 const { rpc, esc, toast } = window.EB;
 const SEL = "-webkit-appearance:none;appearance:none;padding-right:44px;background-repeat:no-repeat;background-position:right 16px center;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='2'/%3E%3C/svg%3E&quot;)";   // as tall as the other fields
 let on = null;

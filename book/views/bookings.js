@@ -1,8 +1,8 @@
-import i18n from "../language.js?v=global07";
+import i18n from "../language.js?v=global08";
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=global07";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=global07";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=global07";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=global08";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=global08";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=global08";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -217,7 +217,7 @@ export async function viewBookingChange(id) {
     return bkPage(("<div class=\"bk-row bk-first\"><div>" + `${back}` + "<h1>" + i18n.phrase("Change your booking", true) + "</h1></div><div class=\"bk-ticket\"><h2>" + `${esc(v.name || "")}` + "</h2><p class=\"bk-big\">" + `${esc(dayTxt(b))}` + "</p><div class=\"notice gold\">" + `${esc(reasonTxt)}` + "</div><div class=\"btnrow\"><a class=\"btn line\" href=\"#/booking/" + `${esc(b.id)}` + "\">" + i18n.phrase("Back to my booking", true) + "</a></div></div></div>"));
   }
   const maxParty = Math.max(BOOKING_PARTY_MAX, b.diners);
-  const av = (await loadAvail([b.venue_id], b.meal, b.diners).catch(() => ({})))[b.venue_id];
+  const av = (await loadAvail([b.venue_id], b.meal, b.diners, null, true).catch(() => ({})))[b.venue_id];
   const day = (av?.days || []).find((d) => d.date === b.date);
   const slots = (day?.slots || []).filter((s) => s.left > 0 || s.time === b.time);
   const S2 = { time: b.time, party: b.diners, quote: null, err: "", busy: false, stripe: null, elements: null, changeId: null };

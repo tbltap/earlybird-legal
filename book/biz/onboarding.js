@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global07";
+import i18n from "../language.js?v=global08";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global07";
-import { showRaw } from "../app.js?v=global07";
-import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global07";   // signup-abroad01
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global08";
+import { showRaw } from "../app.js?v=global08";
+import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global08";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -344,7 +344,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global07")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global08")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p>"); return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -443,7 +443,7 @@ const offerHtml = () => ("<div class=\"msg ok ob-offer\" role=\"status\">" + i18
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
-  if (window.EB_FEATURES?.ending) import("./ending.js?v=global07").then((m) => m.hand(c)).catch(() => {});   // web-ending09
+  if (window.EB_FEATURES?.ending) import("./ending.js?v=global08").then((m) => m.hand(c)).catch(() => {});   // web-ending09
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
     const ai = !!document.getElementById("doc-ai")?.checked;   // read before anything redraws

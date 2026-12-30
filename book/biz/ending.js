@@ -4,9 +4,9 @@
 //   autoapprove02 on             a photo of a business paper, then a code to the restaurant's own phone or email with "Go live". No person: a no comes with its reason and another try.
 //   autoapprove02 off or absent  "We're checking that you run this place", as in web-ending01: a person decides, so that is what it says.
 // Which one is decided by the server's answer each time (api.instant_approval), never by this page.
-import i18n from "../language.js?v=global07";
-import { myClaims, errNote, prepareImage, upload, uid, fname } from "./biz.js?v=global07";
-import { TERMS_VERSION, PLEDGE_URL, termsHref, termsUrl } from "./onboarding.js?v=global07";
+import i18n from "../language.js?v=global08";
+import { myClaims, errNote, prepareImage, upload, uid, fname } from "./biz.js?v=global08";
+import { TERMS_VERSION, PLEDGE_URL, termsHref, termsUrl } from "./onboarding.js?v=global08";
 const { rpc, esc, ic, showPage, setTitle, navigate, time12, Auth, CFG } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const DAYS = i18n.weekdays("long");

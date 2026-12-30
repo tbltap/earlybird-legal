@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global07";
+import i18n from "../language.js?v=global08";
 // review-steps-02 (owner 25 Dec 2026, "i like all of them build then get live"; review/2026-12-25-while-we-review/PLAN.md and its mocks;
 // replaces review-steps-01, whose answers moved to the per-restaurant server calls of review/2026-12-25-reviewanswers01):
 // the "while we review" steps, shown once right after a listing is sent for review (biz.js sbFinish, after Agree and join):
@@ -16,8 +16,8 @@ import i18n from "../language.js?v=global07";
 //   (listing.js photosHtml + wirePhotos: api.add_venue_photo).
 // - Perks for regulars and the example receipt: built, but off (PERKS_STEP). There is no web endpoint that can save them for a
 //   restaurant today (api.save_visit_perk needs the Guest retention plan; nothing stores a receipt), so the step never shows.
-import { wireMenu, photosHtml, wirePhotos } from "./listing.js?v=global07";
-import { errNote, note } from "./biz.js?v=global07";
+import { wireMenu, photosHtml, wirePhotos } from "./listing.js?v=global08";
+import { errNote, note } from "./biz.js?v=global08";
 const EB = window.EB;
 const { rpc, esc, ic, navigate, setTitle, showPage } = EB;
 

@@ -1,10 +1,10 @@
-import { dishAmounts } from "./locale.js?v=global07";
-import i18n from "./language.js?v=global07";
+import { dishAmounts } from "./locale.js?v=global08";
+import i18n from "./language.js?v=global08";
 // Early Bird web booking: the core that stays verbatim (moved from book/app.js, 29 Nov 2026; nothing changed but "export").
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=global07";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=global08";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -58,6 +58,7 @@ export const ERR = {
   payments_not_configured: i18n.phrase("Card payments aren't switched on yet. Please try again later.", false),
   config_unavailable: i18n.phrase("Payments are temporarily unavailable. Please try again.", false),
   terms_required: i18n.phrase("That didn't go through. Please try again.", false),   // 0382: the server no longer asks; no Terms prompt on the web (errfirst-web-02: no "Something went wrong")
+  book_with_restaurant: i18n.phrase("This offer isn't available.", false),   // regularsweb03
   not_yet_bookable: i18n.phrase("This restaurant has no active deals right now. Tap Notify me and we'll tell you in the app when it has one.", false),
   already_here: i18n.phrase("You're already here. Book-now tables are for guests on their way. Ask your host about today's offer.", false),   // 0621
   location_needed: i18n.phrase("Book-now needs your location once, to check you're on your way. Booking a later time doesn't.", false),   // 0621
@@ -229,11 +230,24 @@ export function funnel(step, venue = null, props = {}) {
 async function smsRequest(phone) {
   try { return (await Promise.race([rpc("sms_request", { p_phone: phone, p_surface: "web" }), new Promise((r) => setTimeout(() => r(null), 4000))])) || null; } catch { return null; }
 }
-export async function rpc(fn, params = {}) {
+// regularsweb03: a signed-in guest's calls carry x-eb-regulars-page, so the server knows this site can do without an offer: it leaves
+// out the offer where the guest is a regular and the restaurant gives regulars none, and refuses the hold (1541). At every other place
+// its answers stay as they were. Only while the server's config says regulars is off is the header left out (kept in this browser).
+const REG_KEY = "eb.web.regulars";
+const regularsOn = () => store.get(REG_KEY) !== "0";
+function noteRegulars(c) {
+  if (!c) return;
+  const on = c.regulars_on === true, was = regularsOn();
+  if (on === was) return;
+  store.set(REG_KEY, on ? null : "0");
+  if (on && Auth.session()) window.dispatchEvent(new Event("hashchange"));   // switched on again: draw this page again, now without the offer
+}
+window.EB_EARLY?.config?.then(noteRegulars).catch(() => {});   // pages that never ask for the config themselves (Saved)
+export async function rpc(fn, params = {}, { own = false } = {}) {
   const token = await Auth.token(); // visitors (not signed in) browse with the publishable key
   const res = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`, {
     method: "POST",
-    headers: { apikey: CFG.key, Authorization: `Bearer ${token || CFG.key}`, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api" },
+    headers: { apikey: CFG.key, Authorization: `Bearer ${token || CFG.key}`, "Content-Type": "application/json", "Content-Profile": "api", "Accept-Profile": "api", ...(token && !own && regularsOn() ? { "x-eb-regulars-page": "1" } : {}) },
     body: JSON.stringify(params),
   }).catch(() => { throw new ApiError("offline", i18n.phrase("No connection. Check your internet and try again.", false)); });
   if (!res.ok) {
@@ -284,7 +298,7 @@ export async function membershipCall(action, body = {}) {
 
 /* ───────────────────────────── shared state and chrome ───────────────────────────── */
 export const S = { config: null, cities: null, city: null };
-export async function loadConfig() { if (!S.config) S.config = (window.EB_EARLY && await window.EB_EARLY.config) || await rpc("config"); return S.config; }   // find-lazy-01: the page may have started it
+export async function loadConfig() { if (!S.config) { S.config = (window.EB_EARLY && await window.EB_EARLY.config) || await rpc("config"); noteRegulars(S.config); } return S.config; }   // find-lazy-01: the page may have started it
 export async function loadCities() {
   if (!S.cities) {
     S.cities = (window.EB_EARLY && await window.EB_EARLY.cities) || await rpc("cities");   // find-lazy-01: the page may have started it
@@ -297,9 +311,9 @@ export async function loadCities() {
 }
 
 /* ───────────────────────────── availability columns (results and restaurant page) ───────────────────────────── */
-export async function loadAvail(ids, meal, diners, from = null) {
+export async function loadAvail(ids, meal, diners, from = null, own = false) {
   const out = {};
-  const rows = await rpc("availability", { p_venues: ids, p_meal: meal, p_days: 8, p_diners: clampParty(diners), ...(from ? { p_from: from } : {}) });
+  const rows = await rpc("availability", { p_venues: ids, p_meal: meal, p_days: 8, p_diners: clampParty(diners), ...(from ? { p_from: from } : {}) }, { own });
   // now-only-web-01 (1256): a started time the server keeps only for Come now in the app can't be booked here, so no page sees it
   rows.forEach((r) => { (r.days || []).forEach((d) => { if (d.slots) d.slots = d.slots.filter((s) => s.now_only !== true); }); out[r.venue_id] = r; });
   return out;
@@ -349,6 +363,7 @@ export const offWord = (deal) => (!dealRule(deal) ? i18n.phrase("off food and dr
 export const cardRule = (deal) => { const r = dealRule(deal); return r ? r.replace(/\.$/, "") : null; };
 // "40% off food and drink", or "35% off · Desserts are full price".
 export const dealLine = (deal, pct) => { const r = dealRule(deal); return `${pct}% ${offWord(deal)}${r ? " · " + r.replace(/\.$/, "") : ""}`; };
+export const noOffer = (v) => v?.regular === true && !v.deal && !isPreview(v);   // regularsweb03: the server says this guest is a regular here with no offer, so no line about tables
 export const hasBookableDeal = (v) => isPartner(v) && !!v?.deal && !isPreview(v) && v.can_book !== false;
 export const dealFirst = (rows) => rows.slice().sort((x, y) => hasBookableDeal(y) - hasBookableDeal(x));
 // Ratings: a star, the score out of 10, the count in brackets, "★ 9.4 (12)", never "9.4/10" (owner, 29 Nov 2026: "the
@@ -387,7 +402,7 @@ export async function saveVisit(id, d) {
   const send = () => rpc("set_booking_details", { p_device: deviceId, p_booking: id, p_details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) } });
   try { return await send(); } catch { try { await sleep(800); return await send(); } catch { /* the booking goes ahead */ } }
 }
-import { normalisePhone } from "./locale.js?v=global07";
+import { normalisePhone } from "./locale.js?v=global08";
 export { normalisePhone };
 
 // The booking's answer to "Email me Early Bird news and offers" (0298): sent once when the booking is made, ticked or

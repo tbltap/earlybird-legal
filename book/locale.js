@@ -1,6 +1,6 @@
 // Translation keys are UI source strings. Restaurant names, reviews, amounts and
 // all server identifiers follow separate paths and never become translation keys.
-import { currencyDigits, formatMenuMoney, parseMenuMoney } from "./globalMenuMoney.js?v=global07";
+import { currencyDigits, formatMenuMoney, parseMenuMoney } from "./globalMenuMoney.js?v=global08";
 
 function matchLanguage(preferred, available) {
   const offered = new Set(available.filter(x => typeof x === "string" && /^[a-z]{2,3}(?:-[a-zA-Z]{2,4})?$/.test(x)));
@@ -34,7 +34,7 @@ export async function loadLanguage(preferred, fetcher = fetch) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 2500);
   const get = async name => {
-    const path = new URL("./locales/" + name + ".json?v=global07", import.meta.url);
+    const path = new URL("./locales/" + name + ".json?v=global08", import.meta.url);
     const response = await fetcher(path, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
     if (!response.ok) throw new Error("Missing translation");
     return response.json();

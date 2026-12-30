@@ -1,11 +1,11 @@
-import i18n from "../language.js?v=global07";
+import i18n from "../language.js?v=global08";
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=global07";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=global07";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, noOffer, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=global08";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=global08";
 // prelisted-web-02: inSM = the date label only for Santa Monica places
-import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=global07";
+import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=global08";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile-480.webp", "new-york": "/assets/img/generated/city-new-york-tile-480.webp" };   // speed-01
@@ -112,6 +112,7 @@ export function cardHtml(v, o = {}) {
   const n = o.next ?? slotsOf(v)[0];
   const pct = preOpen() ? 0 : (n?.discount ?? dealOff(v));   // no-percent-01: no percent before launch
   const next = n ? ("<div class=\"next\">" + `${o.soon != null ? ("<span class=\"soon\">" + i18n.phrase("Starts in %@ min", true, `${o.soon}`) + "</span> ") : ""}` + `${esc(dayWord(n.date, v.timezone))}` + " " + `${tm(n.time)}` + " · <span class=\"left\">" + i18n.phrase("%@ table%@ left", true, `${n.left}`, `${n.left === 1 ? "" : "s"}`) + "</span></div>")
+    : noOffer(v) ? ""   // regularsweb03
     : preOpen() ? ("<div class=\"next muted\">" + i18n.phrase("Book when it opens on Early Bird", true) + "</div>")   // opens-line-01: before launch
     : ("<div class=\"next muted\">" + i18n.phrase("No %@ tables%@", true, `${H.meal}`, `${H.date ? (" " + i18n.phrase("that day", true)) : (" " + i18n.phrase("in the next days", true))}`) + "</div>");
   return `<a class="card fcard" href="${href}${n ? `&date=${n.date}` : ""}" data-ev="place">${ph}<div class="row"><div class="name">${esc(v.name)}</div>${pct ? `<span class="deal">${pct}% ${offWord(v.deal)}</span>` : ""}</div>

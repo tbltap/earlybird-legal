@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global05";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global05";
-import i18n from "../language.js?v=global05";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global06";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global06";
+import i18n from "../language.js?v=global06";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global05";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms } from "./onboarding.js?v=global05";
-import { errNote, BACK_SVG } from "./biz.js?v=global05";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global06";
+import { errNote, BACK_SVG } from "./biz.js?v=global06";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -667,7 +667,7 @@ export default async function dealSetup(venueId, q, h) {
         return `${p}% off${later != null && later < p && m.tables > more.first_tables ? `, then ${later}% off` : ""} food and drink · ${dl} · ${range(mins(m.start), mins(m.end))} · ${m.tables} table${m.tables === 1 ? "" : "s"}`; };
       try {
         sessionStorage.setItem(`eb.firstdeal.${venueId}`, meals.map(line).join(" / "));
-        sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup));
+        sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup)); sessionStorage.setItem(`eb.setupby.${venueId}`, Auth.session()?.user?.id || "");
       } catch { /* private browser */ }
       return navigate(`#/biz/confirm/${venueId}`);
     }
@@ -898,7 +898,7 @@ export default async function dealSetup(venueId, q, h) {
   };
   // fit-save-web-01: the first tables at the offer's percent, the ones after that lower (0813, 1265). c.first: undefined = not asked
   // here (nothing is sent), 0 = off. The lower percent: at least 5 points less, never under 10%.
-  function keptSetup() { try { return JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { return null; } }
+  function keptSetup() { return firstSetup(venueId); }   // web-ending09
   // owner-conflicts-03: the old screen's default for the rest, the app's rule max(10, % - 20) (was max(30, % - 20)); still at least 5 under
   const laterOf = (c) => Math.max(10, Math.min(c.later ?? Math.max(10, c.pct - 20), c.pct - 5));
   const drops = (c) => c.first > 0 && laterOf(c) < c.pct && c.tables > c.first;
@@ -925,7 +925,7 @@ export default async function dealSetup(venueId, q, h) {
     // resto-preview-23: coming back to change it, the saved offer is filled in (time, days, percent, tables, guests per table)
     const w0 = (S.plan.windows || [])[0];
     if (w0 && !approved) {
-      let kept = null; try { kept = JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { /* private browser */ }
+      const kept = keptSetup();   // web-ending09
       const s0 = mins(w0.start), e0 = mins(w0.end), km = kept?.meals?.[0];
       S.ck = { picked: true, pct: S.plan.discount ?? kept?.discount ?? 40, s: s0, e: e0, days: [...(w0.weekdays || [])].sort(), tables: S.plan.tables || km?.tables || 10,
         ...(Number.isInteger(kept?.first_tables) ? { first: kept.first_tables, later: kept.later_percent } : {}),
@@ -991,7 +991,7 @@ export default async function dealSetup(venueId, q, h) {
         const dl = [1, 2, 3, 4, 5, 6, 0].filter((d) => c.days.includes(d)).map((d) => SHORT[d]).join(", ");
         try {
           sessionStorage.setItem(`eb.firstdeal.${venueId}`, `${c.pct}% off${drops(c) ? `, then ${laterOf(c)}% off` : ""} food and drink · ${dl} · ${range(c.s, c.e)} · ${c.tables} table${c.tables === 1 ? "" : "s"}`);
-          sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup));
+          sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(setup)); sessionStorage.setItem(`eb.setupby.${venueId}`, Auth.session()?.user?.id || "");
         } catch { /* private browser */ }
         return navigate(`#/biz/confirm/${venueId}`);
       }

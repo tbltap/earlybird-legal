@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global05";
+import i18n from "../language.js?v=global06";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global05";
-import { showRaw } from "../app.js?v=global05";
-import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global05";   // signup-abroad01
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global06";
+import { showRaw } from "../app.js?v=global06";
+import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global06";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -344,7 +344,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global05")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global06")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p>"); return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -443,6 +443,7 @@ const offerHtml = () => ("<div class=\"msg ok ob-offer\" role=\"status\">" + i18
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
+  if (window.EB_FEATURES?.ending) import("./ending.js?v=global06").then((m) => m.hand(c)).catch(() => {});   // web-ending09
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
     const ai = !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
@@ -536,7 +537,11 @@ export async function viewConfirm(venueId) {
 }
 // like-app-06: an offer kept from "Check your offer" goes to "Your commitment"; none (skipped, or a claim that can't set one
 // yet) goes to the done screen
-const firstSetup = (venueId) => { try { return JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { return null; } };
+// web-ending09: an offer somebody else made in this tab is never shown or sent; it is removed. No note of who made it = the tab was open before this went online: as before.
+export const firstSetup = (venueId) => { try {
+  const by = sessionStorage.getItem(`eb.setupby.${venueId}`);
+  if (by !== null && by !== (Auth.session()?.user?.id || "")) { for (const k of ["firstsetup", "firstdeal", "setupby"]) sessionStorage.removeItem(`eb.${k}.${venueId}`); return null; }
+  return JSON.parse(sessionStorage.getItem(`eb.firstsetup.${venueId}`) || "null"); } catch { return null; } };
 const afterConfirm = (venueId) => navigate(firstSetup(venueId) ? `#/biz/commit/${venueId}` : `#/biz/ready/${venueId}`);
 
 /* ───────────────── like-app-06: "Your commitment", the last step (app s581, RFCommitScreen / RFCommitWords) ───────────────── */
@@ -805,7 +810,7 @@ async function wirePhone(venueId, address) {
   map.on("load", () => { if (map.getLayer("pois")) map.setLayoutProperty("pois", "visibility", "none"); map.once("idle", () => { clearLabelsNear(map, map.project([pos.lng, pos.lat])); fillerPins(map, pos); }); });   // -10: labels clear of their pin   // resto-preview-07, -09: made-up pins
 }
 const COMMIT_LINES = [i18n.phrase("You commit to honoring the deals you set on Early Bird.", false), i18n.phrase("We’ll market you to guests.", false), i18n.phrase("You’ll give guests the offers you say you’ll give them.", false)];
-const PLEDGE_URL = "https://eatearlybird.com/restaurant-terms.html#4-the-fair-deal-pledge-and-honouring-bookings";
+export const PLEDGE_URL = "https://eatearlybird.com/restaurant-terms.html#4-the-fair-deal-pledge-and-honouring-bookings";
 // like-app-07c: the app's ClaimTicket ("40% off" / "food and drink at X" / When / Tables) and its "Free." card (s584 shot)
 const WD = [i18n.phrase("Sun", false), i18n.phrase("Mon", false), i18n.phrase("Tue", false), i18n.phrase("Wed", false), i18n.phrase("Thu", false), i18n.phrase("Fri", false), i18n.phrase("Sat", false)];
 function ticketHtml(setup, name) {
@@ -1030,7 +1035,7 @@ export async function viewReady(venueId) {
   const name = c?.venue_name || prof?.name || i18n.phrase("Your restaurant", false);
   const pending = c?.status === "pending", verified = c?.status === "approved";
   const manager = c?.role === "manager" || ss("ownerneeded") === "1";
-  const kept = (() => { try { return JSON.parse(ss("firstsetup") || "null"); } catch { return null; } })();
+  const kept = firstSetup(venueId);   // web-ending09
   const offer = (lsNow?.setup?.meals || []).length ? lsNow.setup : (sec.offer?.data || kept);   // offer-row-01: an offer saved anywhere counts
   const committed = !!sec.golive || ss("committed") === "1";
   const canAdd = gaps ? gaps.can_add_now !== false : !pending;
@@ -1072,7 +1077,7 @@ export async function viewReady(venueId) {
   document.body.classList.add("rdy-grey");
   // the commitment reads the offer this tab kept; after a reload it comes from the server's kept copy
   const cm = document.getElementById("rdy-commit");
-  if (cm && !kept && offer) cm.onclick = () => { try { sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(offer)); } catch { /* private browser */ } };
+  if (cm && !kept && offer) cm.onclick = () => { try { sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(offer)); sessionStorage.setItem(`eb.setupby.${venueId}`, Auth.session()?.user?.id || ""); } catch { /* private browser */ } };
 }
 
 // The terms come from the server (owner, 22 Nov 2026: "shouldnt the terms be independant from the build??"): the claim

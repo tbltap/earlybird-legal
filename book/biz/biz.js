@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global05";
+import i18n from "../language.js?v=global06";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -10,6 +10,8 @@ const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friend
 
 // The app's wording for every error (Features/Admin/ListRestaurantView.swift, ListingError).
 export const ERRS = {
+  first_two_days_links: i18n.phrase("This opens 48 hours after you're approved. Until then, leave out links, email addresses and phone numbers.", false),   // web-ending09: autoapprove11 says when it was a link or a number in a text
+  first_two_days: i18n.phrase("This opens 48 hours after you're approved.", false),   // everything else: messages, campaigns, team, booking links, phone and website
   hidden_by_early_bird: i18n.phrase("Early Bird has paused this restaurant, so its offer can't be turned back on here. Contact Early Bird if you have questions.", false),   // pause-web-01
   not_available: i18n.phrase("This isn't available for this restaurant right now. Contact Early Bird if you have questions.", false),
   already_claimed: i18n.phrase("This restaurant already has an owner on Early Bird. Ask them to add you.", false),
@@ -126,7 +128,7 @@ export async function busyForm(form, fn) {
   return true;
 }
 export function errText(e) {
-  const raw = `${e?.code || ""} ${e?.message || ""}`;
+  const raw = `${e?.code || ""} ${e?.message || ""}${e?.details === "first_two_days_links" ? " first_two_days_links" : ""}`;   // web-ending09
   const m = /day_without_tables: ([A-Za-z, ]+)/.exec(raw);
   if (m) { const d = m[1].trim(); return i18n.phrase("Add at least one table on %@, or mark %@ closed.", false, `${d}`, `${d.includes(",") ? i18n.phrase("those days", true) : "it"}`); }
   const k = Object.keys(ERRS).find((c) => raw.includes(c));
@@ -179,9 +181,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=global05");
-const listing = () => import("./listing.js?v=global05");
-const portal = () => import("./portal.js?v=global05");
+const onboarding = () => import("./onboarding.js?v=global06");
+const listing = () => import("./listing.js?v=global06");
+const portal = () => import("./portal.js?v=global06");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -524,7 +526,7 @@ async function sbFinish() {
   // live-bookable-01: live, but its booking link has "I keep my Early Bird tables free" off = not "You're live!" (guests can't book yet)
   const vd = live ? await rpc("venue_deal", { p_venue: vid }).catch(() => null) : null, almost = !!(vd && String(vd.reservation_url || "").trim() && "tables_held" in vd && !vd.tables_held);
   // review-steps-01: sent for review, not live yet = the "while we review" steps (Congrats … Done) in place of "You're all set!", once
-  if (!live) { location.replace(`#/biz/wait/${encodeURIComponent(vid)}`); return; }
+  if (!live || window.EB_FEATURES?.ending) { location.replace(`#/biz/wait/${encodeURIComponent(vid)}`); return; }   // web-ending09
   const C = ["#6B4A33", "#D93B3B", "#553A27", "#C8935A", "#14171f", "#b9bec8"];
   const dots = Array.from({ length: 16 }, (_, k) => { const a = (k / 16) * Math.PI * 2 + 0.2, r = 92 + (k % 3) * 16;
     return `<i style="--c:${C[k % C.length]};--d:${k % 3 ? 7 : 10}px;--x:${(Math.cos(a) * r).toFixed(0)}px;--y:${(Math.sin(a) * r - 10).toFixed(0)}px"></i>`; }).join("");
@@ -562,6 +564,7 @@ export default async function bizRoute(path, q) {
     // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
     if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
+  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global06")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
@@ -582,6 +585,7 @@ export default async function bizRoute(path, q) {
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
+  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global06")).default(decodeURIComponent(path.slice(10)));   // web-ending09
   if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.

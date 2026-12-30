@@ -2,8 +2,8 @@
 // Owner, 28 Dec 2026: "I don't want the cancel to be easy for restaurants." So: a quiet line, call the guest first, then why and what
 // happened in their own words, then press and hold. Harder, never impossible.
 // Server: 1736 version 3 (review/2026-12-28-restocancel1736v3/CONTRACT.md). A server without it, or with its switch off: no line at all.
-import i18n from "../language.js?v=global08";
-import { note } from "./biz.js?v=global08";
+import i18n from "../language.js?v=global09";
+import { note } from "./biz.js?v=global09";
 const { rpc, esc, toast, time12 } = window.EB;
 const t = (k, ...v) => i18n.phrase(k, false, ...v), h = (k, ...v) => esc(t(k, ...v));
 const LEAST = 15, MOST = 200, HOLD = 2000;   // the server's own two limits; two seconds, as in the app

@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global08";
+import i18n from "../language.js?v=global09";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -181,9 +181,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=global08");
-const listing = () => import("./listing.js?v=global08");
-const portal = () => import("./portal.js?v=global08");
+const onboarding = () => import("./onboarding.js?v=global09");
+const listing = () => import("./listing.js?v=global09");
+const portal = () => import("./portal.js?v=global09");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -564,7 +564,7 @@ export default async function bizRoute(path, q) {
     // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
     if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
-  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global08")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
+  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global09")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
@@ -585,7 +585,7 @@ export default async function bizRoute(path, q) {
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
-  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global08")).default(decodeURIComponent(path.slice(10)));   // web-ending09
+  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global09")).default(decodeURIComponent(path.slice(10)));   // web-ending09
   if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.

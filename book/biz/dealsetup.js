@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global09";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global09";
-import i18n from "../language.js?v=global09";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global10";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global10";
+import i18n from "../language.js?v=global10";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global09";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global09";
-import { errNote, BACK_SVG } from "./biz.js?v=global09";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global10";
+import { errNote, BACK_SVG } from "./biz.js?v=global10";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -1388,6 +1388,8 @@ export default async function dealSetup(venueId, q, h) {
     }
   }
 
+  // web-planchat28: straight from the form, where they said yes to these times and offers: saved as they are, on to the paper. Anything missing = the screens as before.
+  if (first && q?.auto === "1" && window.EB_FEATURES?.guided && !approved && S.og?.na && S.yes && !ogLive.length && S.og.g.some(Boolean)) { try { return await naSave(); } catch { /* they save it themselves */ } }
   if (S.step >= 5 && S.step !== CHECK && S.step !== QUIET) await loadRec();
   if (S.step === 2 && S.plan.busy_mode === "pos" && data.sales_profile) await loadRec();
   draw();

@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global09";
+import i18n from "../language.js?v=global10";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global09";
-import { showRaw } from "../app.js?v=global09";
-import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global09";   // signup-abroad01
+import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global10";
+import { showRaw } from "../app.js?v=global10";
+import { abroadOn, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global10";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -104,7 +104,7 @@ function conciergeHomeHtml() {
 
 /* ───────────────────────────── find and claim ───────────────────────────── */
 const BIZ_PREFILL = "eb.biz.restaurant-prefill";
-const savePrefill = (a) => { try { sessionStorage.setItem(BIZ_PREFILL, JSON.stringify(a)); } catch { /* private browser */ } };
+export const savePrefill = (a) => { try { sessionStorage.setItem(BIZ_PREFILL, JSON.stringify(a)); } catch { /* private browser */ } };
 const readPrefill = () => { try { return JSON.parse(sessionStorage.getItem(BIZ_PREFILL) || "null"); } catch { return null; } };
 const clearPrefill = () => { try { sessionStorage.removeItem(BIZ_PREFILL); } catch { /* private browser */ } };
 // sm-join-form (3 Dec 2026): the Santa Monica page's Join form keeps its entry here (localStorage, so it survives an email
@@ -113,11 +113,11 @@ const clearPrefill = () => { try { sessionStorage.removeItem(BIZ_PREFILL); } cat
 const BIZ_JOIN = "eb.biz.join";
 const readJoin = () => { try { const j = JSON.parse(localStorage.getItem(BIZ_JOIN) || "null"); return j && j.id && Date.now() - (j.at || 0) < 30 * 864e5 ? j : null; } catch { return null; } };
 // ob-nocafe-01 (owner 11 Dec 2026): no "Are you a café?" box at sign-up, so no cafe-feedback-01 listener or signup note.
-const clearJoin = () => { try { localStorage.removeItem(BIZ_JOIN); } catch { /* private browser */ } };
+export const clearJoin = () => { try { localStorage.removeItem(BIZ_JOIN); } catch { /* private browser */ } };
 // No entry on this browser but opened from the Join email (?join=1): the server matches the account's confirmed email or
 // phone to the entry instead (0613).
 let joinLinked = null;
-const linkJoin = (fromLink = false) => { const j = readJoin(); if (!Auth.session() || (!j && !fromLink)) return Promise.resolve(null);
+export const linkJoin = (fromLink = false) => { const j = readJoin(); if (!Auth.session() || (!j && !fromLink)) return Promise.resolve(null);
   return (joinLinked ||= rpc("restaurant_join_link", j ? { p_join: j.id, p_token: j.token } : { p_join: null, p_token: null })
     .catch(() => { joinLinked = null; return null; })); };
 // like-app-04 (owner 17 Dec: "if it doesn't pull up, you can add it manually"): one short line under the search and results.
@@ -174,7 +174,7 @@ export function splitCity(text) {
 // fit-pilot-01 (owner, 25 Dec 2026: "go into the listing flow right from there"): what their plan already filled in, kept for this tab by /restaurants/fit/
 const planNote = () => { try { const n = JSON.parse(sessionStorage.getItem("eb.biz.plan-note") || "null");
   if (!n || typeof n.times !== "string" || !n.times || !(Number.isInteger(n.tables) || Number.isInteger(n.orders)) || !Number.isInteger(n.off)) return "";   // web-planchat16: orders = cafes and fast casual
-  return `<div class="lp-card" id="bf-plan" style="padding:14px 18px;margin:0 0 14px"><b>${i18n.phrase("Already filled in from your plan", true)}</b><p class="small" style="margin:6px 0 0">✓ ${esc(n.times.slice(0, 200))}<br>✓ ${Number.isInteger(n.orders) ? i18n.phrase("Up to %@ extra orders an hour, %@% offer", true, `${n.orders}`, `${n.off}`) : i18n.phrase("Up to %@ tables, %@% off", true, `${n.tables}`, `${n.off}`)}</p></div>`;
+  return `<div class="lp-card" id="bf-plan" style="padding:14px 18px;margin:0 0 14px"><b>${i18n.phrase("Already filled in from your plan", true)}</b><p class="small" style="margin:6px 0 0">✓ ${esc(n.times.slice(0, 200))}<br>✓ ${Number.isInteger(n.orders) ? i18n.phrase("Up to %@ extra orders an hour, %@% offer", true, `${n.orders}`, `${n.off}`) : i18n.phrase("Up to %@ tables, %@% offer", true, `${n.tables}`, `${n.off}`)}</p></div>`;
 } catch { return ""; } };
 export async function viewFind(q, onboarding = false) {
   setTitle(i18n.phrase("Find your restaurant", false));
@@ -188,8 +188,9 @@ export async function viewFind(q, onboarding = false) {
   const inp = document.getElementById("bf-q"), out = document.getElementById("bf-res"), manual = document.getElementById("bf-manual");
   let t = null, seq = 0, ot = null;
   const outside = new Map();   // claimsearch-web-01: one outside search per text
-  const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed ? 'aria-disabled="true" style="opacity:.6;cursor:default"' : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
-    <span class="bizresult-action btn line sm">${kind === "claim" ? (r.claimed ? i18n.phrase("Has an owner", true) : r.my_claim ? esc(r.my_claim === "pending" ? i18n.phrase("Claim sent", false) : r.my_claim) : i18n.phrase("That's mine", true)) : r.autofill?.source === "google" ? i18n.phrase("This is us", true) : i18n.phrase("Add it", true)}</span></button>`;
+  const going = (r) => r.my_claim === "pending" || r.my_claim === "approved";   // web-planchat28: theirs already: on to where they left off
+  const resultRow = (r, kind, i) => `<button class="ls-rrow ob-res" type="button" data-kind="${kind}" data-i="${i}" ${kind === "claim" && r.claimed && !going(r) ? 'aria-disabled="true" style="opacity:.6;cursor:default"' : ""}><div><b>${esc(r.name)}</b><br><span class="muted small">${esc([r.address, r.area].filter(Boolean).join(" · "))}</span></div>
+    <span class="bizresult-action btn line sm">${kind === "claim" ? (going(r) ? i18n.phrase("Carry on", true) : r.claimed ? i18n.phrase("Has an owner", true) : r.my_claim ? esc(r.my_claim === "pending" ? i18n.phrase("Claim sent", false) : r.my_claim) : i18n.phrase("That's mine", true)) : r.autofill?.source === "google" ? i18n.phrase("This is us", true) : i18n.phrase("Add it", true)}</span></button>`;
   const renderResults = (data, noteText = "") => {
     const ours = data.early_bird || [], others = nearFirst([...(data.venuu || []), ...(data.google || [])], nearSoFar());
     if (!ours.length && !others.length) {
@@ -261,6 +262,7 @@ export async function viewFind(q, onboarding = false) {
   // The claim form takes the panel's place as step 2 ("About you"); "Back to the search" brings the search back.
   const sheetOpen = (on) => { document.getElementById("bf-head").hidden = on; { const nx = document.querySelector(".ob-next"); if (nx) nx.hidden = on; }   /* claim-fix-01: that box is gone since 8 Dec */ setStep(on ? 2 : 1); if (on) manual.hidden = true; };
   function claimSheet(r, row) {
+    if (going(r)) return go(`/biz/${r.my_claim === "approved" ? "ready" : "confirm"}/${r.id}`);
     // owner-gaps-02: a place that has an owner says so and how to reach us (the row is aria-disabled, not disabled, so the tap arrives)
     if (r.claimed) {
       out.querySelector(".ob-owned")?.remove();
@@ -344,7 +346,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global09")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global10")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p>"); return; }
   if (!box.isConnected) return;
   // H2-6: start near what was typed. The part after the street (city, state, ZIP), then the ZIP alone, on the map; else an
@@ -409,7 +411,7 @@ const rightsNote = (msg, id) => {
   l?.scrollIntoView({ block: "center", behavior: "smooth" });
   b?.addEventListener("change", () => document.getElementById(`${id}-need`)?.remove(), { once: true });
 };
-const RIGHTS_LINE = i18n.phrase("I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.", false);
+export const RIGHTS_LINE = i18n.phrase("I own or manage this restaurant, can create its listing, and will upload only menus and photos I have the right to use.", false);
 export function setupAcknowledgements(pre) {
   return ("<div class=\"setup-ack ob-ack\">\n    <p class=\"ob-lab\">" + `${i18n.ui("Price")}` + "</p>\n    " + `${priceBox()}` + "\n    <label class=\"check\" for=\"" + `${pre}` + "-rights\"><input type=\"checkbox\" id=\"" + `${pre}` + "-rights\" name=\"" + `${pre}` + "-rights\" value=\"agree\" required aria-labelledby=\"" + `${pre}` + "-rights-l\" aria-label=\"" + `${RIGHTS_LINE}` + "\"><span id=\"" + `${pre}` + "-rights-l\">" + `${RIGHTS_LINE}` + "</span></label>\n    <p class=\"small muted ls-hint\">" + i18n.phrase("No long-term commitment. You can stop listing at any time; confirmed bookings must still be honored. Results vary, and Early Bird does not guarantee bookings.", true) + "</p>\n    <p class=\"small muted\">" + i18n.phrase("You agree to the Restaurant Terms, with the price, only when you first set up your offer.", true) + "</p>\n  </div>");
 }
@@ -443,7 +445,7 @@ const offerHtml = () => ("<div class=\"msg ok ob-offer\" role=\"status\">" + i18
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
-  if (window.EB_FEATURES?.ending) import("./ending.js?v=global09").then((m) => m.hand(c)).catch(() => {});   // web-ending09
+  if (window.EB_FEATURES?.ending) import("./ending.js?v=global10").then((m) => m.hand(c)).catch(() => {});   // web-ending09
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
     const ai = !!document.getElementById("doc-ai")?.checked;   // read before anything redraws

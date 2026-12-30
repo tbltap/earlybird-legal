@@ -1,4 +1,4 @@
-import i18n from "./language.js?v=global09";
+import i18n from "./language.js?v=global10";
 // The site shell: guest top bar, mobile drawer, footer (city tabs from the `cities` RPC, links, app badges).
 // One module for every page: book/index.html renders it with the app's rpc; static pages load assets/js/shell.js,
 // which renders it with a plain signed-out call. Markup and classes follow the mock-ups (site.css: .top, .drawer, footer.site).

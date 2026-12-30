@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global09";
+import i18n from "../language.js?v=global10";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -181,9 +181,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=global09");
-const listing = () => import("./listing.js?v=global09");
-const portal = () => import("./portal.js?v=global09");
+const onboarding = () => import("./onboarding.js?v=global10");
+const listing = () => import("./listing.js?v=global10");
+const portal = () => import("./portal.js?v=global10");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -463,7 +463,8 @@ function sbWhere() {
 // smoothly from where you were to where you are. Each part takes a share of the bar by about how long it takes (SB_MIN).
 const sbW = (f) => `${((SB_START + (1 - SB_START) * Math.min(1, Math.max(0, f))) * 100).toFixed(1)}%`;
 const sbSum = (a) => a.reduce((x, y) => x + y, 0);
-const sbAll = (part, frac) => (sbSum(SB_MIN.slice(0, part)) + SB_MIN[part] * Math.min(1, Math.max(0, frac))) / sbSum(SB_MIN);
+const sbLeft = () => { try { return !!window.EB_FEATURES?.guided && sessionStorage.getItem("eb.biz.guided") === "1"; } catch { return false; } };   // web-planchat28: from the form: steps left, not minutes
+const sbAll = (part, frac) => sbLeft() && part > 1 ? [0, 0, 0.2, 0.35, 0.55, 0.8][part] + 0.1 * Math.min(1, Math.max(0, frac)) : (sbSum(SB_MIN.slice(0, part)) + SB_MIN[part] * Math.min(1, Math.max(0, frac))) / sbSum(SB_MIN);
 const SB_MS = 700;
 let sbQueued = false, sbRun = null;   // the fill under way: { from, to, t0 }
 function sbDraw() {
@@ -505,6 +506,7 @@ function sbDraw() {
 // cheering, on a cream page that rises ("You're live!" once live; "You're all set!" while we still check the photo).
 const SB_MIN = [2, 1, 1, 2, 1, 1];   // about how many minutes each part takes
 function sbCount(part, frac) {
+  if (sbLeft() && part > 1) return i18n.phrase("%@ to go", false, `${[0, 0, 3, 3, 2, 1][part]}`);
   const mins = Math.max(1, Math.round(sbSum(SB_MIN.slice(part)) - SB_MIN[part] * frac));
   if (part === 0) {
     const prog = document.querySelector(".survey-progress progress"), how = !!document.querySelector(".how-progress");
@@ -564,11 +566,11 @@ export default async function bizRoute(path, q) {
     // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
     if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
-  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global09")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
+  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global10")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
-    const next = () => path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
+    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global10")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
     // like-app-05 (owner 17 Dec: "get them all the way to their first deal as fast as possible"): no questions before Find.
     // The restaurant questions are in the app (RestoFlowSurvey); survey.js stays for now but isn't asked on the web.
     // resto-preview-15: answers given before sign-up go to the account now.
@@ -585,7 +587,7 @@ export default async function bizRoute(path, q) {
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
-  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global09")).default(decodeURIComponent(path.slice(10)));   // web-ending09
+  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global10")).default(decodeURIComponent(path.slice(10)));   // web-ending09
   if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.

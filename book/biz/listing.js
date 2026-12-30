@@ -1,20 +1,20 @@
-import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global06";
-import { menuFromCsv } from "../menuImport.js?v=global06";
+import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global07";
+import { menuFromCsv } from "../menuImport.js?v=global07";
 // owner-guest-photos-01: this browser's device id, sent with api.place_guest_photos like the site's other device calls
-import { deviceId } from "../core.js?v=global06";
-import i18n from "../language.js?v=global06";
+import { deviceId } from "../core.js?v=global07";
+import i18n from "../language.js?v=global07";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the listing setup (deal, page, photos, menu, the fair-deal promise and sending), and the portal
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=global06";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=global07";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=global06";
-import { timezoneSheet } from "./timezone.js?v=global06";   // signup-abroad01
-import * as Portal from "./portal.js?v=global06";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=global07";
+import { timezoneSheet } from "./timezone.js?v=global07";   // signup-abroad01
+import * as Portal from "./portal.js?v=global07";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 

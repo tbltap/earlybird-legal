@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global06";
+import i18n from "../language.js?v=global07";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the newer owner portal screens (W7, 29 Nov 2026), drawn in the shared portal frame from portal.js.
 // Results (api.venue_results), What guests like (api.guest_likes + api.guest_insights), one guest (api.guest_profile,
@@ -6,9 +6,9 @@ import i18n from "../language.js?v=global06";
 // QR codes and pucks (api.venue_codes, make_sticker_code, rename_code, remove_sticker_code, venue_supply_orders, order_supplies)
 // and the monthly statement (api.statement). Every number comes from the server; nothing is sample data.
 // Mock-ups: portal-results(-empty), portal-guest-likes, portal-guest, portal-reviews, portal-qr, portal-statement.
-import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=global06";
-import { rate10 } from "../core.js?v=global06";
-import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num, cnt } from "./portal.js?v=global06";
+import { errText, note, confirmInline, billingCall, busyForm, errNote } from "./biz.js?v=global07";
+import { rate10 } from "../core.js?v=global07";
+import { showPortal, venueInfo, loadingFrame, failFrame, tiles, lineChart, darkCard, pic, num, cnt } from "./portal.js?v=global07";
 const EB = window.EB;
 const { rpc, esc, toast, go, setTitle } = EB;
 

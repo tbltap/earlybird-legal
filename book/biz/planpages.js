@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global06";
+import i18n from "../language.js?v=global07";
 // web-plan06 (owner 28 Dec 2026: "Show what we really expect"; the year first, week and day small. 27 Dec 2026; drawings plan-goal-4 screen 4 and plan-carry-4 screen 4). Two pages, reached only when PLAN_PAGES in biz.js is on:
 //   #/biz/plan          "Welcome back": their plan and the one step left, the proof photo
 //   #/biz/week/<venue>  "Your first week": what the plan was for and what came
 // The plan's numbers come finished from the plan page (this browser, eb.biz.goal-plan, 30 days). No sums here.
 // Server calls: only ones the site already has (my_venue_claims, profile, the claim photo upload) and owner_quiet_week (1511).
-import { errNote, myClaims, setupMode } from "./biz.js?v=global06";
-import { wireDocUpload } from "./onboarding.js?v=global06";
-import { showRaw } from "../app.js?v=global06";
+import { errNote, myClaims, setupMode } from "./biz.js?v=global07";
+import { wireDocUpload } from "./onboarding.js?v=global07";
+import { showRaw } from "../app.js?v=global07";
 const { rpc, esc, navigate, setTitle } = window.EB;
 const T = (k, ...v) => i18n.phrase(k, true, ...v), t = (k, ...v) => i18n.phrase(k, false, ...v);
 const GOAL = { new: "New guests", slow: "Full tables in slower periods", regulars: "More regulars", name: "A name people know" };
@@ -53,7 +53,7 @@ async function welcome() {
   const p = readGoalPlan(), who = String(prof?.first_name || "").trim(), name = p?.name || c.venue_name || "";
   screen(who && who !== "Early Bird" ? T("Welcome back, %@", esc(who)) : T("Welcome back"), `${p ? `<p class="pp-sub">${name ? T("Your plan for %@ is saved.", esc(name)) : T("Your plan is saved.")}</p>
     <div class="pp-r"><div><b>${T("Your plan")}</b><a class="pp-ed" href="/restaurants/fit/#change">${T("Edit")}</a></div>${GOAL[p.goal] ? row(T("Your goal"), T(GOAL[p.goal])) : ""}${row(T("Slower periods"), p.when.map((w) => `<span>${esc(w)}</span>`).join(""))}${row(T("Estimated sales"), `${T("About %@ a year", usd(p.year.sales))}<small>${p.day ? T("%@ a week, %@ a day", low(p.week.sales), low(p.day.sales)) : T("%@ a week", low(p.week.sales))}</small><small>${T("Up to %@ if every table books", usd(p.full.year.sales))}</small>`)}${row(T("Extra profit"), `${T("%@ a year", sign(p.year.profit))}<small>${T("%@ a week", sign(p.week.profit))}</small>`)}</div>
-    <p class="pp-q s">${T("50 weeks. This is an estimate. We’re in our pilot, so expect fewer bookings at first. Two numbers are our own estimates, not from a study: how many tables book, and that up to 1 in 10 of them are regulars.")}</p>` : ""}
+    <p class="pp-q s">${T("50 weeks. This is an estimate. We’re in our pilot, so expect fewer bookings at first. Two numbers are our own estimates, not from a study: how many tables book, and that up to 1 in 10 of them are regulars.")} ${T("Results vary, subject to local consumer traffic.")}</p>` : ""}
     <h2 id="pp-h2">${T("Show us it’s yours")}</h2><p class="pp-q">${T("One photo of a license, permit, bill or lease with the restaurant’s name and address.")}</p>
     <label class="pp-up" id="pp-up"><span id="pp-un">${T("Add a photo")}</span><small id="pp-us">${T("Whole page, clear")}</small><input type="file" id="doc-file" accept="image/jpeg,image/png,image/webp,image/*"></label><div id="doc-msg" class="pp-e" role="status"></div>`,
   `<button type="button" class="pp-go" id="pp-go" disabled>${T("Send")}</button>`, true);

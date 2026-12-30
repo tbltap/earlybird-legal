@@ -1,11 +1,11 @@
-import { dishAmounts } from "../locale.js?v=global06";
-import { loadMenuGlossary, menuDisplay } from "../menuGlossary.js?v=global06";
-import i18n from "../language.js?v=global06";
+import { dishAmounts } from "../locale.js?v=global07";
+import { loadMenuGlossary, menuDisplay } from "../menuGlossary.js?v=global07";
+import i18n from "../language.js?v=global07";
 // Place: restaurant page (two columns on desktop, one on phones), not-joined preview + Notify me, photos, reviews, save, write a review. Owner: W2.
-import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=global06";
-import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=global06";
-import { loadLeaflet } from "./find.js?v=global06";
-import { pageDotsHtml, setPageDots } from "../pagedots.js?v=global06";
+import { Auth, BOOKING_PARTY_MAX, S, checkoutHref, clampParty, dealLine, dealRule, offWord, friendly, funnel, hasBookableDeal, isPreview, loadAvail, loadCities, loadConfig, onlineNote, partyMax, rate10, review10, rpc } from "../core.js?v=global07";
+import { cardPhoto, cuisineText, dateObj, esc, fmtDate, fmtStamp, ic, isPartner, m0, money, navigate, openHours, route, setTitle, showRaw, slotFitsVerifiedHours, time12, toast, todayAt, venueDisplay, view } from "../app.js?v=global07";
+import { loadLeaflet } from "./find.js?v=global07";
+import { pageDotsHtml, setPageDots } from "../pagedots.js?v=global07";
 
 // Quiet on purpose (owner, 23 Nov 2026: "make the no active less pronounced"): one small grey line with a Notify me link.
 export const notifyBtn = (v) => ("<button type=\"button\" class=\"pvlink\" data-ev=\"notify\" data-notify=\"" + `${esc(v.id)}` + "\" aria-pressed=\"" + `${!!v.notify_subscribed}` + "\" title=\"" + i18n.phrase("Get notified when %@ has a deal", true, `${esc(v.name || i18n.phrase("this restaurant", false))}`) + "\">" + `${ic("bell")}` + "<span>" + `${v.notify_subscribed ? i18n.phrase("We'll tell you", true) : i18n.phrase("Notify me", true)}` + "</span></button>");

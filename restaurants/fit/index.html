@@ -71,6 +71,30 @@ html:not(.js) .pl-s,html:not(.js) .pl-cta{display:none}
 .fp tr.on td,.fp tr.on th{font-weight:700}.fp-d{display:flex;align-items:center;gap:10px;border-top:1px solid #e6e6e6;padding:5px 0;font-size:16px}.fp-d>span:first-child{width:3em;font-weight:600}.fp-d>b{flex:1;text-align:right;font-weight:400;font-variant-numeric:tabular-nums}.fp-d .pl-n b{min-width:1.4em;text-align:center}.fp-l{background:none;border:0;padding:8px 0;font:inherit;font-size:15px;font-weight:600;text-decoration:underline;color:#111;min-height:40px}[hidden].fp-h,.fp table[hidden],.fp-d[hidden],.pl-n button[hidden]{display:none}
 .fp thead th#fpc{font-weight:600;color:#111;font-size:15px}
 .fp-n{font-size:14.5px;line-height:1.4;color:#666;margin-top:8px!important}
+/* web-plan06 (owner 27 and 28 Dec 2026, plan-goal-4 and plan-carry-4): the goal and their numbers. Used only when PLAN2 is on */
+.p2 .pl-l,.p2 .pl-u,.p2 .pl-est button,.p2 .fp-l{text-decoration:none}.p2 #n-skip,.g2-w{display:block;width:100%;height:54px;border:1px solid #c4c4ca;border-radius:15px;background:#fff;color:#111;padding:0 16px;font-weight:600;font-size:17px;text-align:center}.p2 #n-skip{margin-top:6px!important}
+.g2-o small{display:block;font-weight:400;color:#6b6b6b;font-size:15px;line-height:1.35}.g2-w{margin-top:16px}
+.g2-k{border:1px solid #d9ccff;background:#f3eeff;border-radius:18px;padding:14px 17px;margin-top:16px}.g2-k p{font-size:15px;line-height:1.4;color:#444}.g2-k .g2-h{font-weight:600;color:#111;font-size:16px}.g2-k .g2-n{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;font-stretch:75%;font-weight:800;font-size:min(34px,7.5vw);text-wrap:balance;line-height:1.08;color:#111;margin:3px 0 5px;font-variant-numeric:tabular-nums}
+.g2-k .g2-d{color:#111;font-weight:600}.g2-k .g2-w50{font-size:14px;margin-top:6px}
+
+@media(max-height:680px){.p2 .pl-f{margin-top:9px}.p2 .pl-i input{height:48px}.p2 .pl-i em{line-height:48px}}
+/* Your plan, in the look of the proposal (2026-12-28-proposal-v8final03/v8/index.html: its own sizes, cards, ring and spacing). Only while that screen is open (.pf) */
+body.pfb,.pf .pl-main{background:#fff}.pl.pf{max-width:480px}.pf .pl-main{top:0;scroll-padding-top:90px}.pf .pl-bar,.pf #pn,.pf .pl-cta{display:none}
+.pf .pl-top{top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;height:auto;padding:12px 22px;border-radius:999px;background:rgba(233,233,238,.84);-webkit-backdrop-filter:saturate(180%) blur(11px);backdrop-filter:saturate(180%) blur(11px);border:1px solid rgba(17,17,17,.08);box-shadow:0 6px 22px rgba(17,17,17,.10)}.pf .pl-top img{width:96px}
+.pq.on{padding:100px 20px 28px;font-size:17px;line-height:1.5}.pq .s{color:#6b6b6b}.pq .f14{font-size:14px;margin-top:8px}.pq .f15{font-size:15px}.pq .w{margin-top:12px}.pq small{display:block;font-weight:400;color:#6b6b6b;font-size:14px;line-height:1.35}
+.pq h1,.pq h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.025em}.pq h1{font-size:clamp(23px,7.5vw,34px);line-height:1.08;margin:0 0 10px}.pq h2{font-size:clamp(20px,6.2vw,26px);line-height:1.12;margin:34px 0 6px}
+.pq .k{border:1px solid #ececec;border-radius:22px;padding:22px 20px;margin-top:20px;box-shadow:0 6px 24px rgba(17,17,17,.06)}.pq .k1{padding:18px 20px}.pq .n7{font:800 clamp(33px,10.9vw,41px)/1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.03em;margin:4px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}.pq .n7.l{font-size:clamp(27px,9.6vw,37px)}#g-when span{display:block}
+.pq .r{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:16px;line-height:1.4;text-align:left}.pq .r>span{flex:1}.pq .r b{font-variant-numeric:tabular-nums;font-weight:600}.pq .r.t{border-top:1px solid #ececec;margin-top:6px;padding-top:13px;font-weight:700;font-size:17px}.pq .r.t b{font-weight:800}
+.pq a{color:#6236c4;font-weight:600;text-decoration:none}.pq details{border-top:1px solid #e6e6e8}.pq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 0;font-weight:600}.pq summary::-webkit-details-marker{display:none}.pq summary:after{content:"+";font-size:26px;font-weight:400;line-height:1;color:#6b6b6b;flex:none}.pq details[open]>summary:after{content:"\2013"}.pq details>div{padding:0 0 18px}.pq .k details{margin:16px 0 -14px;text-align:left}.pq .k summary{font-size:16px}.pq .k details>div{padding-bottom:16px}
+.pq .m0{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.pq .m0 div{background:#f4f4f6;border-radius:16px;padding:12px 4px;text-align:center}.pq .m0 b{display:block;font-size:25px;letter-spacing:-.02em;line-height:1.1}.pq .m0 span{font-size:13px;color:#6b6b6b;line-height:1.25;display:block;margin-top:3px}
+.pq .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.pq .vs button{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;text-align:left;background:#f4f4f6;border:2px solid transparent;border-radius:18px;padding:12px;line-height:1.3}.pq .vs button[aria-pressed=true]{background:linear-gradient(120deg,#f6d5ea,#dccbfd 60%,#c9b1fb);border-color:#111}.pq .vs b{display:block;font-size:25px;letter-spacing:-.02em;line-height:1.1}.pq .vs span{display:block;font-weight:600;font-size:14px;margin:4px 0 3px}.pq .vs small{color:#4c4c55;font-size:13px}
+.pq .h{text-align:center}.pq .h>b{display:block;font-size:19px;line-height:1.3}.pq .h svg{width:176px;display:block;margin:18px auto 14px;overflow:visible}.pq .h .arc{filter:drop-shadow(0 0 8px rgba(155,116,240,.55))}.pq .h text{font:800 38px -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.03em;fill:#111}
+.pq .gh{font-size:15px;font-weight:700;color:#6236c4;margin:26px 0 10px}.pq h2+.gh{margin-top:16px}.pq .ck{list-style:none;margin:0;padding:0;display:grid;gap:12px}.pq .ck li{position:relative;padding-left:28px}.pq .ck li:before{content:"\2713";position:absolute;left:0;top:0;color:#6236c4;font-weight:700}
+.pq .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.pq .st div{background:#f4f4f6;border-radius:16px;padding:14px 12px}.pq .st b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.2}.pq .st span{color:#6b6b6b;font-size:13px;line-height:1.3;display:block;margin-top:3px}
+.pq .cta,.pq .pl-row .pl-go,.pq .pl-row .g2-c{display:block;width:100%;height:auto;background:#111;color:#fff;text-align:center;font-weight:700;font-size:18px;line-height:1.5;border:1px solid #111;border-radius:16px;padding:16px 20px}.pq .cta{margin-top:28px}.pq #g-cta{margin-top:16px}.pq .pl-row{flex-direction:column-reverse;gap:8px}.pq .pl-row .g2-c{background:#fff;color:#111;border-color:#c4c4ca;font-weight:600;flex:none}.pq .pl-row .pl-go{flex:none}
+@media(max-width:359px){.pq .n7{font-size:30px}.pq .n7.l{font-size:27px}.pq .vs button{padding:11px 9px}.pq .st div{padding:12px 8px}.pq .st b{font-size:19px}}
+/* web-plan08: counts "saw their plan" when the plan opens, as before: the Start button is now further down. Nothing to see, nothing to tap */
+.pl .g-seen{position:absolute;width:2px;height:2px;margin-top:20px;pointer-events:none}
 </style>
 <script type="module" data-eb-page="restaurants/fit/index.html" src="/book/public-locale.js?v=global04"></script>
 <script data-eb-view>// Only generated calls at reviewed display sites may use this adapter.
@@ -164,6 +188,54 @@ window.EBView = (() => {
 <div class="pl-top"><a data-eb-locale="1" href="/" aria-label="Early Bird home"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="84" height="33"></a><div class="pl-bar" id="pb" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pf"></i></div><span id="pn"></span></div>
 <main class="pl-main" id="pm">
 <noscript><div style="padding:16px"><h1>List your restaurant</h1><p>This page needs JavaScript. You can also <a href="/restaurants/contact/">contact us</a>.</p></div></noscript>
+<!-- web-plan06: three screens, shown only when PLAN2 is on -->
+<section class="pl-s ph-no-capture" id="s-goal"><h1 tabindex="-1">What is your main goal?</h1>
+<button type="button" class="pl-o g2-o" data-goal="new">New guests<small>People who’ve never tried us</small></button><button type="button" class="pl-o g2-o" data-goal="slow">Full tables in slower periods<small>More guests, same staff</small></button><button type="button" class="pl-o g2-o" data-goal="regulars">More regulars<small>Bring first-timers back</small></button><button type="button" class="pl-o g2-o" data-goal="name">A name people know<small>Get our story in front of people</small></button></section>
+<section class="pl-s ph-no-capture" id="s-num2"><h1 tabindex="-1">Your numbers</h1><p class="pl-sub">Rough is fine. We use these for your plan.</p>
+<label class="pl-f">Average spend per guest <small>before tax and tip</small><span class="pl-i"><em class="a">$</em><input class="d" id="g-spend" inputmode="numeric" autocomplete="off" maxlength="4"></span></label>
+<label class="pl-f">Food and drink cost <small>as a share of sales</small><span class="pl-i"><input id="g-food" inputmode="numeric" autocomplete="off" maxlength="3"><em class="b">%</em></span></label>
+<label class="pl-f">Usual profit margin <small>as a share of sales</small><span class="pl-i"><input id="g-usual" inputmode="numeric" autocomplete="off" maxlength="3"><em class="b">%</em></span></label>
+<label class="pl-f">Seating capacity <small>guests at one time</small><span class="pl-i"><input id="g-seats" inputmode="numeric" autocomplete="off" maxlength="4"></span></label>
+<p class="pl-e" id="g-err" role="alert" hidden></p><button type="button" class="g2-w" id="g-typ">Use typical numbers</button>
+<div class="g2-k" id="g-est" aria-live="polite" hidden><p class="g2-h">Estimated sales</p><p class="g2-n" id="g-e1"></p><p class="g2-d" id="g-e0"></p><p id="g-e5"></p><p class="g2-w50">50 weeks. This is an estimate. We’re in our pilot, so expect fewer bookings at first. Two numbers are our own estimates, not from a study: how many tables book, and that up to 1 in 10 of them are regulars.</p><p style="margin-top:6px"><span id="g-e2"></span> <b id="g-e3"></b> <span id="g-e4"></span></p></div></section>
+<section class="pl-s ph-no-capture pq" id="s-plan2"><i class="g-seen" data-ev="join" aria-hidden="true"></i><h1 tabindex="-1" id="g-h1"></h1><p class="s"><span id="g-for"></span>Same staff. Same kitchen. Same seats.</p>
+<div class="k k1"><p class="s">It only takes about</p><div class="n7" id="g-n"></div><p id="g-when"></p>
+<p class="s f14" id="g-wk"></p>
+<p class="f15" style="margin-top:12px"><b id="g-sug"></b> <span id="g-why"></span></p>
+<div class="vs" id="g-two" role="group" aria-label="Which offer" hidden><button type="button" data-best="0"><b id="g-a1"></b><span>Fills more tables</span><small id="g-a2"></small></button><button type="button" data-best="1"><b id="g-b1"></b><span>Earns the most</span><small id="g-b2"></small></button></div>
+<details><summary>See the math</summary><div>
+<div class="r"><span>Guests you can take<small id="g-m1"></small></span><b id="g-v1"></b></div>
+<div class="r"><span id="g-m2"></span><b id="g-v2"></b></div>
+<div class="r"><span id="g-m3"></span><b id="g-v3"></b></div>
+<div class="r t"><span>50 weeks, in sales</span><b id="g-v4"></b></div>
+<p class="s f14" id="g-full"></p>
+<div class="r t" style="margin-top:14px"><span>Left after food, a year</span><b id="g-v5"></b></div>
+<div class="r"><span>Sales a week</span><b id="g-v6"></b></div><div class="r"><span>Food a week</span><b id="g-v7"></b></div><div class="r" id="g-rr"><span>Regulars who’d come anyway<small id="g-m8"></small></span><b id="g-v8"></b></div><div class="r t"><span>Left a week</span><b id="g-v9"></b></div>
+<p class="s f14" id="g-mar"></p><p class="s f14" id="g-cost"></p>
+<p class="s f14">Two numbers are our own estimates, not from a study: how many tables book, and that up to 1 in 10 of them are regulars.</p></div></details></div>
+<div class="m0"><div><b>$0</b><span>marketing cost</span></div><div><b>$0</b><span>subscription</span></div><div><b>$0</b><span>commission</span></div></div>
+<p class="w"><b>If nobody comes, you’ve lost nothing.</b> You control the offer, the times and when to stop.</p>
+<div id="g-cta"></div>
+<h2>Bring in more guests and make your slower periods more profitable</h2>
+<p class="w"><b>Why these times can be high-margin</b></p><p style="margin-top:4px" id="g-hm"></p>
+<p class="w">Most guests won’t come at these times on their own. The offer gives them a reason to.</p>
+<div class="k h"><b>Profit margin per guest,<br>with the offer</b><svg viewBox="0 0 168 168" role="img" id="g-ring"><defs><linearGradient id="g-hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b74f0"/><stop offset=".55" stop-color="#c3a1fa"/><stop offset="1" stop-color="#f0a0cf"/></linearGradient></defs><circle cx="84" cy="84" r="66" fill="none" stroke="#ececee" stroke-width="16"/><circle class="arc" id="g-arc" cx="84" cy="84" r="66" fill="none" stroke="url(#g-hg)" stroke-width="16" stroke-linecap="round" transform="rotate(-83.06 84 84)"/><text x="84" y="97" text-anchor="middle" id="g-pc"></text></svg><p><b id="g-left"></b></p><p class="s f14" style="margin-top:4px">An estimate, to be checked in the pilot.</p>
+<details><summary>See the math for one guest</summary><div><div class="r"><span id="g-o1"></span><b id="g-w1"></b></div><div class="r"><span id="g-o2"></span><b id="g-w2"></b></div><div class="r t"><span>You keep</span><b id="g-w3"></b></div><p class="s f14">For a guest who wouldn’t have come without the offer. Rent, staff, card fees, tax and tips aren’t in it.</p></div></details></div>
+<h2>Questions</h2>
+<h3 class="gh">Your margins</h3>
+<details><summary>What if a regular uses my offer?</summary><div><p>It can happen. We can’t tell yet who your regulars are, so they see your offer too. A regular who would have come anyway pays you less. That’s why we take up to 1 in 10 guests out of what’s left after food.</p><div id="g-reg"><p class="w" id="g-q0"></p><div class="r"><span>A regular with no offer leaves you</span><b id="g-q1"></b></div><div class="r"><span>The same regular with the offer</span><b id="g-q2"></b></div><div class="r"><span>What it costs you</span><b id="g-q3"></b></div><div class="r"><span id="g-q4"></span><b id="g-q5"></b></div><div class="r t"><span>You’re still ahead by</span><b id="g-q6"></b></div></div></div></details>
+<details><summary>How do I keep that small?</summary><div><ul class="ck"><li><b>Only your slower periods.</b> You pick the days and hours. Your busy hours stay as they are.</li><li><b>Only the tables you pick.</b> When they’re gone, the offer is gone.</li><li><b>Only the offer you pick.</b> Make it smaller or bigger any time.</li><li><b>You can stop any time.</b> Bookings already made still count.</li></ul></div></details>
+<details><summary>How do I know it’s worth it?</summary><div>The math already takes off food, the offer and up to 1 in 10 guests who would have come anyway. The pilot shows the real numbers. <b>If it isn’t worth it, you stop.</b></div></details>
+<details><summary>What do I control?</summary><div>The days, the hours, the tables and the offer. Change them any time. Want fewer guests, a smaller offer or a day off? You decide.</div></details>
+<h3 class="gh">How it works</h3>
+<details><summary>Will guests really come at those times?</summary><div>Many say they would. In a Cornell study, <b>about 77% of 367 restaurant guests said they’d move to an off-peak time for an incentive</b>. That’s what they said, not what they did, so the pilot shows how many really come to you.<p class="s f14">Susskind, Reynolds and Tsuchiya, 2004, guests in Ithaca, New York. <a href="https://hdl.handle.net/1813/71857" target="_blank" rel="noopener">Read about it</a></p></div></details>
+<details><summary>What does it cost?</summary><div>Listing is free. We earn from a small service fee that the guest pays. Guests pay you for the meal like always, minus the offer you picked.</div></details>
+<details><summary>What if guests don’t show up?</summary><div>Guests pay a small service fee when they book, so they have a reason to show up. If they don’t come, the offer costs you nothing.</div></details>
+<details><summary>What do I have to do?</summary><div>Pick the times, the tables and the offer. Your team takes the offer off the bill. We bring the offer to guests and take the bookings.</div></details>
+<details><summary>When do we go live?</summary><div>We go live based on demand and sign-ups, so there’s no date yet. If you sign up now, you’re ready when we do.</div></details>
+<details><summary>Who else is on it?</summary><div>We’re new. We’re signing up our first restaurants in the US pilot now.</div></details>
+<details><summary>What is this based on?</summary><div><p id="g-bas"></p><div class="st"><div><b id="g-t1"></b><span id="g-t2"></span></div><div><b id="g-t3"></b><span>a guest usually spends</span></div><div><b id="g-t4"></b><span>food and drink cost</span></div></div></div></details>
+<button type="button" class="cta" id="g-go2"></button></section>
 <section class="pl-s ph-no-capture" id="s-when"><h1 tabindex="-1">When are you open, and when is it slow?</h1><p class="pl-sub">Tap your open days. Drag over your slow times.</p>
 <div class="pl-d" id="pd" role="group" aria-label="Days you’re open"><span>Open</span></div>
 <button type="button" class="pl-sh" id="pup">↑ Earlier times</button><div class="pl-sp" id="psp"><div class="pl-fr" id="pfr" role="group" aria-label="Your slow times"><div class="pl-tr" id="ptr"></div></div></div><button type="button" class="pl-sh" id="pdn">↓ Later times</button>
@@ -230,10 +302,12 @@ window.EBView = (() => {
 "use strict";
 var d = document, $ = function (i) { return d.getElementById(i); }, V = window.EBView, T = V.tr, usd = V.usd;
 var S = ["when", "cost", "now", "extra", "win", "num", "name", "plan"], at = 0;
+var PLAN2 = true;   /* web-plan10: the switch. false = the page as it was. true only on the owner's own yes */
+if (PLAN2) S = ["goal", "when", "cost", "now", "extra", "win", "num2", "name", "plan2"];
 var DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], LET = ["M", "T", "W", "T", "F", "S", "S"], FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 var H0 = 7, H1 = 23, SHARE = .44, WEEK = 302 / 6;   /* 302 = a year of 6-day weeks less 11 US holidays */
 function fresh() { return { open: [1, 1, 1, 1, 1, 1, 1], grid: [114688, 114688, 114688, 114688, 114688, 0, 0], own: false, cost: "", now: "", extra: "", win: "slow", spend: 0, food: 0, seats: 0, name: "", zip: "", tables: 0, byday: null }; }   /* byday (fit-days-01): tables for each day, Monday first; null = the same every day */
-var A = fresh();
+var A = fresh(); if (PLAN2) { A.goal = ""; A.usual = null; A.typ = {}; A.best = 0; }
 try { var h = history.state && history.state.pilot; if (h && h.A && Array.isArray(h.A.grid) && h.A.grid.length === 7) { Object.keys(A).forEach(function (k) { if (k in h.A) A[k] = h.A[k]; }); at = Math.max(0, Math.min(S.length - 1, h.at | 0)); } } catch (x) {}
 function keep() { try { history.replaceState({ pilot: { A: A, at: at } }, ""); } catch (x) {} }
 
@@ -268,11 +342,11 @@ function paint() { var H = Math.min(270, $("psp").clientHeight || 252); seen = M
   var t = said(); $("pslow").textContent = ""; var b = d.createElement("b"); b.textContent = "Slow: "; $("pslow").append(b, t ? t + (A.own ? "" : " (our guess, change it)") : "pick at least one hour"); $("pgo").disabled = !t; }
 
 /* ---- the math: the same numbers the sheet shows, so anyone can check it by hand ---- */
-function model() {
+function model(o) {   /* o: an offer to work out (web-plan10); none = the page's own */
   var L = times(), slots = L.reduce(function (n, w) { return n + w.days.length; }, 0), hours = slots ? L.reduce(function (n, w) { return n + w.days.length * (w.t - w.f); }, 0) / slots : 0;
   var food = A.food || 30, spend = A.spend || 50, seats = A.seats || 50, g = A.now === "" || A.now === "ns" ? 2 : +A.now, there = g * hours;
   /* the offer: a profit even with 44 in 100 regulars; steps of 5, from 10 to 50 */
-  var off = Math.max(10, Math.min(50, Math.floor(Math.round((100 - food) * (1 - SHARE) * 1000) / 5000) * 5)), kept = 100 - off - food;
+  var off = o || Math.max(10, Math.min(50, Math.floor(Math.round((100 - food) * (1 - SHARE) * 1000) / 5000) * 5)), kept = 100 - off - food;
   /* free room: seats x hours, 3 in 4 usable, a 60-minute meal, less the guests already there; 2 to a table */
   var room = Math.max(1, Math.min(20, Math.floor((seats * hours * .75 - there * 2) / 2))), can = A.extra === "" || A.extra === "ns" ? 5 : +A.extra, max = Math.min(room, can), n = Math.max(1, Math.min(max, A.tables || 5));
   var share = Math.round(n * SHARE * 10) / 10, reg = Math.min(share, Math.round(there * 10) / 10), nw = Math.round((n - reg) * 10) / 10, table = 2 * spend;
@@ -332,7 +406,7 @@ function draw() { var m = model(), w = week(m), who = A.name, set = function (i,
   set("m10", "It counts on " + (w ? "every table" : m.n === 1 ? "the table" : "all " + m.n + " tables") + " booking each time, and on your busy hours covering rent and staff. It leaves out card fees and any extra staff."); }
 
 /* ---- moving between the screens ---- */
-function show(quiet) { var id = S[at], plan = id === "plan", last = S.length - 2, k = last - at; if (id === "when") build();
+function show(quiet) { var id = S[at], plan = at === S.length - 1, last = S.length - 2, k = last - at; if (id === "when") build();
   [].forEach.call(d.querySelectorAll(".pl-s"), function (s) { var on = s.id === "s-" + id; s.classList.toggle("on", on); s.classList.toggle("mv", on && !quiet); });
   [].forEach.call(d.querySelectorAll("[data-k]"), function (b) { b.setAttribute("aria-pressed", String(A[b.dataset.k] === b.dataset.v)); });
   [].forEach.call(d.querySelectorAll("[data-p]"), function (b) { b.setAttribute("aria-pressed", String(A.win === b.dataset.p)); });
@@ -366,6 +440,128 @@ function carry() { var m = model(), w = week(m); if (w) m.n = w.most;
   } catch (x) {}
   try { sessionStorage.setItem("eb.biz.plan-note", JSON.stringify({ times: said(), tables: m.n, each: m.each, off: m.off })); } catch (x) {}
   var q = (A.name + " " + A.zip).trim(); $("go").href = "/book/#/biz/start" + (q ? "?q=" + encodeURIComponent(q) : ""); keep(); }
+
+/* ---- web-plan06 (owner 28 Dec 2026: "Show what we really expect", so every number is for the tables we expect to book; the year first, the smaller numbers under it; never "slow" to a restaurant. Same day, on regulars: "1 in 10", so extra profit is one number. 27 Dec 2026: goal first, then their numbers, then the plan).
+   Everything here runs only when PLAN2 is on. The sums are model() and week() above, asked once for each offer: no second formula. ---- */
+if (PLAN2) (function () {
+  /* THE OFFER WE SUGGEST (owner 28 Dec 2026, now-webplan: "the one tha earns but also fills the most"): of the offers that earn at least NEAR of the most profit, the one that fills the most tables. This is the one number to change */
+  var NEAR = .90;
+  /* regulars among booked tables: 1 in 10, our own estimate (owner 28 Dec 2026). model() and week() still never count more than come in now. With PLAN2 off the page keeps its 44 in 100 */
+  SHARE = .10;
+  var TYP = { spend: 50, food: 30, seats: 50, usual: 5 };   /* spend, food, seats: the same typical numbers model() uses when an answer is empty (kept 0 in A, marked in A.typ) */
+  var LIM = { spend: [5, 500, "Enter what a guest usually spends, $5 to $500."], food: [5, 60, "Enter your food and drink cost, 5% to 60%."], usual: [0, 60, "Enter your usual profit margin, 0% to 60%."], seats: [4, 500, "Enter your seating capacity, 4 to 500."] }, F = ["spend", "food", "usual", "seats"];
+  var one = model, KEY = "eb.biz.goal-plan", WEEKS = 50, set = function (i, t) { $(i).textContent = t; }, has = function (k) { return !!A.typ[k] || (k === "usual" ? A.usual !== null : !!A[k]); }, usual = function () { return A.typ.usual || A.usual === null ? TYP.usual : A.usual; };
+  /* a week with one offer: what model() (or week(), when days differ) says */
+  function sums(off) { var m = one(off), w = week(m), N = w ? w.N : m.n * m.slots, sales = N * m.table * (100 - off) / 100, profit = w ? w.week : m.day * m.slots;
+    return { off: off, N: N, sales: sales, profit: profit, margin: sales ? 100 * profit / sales : 0, even: w ? w.R.every(function (r) { return r.n * r.k === w.R[0].n * w.R[0].k; }) : same() }; }
+  /* does every day with slower periods have the same number of them? Counted as in model() */
+  function same() { var K = grid().filter(Boolean).map(function (m) { var k = 0, h; for (h = H0; h < H1; h++) if (m >> h & 1 && !(m >> (h - 1) & 1)) k++; return k; }); return K.every(function (k) { return k === K[0]; }); }
+  /* expected extra profit a week at every offer, not rounded: profit with every table booked x the fill rate. top = the most of it (equal: the smaller offer). near = the biggest offer with at least NEAR of that. When no offer earns anything: the one that loses least, kind "none" */
+  function offers() { var L = [], top = null, near = null; for (var o = 10; o <= 50; o += 5) { var s = sums(o); s.exp = clean(s.profit * rate(o / 100)); L.push(s); if (!top || s.exp > top.exp) top = s; }
+    if (top.exp <= 0) near = top; else L.forEach(function (s) { if (s.exp >= clean(top.exp * NEAR)) near = s; });
+    top.kind = top.exp > 0 ? "top" : "none"; if (near !== top) near.kind = "near"; return { all: L, top: top, near: near }; }
+  /* what the plan shows: our suggestion, or the top earner when they picked that (A.best) */
+  function pick() { var x = offers(); return A.best ? x.top : x.near; }
+  model = function () { var m = one(pick().off); m.typical = m.typical || Object.keys(A.typ).some(function (k) { return A.typ[k]; }); return m; };
+  function lines() { return times().map(function (w) { return days(w.days) + ", " + span(w); }); }
+  /* "Up to 25 a week", and under it "5 a day" */
+  function tables(m, s) { var w = week(m), a = w ? w.R.map(function (r) { return r.n; }) : [m.n], lo = Math.min.apply(null, a), hi = Math.max.apply(null, a); return { main: "Up to " + s.N + " a week", small: (lo === hi ? hi : lo + " to " + hi) + (m.each === "a day" ? " a day" : " each slower period") }; }
+  /* the year = the week from model() or week(), before rounding, times 50; three leading digits, so it does not look exact */
+  function round3(n) { var p = Math.pow(10, Math.max(0, Math.floor(Math.log(Math.abs(n) || 1) / Math.LN10 + 1e-9) - 2)); return Math.round(n / p) * p; }
+  /* THE RULE (RULE.md): tables expected = tables offered x the calculator's fill rate at the plan's offer. FT and the curve are the ones in restaurants/margin (FT, FM, fill); tests/rule.mjs checks that both stay equal */
+  var FT = [[.1, .05], [.15, .07], [.2, .1], [.25, .2], [.3, .45], [.35, .7], [.4, .79], [.45, .88], [.5, .97]];
+  var FM = (function () { var n = FT.length, d = [], m = []; for (var i = 0; i < n - 1; i++) d[i] = (FT[i + 1][1] - FT[i][1]) / (FT[i + 1][0] - FT[i][0]);
+    m[0] = d[0]; m[n - 1] = d[n - 2]; for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]); return m; })();
+  function rate(o) { o = Math.max(FT[0][0], Math.min(FT[FT.length - 1][0], o)); for (var i = 1; i < FT.length; i++) if (o <= FT[i][0]) { var a = FT[i - 1], b = FT[i], h = b[0] - a[0], t = (o - a[0]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * h * FM[i - 1] + (-2 * t3 + 3 * t2) * b[1] + (t3 - t2) * h * FM[i]; } return FT[FT.length - 1][1]; }
+  function clean(x) { return +x.toPrecision(12); }   /* no computer dust, so 787.5 always rounds the same way */
+  /* sales and extra profit (regulars taken out): a year, a week, a day, for the tables we expect. full = the same if every table books. No day when the days differ or there is only one */
+  function parts(s) { var n = grid().filter(Boolean).length || 1, day = s.even && s.N % n === 0 && n > 1, r = clean(rate(s.off / 100));
+    var all = function (k) { var f = function (g) { var q = function (x) { return g(clean(x * k)); }; return { sales: q(s.sales), profit: q(s.profit) }; };
+      return { year: f(function (x) { return round3(clean(x * WEEKS)); }), week: f(Math.round), day: day ? f(function (x) { return Math.round(clean(x / n)); }) : null }; }, x = all(r);
+    x.rate = r; x.tables = Math.round(clean(s.N * r)); x.full = all(1); return x; }
+  function brief(s) { var x = parts(s); return { off: s.off, expect_tables: x.tables, year: x.year, week: x.week, day: x.day }; }
+  function low(n) { return n ? usd(n) : "under " + usd(1); }
+  function under(x) { return low(x.week.sales) + " a week" + (x.day ? ", " + low(x.day.sales) + " a day" : ""); }
+  function expect(x) { return x.tables ? "about " + x.tables : "fewer than 1"; }
+  function numbers() { var ok = F.every(has); $("g-est").hidden = !ok; $("g-typ").hidden = ok; $("pgo").disabled = !ok; if (!ok) return; var s = pick(), x = parts(s);
+    set("g-e1", "About " + usd(x.year.sales) + " a year"); set("g-e0", under(x)); set("g-e5", "Up to " + usd(x.full.year.sales) + " if every table books."); set("g-e2", "Up to " + s.N + (s.N === 1 ? " table" : " tables") + " a week, we expect " + expect(x) + "."); set("g-e3", whole(x.year.profit)); set("g-e4", "a year of it is extra profit."); }
+  function read(k) { var v = $("g-" + k).value.replace(/[$,%\s]/g, ""), n = /^\d{1,4}(\.\d+)?$/.test(v) ? Math.round(+v) : -1; return n >= LIM[k][0] && n <= LIM[k][1] ? n : null; }
+  function fail(t) { set("g-err", t); $("g-err").hidden = !t; }
+  function fill() { F.forEach(function (k) { $("g-" + k).value = A.typ[k] ? TYP[k] : k === "usual" ? (A.usual === null ? "" : A.usual) : A[k] || ""; }); fail(""); numbers(); }
+  F.forEach(function (k, i) { var I = $("g-" + k);
+    I.addEventListener("input", function () { var n = read(k); delete A.typ[k]; A[k] = n === null ? (k === "usual" ? null : 0) : n; fail(""); numbers(); keep(); });
+    I.addEventListener("change", function () { if (I.value.trim() && read(k) === null) fail(LIM[k][2]); });
+    I.addEventListener("keydown", function (e) { if (e.key !== "Enter") return; e.preventDefault(); e.stopPropagation(); if (F[i + 1]) $("g-" + F[i + 1]).focus(); else if (!$("pgo").disabled) go(at + 1); }); });
+
+  /* "Your plan", in the order of the proposal. Every number is from their answers; sums() and parts() do the work, this only shows it */
+  function cash(n) { n = clean(n); var c = Math.round(clean(n * 100)); return (c < 0 ? "−" : "") + usd(Math.abs(c) / 100, c % 100 !== 0); }   /* $30, $19.50, −$20 */
+  function count(n) { return String(Math.round(clean(n * 10)) / 10); }
+  draw = function () { var m = model(), z = offers(), s = pick(), x = parts(s), near = z.near, top = z.top, spend = m.table / 2, food = spend * m.food / 100, pay = spend * (100 - s.off) / 100, keep = pay - food, full = spend - food, r = x.rate,
+      seats = 2 * s.N, guests = clean(seats * r), sales = s.sales * r, eats = guests * food, left = s.profit * r, reg = sales - eats - left, W = $("g-when"), L = lines(), off = V.pct(s.off), ok = A.cost === "yes", n = Math.max(1, Math.round(guests));
+    set("g-h1", s.kind === "none" ? "No offer leaves you extra profit with these numbers" : "What would an extra " + usd(x.year.sales) + " a year in sales mean to you?");
+    $("g-for").textContent = ""; if (A.name) { $("g-for").append("Your plan for " + A.name, d.createElement("br")); }
+    set("g-n", n + (n === 1 ? " more guest" : " more guests")); $("g-n").classList.toggle("l", n > 99); W.textContent = L.length === 1 ? "a week, " + L[0] + "." : "a week"; if (L.length > 1) L.forEach(function (t) { var q = d.createElement("span"); q.textContent = t; W.appendChild(q); });
+    set("g-wk", "About " + low(x.week.sales) + " a week with a " + off + " offer. This is our estimate of how many will book, not a promise. We’re in our pilot, so expect fewer bookings at first.");
+    set("g-sug", s.kind === "none" ? off + " costs you the least. You choose." : A.best && near !== top ? off + " is your pick." : off + " is our suggestion. You choose.");
+    set("g-why", s.kind === "none" ? "About " + usd(Math.abs(x.year.profit)) + " a year less in your pocket, in our estimate." : near === top ? "In our estimate it leaves you the most after food." : A.best ? "In our estimate it leaves you the most after food. We suggest " + V.pct(near.off) + ", which fills more tables." : "It fills more tables, for nearly the most profit.");
+    $("g-two").hidden = near === top; [["a", near], ["b", top]].forEach(function (q) { var y = parts(q[1]); set("g-" + q[0] + "1", V.pct(q[1].off)); set("g-" + q[0] + "2", (y.tables === 1 ? "About 1 table" : "About " + y.tables + " tables") + " a week. " + whole(y.year.profit) + " a year after food"); });
+    [].forEach.call(d.querySelectorAll("[data-best]"), function (b) { b.setAttribute("aria-pressed", String(+b.dataset.best === (A.best ? 1 : 0))); });
+    /* see the math */
+    var t = tables(m, s); set("g-m1", "2 at a table, " + t.small + ", " + s.N + (s.N === 1 ? " table" : " tables") + " a week"); set("g-v1", seats + " a week");
+    var two = function (i, a, b) { var c = d.createElement("small"); $(i).textContent = a; c.textContent = b; $(i).appendChild(c); };
+    two("g-m2", "We expect " + V.pct(Math.round(r * 100)) + " of those", "Our estimate with a " + off + " offer"); set("g-v2", count(guests) + " a week");
+    two("g-m3", "Each pays " + cash(pay), cash(spend) + " minus the " + off + " offer"); set("g-v3", cash(sales) + " a week");
+    set("g-v4", usd(x.year.sales)); set("g-full", "If every table books: " + usd(x.full.year.sales) + ".");
+    set("g-v5", whole(x.year.profit)); set("g-v6", cash(sales)); set("g-v7", "−" + cash(eats)); $("g-rr").hidden = reg < .005; set("g-m8", "Up to 1 in 10, " + cash(full) + " each"); set("g-v8", "−" + cash(reg)); set("g-v9", cash(left));
+    var typed = !A.typ.usual && A.usual !== null; $("g-mar").hidden = !typed; set("g-mar", "That’s " + V.pct(Math.round(s.margin)) + " of these sales. You told us " + V.pct(usual()) + " is your usual profit margin, and that one usually has rent and staff in it too.");
+    set("g-cost", (ok ? "You said your busy hours already pay rent and staff." : "It counts on your busy hours covering rent and staff.") + " Card fees, tax and tips aren’t in it.");
+    /* one guest */
+    set("g-hm", (ok ? "Your busy hours already cover rent and staff, so" : "When your busy hours cover rent and staff,") + " an extra guest costs you mostly food. That’s about " + V.pct(m.food) + " of what they’d usually spend" + (A.typ.food ? ", a typical number" : ", from your answers") + ". That leaves about " + V.pct(100 - m.food) + ", before the offer.");
+    var pc = 100 * keep / pay; set("g-pc", V.pct(Math.round(pc))); $("g-arc").style.display = pc > 0 ? "" : "none"; $("g-arc").setAttribute("stroke-dasharray", Math.max(.1, 414.7 * pc / 100 - 16) + " 414.7"); $("g-ring").setAttribute("aria-label", "Estimated profit margin per guest: " + V.pct(Math.round(pc)));
+    set("g-left", cash(keep) + " left after food"); set("g-o1", "Guest pays, with a " + off + " offer"); set("g-w1", cash(pay)); set("g-o2", "Food, " + V.pct(m.food) + " of " + cash(spend)); set("g-w2", "−" + cash(food)); set("g-w3", cash(keep));
+    /* a regular with the offer: how many new guests make up for it */
+    var lose = spend - pay, k = keep > 0 ? Math.floor(clean(lose / keep)) + 1 : 0, word = ["", "One", "Two", "Three", "Four", "Five", "Six"][k] || String(k); $("g-reg").hidden = !k;
+    if (k) { set("g-q0", word + " new " + (k === 1 ? "guest more than makes" : "guests more than make") + " up for it."); set("g-q1", cash(full)); set("g-q2", cash(keep)); set("g-q3", "−" + cash(lose)); set("g-q4", word + " new " + (k === 1 ? "guest adds" : "guests add")); set("g-q5", "+" + cash(k * keep)); set("g-q6", cash(k * keep - lose)); }
+    set("g-bas", "Your answers. The " + V.pct(near.off) + " is our suggestion, not something you picked." + (m.typical ? " Where you weren’t sure, we used typical numbers." : ""));
+    set("g-t1", String(s.N)); set("g-t2", s.N === 1 ? "table you can offer a week" : "tables you can offer a week"); set("g-t3", usd(spend)); set("g-t4", V.pct(m.food)); };
+
+  var show1 = show, C = d.createElement("button"); C.type = "button"; C.id = "g-ch"; C.className = "pl-bk g2-c"; var row = $("go").parentNode; row.insertBefore(C, $("go"));
+  show = function (quiet) { show1(quiet); var id = S[at], plan = id === "plan2", none = plan && pick().kind === "none"; C.hidden = !plan; $("pe").hidden = true;
+    (plan ? $("g-cta") : $("pc")).appendChild(row); d.querySelector(".pl").classList.toggle("pf", plan); d.body.classList.toggle("pfb", plan);
+    [].forEach.call(d.querySelectorAll("[data-goal]"), function (b) { b.setAttribute("aria-pressed", String(A.goal === b.dataset.goal)); });
+    if (id === "goal") { $("pbk").hidden = false; $("pgo").disabled = !A.goal; }
+    if (id === "num2") fill();
+    if (plan) { $("pbk").hidden = true; C.textContent = none ? "Change numbers" : "Change my plan"; $("g-go2").textContent = $("go").textContent = none ? "Keep this plan" : typeof BACK !== "undefined" && BACK ? "Use this plan" : "Start the pilot"; }
+    bar(); };
+  var carry1 = carry;
+  carry = function () { carry1(); var s = pick(), m = model(), x = parts(s), tb = tables(m, s);
+    /* the usual margin has a place on the server already ("margin", whole number). The goal has none yet (SERVER.md): one field it does not know refuses all answers, so the goal stays in this browser */
+    try { var f = JSON.parse(localStorage.getItem("eb.biz.fit-check") || "null"); if (f && !A.typ.usual && A.usual !== null) { f.margin = A.usual; localStorage.setItem("eb.biz.fit-check", JSON.stringify(f)); } } catch (e) {}
+    /* the finished numbers, for "Welcome back" and "Your first week" (book/biz/planpages.js), so those pages never do sums */
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 5, at: new Date().toISOString(), name: A.name, goal: A.goal, when: lines(), off: s.off, kind: s.kind, suggested: offers().near.off, top: brief(offers().top), tables: tb, week_tables: s.N, rate: x.rate, expect_tables: x.tables, year: x.year, week: x.week, day: x.day, full: x.full, A: A })); } catch (e) {} };
+
+  /* before the page's own click handler */
+  d.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var mine = true;
+    if (b.dataset.goal) { A.goal = b.dataset.goal; show(true); }
+    else if (b.id === "pbk" && S[at] === "goal") location.assign("/restaurants/");
+    else if (b.id === "g-typ") { F.forEach(function (k) { if (!has(k)) A.typ[k] = 1; }); fill(); keep(); }
+    else if (b.id === "g-ch") go(pick().kind === "none" ? S.indexOf("num2") : 0);
+    else if (b.dataset.best) { A.best = +b.dataset.best; draw(); keep(); }
+    else if (b.id === "g-go2") $("go").click();
+    else mine = false;
+    if (mine) e.stopPropagation(); }, true);
+  d.querySelector(".pl").classList.add("p2");
+  /* owner 28 Dec: never "slow" to a restaurant. Today's own questions say it, so their words change here; with the switch off they stay as they are */
+  var SAY = [["When are you open, and when is it slow?", "When are you open, and when are your slower periods?"], ["Drag over your slow times.", "Drag over your slower periods."], ["in your slow times.", "in your slower periods."], ["Each slow time,", "Each slower period,"], ["Slow times only", "Slower periods only"]];
+  (function walk(n) { if (n.nodeType === 3) { var t = n.nodeValue; SAY.forEach(function (p) { t = t.replace(p[0], p[1]); }); if (t !== n.nodeValue) n.nodeValue = t; } else [].forEach.call(n.childNodes, walk); })($("pm"));
+  $("pfr").setAttribute("aria-label", "Your slower periods");
+  var paint1 = paint; paint = function () { paint1(); var b = $("pslow").querySelector("b"); if (b) b.textContent = "Slower periods: "; };
+  /* web-plan08: somebody halfway through the page as it was before (their kept answers have no goal): start at the first question with their answers kept, because the order of the screens is another one now */
+  try { var O = history.state && history.state.pilot; if (O && O.A && !("goal" in O.A)) at = 0; } catch (e) {}
+  /* "Edit" on Welcome back: the plan kept in this browser opens again */
+  try { if (location.hash === "#change" && !(history.state && history.state.pilot)) { var P = JSON.parse(localStorage.getItem(KEY) || "null"); if (P && P.v === 5 && P.A && Array.isArray(P.A.grid) && P.A.grid.length === 7) { Object.keys(A).forEach(function (k) { if (k in P.A) A[k] = P.A[k]; }); at = S.length - 1; } } } catch (e) {}
+})();
 
 d.addEventListener("click", function (e) { var b = e.target.closest("button,a"); if (!b) return;
   if (b.id === "go") { carry(); return; }

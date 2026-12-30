@@ -544,6 +544,7 @@ const isSetupPath = (path, q) => path === "/biz" || path.startsWith("/biz/")
   || (path === "/signin" && String(q?.next || "").startsWith("#/biz"));
 const setupFromHash = () => { const h = location.hash.replace(/^#/, ""), [path, qs] = h.split("?"); setupMode(isSetupPath(path || "/", Object.fromEntries(new URLSearchParams(qs || "")))); };
 window.addEventListener("hashchange", setupFromHash);
+const PLAN_PAGES = false;   // web-plan10: the switch for #/biz/plan and #/biz/week/<venue> (planpages.js). true only on the owner's own yes
 export default async function bizRoute(path, q) {
   setupMode(isSetupPath(path, q));
   document.getElementById("app")?.classList.remove("ebs-grow");   // owner-web-portal-width-01: the last step's stretch, not this screen's
@@ -569,6 +570,7 @@ export default async function bizRoute(path, q) {
     await import("./survey.js" + new URL(import.meta.url).search).then((m) => m.saveSignedOutSurvey()).catch(() => {});
     return next();
   }
+  if (PLAN_PAGES && (path === "/biz/plan" || path.startsWith("/biz/week/"))) return (await import("./planpages.js" + new URL(import.meta.url).search)).default(path);
   if (path.startsWith("/biz/claim/")) return (await onboarding()).viewClaim(path.slice(11));
   // like-app-05: after the first offer, "Confirm it's you" (the proof photo), then the done screen
   if (path.startsWith("/biz/confirm/")) return (await onboarding()).viewConfirm(path.slice(13));

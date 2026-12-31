@@ -1,11 +1,11 @@
 // web-planchat28 (30 Dec 2026): the first screen after the form's code, in the form's look. Off unless EB_FEATURES.guided (links.js).
 // The restaurant named on the form is looked up by itself: our own places first, then the same outside search the old page makes. One match = "Let's confirm a few things";
 // more = they pick; none = the old search, so nobody is stuck. A place they already claimed goes on where they left off; one that has an owner says so and offers two ways on.
-import i18n from "../language.js?v=global20";
-import { errNote, note, myClaims, uid } from "./biz.js?v=global20";
-import { showRaw } from "../app.js?v=global20";
-import { abroadOn } from "./timezone.js?v=global20";
-import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global20";
+import i18n from "../language.js?v=global21";
+import { errNote, note, myClaims, uid } from "./biz.js?v=global21";
+import { showRaw } from "../app.js?v=global21";
+import { abroadOn } from "./timezone.js?v=global21";
+import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global21";
 const { rpc, esc, setTitle, go } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const KEY = "eb.biz.after", DAYS = i18n.weekdays("short"), $ = (id) => document.getElementById(id);
@@ -48,11 +48,14 @@ export default async function afterCode(q, search) {
   const same = (n) => plain(n) === plain(name), zip = (r) => !A.zip || !/\b\d{5}\b/.test(r.address || "") || r.address.includes(A.zip);
   const mine = claims.filter((c) => c.status !== "withdrawn" && c.venue_status !== "closed" && c.venue_id && same(c.venue_name) && zip({ address: c.venue_address }));
   if (mine.length === 1) return go(...onWith(mine[0]));
+  const pk = A.pick && ["early_bird", "directory", "google"].includes(A.pick.src) && typeof A.pick.id === "string" ? A.pick : null;   // web-formplaces41: the place they picked on the form
+  if (pk && pk.src === "google") return confirm({ name, address: A.city || "", autofill: { source: "google", source_id: pk.id, place_id: pk.id, name } });
   let L = [];
   try {
     const ask = (city) => rpc("search_places", { p_query: name, p_lat: null, p_lng: null, p_city: city, p_limit: 12 });
     let r = await ask(A.city || null); if (A.city && r?.more_needed) r = await ask(null);
     L = (r?.places || []).map((x) => ({ ...x, ours: x.source === "early_bird" }));
+    if (pk) { const x = L.find((y) => String(y.id) === pk.id); if (x && still()) return confirm(x); }
     if (!L.some((x) => same(x.name) && zip(x))) {   // not one of ours: the outside search, once, as on the old page
       const o = await restaurantFunction({ action: "outside_search", q: name, city: A.city || A.zip || undefined, lat: null, lng: null, ...(await abroadOn() ? { anywhere: true } : {}) }).catch(() => null);
       L.push(...(o?.places || []).map((p) => ({ name: p.name, address: p.address || "", autofill: { ...p, source_id: p.place_id || null } })));

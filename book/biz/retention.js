@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global20";
+import i18n from "../language.js?v=global21";
 // EB Perks (owner, 15 Dec 2026): perks for guests who come back, $49 a month for each restaurant, on the website only. The Restaurant Terms call it Guest retention.
 // perks-buy-web-09 (30 Dec 2026): counting starts when a guest follows, as Restaurant Terms v15.7 say; true before and after step 1723.
 // perks-buy-web-08 (30 Dec 2026): 2 tables a day on 5 days a week that the restaurant picks (owner, 30 Dec: "A 5 days a week", "They can choose, if there are issues email us").
@@ -12,8 +12,8 @@ import i18n from "../language.js?v=global20";
 // perks-buy-web-01 (owner 17 Dec: "get perks purchasable online please"): menu item "Perks", one Buy button, ?tab=perks also opens it (email link /e/perks/<id>).
 // #/biz/v/<id>?tab=perks or ?tab=retention (Stripe returns to ?tab=retention). Reads api.guest_retention; starting, the card, bills and cancelling are Stripe's pages (billing function:
 // retention_checkout, retention_portal). Perks: api.perk_ladder, save_visit_perk, remove_visit_perk; the server decides who may add one. This page never turns the plan on: only Stripe's signed message to our server does.
-import { errText, note, billingCall, busyForm } from "./biz.js?v=global20";
-import { showPortal, venueInfo, loadingFrame, failFrame, darkCard, pic } from "./portal.js?v=global20";
+import { errText, note, billingCall, busyForm } from "./biz.js?v=global21";
+import { showPortal, venueInfo, loadingFrame, failFrame, darkCard, pic } from "./portal.js?v=global21";
 const { rpc, esc, setTitle, toast } = window.EB;
 const money = (c) => new Intl.NumberFormat(i18n.locale, { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
 const day = (v) => (v ? new Date(v).toLocaleDateString(i18n.locale, { month: "long", day: "numeric", year: "numeric" }) : "");

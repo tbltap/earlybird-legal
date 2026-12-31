@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global20";
+import i18n from "../language.js?v=global21";
 // Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
 // this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;
@@ -79,6 +79,12 @@ export const LISTING_YES = true;   // the switch, on together with the form. tru
 const YES = "eb.biz.listing-yes";
 let yesSaving = null;
 const YES_ALL = [YES, "eb.biz.goal-plan", "eb.biz.tables-by-day"];
+// web-formset47: they came in on a personal link and left the form for email and password. Finished only now, with the plan on their account: our server hears "finished", and the tab forgets the code. "quiet" (Do Not Track, Global Privacy Control, the off button, Europe) = nothing is sent
+const planDone = (at) => {
+  try { const s = sessionStorage, c = s.getItem("eb.biz.plan-code"), l = s.getItem("eb.biz.plan-code-left"), { CFG } = window.EB; if (!c || (l !== at && l !== "quiet " + at)) return;
+    s.removeItem("eb.biz.plan-code"); s.removeItem("eb.biz.plan-code-left");
+    if (l === at) fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/plan-link`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.key }, body: JSON.stringify({ do: "keep", code: c, done: true, step: "account" }) }).catch(() => {}); } catch { /* private browser */ }
+};
 const myYes = () => {
   const a = read(YES), age = Date.now() - Date.parse(a?.at), who = Auth.session()?.user?.id;
   if (!a) return null;
@@ -90,7 +96,7 @@ const myYes = () => {
 export function saveListingYes() {
   if (!LISTING_YES) return Promise.resolve();
   const a = myYes(); if (!a || !Auth.session()?.user?.id) return Promise.resolve();
-  const { u, ...said } = a, raw = JSON.stringify(a), gone = () => { if (JSON.stringify(read(YES)) === raw) YES_ALL.forEach(remove); };   // saved: the browser's copies of the plan go too
+  const { u, ...said } = a, raw = JSON.stringify(a), gone = () => { if (JSON.stringify(read(YES)) === raw) { YES_ALL.forEach(remove); planDone(a.at); } };   // saved: the browser's copies of the plan go too
   return yesSaving ||= rpc("restaurant_listing_yes_save", { p_yes: said }).then(gone, () => {}).finally(() => { yesSaving = null; });
 }
 // The box for promotional texts on the form's account step: their yes (or no) goes to the account they made there, once, then out of the browser (also when the server refuses it; only a bad connection is tried again, for 30 days at most).
@@ -109,6 +115,14 @@ export async function listingYes(venueId) {
   const mine = myYes(); await saveListingYes();
   return (await rpc("my_restaurant_listing_yes", { p_venue: venueId }).catch(() => null)) || mine;
 }
+const FORM_LINK = true;   // web-formset47 link: on together with the form's own FORM_LINK
+let formJoined = false;
+// web-formlink39: whoever signs in here has the visits of the restaurant form from this browser joined to their account. Once per page; not with Do Not Track, Global Privacy Control or the off button. The server has its own switch
+const joinForm = () => {
+  if (!FORM_LINK || formJoined || !Auth.session()?.user?.id) return;
+  try { const n = navigator, d = localStorage.getItem("eb.web.device"); if (!d || [n.doNotTrack, window.doNotTrack].some((x) => x === "1" || x === "yes") || n.globalPrivacyControl === true || localStorage.getItem("eb.web.off") === "1") return;
+    formJoined = true; rpc("form_link", { p_visit: null, p_device: d, p_sent: null }).catch(() => {}); } catch { /* private browser */ }
+};
 // web-planchat24: answers older than 30 days leave this browser, whoever's they are
 function dropOld() {
   let keys = []; try { keys = Object.keys(localStorage); } catch { return; }
@@ -125,6 +139,7 @@ export function saveSignedOutSurvey() {
   saveFitCheck();   // fit-save-web-01
   saveListingYes();   // web-planchat16
   saveTextsYes();
+  joinForm();   // web-formset47 link
   const id = Auth.session()?.user?.id, answers = read(ANON);
   if (!id || !answers) return;
   remove(ANON); visited.add(id);

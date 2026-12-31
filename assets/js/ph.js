@@ -11,6 +11,7 @@
    backend=local, which the PostHog dashboard filters out. */
 (function () {
   "use strict";
+  try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   if (window.ebPH) return;
   var n = navigator;
   try {

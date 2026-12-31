@@ -1,11 +1,11 @@
-import i18n from "../language.js?v=global12";
+import i18n from "../language.js?v=global20";
 // Find: Find a table (list, map, filters, search suggestions, city change), cuisine view, Deals starting soon,
 // city and area pages, tracked posts. Rebuilt to the approved mock-ups (W1, 29 Nov 2026). Every server call keeps its
 // name and inputs: config, cities, cuisines, search_venues, availability, suggest, area_page, follow_area, link_post, link_bio.
-import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, noOffer, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=global12";
-import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=global12";
+import { Auth, CREDIT, S, checkoutHref, clampParty, dealFirst, dealRule, cardRule, offWord, deviceId, friendly, hasBookableDeal, isPreview, noOffer, loadAvail, loadCities, loadConfig, partyMax, rate10, rpc } from "../core.js?v=global20";
+import { MEALS, cap, cardPhoto, cuisineText, dateObj, dayLabel, esc, fmtDate, go, ic, isPartner, kmBetween, m0, navigate, nearestCity, setCity, setTitle, showPage, showRaw, slotFitsVerifiedHours, slugify, time12, toast, todayAt, val, venueDisplay, view } from "../app.js?v=global20";
 // prelisted-web-02: inSM = the date label only for Santa Monica places
-import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=global12";
+import { OPENS_DAY, foodPhoto, inSM, notifyOpen, preOpen, previewHtml, pvFoods, pvPhoto } from "./place.js?v=global20";
 // Owner picks (img-pick-*, 29-30 Nov): our own photos for the city tiles and the Venice area page header (Santa Monica
 // follows once its photo is picked).
 const CITY_TILE = { "los-angeles": "/assets/img/generated/city-los-angeles-tile-480.webp", "new-york": "/assets/img/generated/city-new-york-tile-480.webp" };   // speed-01
@@ -571,7 +571,7 @@ export function loadLeaflet() {
   leafletReady = new Promise((res, rej) => {
     // Security pass W2: third-party files load only if they match their published hash (cdnjs SRI).
     const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; css.integrity = "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=="; css.crossOrigin = "anonymous"; document.head.appendChild(css);
-    const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.integrity = "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="; js.crossOrigin = "anonymous"; js.onload = res; js.onerror = rej; document.head.appendChild(js);
+    const js = document.createElement("script"); js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.integrity = "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="; js.crossOrigin = "anonymous"; js.onload = res; js.onerror = (e) => { leafletReady = null; js.remove(); css.remove(); rej(e); }; document.head.appendChild(js);   // web-ownersteps32: a failed load can be tried again
   });
   return leafletReady;
 }

@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global12";
+import i18n from "../language.js?v=global20";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -34,6 +34,9 @@ export const ERRS = {
   not_in_offer: i18n.phrase("That isn't part of the Early Bird offer: 10% to 50% off (in steps of 5), up to two full-price items per diner (a drink and one side, starter or dessert), up to 5 tables a time.", false),
   terms_required: i18n.phrase("Accept the Restaurant Terms first.", false),
   timezone_needed: i18n.phrase("Choose your time zone, so your offers run at the right hours.", false), bad_timezone: i18n.phrase("That time zone doesn't fit where your restaurant is on the map. Choose another city.", false),   // signup-abroad01
+  country_not_open: i18n.phrase("Restaurants in this country can't sign up yet. Write to support@eatearlybird.com.", false),   // web-planchat30
+  menu_currency_reprice_required: i18n.phrase("Your menu already has prices in another currency. Write to support@eatearlybird.com and we'll sort it out with you.", false),
+  menu_currency_mismatch: i18n.phrase("Choose your country first, so your prices are in the right currency.", false),
   location_needed: i18n.phrase("Put a pin on your door on the map first, so guests can find you.", false),   // errfirst-web-01: the owner can do it (H5)
   too_many_documents: i18n.phrase("That's the most documents you can send for one claim.", false),
   claim_not_found: i18n.phrase("This claim is no longer open.", false),
@@ -88,8 +91,8 @@ export const ERR_STEP = {
   deal_not_live: [i18n.phrase("Go to Set up your listing", false), "pledge"],
   page_needed: [i18n.phrase("Add a photo and description", false), "page"], menu_needed: [i18n.phrase("Add your menu", false), "menu"],
   pledge_required: [i18n.phrase("Go to Agree and send", false), "pledge"], bad_pledge: [i18n.phrase("Go to Agree and send", false), "pledge"],
-  location_needed: [i18n.phrase("Put the pin on the map", false), "pledge"],
-  timezone_needed: [i18n.phrase("Choose your time zone", false), "pledge"],   // signup-abroad01
+  location_needed: [i18n.phrase("Put the pin on the map", false), "pin"],
+  timezone_needed: [i18n.phrase("Choose your time zone", false), "timezone"],   // signup-abroad01
   document_needed: [i18n.phrase("Add your ownership document", false), "document"],
   card_required: [i18n.phrase("Contact Early Bird", false), "contact"], card_needed: [i18n.phrase("Add a card", false), "billing"],
   terms_required: [i18n.phrase("Read and accept the Terms", false), "terms"], terms_update_required: [i18n.phrase("Read and accept the Terms", false), "terms"],
@@ -181,9 +184,9 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=global12");
-const listing = () => import("./listing.js?v=global12");
-const portal = () => import("./portal.js?v=global12");
+const onboarding = () => import("./onboarding.js?v=global20");
+const listing = () => import("./listing.js?v=global20");
+const portal = () => import("./portal.js?v=global20");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -568,11 +571,11 @@ export default async function bizRoute(path, q) {
     // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
     if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
-  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global12")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
+  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global20")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
-    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global12")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
+    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global20")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
     // like-app-05 (owner 17 Dec: "get them all the way to their first deal as fast as possible"): no questions before Find.
     // The restaurant questions are in the app (RestoFlowSurvey); survey.js stays for now but isn't asked on the web.
     // resto-preview-15: answers given before sign-up go to the account now.
@@ -589,7 +592,7 @@ export default async function bizRoute(path, q) {
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
-  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global12")).default(decodeURIComponent(path.slice(10)));   // web-ending09
+  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global20")).default(decodeURIComponent(path.slice(10)));   // web-ending09
   if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.
@@ -683,6 +686,7 @@ export function confirmInline(id, text) { const b = document.getElementById(id);
 export async function viewVenue(venueId, q) {
   // like-app-08e: a restaurant still setting up opens its app-style page (#/biz/ready/<id>), not the old numbered steps.
   // Its rows still open the sections here (?open=…); a live or approved restaurant keeps its tabs.
+  if (!q.tab && ["terms", "timezone", "pin"].includes(q.open)) return (await import("./ownersteps.js" + new URL(import.meta.url).search)).default(venueId, q);   // web-ownersteps31
   if (!q.tab && !q.open) {
     const ls = await rpc("listing_status", { p_venue: venueId }).catch(() => null);
     if (ls && !ls.live && ls.status !== "approved") { location.replace(`#/biz/ready/${encodeURIComponent(venueId)}`); return; }
@@ -691,7 +695,7 @@ export async function viewVenue(venueId, q) {
   if (q.tab === "guests") return (await portal()).viewGuestsTab(venueId, q);
   if (q.tab === "offers") return (await portal()).viewOffersTab(venueId, q);
   if (q.tab === "messages" && window.EB_FEATURES?.messages) return (await portal()).viewMessagesTab(venueId, q);
-  if ((q.tab === "retention" || q.tab === "perks") && window.EB_FEATURES?.retention) return (await import("./retention.js?v=global12")).default(venueId, q);   // EB Perks: perks-buy-web-10
+  if ((q.tab === "retention" || q.tab === "perks") && window.EB_FEATURES?.retention) return (await import("./retention.js?v=global20")).default(venueId, q);   // EB Perks: perks-buy-web-10
   if (q.tab === "billing" && window.EB_FEATURES?.billing) return (await portal()).viewBillingTab(venueId, q); // hidden on live: no Billing tab there, billing function not deployed
   if (["results", "likes", "guest", "reviews", "codes", "statement"].includes(q.tab)) return (await portal()).viewMoreTab(venueId, q);
   return (await listing()).viewSetup(venueId, q);

@@ -1,11 +1,11 @@
 // web-planchat28 (30 Dec 2026): the first screen after the form's code, in the form's look. Off unless EB_FEATURES.guided (links.js).
 // The restaurant named on the form is looked up by itself: our own places first, then the same outside search the old page makes. One match = "Let's confirm a few things";
 // more = they pick; none = the old search, so nobody is stuck. A place they already claimed goes on where they left off; one that has an owner says so and offers two ways on.
-import i18n from "../language.js?v=global12";
-import { errNote, note, myClaims, uid } from "./biz.js?v=global12";
-import { showRaw } from "../app.js?v=global12";
-import { abroadOn } from "./timezone.js?v=global12";
-import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global12";
+import i18n from "../language.js?v=global20";
+import { errNote, note, myClaims, uid } from "./biz.js?v=global20";
+import { showRaw } from "../app.js?v=global20";
+import { abroadOn } from "./timezone.js?v=global20";
+import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global20";
 const { rpc, esc, setTitle, go } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const KEY = "eb.biz.after", DAYS = i18n.weekdays("short"), $ = (id) => document.getElementById(id);
@@ -74,7 +74,7 @@ export default async function afterCode(q, search) {
     if (r.claimed) return put(T("This restaurant already has an owner on Early Bird."), T("If it's yours, write to us and we'll sort it out with you."), `<div class="cd"><button type="button" disabled><span>${esc(r.name)}</span><b>${esc(r.address || "")}</b></button></div><button class="lk" type="button" id="ac-no">${H("Pick another restaurant")}</button>`, T("Write to us"), () => location.assign("/restaurants/contact/")) || ($("ac-no").onclick = old);
     let a = { ...(r.autofill || {}) };
     if (!r.ours && a.source === "google" && a.place_id) { a = (await restaurantFunction({ action: "details", place_id: a.place_id, ...(await abroadOn() ? { anywhere: true } : {}) }).catch(() => null))?.autofill || a; if (!still()) return; }
-    if (!r.ours && await abroadOn()) { savePrefill(a); return go("/biz/new", { prefill: "1" }); }   // outside the US the old page asks for the time zone too
+    if (!r.ours && a.country !== "US" && await abroadOn()) { savePrefill(a); return go("/biz/new", { prefill: "1" }); }   // outside the US the old page asks for the time zone too
     const p = await rpc("profile").catch(() => ({})); if (!still()) return;
     const me = [p?.first_name, p?.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "");
     const V = { address: a.address || r.address || "", phone: a.phone || "", hours: r.ours && a.hours?.length ? a.hours : hoursOf(A.hrs, A.brk).length ? hoursOf(A.hrs, A.brk) : a.hours || [] };

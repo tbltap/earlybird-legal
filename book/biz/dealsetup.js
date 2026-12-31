@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global12";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global12";
-import i18n from "../language.js?v=global12";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global20";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global20";
+import i18n from "../language.js?v=global20";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global12";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global12";
-import { errNote, BACK_SVG } from "./biz.js?v=global12";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global20";
+import { errNote, BACK_SVG } from "./biz.js?v=global20";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -946,7 +946,7 @@ export default async function dealSetup(venueId, q, h) {
     // like-app-08 (owner 17 Dec ~7:35 PM): the first offer asks "When are your slow days or times?": set them now (the quiet
     // grid, then back here) or set it later (a reminder 2 weeks before launch). Placeholder words until the app's come.
     const slowAsk = () => ("<div class=\"eck-slow\"><p class=\"eck-slow-q\">" + i18n.phrase("When are your slow days or times?", true) + "</p>\n      " + `${S.quietSaved ? `<p class="eck-slow-s">${esc(S.quietSaved)} <button type="button" class="eck-link" id="ck-slow-now">${i18n.ui("Change")}</button></p>`
-        : ("<div class=\"eck-row eck-slow-pick\"><button type=\"button\" class=\"eck-pill\" id=\"ck-slow-now\" aria-pressed=\"false\">" + i18n.phrase("Set them now", true) + "</button><button type=\"button\" class=\"eck-pill\" id=\"ck-slow-later\" aria-pressed=\"" + `${S.slowLater ? "true" : "false"}` + "\">" + i18n.phrase("Set it later", true) + "</button></div>\n        " + `${S.slowLater ? ("<p class=\"eck-slow-s\">" + i18n.phrase("We'll remind you 2 weeks before launch.", true) + "</p>") : ""}`)}` + "</div>");
+        : ("<div class=\"eck-row eck-slow-pick\"><button type=\"button\" class=\"eck-pill\" id=\"ck-slow-now\" aria-pressed=\"false\">" + i18n.phrase("Set them now", true) + "</button><button type=\"button\" class=\"eck-pill\" id=\"ck-slow-later\" aria-pressed=\"" + `${S.slowLater ? "true" : "false"}` + "\">" + i18n.phrase("Set it later", true) + "</button></div>\n        " + `${S.slowLater ? ("<p class=\"eck-slow-s\">" + i18n.phrase("You can set them later from your checklist.", true) + "</p>") : ""}`)}` + "</div>");
     const c = S.ck, isPreset = PRESET_TIMES.some(([a, b]) => a === c.s && b === c.e) && !c.custom;
     const dot = (cls, attr, on, label, aria) => `<button type="button" class="eck-dot ${cls}" ${attr} aria-pressed="${on}" ${aria ? `aria-label="${aria}"` : ""}>${label}</button>`;
     const stepper = (id, val, lo, hi, prefix = "") => ("<span class=\"eck-step\"><button type=\"button\" class=\"eck-pm\" data-s=\"" + `${id}` + "\" data-d=\"-1\" aria-label=\"" + i18n.phrase("One less", true) + "\" " + `${val <= lo ? "disabled" : ""}` + ">−</button><b>" + `${prefix ? `<small>${prefix}</small>` : ""}` + "<i>" + `${val}` + "</i></b><button type=\"button\" class=\"eck-pm\" data-s=\"" + `${id}` + "\" data-d=\"1\" aria-label=\"" + i18n.phrase("One more", true) + "\" " + `${val >= hi ? "disabled" : ""}` + ">+</button></span>");

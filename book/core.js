@@ -1,10 +1,10 @@
-import { dishAmounts } from "./locale.js?v=global12";
-import i18n from "./language.js?v=global12";
+import { dishAmounts } from "./locale.js?v=global20";
+import i18n from "./language.js?v=global20";
 // Early Bird web booking: the core that stays verbatim (moved from book/app.js, 29 Nov 2026; nothing changed but "export").
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=global12";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=global20";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -402,7 +402,7 @@ export async function saveVisit(id, d) {
   const send = () => rpc("set_booking_details", { p_device: deviceId, p_booking: id, p_details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) } });
   try { return await send(); } catch { try { await sleep(800); return await send(); } catch { /* the booking goes ahead */ } }
 }
-import { normalisePhone } from "./locale.js?v=global12";
+import { normalisePhone } from "./locale.js?v=global20";
 export { normalisePhone };
 
 // The booking's answer to "Email me Early Bird news and offers" (0298): sent once when the booking is made, ticked or

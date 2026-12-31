@@ -6,6 +6,7 @@
 // The landing page with its query (0316): the server keeps only src, utm_*, l, meal and diners from it. A link tagged
 // ?src=… (a story or post) always counts, even within the 30 minutes; the server counts the same tag once per 30 minutes.
 (function () {
+  try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   // funnel-utm-01: first touch. A visit tagged from outside (?src= that isn't one of our own page tags, or ?utm_source=)
   // is kept in this browser (eb.web.first, 30 days; eb.web.last = newest), so a sign-up on a later page can say where the
   // visitor first came from (window.ebFirstSrc). Runs on test hosts too; nothing is sent from here.
@@ -68,6 +69,7 @@
 // (eatearlybird.com/go/<code>, made on #/people), each page this browser opens in the next 7 days is noted for that link:
 // the page's path only, with the same random device id. Not for any other link (the server says stop and we forget it).
 (function () {
+  try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   try {
     var C = window.EB_CONFIG || {};
     if (!/(^|\.)eatearlybird\.com$/.test(location.hostname) && C.env !== "local-test") return;
@@ -94,9 +96,10 @@
 // posthog-web01 (owner, 11 Dec 2026): PostHog page and tap counts, in assets/js/ph.js (Privacy v2.27). It checks Do Not
 // Track / GPC and the host itself; loaded once per page.
 (function () {
+  try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   try {
     if (window.ebPH || document.querySelector('script[src^="/assets/js/ph.js"]')) return;
-    var s = document.createElement("script"); s.src = "/assets/js/ph.js?v=20261211ph1"; s.defer = true;
+    var s = document.createElement("script"); s.src = "/assets/js/ph.js?v=20261230eu1"; s.defer = true;
     (document.body || document.head).appendChild(s);
   } catch (e) {}
 })();

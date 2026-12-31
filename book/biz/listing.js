@@ -1,20 +1,20 @@
-import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global12";
-import { menuFromCsv } from "../menuImport.js?v=global12";
+import { menuContext, menuPrice, menuFields, editablePrice, readPrice } from "../locale.js?v=global20";
+import { menuFromCsv } from "../menuImport.js?v=global20";
 // owner-guest-photos-01: this browser's device id, sent with api.place_guest_photos like the site's other device calls
-import { deviceId } from "../core.js?v=global12";
-import i18n from "../language.js?v=global12";
+import { deviceId } from "../core.js?v=global20";
+import i18n from "../language.js?v=global20";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the listing setup (deal, page, photos, menu, the fair-deal promise and sending), and the portal
 // screens for the page, menu, deals, schedule and pause.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned by W8 (assets/css/listing.css). Logic, server calls and wording unchanged;
 // the deals, schedule and pause screens only use functions that already exist (deal_day, deal_one_day, set_deal_status, venue_deal).
-import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=global12";
+import { errText, note, busyForm, fname, prepareImage, upload, page as bizPage, back, myClaims, claimFor, itemPickHtml, readPick, viewVenue, ERRS, errNote } from "./biz.js?v=global20";
 // PM 29 Nov: when the portal frame exists, frame() draws the full page itself (no old owner header), like the portal screens.
 const PORTAL_DRAWN = Symbol("portal-drawn");
 const page = (inner) => (inner === PORTAL_DRAWN ? undefined : bizPage(inner));
-import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=global12";
-import { timezoneSheet } from "./timezone.js?v=global12";   // signup-abroad01
-import * as Portal from "./portal.js?v=global12";
+import { DOC_KINDS, docsHtml, wireDocUpload, termsGate, withTerms, pinSheet, termsHref } from "./onboarding.js?v=global20";
+import { abroadOn, timezoneSheet } from "./timezone.js?v=global20";   // signup-abroad01
+import * as Portal from "./portal.js?v=global20";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -67,7 +67,7 @@ export async function viewSetup(venueId, q) {
   let ls, prof, claims, needCard, lbVd;   // live-bookable-01: lbVd = venue_deal, for the tick
   try { [ls, prof, claims, needCard, lbVd] = await Promise.all([rpc("listing_status", { p_venue: venueId }), rpc("venue_profile", { p_venue: venueId }), myClaims(), Portal.cardRule(venueId), rpc("venue_deal", { p_venue: venueId }).catch(() => null)]); }
   catch (e) { return page(`${back("#/biz", i18n.phrase("Your restaurants", false))}<div class="lp">${errNote(e)}</div>`); }
-  const claim = claimFor(claims, venueId) || {};
+  const claim = claimFor(claims, venueId) || {}, abroad = await abroadOn();   // web-abroadwords34
   // terms-at-deal-01: the listing never asks for the Terms (they come with the deal: Send, Save and the deal setup).
   // resto-preview-29 (owner 18 Dec: listing is free): no "A card on file for billing" row or step while the server's card rule is off (biz-card-rule-01)
   ls.checklist = (ls.checklist || []).filter((c) => c.key !== "terms" && (c.key !== "card" || needCard));
@@ -92,6 +92,7 @@ export async function viewSetup(venueId, q) {
   const statusLine = ls.status === "submitted" ? hero("", "clock", i18n.phrase("We're checking your listing", false), ls.checking?.message || i18n.phrase("We're checking your listing now.", false))
       + (cardOpen(ls) && window.EB_FEATURES?.billing ? ("<p class=\"small\">" + `${/\bcard\b/i.test(ls.checking?.message || "") ? "" : ""}` + "<a class=\"link\" href=\"" + `${hv(venueId, "billing")}` + "\">" + i18n.phrase("See billing", true) + "</a></p>") : "")
     : ls.status === "sent_back" ? hero("back", "info", i18n.phrase("Early Bird asked for a change", false), i18n.phrase("Early Bird asked for a change: %@", false, `${ls.note || i18n.phrase("see below.", true)}`))
+    : live && !ls.live && ls.held_by_early_bird ? hero("back", "info", i18n.phrase("Your listing is paused", false), i18n.phrase("Early Bird has paused this restaurant, so its offer can't be turned back on here. Contact Early Bird if you have questions.", false)) + `<p><a class="btn line sm" href="/support.html">${i18n.phrase("Contact Early Bird", true)}</a></p>`   // web-ownersteps31
     : live && !ls.live ? hero("back", "info", i18n.phrase("Your listing is paused", false), i18n.phrase("Guests can't see or book your tables right now.", false))   // live-web-01
       + (cardOpen(ls) && window.EB_FEATURES?.billing ? ("<p class=\"small\">" + i18n.phrase("Guests can't book until you add a card.", true) + " <a class=\"link\" href=\"" + `${hv(venueId, "billing")}` + "\">" + `${i18n.ui("Add a card")}` + "</a></p>") : "")
     : live && cardOpen(ls) && window.EB_FEATURES?.billing ? hero("back", "info", i18n.phrase("Add a card to take bookings", false), i18n.phrase("Your listing is ready, but guests can't book until there's a card on file.", false))   // w-biz-15
@@ -108,7 +109,7 @@ export async function viewSetup(venueId, q) {
   // unnumbered pricing card sits after the first step, as before.
   const rowAt = (k) => { const i = (ls.checklist || []).findIndex((c) => c.key === k); return i < 0 ? 999 : i; };
   const steps = [
-    [rowAt("document"), (n) => secHtml("document", n, i18n.phrase("Show that you run it", false), verifiedHtml(claim, ls), firstOpen === "verified" || (firstOpen === "document"))],
+    [rowAt("document"), (n) => secHtml("document", n, i18n.phrase("Show that you run it", false), verifiedHtml(claim, ls, abroad), firstOpen === "verified" || (firstOpen === "document"))],
     ...(cardStep ? [[rowAt("card"), (n) => secHtml("card", n, esc(cardStep.title || i18n.phrase("Listing is free", false)), ("<p class=\"small\">" + i18n.phrase("%@ Listing is free: no fees and no monthly plan.", true, `${done.card ? i18n.phrase("Your card is on file.", true) : i18n.phrase("Add a card, so guests can book.", true)}`) + "</p>" + `${window.EB_FEATURES?.billing ? `<div class="btnrow"><a class="btn ${done.card ? "line" : ""}" href="${hv(venueId, "billing")}">${done.card ? i18n.phrase("See billing", true) : i18n.ui("Add a card")}</a></div>` : ""}`), firstOpen === "card")]] : []),
     [rowAt("deal"), (n) => secHtml("deal", n, i18n.phrase("Your offer", false), dealHtml(S.setup, ls), firstOpen === "deal" || q.open === "deal")],
     [rowAt("page"), (n) => secHtml("page", n, i18n.phrase("Your page: photos and description", false), `<div id="pt-photos-slot"></div>${pageHtml(prof)}${hoursCardHtml()}`, firstOpen === "page")],
@@ -155,6 +156,7 @@ export async function viewSetup(venueId, q) {
   }
   wireSend(venueId, S, ls, () => viewVenue(venueId, q));
   // H5: no map pin yet (the address didn't place on the map): the owner puts it on their door here, no wait for Early Bird.
+  const tzU = document.getElementById("p-tzus"); if (tzU) rpc("venue_timezone", { p_venue: venueId }).then((z) => { if (z && !z.timezone) tzU.hidden = false; }, () => {});   // web-ownersteps32: shown only when the server says it is not known
   const tzB = document.getElementById("p-tz"); if (tzB) tzB.onclick = async () => { if (await timezoneSheet(venueId)) viewVenue(venueId, q); };   // signup-abroad01
   const pinB = document.getElementById("p-pin");
   if (pinB) pinB.onclick = async () => { if (await pinSheet(venueId, prof.address || "")) viewVenue(venueId, q); };
@@ -183,10 +185,10 @@ export async function viewSetup(venueId, q) {
 }
 
 // Every listing needs an ownership document that checks out before it goes live (0153), even after a phone match.
-function verifiedHtml(c, ls) {
+function verifiedHtml(c, ls, abroad) {
   if (ls.document_checked) return ("<p class=\"small okt\">" + i18n.phrase("%@ Your ownership document checked out. Thank you.", true, `${ic("check")}`) + "</p>");
   const how = c.method === "phone_match" ? (i18n.phrase("You're verified with the restaurant's phone number, so you can set everything up now.", false) + " ") : "";
-  return ("<p class=\"small\">" + i18n.phrase("%@Before it goes live we need one document: a photo of %@.", true, `${how}`, `${DOC_KINDS}`) + "</p>" + `${docsHtml({ ...c, status: "pending" })}`);
+  return ("<p class=\"small\">" + i18n.phrase("%@Before it goes live we need one document: a photo of %@.", true, `${how}`, `${DOC_KINDS}`) + (abroad ? " " + i18n.phrase("Outside the US? Send your country's version of one of these.", true) : "") + "</p>" + `${docsHtml({ ...c, status: "pending" })}`);
 }
 
 /* ── the deal: days, a window per meal with its tables, closed days, what each diner orders, conditions ── */
@@ -660,7 +662,7 @@ function sendHtml(ls, venueId) {
   const blockers = (ls.blockers || []).filter((b) => b !== "pledge_required" && b !== "terms_required" && b !== "terms_update_required").map((b) => ({ t: b === "day_without_tables" ? ls.days?.message : BLOCK[b] || b, s: BSTEP[b] })).filter((b) => b.t);
   // selfserve-golive-01 (owner "Yes, go live automatically", 0485): the only thing left can be the card for billing.
   if (ls.status === "submitted") return `<p class="small" id="p-checking">${esc(ls.checking?.message || i18n.phrase("Sent. We're checking it now.", false))}</p>${cardOpen(ls) && venueId && !window.EB_FEATURES?.billing ? ("<p class=\"small\">" + i18n.phrase("Add a card, so guests can book.", true) + "</p>") : ""}${ls.checking?.reason === "timezone_needed" ? TZ_BTN() : ""}`;
-  if (ls.live || ls.status === "approved") return ("<p class=\"small\">" + i18n.phrase("Sent and approved. %@", true, `${pl.agreed ? i18n.phrase("The fair-offer promise covers your offer as it is.", true) : i18n.phrase("If you change what each diner orders or the conditions, check the box again when you save.", true)}`) + "</p>" + `${pledgeBox(pl, ls.venue_name)}`);
+  if (ls.live || ls.status === "approved") return (!ls.live ? `<div class="msg info" id="p-tzus" hidden>${i18n.phrase("We're not sure of your restaurant's time zone. Contact us, tell us your city, and we'll set it for you.", true)}<div class="btnrow"><a class="btn line sm" href="/support.html">${i18n.phrase("Contact Early Bird", true)}</a></div></div>` : "") + ("<p class=\"small\">" + i18n.phrase("Sent and approved. %@", true, `${pl.agreed ? i18n.phrase("The fair-offer promise covers your offer as it is.", true) : i18n.phrase("If you change what each diner orders or the conditions, check the box again when you save.", true)}`) + "</p>" + `${pledgeBox(pl, ls.venue_name)}`);
   return (`${pledgeBox(pl, ls.venue_name)}` + "\n    " + `${blockers.length ? ("<div class=\"msg info\"><b>" + i18n.phrase("Before you send it:", true) + "</b><ul class=\"bizblock\">" + `${blockers.map((b) => `<li>${b.s ? `<a class="link" href="#/biz/v/${esc(venueId)}?open=${b.s}" data-errstep="${b.s}">${esc(b.t)}</a>` : esc(b.t)}</li>`).join("")}` + "</ul>" + `${(ls.blockers || []).includes("location_needed") ? ("<div class=\"btnrow\"><button class=\"btn line sm\" type=\"button\" id=\"p-pin\">" + i18n.phrase("Put the pin on the map", true) + "</button></div>") : ""}` + ((ls.blockers || []).includes("timezone_needed") ? TZ_BTN() : "") + "</div>") : ""}` + "\n    <div id=\"p-msg\"></div><button class=\"btn\" type=\"button\" id=\"p-go\" " + `${blockers.length ? "disabled" : ""}` + ">" + i18n.phrase("Send it", true) + "</button>\n    <p class=\"small muted\">" + i18n.phrase("When you send it, we check it automatically. It goes live by itself as soon as every step is done.%@", true, `${cardOpen(ls) ? (" " + i18n.phrase("That includes a card.", true)) : (" " + i18n.phrase("No card is needed.", true))}`) + "</p>");
 }
 const pledgeBox = (pl, name) => (pl.version ? ("<div class=\"pledge\"><div class=\"title\">" + `${esc(pl.title || i18n.phrase("Our fair-offer promise", false))}` + "</div><ul>" + `${(pl.statements || []).map((s) => `<li>${esc(s)}</li>`).join("")}` + "</ul>\n  <label class=\"check\" for=\"p-ok\"><input type=\"checkbox\" id=\"p-ok\" name=\"p-ok\" required aria-labelledby=\"p-ok-l\"><span id=\"p-ok-l\">" + `${esc((pl.checkbox || "We agree to all three, for <restaurant name>.").replace(/<restaurant name>/i, name || "our restaurant"))}` + "</span></label>\n  <p class=\"small\"><a href=\"" + `${esc(termsHref(pl.terms_url))}` + "\" target=\"_blank\" rel=\"noopener\">" + i18n.phrase("Read it in the Restaurant Terms", true) + "</a></p></div>") : "");

@@ -1,10 +1,10 @@
-import { paymentMatches } from "../locale.js?v=global11";
-import i18n from "../language.js?v=global11";
+import { paymentMatches } from "../locale.js?v=global12";
+import i18n from "../language.js?v=global12";
 // Checkout: viewCheckout, viewReturn, guest pay-first (moved as-is from book/app.js). Owner: W3. The money logic stays verbatim.
-import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=global11";
-import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=global11";
-import { previewHtml } from "./place.js?v=global11";
-import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=global11";
+import { ApiError, Auth, BOOKING_PARTY_MIN, CREDIT, DIETS, ERR, S, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestBooked, guestFinish, HEALTH_NEED, HEALTH_TICK, healthShared, isPreview, loadConfig, newsConsent, normalisePhone, partyMax, pay, rate10, rpc, saveVisit, settleBooking, sstore } from "../core.js?v=global12";
+import { cardPhoto, cuisineText, esc, fmtDate, fmtLong, go, ic, m0, money, route, setTitle, showRaw, time12, toast, todayAt, val, view } from "../app.js?v=global12";
+import { previewHtml } from "./place.js?v=global12";
+import { SMS_LINE, bindCodeBoxes, codeBoxesHtml, prettyPhone } from "./account.js?v=global12";
 
 // ── Look (W3, 29 Nov 2026): a centred panel over the dimmed place page on desktop, a full sheet on phones
 // (mock-ups book*.html). Markup only: every number below comes from the hold, never from this file.

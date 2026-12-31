@@ -1,9 +1,9 @@
-import { digitsOf, normalisePhone } from "../locale.js?v=global11";
-import i18n from "../language.js?v=global11";
+import { digitsOf, normalisePhone } from "../locale.js?v=global12";
+import i18n from "../language.js?v=global12";
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=global11";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=global11";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=global11";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=global12";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=global12";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=global12";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -186,7 +186,7 @@ export async function viewSignIn(q) {
   view.cleanup = () => clearInterval(tick);
   const booking = next.startsWith("#/book?");   // the last step of a booking: the table is already held
   const head = () => `${booking ? ("<p class=\"eyebrow\">" + i18n.phrase("Last step", true) + "</p>") : ""}<h1>${ownerSetup ? (st.mode === "up" && !billingLink ? i18n.phrase("Set up your account", true) : ownerCreate && st.mode === "in" ? i18n.phrase("Sign in to manage your restaurant", true) : ownerTitle) : booking ? i18n.ui("Sign in to book") : toLinked ? i18n.phrase("Sign in to book your table", true) : i18n.ui("Sign in or sign up")}</h1>
-    <p class="muted ac-lead">${booking ? (i18n.phrase("Your table is held.", true) + " ") : ""}${ownerSetup && st.method === "phone" ? i18n.phrase("Then you'll add your restaurant.", true) : st.method === "phone" ? i18n.phrase("We'll text you a code. New here? An account is made for you. One account for your bookings and credit.", true) : st.mode === "in" ? i18n.phrase("Use the email and password you use in the Early Bird app.", true) : i18n.phrase("Create a free account. It works in the Early Bird app too.", true)}</p>${booking ? ("<p class=\"small\" style=\"margin:8px 0 0\"><a class=\"link\" href=\"" + `${esc(next)}` + "\">" + i18n.phrase("‹ Back to your booking", true) + "</a></p>") : ""}`;
+    <p class="muted ac-lead">${booking ? (i18n.phrase("Your table is held.", true) + " ") : ""}${ownerSetup && st.method === "phone" ? (ownerSignIn ? "" : i18n.phrase("Then you'll add your restaurant.", true)) : st.method === "phone" ? i18n.phrase("We'll text you a code. New here? An account is made for you. One account for your bookings and credit.", true) : st.mode === "in" ? i18n.phrase("Use the email and password you use in the Early Bird app.", true) : i18n.phrase("Create a free account. It works in the Early Bird app too.", true)}</p>${booking ? ("<p class=\"small\" style=\"margin:8px 0 0\"><a class=\"link\" href=\"" + `${esc(next)}` + "\">" + i18n.phrase("‹ Back to your booking", true) + "</a></p>") : ""}`;
   const legal = "<p class=\"fine\" style=\"margin:12px 0 0\">" + i18n.phrase("By continuing you accept the %@ and %@.", true, "<a href=\"../terms.html\" target=\"_blank\" rel=\"noopener\">" + i18n.ui("Terms") + "</a>", "<a href=\"../privacy.html\" target=\"_blank\" rel=\"noopener\">" + i18n.ui("Privacy Policy") + "</a>") + "</p>";
   // phone sign-in only (Twilio toll-free verification, 23 Nov 2026): the SMS consent line (owner: minimum wording, 23 Nov)
   const legalSms = "<p class=\"fine\" style=\"margin:12px 0 0\">" + SMS_LINE + "</p>";

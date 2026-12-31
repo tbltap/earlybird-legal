@@ -1,4 +1,4 @@
-import language from "./language.js?v=global11";
+import language from "./language.js?v=global12";
 
 // Plans only name text and accessibility attributes from the reviewed HTML.
 // Never infer translations from page contents, or modify form values, links,
@@ -53,5 +53,5 @@ if (page === "restaurants/fit/index.html" && language.language !== "en") {
     if (question) bar.setAttribute("aria-valuetext",bar.ebProgress(0,+question[1],+question[2]));
   }
 }
-import {currencyDigits} from "./globalMenuMoney.js?v=global11";
+import {currencyDigits} from "./globalMenuMoney.js?v=global12";
 window.EBView?.attach(language,currencyDigits);

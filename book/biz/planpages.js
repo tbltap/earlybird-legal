@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global11";
+import i18n from "../language.js?v=global12";
 // web-plan06 (owner 28 Dec 2026: "Show what we really expect"; the year first, week and day small. 27 Dec 2026; drawings plan-goal-4 screen 4 and plan-carry-4 screen 4). Two pages, reached only when PLAN_PAGES in biz.js is on:
 //   #/biz/plan          "Welcome back": their plan and the one step left, the proof photo
 //   #/biz/week/<venue>  "Your first week": what the plan was for and what came
 // The plan's numbers come finished from the plan page (this browser, eb.biz.goal-plan, 30 days). No sums here.
 // Server calls: only ones the site already has (my_venue_claims, profile, the claim photo upload) and owner_quiet_week (1511).
-import { errNote, myClaims, setupMode } from "./biz.js?v=global11";
-import { wireDocUpload } from "./onboarding.js?v=global11";
-import { showRaw } from "../app.js?v=global11";
+import { errNote, myClaims, setupMode } from "./biz.js?v=global12";
+import { wireDocUpload } from "./onboarding.js?v=global12";
+import { showRaw } from "../app.js?v=global12";
 const { rpc, esc, navigate, setTitle } = window.EB;
 const T = (k, ...v) => i18n.phrase(k, true, ...v), t = (k, ...v) => i18n.phrase(k, false, ...v);
 const GOAL = { new: "New guests", slow: "Full tables in slower periods", regulars: "More regulars", name: "A name people know" };

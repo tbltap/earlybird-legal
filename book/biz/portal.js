@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global10";
+import i18n from "../language.js?v=global11";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the owner portal after going live.
 // Split verbatim out of biz.js (29 Nov 2026, W6), then re-skinned by W7 to the approved portal mock-ups
@@ -9,10 +9,10 @@ import i18n from "../language.js?v=global10";
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=global10";
-import { showRaw } from "../app.js?v=global10";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=global10";
-import { stripeReady } from "../core.js?v=global10";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=global11";
+import { showRaw } from "../app.js?v=global11";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=global11";
+import { stripeReady } from "../core.js?v=global11";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -59,6 +59,7 @@ export function portalMenu(vid, links = {}) {
     // owner-conflicts-03: Results, Your guests, What guests like, Reviews and Statement on the menu, by their own names (were link-only)
     ["results", "up", i18n.phrase("Results", false), t("results")], ["guests", "users", i18n.phrase("Your guests", false), t("guests")],
     ["likes", "tag", i18n.phrase("What guests like", false), t("likes")], ["reviews", "chat", i18n.phrase("Reviews", false), t("reviews")],
+    ...(window.EB_FEATURES?.retention ? [["retention", "users", "EB Perks", t("perks")]] : []),
     ...(window.EB_FEATURES?.billing ? [["billing", "card", i18n.phrase("Billing", false), t("billing")], ["statement", "bars", i18n.phrase("Statement", false), t("statement")]] : [])];
   return [["", items.concat(...Object.values(links || {}))]];
 }
@@ -817,4 +818,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=global10")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=global11")).default(vid, q); }

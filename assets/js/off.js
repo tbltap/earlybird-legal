@@ -7,7 +7,7 @@
   var b = document.createElement("button"), p = document.createElement("p"); b.type = "button"; p.setAttribute("role", "status");
   b.style.cssText = "min-height:48px;padding:0 18px;border-radius:14px;border:1px solid #111;background:#fff;color:#111;font:inherit;font-weight:600;cursor:pointer";
   function draw() { var o = get(); b.hidden = o === null; b.textContent = o ? "Turn it back on" : "Turn off analytics and form tracking"; b.setAttribute("aria-pressed", String(!!o));
-    p.textContent = o === null ? "This browser blocks storage, so we can't keep your choice." : o ? "Off in this browser." : "On in this browser, unless it asks sites not to track."; }
+    p.textContent = o === null ? "This browser blocks storage, so we can't keep your choice." : o ? "Off in this browser." : "On in this browser, unless it asks sites not to track, or you're in Europe or the UK, or we can't tell your country."; }
   b.onclick = function () { try { if (get()) localStorage.removeItem(K); else { localStorage.setItem(K, "1"); localStorage.removeItem("eb.biz.form-agree"); } } catch (e) {} draw(); };
   box.append(b, p); draw();
 })();

@@ -1,10 +1,10 @@
-import { dishAmounts } from "./locale.js?v=global33";
-import i18n from "./language.js?v=global33";
+import { dishAmounts } from "./locale.js?v=global34";
+import i18n from "./language.js?v=global34";
 // Early Bird web booking: the core that stays verbatim (moved from book/app.js, 29 Nov 2026; nothing changed but "export").
 // Config, storage, device id, party limit, error words, sign-in (Auth), the server calls (rpc, pay, membership), config and
 // cities, availability, preview/deal tests, ratings, cancel preview, payment settle, guest checkout finish.
 // PM-owned after the foundation: builders never edit this file.
-import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=global33";
+import { esc, isPartner, money, navigate, route, showPage, todayAt } from "./app.js?v=global34";
 // Early Bird web booking. A static single-page app: no build step, no framework, no secrets.
 // It calls the same `api.*` database functions and the same `pay` Edge Function as the iPhone app
 // (see ~/earlybird/backend/API.md), so prices, fees, holds, cancellation credit and codes are decided by the server.
@@ -66,6 +66,55 @@ export const ERR = {
 export class ApiError extends Error { constructor(code, message, status) { super(message || code); this.code = code; this.status = status; } }
 export const friendly = (e) => (e?.code === "overlapping_booking" && e.details) || ERR[e?.code] || (e?.code && !/^http_|^\d+$|^PGRST|^\d{5}$/.test(e.code) && /\s/.test(e.message) ? e.message : null) || i18n.phrase("That didn't go through. Please try again.", false);   // errfirst-web-02: never "Something went wrong"
 
+/* ───────────────────────────── the Terms line at sign-in (web-termssaved87, 1 Jan 2027) ───────────────────────────── */
+// "By continuing you agree to the Terms and Privacy Policy": when somebody continued under that line and signed in, the
+// server records it once (api.guest_terms_status, then api.accept_guest_terms 'web'), as the app does. What is still to be
+// recorded is kept in this browser for that account only ({ uid, at, v }), so a failed call is tried again on the next page.
+// { mail, at, v } = an account made here that waits for its confirm code or link. v = the Terms that stood there: the server
+// always records its current ones, so a yes counts only while they are still v. Without v (the server didn't answer) a note
+// counts for 1 hour, with v for 7 days; after that it is erased. t/puck.js writes and reads the same note.
+// Nothing is shown, the sign-in never waits for it, and a page opened while already signed in writes no note.
+const TKEY = "eb.web.terms", HOUR = 3600000;
+let termsNote = null, savingTerms = null;   // termsNote: for a browser that keeps nothing (private mode)
+const writeTerms = (n) => { termsNote = n; store.set(TKEY, n ? JSON.stringify(n) : null); };
+const readTerms = () => {
+  const raw = store.get(TKEY); let n = termsNote;
+  if (raw) try { n = JSON.parse(raw); } catch { n = {}; }
+  if (!n) return null;
+  const age = Date.now() - n.at;
+  if (age > -HOUR && age < (n.v ? 168 : 1) * HOUR) return n;
+  writeTerms(null); return null;   // too old, or not ours
+};
+export const termsMail = async (email) => {
+  const mail = String(email).toLowerCase(), at = Date.now(); writeTerms({ mail, at });
+  try { const v = (await rpc("guest_terms_status"))?.current_version, n = readTerms(); if (v && n?.mail === mail && n.at === at) writeTerms({ mail, at, v }); } catch { /* no v: it counts for an hour */ }
+};
+export const termsSeen = () => {
+  const u = Auth.session()?.user; if (!u?.id) return;
+  const n = readTerms(), made = n?.mail && n.mail === String(u.email || "").toLowerCase();   // the account made here: its yes is from then
+  writeTerms(made ? { uid: u.id, at: n.at, v: n.v } : { uid: u.id, at: Date.now() });
+  return Promise.race([saveTerms(), sleep(2000)]);   // never longer than 2 s, never an error
+};
+export function saveTerms() {
+  const mine = () => { const n = readTerms(), uid = Auth.session()?.user?.id; return n && uid && n.uid === uid ? n : null; };
+  if (savingTerms || !mine()) return savingTerms;
+  const run = async () => {
+    const n = mine(); if (!n) return;   // another tab did it
+    const s = await rpc("guest_terms_status");
+    if (!s || !s.current_version || mine()?.uid !== n.uid) return;
+    // not needs_accept: the server always answers false there since 0382 (no "updated Terms" prompt). And if the Terms
+    // changed after the line was seen, it isn't this yes.
+    if (s.accepted_version !== s.current_version && !(n.v && n.v !== s.current_version)) {
+      writeTerms({ ...n, v: s.current_version });
+      await rpc("accept_guest_terms", { p_version: s.current_version, p_source: "web" });
+    }
+    if (mine()?.uid === n.uid) writeTerms(null);
+  };
+  savingTerms = (navigator.locks?.request ? navigator.locks.request("eb.web.terms", run) : run()).catch(() => {}).finally(() => { savingTerms = null; });
+  return savingTerms;
+}
+addEventListener("hashchange", saveTerms);
+
 /* ───────────────────────────── auth (Supabase Auth, same as the app) ───────────────────────────── */
 export const SKEY = "eb.web.session";
 export const Auth = {
@@ -75,7 +124,7 @@ export const Auth = {
       return s && s.url === CFG.url ? s : null;
     } catch { return null; }
   },
-  save(s) { store.set(SKEY, s ? JSON.stringify({ ...s, url: CFG.url }) : null); if (s) queueMicrotask(sendLanguage); },   // global11g
+  save(s) { if (!s) writeTerms(null); store.set(SKEY, s ? JSON.stringify({ ...s, url: CFG.url }) : null); if (s) queueMicrotask(sendLanguage); },   // global11g
   // Stay signed in (owner, 21 Nov: "have cookies so they stay signed in"): the session lives in this browser's local storage
   // until the diner signs out. The short-lived access token is renewed quietly with the refresh token whenever it is near
   // its end; one tab renews at a time (Web Locks) and every tab re-reads the stored session, so two tabs never spend the
@@ -190,6 +239,7 @@ export const redirectQuery = ({ next } = {}) => {
     Auth.save({ access_token: at, refresh_token: rt, token_type: frag.get("token_type") || "bearer", expires_in: expIn,
       expires_at: Number(frag.get("expires_at")) || claims.exp || Math.floor(Date.now() / 1000) + expIn,
       user: claims.sub ? { id: claims.sub, email: claims.email || "", phone: claims.phone || "" } : null });
+    if (frag.get("type") === "signup" && claims.email && readTerms()?.mail === String(claims.email).toLowerCase()) termsSeen();
     rpc("link_device", { p_device: deviceId }).catch(() => {});   // as after any sign-in: this browser's things join the account
   } else if (!Auth.session()) next = `#/signin?next=${encodeURIComponent(next)}`;
   history.replaceState(null, "", location.pathname + (sq.toString() ? `?${sq}` : "") + next);
@@ -402,7 +452,7 @@ export async function saveVisit(id, d) {
   const send = () => rpc("set_booking_details", { p_device: deviceId, p_booking: id, p_details: { dietary: d.dietary || [], allergies: t(d.allergies), note: t(d.request) } });
   try { return await send(); } catch { try { await sleep(800); return await send(); } catch { /* the booking goes ahead */ } }
 }
-import { normalisePhone } from "./locale.js?v=global33";
+import { normalisePhone } from "./locale.js?v=global34";
 export { normalisePhone };
 
 // The booking's answer to "Email me Early Bird news and offers" (0298): sent once when the booking is made, ticked or
@@ -503,3 +553,4 @@ export function sendLanguage() {
     .then(() => store.set(LKEY + uid, i18n.language)).catch(() => {}).finally(() => { sendingLanguage = null; });
 }
 queueMicrotask(sendLanguage);
+queueMicrotask(saveTerms);

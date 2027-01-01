@@ -1,9 +1,9 @@
 // web-ownersteps31 (30 Dec 2026): one address for one thing a restaurant still has to do: #/biz/v/<id>?open=terms, ?open=timezone, ?open=pin.
 // The app's buttons and the website's own error notes lead here. What only Early Bird can do says so, with the way to reach us: no button the server would refuse.
-import i18n from "../language.js?v=global33";
-import { page as bizPage, back, claimFor, errNote, myClaims, note } from "./biz.js?v=global33";
-import { pinSheet, termsGate, termsHref } from "./onboarding.js?v=global33";
-import { timezoneSheet } from "./timezone.js?v=global33";
+import i18n from "../language.js?v=global34";
+import { page as bizPage, back, claimFor, errNote, myClaims, note } from "./biz.js?v=global34";
+import { pinSheet, termsGate, termsHref } from "./onboarding.js?v=global34";
+import { timezoneSheet } from "./timezone.js?v=global34";
 const { rpc, esc, setTitle } = window.EB;
 const H = (s, ...a) => i18n.phrase(s, true, ...a), T = (s, ...a) => i18n.phrase(s, false, ...a);
 export const STEPS = ["terms", "timezone", "pin"];

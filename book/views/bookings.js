@@ -1,8 +1,8 @@
-import i18n from "../language.js?v=global33";
+import i18n from "../language.js?v=global34";
 // Bookings: my bookings, a booking, guest booking (manage), cancel (moved as-is from book/app.js). Owner: W4.
-import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store } from "../core.js?v=global33";
-import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=global33";
-import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=global33";
+import { Auth, BOOKING_PARTY_MAX, CFG, CREDIT, GUEST_KEY, S, cancelPreview, clampParty, dealLine, dealRule, offWord, deviceId, friendly, funnel, guestTokens, loadAvail, loadConfig, normalisePhone, pay, rpc, store, termsSeen } from "../core.js?v=global34";
+import { APP, SUPPORT, cardPhoto, confirmDialog, esc, fmtDate, fmtLong, fmtStamp, ic, m0, money, navigate, setTitle, showPage, showRaw, slugify, time12, toast, todayAt, val, view } from "../app.js?v=global34";
+import { SMS_LINE, acNav, bindAcNav, bindCodeBoxes, codeBoxesHtml, ensureCss, prettyPhone } from "./account.js?v=global34";
 
 // One page frame for every screen here: the booking rows layout (assets/css/account.css).
 // Signed in, the account menu sits beside it (Profile one tap from My bookings; owner, 30 Nov 2026).
@@ -45,6 +45,7 @@ export async function viewGuestBooking(q) {
     bindAll();
   };
   const signedIn = async () => {
+    termsSeen();   // web-termssaved87: every way here starts with "Text me a code", under the line
     try { const r = await rpc("claim_guest_bookings", { p_device: deviceId, p_manage_tokens: [t] }); rpc("link_device", { p_device: deviceId }).catch(() => {});
       const id = (r?.booking_ids || [])[0];
       if (r?.claimed) { try { store.set(GUEST_KEY, JSON.stringify(guestTokens().filter((x) => x !== t))); } catch { /* ignore */ } toast(i18n.phrase("Verified. This booking is in your account.", false)); return navigate(id ? `#/booking/${id}` : "#/bookings"); }

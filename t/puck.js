@@ -54,6 +54,7 @@
       if (o && !o.expires_at && o.expires_in) o.expires_at = Math.floor(Date.now() / 1000) + o.expires_in;
       store.set(SKEY, o ? JSON.stringify(o) : null);
       // 0421: a guest who just signed in on this phone gets this phone's earlier scans (and web bookings) in their account
+      if (!o) store.set(TKEY, null);
       if (o && o.access_token && o.user && (!prev || !prev.user || prev.user.id !== o.user.id)) {
         setTimeout(function () { rpc("link_device", { p_device: deviceId() }).catch(function () {}); }, 0);
       }
@@ -124,6 +125,31 @@
       }).then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok) { var e = new Error((j && j.message) || "error"); e.code = j && j.message; throw e; } return j; }); },
               function () { throw new Error("No connection. Check your internet and try again."); });
     });
+  }
+  // web-termssaved87 (1 Jan 2027): who continued under the "By continuing you agree" line and signed in is recorded once, as
+  // in book/core.js (saveTerms, the same note in this browser). A failed call is tried again on the next page.
+  var TKEY = "eb.web.terms", agreed = false, savingTerms = false;
+  function termsSeen() {
+    var s = Auth.session();
+    if (agreed && s && s.user && s.user.id) { store.set(TKEY, JSON.stringify({ uid: s.user.id, at: Date.now() })); saveTerms(); }
+  }
+  function saveTerms() {
+    var mine = function () {
+      var n = null, s = Auth.session(), raw = store.get(TKEY), age; if (!raw) return null;
+      try { n = JSON.parse(raw); } catch (e) { /* not ours */ }
+      age = Date.now() - (n && n.at);
+      if (!n || !(age > -3600000 && age < (n.v ? 168 : 1) * 3600000)) { store.set(TKEY, null); return null; }   // 7 days with the version, else 1 hour; then erased
+      return n.uid && s && s.user && s.user.id === n.uid ? n : null;
+    }, n = mine();
+    if (savingTerms || !n) return;
+    savingTerms = true;
+    rpc("guest_terms_status", {}).then(function (s) {
+      var m = mine();
+      if (!s || !s.current_version || !m || m.uid !== n.uid) return;
+      if (s.accepted_version === s.current_version || (n.v && n.v !== s.current_version)) { store.set(TKEY, null); return; }
+      n.v = s.current_version; store.set(TKEY, JSON.stringify(n));
+      return rpc("accept_guest_terms", { p_version: n.v, p_source: "web" }).then(function () { var k = mine(); if (k && k.uid === n.uid) store.set(TKEY, null); });
+    }).catch(function () {}).then(function () { savingTerms = false; });
   }
   function normalisePhone(raw) {
     var t = String(raw || "").trim(), d = t.replace(/\D/g, "");
@@ -681,7 +707,7 @@
     };
     var sendCode = function (btn) {
       busy(btn, true, "Sending…");
-      return sendTextCode(phone).then(function () { step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
+      return sendTextCode(phone).then(function () { agreed = true; step = "code"; msg = ""; render(); var c = q("code"); if (c) c.focus(); },
         function (e) { msg = e.message; render(); });
     };
     if (q("send")) q("send").onclick = function () {
@@ -697,7 +723,7 @@
       busy(this, true, "Signing in…");
       Auth.call("token?grant_type=password", { phone: phone, password: pw }).then(function (j) {
         if (!j.access_token) throw new Error("That password doesn't match. Text me a code instead.");
-        Auth.save(j); step = "start"; return reload();
+        Auth.save(j); termsSeen(); step = "start"; return reload();
       }).catch(function (e) { msg = e.status === 400 ? "That password doesn't match. Text me a code instead." : e.message; render(); });
     };
     if (q("stayweb")) q("stayweb").onclick = function () { stayWeb = true; render(); };
@@ -718,7 +744,7 @@
       busy(this, true, "Checking…");
       Auth.call("verify", { type: "sms", phone: phone, token: c }).then(function (j) {
         if (!j.access_token) throw new Error("That code is wrong or has expired.");
-        Auth.save(j); step = "start";
+        Auth.save(j); termsSeen(); step = "start";
         return reload();
       }).catch(function (e) { msg = e.message === "error" ? "That didn't go through. Try again in a minute." /* errfirst-puck-01 */ : e.message; render(); });
     };
@@ -784,5 +810,5 @@
   // the footer's bottom padding (puck.css) keeps the last lines clear of it.
   // a different puck code in the address (same page, only the #… changes) loads that place
   window.addEventListener("hashchange", function () { location.reload(); });
-  load();
+  load(); saveTerms();
 })();

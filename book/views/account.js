@@ -1,9 +1,9 @@
-import { digitsOf, normalisePhone } from "../locale.js?v=global33";
-import i18n from "../language.js?v=global33";
+import { digitsOf, normalisePhone } from "../locale.js?v=global34";
+import i18n from "../language.js?v=global34";
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=global33";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=global33";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=global33";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store, termsMail, termsSeen } from "../core.js?v=global34";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=global34";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=global34";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -170,7 +170,9 @@ export async function viewSignIn(q) {
   funnel("signin_shown");
   const next = q.next || "#/";
   const toLinked = /^#\/(r|book|booking)\b/.test(next);
+  let agreed = false;   // web-termssaved87: they continued under the "By continuing you agree" line in this sign-in
   const done = async () => {
+    if (agreed) await termsSeen();   // before the next screen: the home page is another page, which would cut the call off
     rpc("link_device", { p_device: deviceId }).catch(() => {}); // moves anything made on this browser to the account
     if (location.search) history.replaceState(null, "", location.pathname);
     if (passkeysOn() && !next.startsWith("#/book?")) { const shown = await accountSafe({ owner: ownerSetup, then: () => navigate(next.startsWith("#") ? next : "#/") }).catch(() => false); if (shown) return; }
@@ -205,8 +207,8 @@ export async function viewSignIn(q) {
   // "Sign in with Face ID" (account-safe-01): only where this device can do it and the switch is on
   const pkOk = await canUsePasskeys(), pkWord = passkeyWord();
   const pkHtml = () => (pkOk ? ("<div class=\"ac-pk\"><button class=\"btn line lg\" id=\"pk-go\" type=\"button\">" + i18n.phrase("Sign in with %@", true, `${esc(pkWord)}`) + "</button><p class=\"fine\" style=\"margin:8px 0 0;text-align:center\">" + `${i18n.ui("or")}` + "</p></div>") : "");
-  const bindPk = (redraw) => { const b = document.getElementById("pk-go"); if (!b) return;
-    b.onclick = async () => { b.disabled = true; b.textContent = i18n.tr("One moment…"); try { await passkeySignIn(); await done(); } catch (e) { redraw(e.message || i18n.phrase("That didn't work. Try again.", false)); } }; };
+  const bindPk = (redraw, line) => { const b = document.getElementById("pk-go"); if (!b) return;
+    b.onclick = async () => { b.disabled = true; b.textContent = i18n.tr("One moment…"); try { await passkeySignIn(); if (line) agreed = true; await done(); } catch (e) { redraw(e.message || i18n.phrase("That didn't work. Try again.", false)); } }; };
 
   function drawPhone(msg = "", kind = "err") {
     st.method = "phone"; st.step = 0;
@@ -218,14 +220,14 @@ export async function viewSignIn(q) {
         ${legalSms}</form></div>
       ${ownerSetup ? "" : ("<p class=\"ac-note\"><button class=\"linklike\" type=\"button\" id=\"use-email\">" + i18n.phrase("Use email and password instead", true) + "</button></p>")}`);
     document.getElementById("use-email").onclick = () => { st.method = "email"; drawEmail(); };
-    bindPk((m) => drawPhone(m));
+    bindPk((m) => drawPhone(m), true);
     document.getElementById("pf").onsubmit = async (e) => {
       e.preventDefault();
       st.phone = val("p-num");
       const num = normalisePhone(st.phone);
       if (!num) return drawPhone(i18n.phoneHint);
       const btn = document.getElementById("p-go"); btn.disabled = true; btn.textContent = i18n.tr("Sending…");
-      try { await Auth.sendPhoneCode(num); st.e164 = num; drawCode(); }
+      try { await Auth.sendPhoneCode(num); agreed = true; st.e164 = num; drawCode(); }
       catch (err) { drawPhone(err.message); }
     };
   }
@@ -272,7 +274,7 @@ export async function viewSignIn(q) {
       const btn = document.getElementById("a-go"); btn.disabled = true; btn.textContent = i18n.tr("One moment…");
       try {
         if (st.mode === "in") await Auth.signIn(email, pw);
-        else { if (!st.first) { btn.disabled = false; return drawEmail(i18n.phrase("Please add your first name.", false)); } await Auth.signUp(email, pw, st.first, st.last, next); }
+        else { if (!st.first) { btn.disabled = false; return drawEmail(i18n.phrase("Please add your first name.", false)); } await Auth.signUp(email, pw, st.first, st.last, next); agreed = true; }
         // resto-preview-15 (owner 18 Dec: "i want just the pill thing and then in"): restaurant sign-up shows a short pill and goes in
         if (ownerSetup && st.mode !== "in") toast(i18n.phrase("Account made. You're in.", false));
         await done();
@@ -280,7 +282,7 @@ export async function viewSignIn(q) {
         // resto-preview-15: if the email still has to be confirmed, a pill instead of the grey box
         // resto-preview-21 (owner 18 Dec: "The email confirmation has a pin, why can we not just do a pin entry on the page?"):
         // the confirm email carries a 6-digit code as well as the link; the page asks for the code, the link still works
-        if (err.code === "confirm_email") return drawEmailCode();
+        if (err.code === "confirm_email") { agreed = true; termsMail(email); return drawEmailCode(); }
         drawEmail(err.message, "err");
       }
     };

@@ -574,7 +574,7 @@ and a hashed version of your IP address. Your booking is added to an
 account only after you verify your phone number with a sign-in code.</p>
 <p id="how-we-check-a-restaurant"><strong>How we check who runs a restaurant.</strong> We're adding an automatic check. It may not be on for you yet; until it is, a person at Early Bird decides. The check needs two things.</p>
 <ul>
-<li><strong>A photo of a business paper.</strong> If you tick the box for it, Anthropic's AI reads the photo, to check the restaurant's name and address, the kind of paper and its date. Without that tick, the automatic check can't approve you.</li>
+<li><strong>A photo of a business paper.</strong> Anthropic's AI reads the photo, to check the restaurant's name and address, the kind of paper and its date. In the app, that happens only if you say yes first. On our website, it can happen without a box to tick: the page then says, before you add the photo, that a third-party verification service checks it, and links to our list of processors (§7). That service is Anthropic, and it's Anthropic's AI that reads the photo. We keep a note that the page said this. Some app versions open our website in a browser window inside the app. There you may see this line too, and not the question. Where the page still has a box, AI reads the photo only if you tick it. If AI doesn't read the photo, the automatic check can't approve you. If you'd rather not have AI read it, email support@eatearlybird.com before you add it.</li>
 <li><strong>A code.</strong> We send it to the restaurant's phone by an automated call, or to its business email. The phone number comes from our list or from Google, and we check it with Google or on the restaurant's own website. You type the business email, and it has to be shown on the restaurant's own website and use the website's own name, such as hello@examplegrill.com. Addresses at Gmail, iCloud and Proton can work too if the website shows them as its contact. Before we send a code by email, we also look the restaurant up at Google, and look up the name of its website (for example examplegrill.com) in the public register of website names, to see how long that name has been registered. We send the register nothing about you. For some restaurants, only one of the two ways works. If you already confirmed that business email when you signed up, you don't need another code. Signing in with the phone number we already had for the restaurant may count as the code too.</li>
 </ul>
 <p>If both are right, your claim is approved automatically, on busy days a little later. If not, we usually tell you why. If another try can help, you can try again. If you think the answer is wrong, email support@eatearlybird.com and a person will look at it. We don't record the calls. We keep who asked for a code, for which restaurant, when, by phone or email, and what came of it, with scrambled (hashed) versions of the number or email address, the code and the key in the email's stop link. To stop misuse, we also count requests, codes asked for and right codes for each internet connection, with a scrambled version of the network (IP) address. We also note when a restaurant's phone, website or address was changed and by whom, and that a claim was approved automatically. With that we keep a copy of the restaurant's page as it was at the approval (its text, house rules, contacts, links, place on the map, cover photo and where guests are sent to book, with any private link or code), so we can put it back if the approval was wrong. The copy also holds the account ID of whoever last changed where guests are sent to book, until that account is deleted. How long we keep this is in §9.</p>
@@ -1294,8 +1294,7 @@ and must stop using your contact details for marketing (our Restaurant
 Terms require this). If you say yes to none of them, a restaurant sees
 only what it needs for your booking and totals that don't identify
 you.</p>
-<p><strong>Service providers</strong> that process information for us,
-under contracts that limit their use to our instructions:</p>
+<p id="processors"><strong>Service providers</strong> (also called processors) that process information for us, under contracts that limit their use to our instructions. The third-party verification service that checks photos of business papers is Anthropic, PBC: its AI reads the photo (see its row below).</p>
 <div class="table"><table>
 <colgroup>
 <col style="width: 50%" />
@@ -1374,10 +1373,7 @@ find the restaurant, date, dishes and amounts and check the receipt;
 checking the text and photos of restaurant listings (a restaurant's
 description, menu text, venue photos, and the photos and videos a
 restaurant posts); checking photos and videos you post, profile photos and, once that check is on, the words of your reviews, posts and comments, for unsafe
-content and spam before anyone else sees them; and,
-with a restaurant's permission, reading menus, menu pages and cost
-sheets the restaurant uploads when setting up an incentive, and reading
-an ownership document to check the business name and address</td>
+content and spam before anyone else sees them; and, with a restaurant's permission, reading menus, menu pages and cost sheets the restaurant uploads when setting up an incentive. It's also our third-party verification service for photos of business papers: its AI reads an ownership document you send, to check the business name and address, the kind of paper and its date (§2 says when)</td>
 </tr>
 <tr>
 <td>PostHog, Inc.</td>
@@ -1438,9 +1434,7 @@ device in app versions that have that check. They are also checked by
 Anthropic before anyone else sees them, if the app tells you about that
 check where you post; if it doesn't, they are not sent to Anthropic (see <strong>Safety checks on photos and videos</strong>). A document
 you send to show you own or manage a restaurant can be seen by Early
-Bird staff. Anthropic's AI reads it only if you tick the box for that when
-you send it, to check the business name and address against the
-restaurant, the kind of paper and its date. Menus, menu pages and cost
+Bird staff. Anthropic's AI reads it to check the business name and address against the restaurant, the kind of paper and its date: in the app only if you say yes first, and on our website (also when the app opens it in a browser window) if you say yes there or if the page has no box and says, before you add the photo, that a third-party verification service checks it. That service is Anthropic's AI. If you sent one without the tick on a page that had the box, and didn't say yes later, we don't send it to Anthropic. Menus, menu pages and cost
 sheets a restaurant uploads in incentive setup are sent to Anthropic
 only when the restaurant allows it on that screen. Restaurant listing
 text, venue photos and the photos and videos restaurants post are
@@ -2245,7 +2239,7 @@ privacy@eatearlybird.com.</p>
 <p>NGASSA Holdings, LLC, a Delaware limited liability company, 131 Continental Dr, Suite 305, Newark, Delaware 19713, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2026-12-31.earlybird-privacy-v2.104</p>
+<p class="version">Version 2026-12-31.earlybird-privacy-v2.105</p>
 <!-- privacy-fitintake-01 -->
 </main>
 <footer>

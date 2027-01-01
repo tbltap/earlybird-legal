@@ -4,9 +4,9 @@
 //   autoapprove02 on             a photo of a business paper, then a code to the restaurant's own phone or email with "Go live". No person: a no comes with its reason and another try.
 //   autoapprove02 off or absent  "We're checking that you run this place", as in web-ending01: a person decides, so that is what it says.
 // Which one is decided by the server's answer each time (api.instant_approval), never by this page.
-import i18n from "../language.js?v=global23";
-import { myClaims, errNote, prepareImage, upload, uid, fname } from "./biz.js?v=global23";
-import { TERMS_VERSION, PLEDGE_URL, termsHref, termsUrl } from "./onboarding.js?v=global23";
+import i18n from "../language.js?v=global24";
+import { myClaims, errNote, prepareImage, checkPhoto, upload, uid, fname } from "./biz.js?v=global24";
+import { askAI, showTold, addTold, TERMS_VERSION, PLEDGE_URL, termsHref, termsUrl } from "./onboarding.js?v=global24";
 const { rpc, esc, ic, showPage, setTitle, navigate, time12, Auth, CFG } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const DAYS = i18n.weekdays("long");
@@ -18,7 +18,7 @@ const NOT = () => ({ today: T("That's all for today. Try again tomorrow."), nigh
   no_phone_match: T("The number we have isn't the one Google or the website shows, so we can't call it."), wrong_target: T("Use an address that's shown on the restaurant's website."), no_site: T("We couldn't check the website, so we can't email a code."), try_later: T("That didn't work. Try again in a few minutes."), other_address: T("We can't send a code to that address. Use one at the restaurant's own website."), bad_code: T("That code doesn't work. Check it, or ask for a new one.") });
 const AGAIN = () => ({ unclear: T("We can't use this one. Send a license, permit or bill."), name: T("The name on it isn't this restaurant's."), address: T("We need to see the restaurant's address on it."), no_date: T("We need to see a date on it."), expired: T("This one has expired."),
   old: T("Send one from the last 3 months."), health_permit: T("A health permit hangs on the wall, so we can't use it."),
-  no_ai_yes: T("Nobody has read that photo: the box below wasn't ticked."), not_read: T("We couldn't read that one."), photo_doubt: T("We can't use this photo. Send a new one of the whole paper.") });
+  no_ai_yes: askAI() ? T("Nobody has read that photo: the box below wasn't ticked.") : T("That photo hasn't been checked yet. Send it again."), not_read: T("We couldn't read that one."), photo_doubt: T("We can't use this photo. Send a new one of the whole paper.") });
 const HELP = () => T("Think that's wrong? Write to support@eatearlybird.com.");
 const NO = () => ({ undone_before: T("We took back an earlier approval of yours."), has_owner: T("Somebody already manages this restaurant on Early Bird. Ask them to add you."), listed_already: T("This restaurant is already on Early Bird. Go back and pick it from the list."), stopped: T("The restaurant asked us not to send codes."), no_page: T("This restaurant's page is closed.") });
 // the words of the box and their version belong together: change both, here and in autoapprove02 (core.ai_consent_version_ok)
@@ -114,17 +114,18 @@ export default async function ending(vid) {
     const why = AGAIN()[ia.photo_why], wait = ia.photo === "wait", key = `photo:${ia.photo}:${ia.photo_why || ""}:${ia.photo_tries_left}`;
     if (!put(key, `<h1>${H("Show us it's your restaurant")}</h1>${why ? `<p><b>${esc(why)}</b></p>` : `<p>${H("Two quick checks, so nobody else can list it. First, a photo of a business paper.")}</p>`}
       ${wait ? `<p>${H("That's all the photos for today. Try again tomorrow.")}</p>` : `<p>${H("A business license, seller's permit, liquor license, or a bill from the last 3 months. It has to show the restaurant's name, address and a date.")}</p>
-      <label class="en-tick c" for="en-ai"><input type="checkbox" id="en-ai"><span>${esc(AI_TEXT())}</span></label><p class="k">${H("Only AI checks it, so you don't wait for anyone. Without the tick we can't approve you.")}</p>
+      ${askAI() ? `<label class="en-tick c" for="en-ai"><input type="checkbox" id="en-ai"><span>${esc(AI_TEXT())}</span></label><p class="k">${H("Only AI checks it, so you don't wait for anyone. Without the tick we can't approve you.")}</p>` : ""}
       <p id="en-msg" role="alert"></p><label class="btn" id="en-pick"><span>${why ? H("Take another photo") : H("Take a photo")}</span><input type="file" id="en-file" accept="image/jpeg,image/png,image/webp,image/*"></label><button class="btn" type="button" id="en-retry" hidden>${H("Check it again")}</button>`}
       ${why ? `<p class="k">${esc(HELP())}</p>` : ""}${logIn(true)}`) || wait) return;
     const $ = (i) => document.getElementById(i), msg = (t) => { const e = $("en-msg"); if (e) e.textContent = t; }; let doc = null, busy = false;
     const lock = (b) => { busy = b; $("en-file").disabled = b; $("en-retry").disabled = b; };
-    $("en-ai").onchange = () => msg("");
-    $("en-file").onclick = (e) => { if (!$("en-ai").checked) { e.preventDefault(); msg(T("Tick the box first. It says that AI reads your photo.")); $("en-ai").focus(); } };   // no photo leaves the phone without the yes
+    const web = !askAI(), yes = () => web || !!$("en-ai")?.checked; let asTold = false; showTold();   // web-paperphoto59
+    if ($("en-ai")) $("en-ai").onchange = () => msg("");
+    $("en-file").onclick = (e) => { if (!yes()) { e.preventDefault(); msg(T("Tick the box first. It says that AI reads your photo.")); $("en-ai").focus(); } };   // no photo leaves the phone without the yes
     const check = async () => {
       lock(true); msg(T("Reading your paper. This takes a few seconds."));
       let r = null; try {
-        await rpc("claim_document_ai_consent", { p_doc: doc, p_version: AI_VERSION });
+        if (!asTold) { if (!$("en-ai")?.checked) throw new Error("no yes"); await rpc("claim_document_ai_consent", { p_doc: doc, p_version: AI_VERSION }); }
         const x = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/claim-doc-check`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${await Auth.token()}`, "Content-Type": "application/json" }, body: JSON.stringify({ doc_id: doc, tz_offset_minutes: new Date().getTimezoneOffset() }) });
         const j = await x.json(); r = x.ok && !j.error && j.verdict ? j : null; } catch { /* said below */ }
       if (!still()) return; lock(false);
@@ -133,8 +134,8 @@ export default async function ending(vid) {
     };
     $("en-retry").onclick = () => { if (!busy) check(); };
     $("en-file").onchange = async (e) => {
-      const f = e.target.files?.[0]; if (!f || busy || !$("en-ai").checked) return; lock(true); msg(T("Sending your photo."));
-      try { const { blob } = await prepareImage(f), path = `${uid()}/${claim}/${fname()}`; await upload("claim-docs", path, blob); doc = (await rpc("add_claim_document", { p_claim: claim, p_path: path })).id; }
+      const f = e.target.files?.[0]; if (!f || busy || !yes()) return; lock(true); msg(T("Sending your photo."));
+      try { const pic = await prepareImage(f), path = `${uid()}/${claim}/${fname()}`; try { await checkPhoto(pic); } catch (x) { lock(false); $("en-file").value = ""; msg(x.message); return; } await upload("claim-docs", path, pic.blob); const d = $("doc-told") ? await addTold(claim, path) : await rpc("add_claim_document", { p_claim: claim, p_path: path }); doc = d.id; asTold = d.told === true; }
       catch (x) { if (!still()) return; lock(false); $("en-file").value = ""; msg(x?.code === "too_many_documents" || /too_many_documents/.test(x?.message || "") ? T("That's all the photos for today. Try again tomorrow.") : T("That photo didn't go through. Try again.")); return; }
       if (still()) check();
     };

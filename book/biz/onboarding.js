@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global23";
+import i18n from "../language.js?v=global24";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global23";
-import { showRaw } from "../app.js?v=global23";
-import { abroadOn, countryField, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global23";   // signup-abroad01
+import { errText, note, uid, fname, prepareImage, checkPhoto, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global24";
+import { showRaw } from "../app.js?v=global24";
+import { abroadOn, countryField, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global24";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -346,7 +346,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global23")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global24")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p><button class=\"btn line sm\" type=\"button\" id=\"pin-again\">" + i18n.phrase("Try again", true) + "</button>");
     document.getElementById("pin-again").onclick = () => { box.innerHTML = ("<p class=\"loading\">" + i18n.phrase("Loading the map…", true) + "</p>"); wirePin(venueId, address, after); }; return; }   // web-ownersteps32
   if (!box.isConnected) return;
@@ -426,6 +426,31 @@ const BY_HAND = i18n.phrase("A person will check it. This can take up to a week.
 const DOC_AI_VERSION = "2026-12-01.doc-ai-v4";   // eb-copy: the words below; the server accepts a list of versions (v1, v3, v4)
 // The consent words, shown on the tick and again before "Check it with AI" after an unticked upload. Change both with the version.
 const DOC_AI_TEXT = i18n.phrase("Check it now with AI and you can be live in minutes. We send the photo to Anthropic to match the name and address.", false);
+// web-paperphoto52 (owner, 31 Dec: "remove the check with ai thing"): on the website in a browser there is no tick. The line below says beforehand who checks the photo, and the server keeps that this line
+// was shown (api.add_claim_document_told), never a yes. web-paperphoto59 (owner, 31 Dec: "remove all ai statements from that page state 3rd party verification see processors information dont say ai on the page"): nothing a browser shows in this step names AI.
+// In the app the question stays (Apple's rule): a web view that isn't a browser we know counts as the app, and so does a phone that STARTED at "?open=document" (biz.js, eb.docask): the app's links do that, a visitor on the website taps their way there.
+const DOC_NOTICE_VERSION = "2026-12-31.doc-notice-v2";   // the words of the line and this version belong together (claims.ai_notice_versions)
+export const askAI = () => {
+  try { if (sessionStorage.getItem("eb.docask") === "1") return true; } catch { return true; }
+  const u = navigator.userAgent; return /AppleWebKit/.test(u) && !/Safari\/|Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|GSA\//.test(u); };
+// The line (#doc-told) is there only when the server says that the check is on for these words: otherwise a person checks the photo and the line would be untrue. Owner, 31 Dec: one line, at the very bottom, small.
+// Sticky: on a small phone it stays at the lower edge, so it can be read before a photo is picked
+let notice = null;
+export async function showTold() {
+  if (askAI()) return;
+  const here = location.hash, on = await (notice ||= rpc("claim_photo_notice", { p_version: DOC_NOTICE_VERSION }).then((x) => x === true, () => { notice = null; return false; }));
+  const $ = (i) => document.getElementById(i); if (!on || location.hash !== here || $("doc-told") || !($("doc-file") || $("en-file"))) return;
+  const at = $("cf-next") || $("cf-later")?.closest("p") || $("wd")?.closest("p") || $("pp-go")?.parentElement || document.querySelector(".en > :last-child") || $("doc-msg"); if (!at) return;
+  at.insertAdjacentHTML("afterend", `<p id="doc-told" style="position:sticky;bottom:0;z-index:1;margin:0;padding:14px 0 12px;background:inherit;text-align:center;font-size:10px;line-height:1.4;font-weight:400;color:#5F6673">${i18n.phrase("A third-party verification service checks your photo.", true)} <a href="/privacy.html#processors" target="_blank" rel="noopener" style="display:inline-block;padding:14px 8px;margin:-14px -8px;color:inherit;font-weight:inherit;text-decoration:underline">${i18n.phrase("See our processors.", true)}</a></p>`);
+  let bg = at.parentElement, c = ""; while (bg && /^(rgba\(0, 0, 0, 0\)|transparent|)$/.test(c)) { c = getComputedStyle(bg).backgroundColor; bg = bg.parentElement; }
+  $("doc-told").style.background = /^(rgba\(0, 0, 0, 0\)|transparent|)$/.test(c) ? "#fff" : c;
+}
+// adds a photo from a page that showed the line (an element #doc-told). told = false: the server doesn't take it that way (switched off, or not there yet), so it is added the usual way and a person checks it
+export async function addTold(claim, path) {
+  try { return { ...(await rpc("add_claim_document_told", { p_claim: claim, p_path: path, p_version: DOC_NOTICE_VERSION })), told: true }; }
+  catch (e) { if (!/notice_off|notice_version_old|PGRST202|could not find the function/i.test(`${e?.code} ${e?.message}`)) throw e; }
+  return { ...(await rpc("add_claim_document", { p_claim: claim, p_path: path })), told: false };
+}
 let aiOffer = null;   // the document just added without the tick: offer the AI check under the list once
 const docName = (c) => c?.venue_name || i18n.phrase("your restaurant", false);
 export function docsHtml(c) {
@@ -439,26 +464,30 @@ export function docsHtml(c) {
     ${d.verdict === "accepted" && d.match?.missing?.length ? ("<span class=\"small muted\">" + i18n.phrase("This one doesn't show your %@. Add another that does if you have one.", true, `${esc(d.match.missing.join(" or ").replace("business ", ""))}`) + "</span>") : ""}</div></div>`;
   };
   return `${docs.length ? docs.map(row).join("") : ""}
-    ${c.status === "pending" && docs.length < 4 ? ("<label class=\"ls-drop ob-upload\">" + `${ic("share")}` + "<b>" + `${docs.length ? i18n.phrase("Add another photo", true) : i18n.ui("Add a photo")}` + "</b><input type=\"file\" id=\"doc-file\" accept=\"image/jpeg,image/png,image/webp,image/*\" hidden>\n      <span class=\"small muted\">" + i18n.phrase("Whole page, clear, with name and address.", true) + "</span></label>\n      <label class=\"check ob-docai\" for=\"doc-ai\"><input type=\"checkbox\" id=\"doc-ai\" name=\"doc-ai\" aria-labelledby=\"doc-ai-l\"><span id=\"doc-ai-l\">" + `${esc(DOC_AI_TEXT)}` + "</span></label>\n      <p class=\"small muted ob-docai-off\">" + i18n.phrase("Leave this off and a person checks it. That can take up to a week, and you can't go live until it's done.", true) + "</p>\n      <p class=\"small muted ob-docprivacy\">" + i18n.phrase("Only Early Bird staff see it, and Anthropic's AI if you tick the box. We delete it 30 days after we decide.", true) + "</p>") : ""}
+    ${c.status === "pending" && docs.length < 4 ? ("<label class=\"ls-drop ob-upload\">" + `${ic("share")}` + "<b>" + `${docs.length ? i18n.phrase("Add another photo", true) : i18n.ui("Add a photo")}` + "</b><input type=\"file\" id=\"doc-file\" accept=\"image/jpeg,image/png,image/webp,image/*\" hidden>\n      <span class=\"small muted\">" + i18n.phrase("Whole page, clear, with name and address.", true) + "</span></label>" + (askAI() ? "\n      <label class=\"check ob-docai\" for=\"doc-ai\"><input type=\"checkbox\" id=\"doc-ai\" name=\"doc-ai\" aria-labelledby=\"doc-ai-l\"><span id=\"doc-ai-l\">" + `${esc(DOC_AI_TEXT)}` + "</span></label>\n      <p class=\"small muted ob-docai-off\">" + i18n.phrase("Leave this off and a person checks it. That can take up to a week, and you can't go live until it's done.", true) + "</p>\n      <p class=\"small muted ob-docprivacy\">" + i18n.phrase("Only Early Bird staff see it, and Anthropic's AI if you tick the box. We delete it 30 days after we decide.", true) + "</p>"
+      : "")) : ""}
     <div id="doc-msg">${aiOffer && docs.some((d) => d.id === aiOffer && !d.verdict) ? offerHtml() : ""}</div>`;
 }
 const offerHtml = () => ("<div class=\"msg ok ob-offer\" role=\"status\">" + i18n.phrase("Added. A person will check it. This can take up to a week. Want it faster?", true) + "\n  <div class=\"ob-offer-q\" id=\"doc-offer-q\" hidden><p class=\"small\">" + `${esc(DOC_AI_TEXT)}` + "</p><button class=\"btn sm navy\" type=\"button\" id=\"doc-offer-go\">" + i18n.phrase("Check it now", true) + "</button></div>\n  <button class=\"btn sm line\" type=\"button\" id=\"doc-offer\">" + i18n.phrase("Check it with AI", true) + "</button></div>");
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
-  if (window.EB_FEATURES?.ending) import("./ending.js?v=global23").then((m) => m.hand(c)).catch(() => {});   // web-ending09
+  showTold();   // web-paperphoto59
+  if (window.EB_FEATURES?.ending) import("./ending.js?v=global24").then((m) => m.hand(c)).catch(() => {});   // web-ending09
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
-    const ai = !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
+    const web = !askAI(), told = web && !!document.getElementById("doc-told"), ai = told || !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
     msg.innerHTML = note(ai ? i18n.phrase("Uploading and checking your document… this takes a few seconds.", false) : i18n.phrase("Uploading your document…", false), "info");
     try {
-      const { blob } = await prepareImage(file);
+      const pic = await prepareImage(file), { blob } = pic;
+      await checkPhoto(pic);   // web-paperphoto52: before anything is sent
       const path = `${uid()}/${c.id}/${fname()}`;
       await upload("claim-docs", path, blob);
-      const d = await rpc("add_claim_document", { p_claim: c.id, p_path: path });
+      const d = told ? await addTold(c.id, path) : await rpc("add_claim_document", { p_claim: c.id, p_path: path });
+      if (web && !d.told) { inp.value = ""; msg.innerHTML = note(i18n.phrase("Added. %@", false, `${BY_HAND}`), "info"); setTimeout(after, 3000); return; }
       // Not ticked: no AI. The document waits for a person; the list redraws with an offer to check it with AI instead.
       if (!ai) { aiOffer = d.id; inp.value = ""; after(); return; }
-      await aiCheck(d.id);
+      await aiCheck(d.id, told);
     } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); }
     inp.value = "";
   };
@@ -467,14 +496,14 @@ export function wireDocUpload(c, after) {
   if (offer) offer.onclick = () => { document.getElementById("doc-offer-q").hidden = false; offer.hidden = true; document.getElementById("doc-offer-go").focus(); };
   const go = document.getElementById("doc-offer-go");
   if (go) go.onclick = async () => { const id = aiOffer; aiOffer = null; go.disabled = true; try { await aiCheck(id); } catch (err) { msg.innerHTML = note(err instanceof EB.ApiError ? errText(err) : err.message); } };
-  async function aiCheck(docId) {
+  async function aiCheck(docId, told) {
     const name = docName(c), HAND = BY_HAND;
     msg.innerHTML = note(i18n.phrase("Checking your document… this takes a few seconds.", false), "info");
     const d = { id: docId };
       // Ticked: record the consent for this document (versioned), then ask for the check. Any failure: a person checks it.
       let r = null;
       try {
-        await rpc("claim_document_ai_consent", { p_doc: d.id, p_version: DOC_AI_VERSION });
+        if (!told) await rpc("claim_document_ai_consent", { p_doc: d.id, p_version: DOC_AI_VERSION });
         const token = await Auth.token();
         r = await fetch(`${CFG.functionsUrl || CFG.url + "/functions/v1"}/claim-doc-check`, { method: "POST", headers: { apikey: CFG.key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
           // tz_offset_minutes: same sign as the app (ClaimProofSheet.swift: -secondsFromGMT/60, e.g. 480 in Los Angeles)

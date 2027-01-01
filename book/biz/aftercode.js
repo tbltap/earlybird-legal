@@ -1,11 +1,11 @@
 // web-planchat28 (30 Dec 2026): the first screen after the form's code, in the form's look. Off unless EB_FEATURES.guided (links.js).
 // The restaurant named on the form is looked up by itself: our own places first, then the same outside search the old page makes. One match = "Let's confirm a few things";
 // more = they pick; none = the old search, so nobody is stuck. A place they already claimed goes on where they left off; one that has an owner says so and offers two ways on.
-import i18n from "../language.js?v=global23";
-import { errNote, note, myClaims, uid } from "./biz.js?v=global23";
-import { showRaw } from "../app.js?v=global23";
-import { abroadOn } from "./timezone.js?v=global23";
-import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global23";
+import i18n from "../language.js?v=global24";
+import { errNote, note, myClaims, uid } from "./biz.js?v=global24";
+import { showRaw } from "../app.js?v=global24";
+import { abroadOn } from "./timezone.js?v=global24";
+import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global24";
 const { rpc, esc, setTitle, go } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const KEY = "eb.biz.after", DAYS = i18n.weekdays("short"), $ = (id) => document.getElementById(id);

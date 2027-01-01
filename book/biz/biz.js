@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global23";
+import i18n from "../language.js?v=global24";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -161,6 +161,15 @@ export async function prepareImage(file, max = 2000) {
     return { blob, w: c.width, h: c.height };
   } finally { URL.revokeObjectURL(url); }
 }
+// web-paperphoto52 (owner, 31 Dec: "check that the things dont hit our server befoer being checked first"): the photo of a paper is looked at here, before it is sent. The same
+// limits as the server's own scan (claim-doc-check, safety.ts): really a JPEG, PNG or WebP, 20 KB to 10 MB, 40 megapixels at most. prepareImage has already opened it as a picture
+export async function checkPhoto({ blob, w, h }) {
+  const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer()), at = (i, ...x) => x.every((v, k) => b[i + k] === v);
+  const type = at(0, 0xff, 0xd8, 0xff) ? "image/jpeg" : at(0, 0x89, 0x50, 0x4e, 0x47) ? "image/png" : at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50) ? "image/webp" : "";
+  if (!type || (blob.type && blob.type !== type)) throw new Error(i18n.phrase("That isn't a photo we can use. Try a JPEG, PNG or WebP.", false));
+  if (blob.size < 20 * 1024 || !(w > 0 && h > 0)) throw new Error(i18n.phrase("That photo is too small to read. Take a new one of the whole page.", false));
+  if (blob.size > 10 * 1024 * 1024 || w * h > 40e6) throw new Error(i18n.phrase("That photo is too big. Take a new one.", false));
+}
 export async function upload(bucket, path, blob) {
   const token = await Auth.token();
   const res = await fetch(`${CFG.url}/storage/v1/object/${bucket}/${path}`, {
@@ -184,9 +193,11 @@ export async function billingCall(body) {
 //   listing.js:    the listing setup (deal, page, menu, send)
 //   portal.js:     the owner tabs (bookings, billing, guests, offers)
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
-const onboarding = () => import("./onboarding.js?v=global23");
-const listing = () => import("./listing.js?v=global23");
-const portal = () => import("./portal.js?v=global23");
+// web-paperphoto59: a phone that starts at the photo step comes from the app's own link, and the app keeps its question (onboarding.js, askAI). Never a computer, never after a reload
+try { if (/[?&]open=document\b/.test(location.hash) && (/Mobile|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) && performance.getEntriesByType("navigation")[0]?.type !== "reload") sessionStorage.setItem("eb.docask", "1"); } catch { /* askAI asks when it can't read this */ }
+const onboarding = () => import("./onboarding.js?v=global24");
+const listing = () => import("./listing.js?v=global24");
+const portal = () => import("./portal.js?v=global24");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -571,11 +582,11 @@ export default async function bizRoute(path, q) {
     // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
     if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
-  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global23")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
+  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global24")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
-    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global23")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
+    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global24")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
     // like-app-05 (owner 17 Dec: "get them all the way to their first deal as fast as possible"): no questions before Find.
     // The restaurant questions are in the app (RestoFlowSurvey); survey.js stays for now but isn't asked on the web.
     // resto-preview-15: answers given before sign-up go to the account now.
@@ -592,7 +603,7 @@ export default async function bizRoute(path, q) {
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
-  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global23")).default(decodeURIComponent(path.slice(10)));   // web-ending09
+  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global24")).default(decodeURIComponent(path.slice(10)));   // web-ending09
   if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.
@@ -695,7 +706,7 @@ export async function viewVenue(venueId, q) {
   if (q.tab === "guests") return (await portal()).viewGuestsTab(venueId, q);
   if (q.tab === "offers") return (await portal()).viewOffersTab(venueId, q);
   if (q.tab === "messages" && window.EB_FEATURES?.messages) return (await portal()).viewMessagesTab(venueId, q);
-  if ((q.tab === "retention" || q.tab === "perks") && window.EB_FEATURES?.retention) return (await import("./retention.js?v=global23")).default(venueId, q);   // EB Perks: perks-buy-web-10
+  if ((q.tab === "retention" || q.tab === "perks") && window.EB_FEATURES?.retention) return (await import("./retention.js?v=global24")).default(venueId, q);   // EB Perks: perks-buy-web-10
   if (q.tab === "billing" && window.EB_FEATURES?.billing) return (await portal()).viewBillingTab(venueId, q); // hidden on live: no Billing tab there, billing function not deployed
   if (["results", "likes", "guest", "reviews", "codes", "statement"].includes(q.tab)) return (await portal()).viewMoreTab(venueId, q);
   return (await listing()).viewSetup(venueId, q);

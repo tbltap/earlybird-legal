@@ -198,7 +198,7 @@ footer{position:absolute;left:0;right:0;bottom:0;z-index:1;background:linear-gra
 #gh #q-cur{animation:none}#q-log,#q-cur{will-change:transform}
 .op,.st button,.mo{transition:transform .18s ease-out,box-shadow .22s ease-out}.op::after{transition:background .2s ease-out,box-shadow .2s ease-out,color .2s ease-out}#q-pb{transition:width .55s cubic-bezier(.45,.05,.2,1)}
 .own:has(#q-f .op) #q-s1{font-size:17px;line-height:1.3;font-weight:700}.own:has(#q-f .op) #q-s2{color:#5c5c60;margin-top:5px;display:block}.own #q-f .op{min-height:46px;font-size:15px;padding-block:6px}.own #q-f:has(.op){gap:7px}
-.pk{display:flex;flex-direction:column;gap:7px;margin-top:10px}.pk:empty{display:none}.pk .op>span{min-width:0;overflow-wrap:anywhere}.pk .op b{display:block;font-weight:700}.pk .op small{display:block;font-weight:400;font-size:14px;color:#5c5c60;line-height:1.3}.pk-g{font-size:13px;color:#5c5c60;text-align:right}.pk-s{font-size:14px;color:#5c5c60;margin-top:8px}.pk-s:empty{display:none}
+.plist{display:flex;flex-direction:column;gap:7px;margin-top:10px}.plist:empty{display:none}.plist .op>span{min-width:0;overflow-wrap:anywhere}.plist .op b{display:block;font-weight:700}.plist .op small{display:block;font-weight:400;font-size:14px;color:#5c5c60;line-height:1.3}.plist-g{font-size:13px;color:#5c5c60;text-align:right}.plist-s{font-size:14px;color:#5c5c60;margin-top:8px}.plist-s:empty{display:none}
 @media(max-height:640px){.own:has(#q-f .op) #q-s1{font-size:15px}.own #q-f .op{min-height:42px;font-size:15px;padding-block:4px}}
 .own:has(.gt) #q-cur{padding-top:8px}.own:has(.gt) #q-sy{padding-block:7px;margin-bottom:6px}.own:has(.gt) #q-f{gap:5px}.gt{padding-block:5px 3px!important}.gt .rg svg{width:48px!important}.gt>span:not(.g0),.gt>b{height:21px}.p7{font-size:12.5px;line-height:1.25}.p7 small{font-size:11.5px}
 @media(max-height:640px){.gt .rg svg{width:42px!important}.gt>span:not(.g0),.gt>b{height:20px}}
@@ -954,7 +954,7 @@ const PLACES=window.EB_FORM_PLACES==="on",unpick=()=>{if(S.pick){delete S.pick;S
 /* our server's own switch: off = no question about the location, no search, the form as it was */
 const lookOn=()=>on4||(on4=asks("form-places",{q:"",...window.EB_FORM_LOC}).then(a=>!!a&&a.on===true,()=>{on4=null;return false}));
 function where4(){if(asked4||!navigator.geolocation)return Promise.resolve();asked4=1;return new Promise(k=>navigator.geolocation.getCurrentPosition(p=>{const r=x=>Math.round(x*1e3)/1e3;HERE={lat:r(p.coords.latitude),lng:r(p.coords.longitude)};k()},()=>k(),{timeout:8000,maximumAge:6e5}))}
-function look4(f,i){const box=el("div","pk"),say=el("p","pk-s");say.setAttribute("role","status");f.append(box,say);let n=0,t=0,off=0;
+function look4(f,i){const box=el("div","plist"),say=el("p","plist-s");say.setAttribute("role","status");f.append(box,say);let n=0,t=0,off=0;
 const far=(d,u)=>d===undefined?"":(d<1?"less than 1 ":d+" ")+u+" away",line=p=>[(p.address||p.city||"")+(p.city&&p.address&&!plain(p.address).includes(plain(p.city))?", "+p.city:""),far(p.mi,"mi")||far(p.km,"km")].filter(Boolean).join(" · ");
 const btn=(p,on)=>{const b=el("button","op"),d=el("span");b.type="button";b.setAttribute("aria-pressed",on);d.append(el("b","",p.name),el("small","",line(p)));b.append(d);return b};
 const pick=p=>{n++;clearTimeout(t);i.value=S.name=tidy(p.name,80);S.pick={src:p.src,id:p.id};S.city=tidy(p.city,60);S.zip="";const k=kindOf(p);if(k&&S.how!=="tap")setKind(k,"tap");box.replaceChildren(btn(p,true));say.textContent="";oops("");i.blur();ok();save()};
@@ -962,7 +962,7 @@ const go=async first=>{const q=i.value.replace(/\s+/g," ").trim(),me4=++n;if(off
 const a=await Promise.race([asks("form-places",{q,...(HERE||{}),...window.EB_FORM_LOC}).catch(()=>null),new Promise(k=>setTimeout(k,6000,null))]);if(me4!==n||!i.isConnected)return;
 if(!a||a.on!==true){if(a)off=1;box.replaceChildren();say.textContent="";return}
 const L=Array.isArray(a.places)?a.places.filter(p=>p&&p.id&&p.name).slice(0,6):[];box.replaceChildren(...L.map(p=>{const b=btn(p,false);b.onclick=()=>pick(p);return b}));
-if(L.length&&a.attribution){const g=el("p","pk-g",a.attribution);g.setAttribute("translate","no");box.append(g)}
+if(L.length&&a.attribution){const g=el("p","plist-g",a.attribution);g.setAttribute("translate","no");box.append(g)}
 say.textContent=L.length?"Tap yours. Not here? Keep typing, or tap Next.":first?"":"Not found yet. Keep typing, or tap Next to use this name."};
 const soon=()=>{clearTimeout(t);t=setTimeout(go,400)};
 /* the name came with their link: the same list, without typing. Nothing found = nothing said */

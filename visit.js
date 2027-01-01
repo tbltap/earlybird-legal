@@ -7,6 +7,19 @@
 // ?src=… (a story or post) always counts, even within the 30 minutes; the server counts the same tag once per 30 minutes.
 (function () {
   try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
+  // web-visitquiet01: Do Not Track or Global Privacy Control (same check as ev.js): no visit line, no person-link notes, no first touch,
+  // and what this browser kept for them goes. The device id stays: booking uses it.
+  var quiet = false;
+  try {
+    var n = navigator;
+    quiet = n.doNotTrack === "1" || n.doNotTrack === "yes" || window.doNotTrack === "1" || n.msDoNotTrack === "1" || n.globalPrivacyControl === true;
+  } catch (e) { quiet = true; }
+  if (quiet) {
+    window.ebQuiet = true;
+    window.ebFirstSrc = function (fallback) { return fallback || null; };
+    ["eb.web.plink", "eb.web.first", "eb.web.last"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    return;
+  }
   // funnel-utm-01: first touch. A visit tagged from outside (?src= that isn't one of our own page tags, or ?utm_source=)
   // is kept in this browser (eb.web.first, 30 days; eb.web.last = newest), so a sign-up on a later page can say where the
   // visitor first came from (window.ebFirstSrc). Runs on test hosts too; nothing is sent from here.
@@ -70,6 +83,7 @@
 // the page's path only, with the same random device id. Not for any other link (the server says stop and we forget it).
 (function () {
   try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
+  if (window.ebQuiet) return;   // web-visitquiet01: the answer from above
   try {
     var C = window.EB_CONFIG || {};
     if (!/(^|\.)eatearlybird\.com$/.test(location.hostname) && C.env !== "local-test") return;

@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global35";
+import i18n from "../language.js?v=global36";
 // Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
 // this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;
@@ -78,7 +78,7 @@ export function saveFitCheck() {
 export const LISTING_YES = true;   // the switch, on together with the form. true only on the owner's own yes, after the server step
 const YES = "eb.biz.listing-yes";
 let yesSaving = null;
-const YES_ALL = [YES, "eb.biz.goal-plan", "eb.biz.tables-by-day"];
+const YES_ALL = [YES, "eb.biz.goal-plan", "eb.biz.tables-by-day", "eb.biz.form-answers"];   // web-formresume66: the form's kept answers too
 // web-formset47: they came in on a personal link and left the form for email and password. Finished only now, with the plan on their account: our server hears "finished", and the tab forgets the code. "quiet" (Do Not Track, Global Privacy Control, the off button, Europe) = nothing is sent
 const planDone = (at) => {
   try { const s = sessionStorage, c = s.getItem("eb.biz.plan-code"), l = s.getItem("eb.biz.plan-code-left"), { CFG } = window.EB; if (!c || (l !== at && l !== "quiet " + at)) return;
@@ -138,7 +138,7 @@ function dropOld() {
   let keys = []; try { keys = Object.keys(localStorage); } catch { return; }
   for (const k of keys) {
     const survey = k.startsWith("eb.biz.restaurant-survey.");
-    if (!survey && !["fit-check", "listing-yes", "goal-plan", "tables-by-day", "texts-yes", "trivia-reward", "form-tab"].some((x) => k === "eb.biz." + x)) continue;
+    if (!survey && !["fit-check", "listing-yes", "goal-plan", "tables-by-day", "texts-yes", "trivia-reward", "form-tab", "form-answers"].some((x) => k === "eb.biz." + x)) continue;
     const a = read(k); if (survey && a && typeof a === "object" && !a.at) { a.at = new Date().toISOString(); write(k, a); continue; }
     const age = Date.now() - Date.parse(a?.at); if (!(age > -2 * 864e5 && age <= 30 * 864e5)) remove(k);
   }

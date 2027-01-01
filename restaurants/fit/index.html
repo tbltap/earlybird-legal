@@ -235,6 +235,29 @@ footer{position:absolute;left:0;right:0;bottom:0;z-index:1;background:linear-gra
 @media(max-width:350px){.hrs .ky{width:112px;font-size:12px;line-height:14px}}
 /* web-resultsvary01: room for the added line on a short phone */@media(max-height:700px){#q-bd:has(.two):has(.sl) #q-sy,#q-bd:has(.yr) #q-sy{margin-bottom:7px}#q-bd:has(.two):has(.sl) #q-sy>div,#q-bd:has(.yr) #q-sy>div{padding-block:8px}#q-bd:has(.two):has(.sl) .two div,#q-bd:has(.yr) .yr{padding-block:9px}#q-bd:has(.kp) #q-sy{margin-bottom:7px}#q-bd:has(.kp) #q-sy>div{padding-block:7px}}
 </style>
+<style id="sd-css">
+/* fit-desktop-01 (owner 1 Jan 2027): on computers, the picture on the left half and the questions on the right half. Phones and tablets: nothing changes */
+.ebpic{display:none}
+.ebno{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#f7f6fa;color:#111;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}.ebno[hidden]{display:none}
+.ebno h1{margin:0;font:700 26px/1.15 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-transform:none}.ebno p{margin:0 0 8px;max-width:330px;color:#5c5c60}
+.ebno button,.ebno a{box-sizing:border-box;display:block;width:100%;max-width:330px;padding:15px;border:1px solid #111;border-radius:17px;background:#111;color:#fff;font:600 17px/1.4 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}.ebno a{background:#fff;color:#111;border-color:#d8d6df}.ebno button:disabled{opacity:.5}
+@media(min-width:1000px){
+@font-face{font-family:"EB Serif";src:url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");font-display:block}
+@font-face{font-family:"EB Serif";src:url("/fonts/InstrumentSerif-Italic.woff2") format("woff2");font-style:italic;font-display:block}
+.ebpic{position:fixed;left:0;top:0;bottom:0;width:50vw;overflow:hidden;background:#000;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:clamp(28px,6vh,64px)}
+.ebpic p,.ebpic picture{margin:0}.ebpic-h{font:400 clamp(50px,min(6vw,11.5vh),104px)/.92 "EB Serif",Georgia,serif;letter-spacing:-.035em;white-space:nowrap}
+.ebpic-h span{display:block;width:max-content;margin:0 auto -.14em;padding:0 .1em .17em;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#fff 22%,#c4c4c6 86%);-webkit-background-clip:text;background-clip:text}
+.ebpic-h span+span{font-style:italic;margin-bottom:0;background-image:linear-gradient(180deg,#e4e4e6 18%,#86868a 88%)}
+.ebpic .ebpic-p{font-size:clamp(16px,1.3vw,19px);font-weight:600;margin-top:2px;position:relative;z-index:1}
+.ebpic img{flex:none;display:block;height:min(76vh,69vw);width:auto;margin-top:-3vh}
+.ebpic small{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 12px;font-size:13px;line-height:1.3;color:#b4b4b9;background:linear-gradient(180deg,transparent,#000 45%)}
+body{background:#f7f6fa!important}
+#q-app{width:min(540px,50vw - 48px);max-width:none;margin:0 0 0 calc(75vw - min(540px,50vw - 48px)/2)}
+.ebno{margin-left:50vw}
+#q-popo,#q-shm,#q-eu{left:50vw}
+.rc{padding-left:calc(50vw + 16px)}
+}
+</style>
 <script type="module" data-eb-page="restaurants/fit/index.html" src="/book/public-locale.js?v=global04"></script>
 <script data-eb-view>// Only generated calls at reviewed display sites may use this adapter.
 // Keep the restaurant model, authentication and submitted answers separate.
@@ -323,7 +346,7 @@ window.EBView = (() => {
     get local(){return !!lang && lang.language!=="en";}};
 })();</script>
 </head>
-<body><div class="pl">
+<body><aside class="ebpic" aria-hidden="true"><p class="ebpic-h"><span>Bring in</span><span>more guests</span></p><p class="ebpic-p">with strategic offers and perks.</p><picture><source media="(min-width:1000px)" srcset="/img/fit-side-1.jpg"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1100" height="1650"></picture><small>Example restaurant and numbers. Results vary.</small></aside><div class="ebno" id="q-no" role="main" hidden><h1 tabindex="-1">This didn’t load</h1><p>Check your internet and try again, or go straight to setting up your account.</p><button type="button" id="q-nob">Try again</button><a href="/book/#/biz/start">Set up your account</a></div><div class="pl">
 <div class="pl-top"><a data-eb-locale="1" href="/" aria-label="Early Bird home"><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird" width="84" height="33"></a><div class="pl-bar" id="pb" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pf"></i></div><span id="pn"></span></div>
 <main class="pl-main" id="pm">
 <noscript><div style="padding:16px"><h1>List your restaurant</h1><p>This page needs JavaScript. You can also <a href="/restaurants/contact/">contact us</a>.</p></div></noscript>
@@ -1163,7 +1186,9 @@ const conf=()=>window.EB_CONFIG?Promise.resolve(window.EB_CONFIG):new Promise((k
 const where=(w=>()=>w=w||fetch("/cdn-cgi/trace",{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"").then(t=>{const m=/^loc=([A-Z]{2})$/m.exec(t);return window.EB_FORM_LOC=m&&m[1]!=="XX"?{loc:m[1]}:{}}))(null);
 const ask=(b,ms)=>Promise.race([Promise.all([conf(),where()]).then(([c,w])=>fetch(c.url+"/functions/v1/form-check",{method:"POST",headers:{"Content-Type":"application/json",apikey:c.key},body:JSON.stringify({...b,...w})})).then(r=>r.json()).catch(()=>null),new Promise(k=>setTimeout(k,ms,null))]);
 const kept=()=>{try{const a=JSON.parse(localStorage.getItem(AG)||"null");return a&&/^[0-9a-f-]{36}$/.test(a.id)&&String(a.words).includes("linked to you and your account")?a.id:null}catch{return null}};
-const go=i=>{window.EB_FORM_INFO=i||{};if(EU&&i&&i.count===true)window.ebCount();if(i&&i.open===true&&i.on===true&&i.key&&window.EB_FORM_CHECK==="on")window.ebForm();else if(EU&&i&&i.popup===true)before(i);else{old.style.visibility="";ebOldPage()}};
+const go=i=>{window.EB_FORM_INFO=i||{};if(EU&&i&&i.count===true)window.ebCount();if(i&&i.open===true&&i.on===true&&i.key&&window.EB_FORM_CHECK==="on")window.ebForm();else if(EU&&i&&i.popup===true)before(i);else shut(i)};
+let again=0;const no=document.getElementById("q-no"),nb=document.getElementById("q-nob");function shut(i){if(!i&&!again){again=1;return void start(8000).then(go)}nb.disabled=false;no.hidden=false;no.querySelector("h1").focus({preventScroll:true})}
+nb.onclick=()=>{nb.disabled=true;start(8000).then(x=>{if(x&&(x.open===true||x.popup===true))no.hidden=true;go(x)})};
 const start=ms=>{const a=EU&&kept();return ask({do:"start",quiet:quiet||off(),...(a?{agree:a}:{})},ms)};
 /* the popup. It can't be closed without a choice; nothing is counted or recorded while it is open, and "Schedule a call" starts nothing either */
 function before(i){const d=document.getElementById("q-eu"),y=document.getElementById("q-euy"),e=document.getElementById("q-eue"),c=document.getElementById("q-eus");document.getElementById("q-css").media="all";c.href=i.call||"mailto:support@eatearlybird.com?subject="+encodeURIComponent("Schedule a call about Early Bird")+"&body="+encodeURIComponent("Hi, I'd like to schedule a call about Early Bird for my restaurant.\n\nRestaurant:\nCity and country:\nPhone number:\nTimes that suit me:\n");d.oncancel=v=>v.preventDefault();

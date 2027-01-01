@@ -1,11 +1,11 @@
 // web-planchat28 (30 Dec 2026): the first screen after the form's code, in the form's look. Off unless EB_FEATURES.guided (links.js).
 // The restaurant named on the form is looked up by itself: our own places first, then the same outside search the old page makes. One match = "Let's confirm a few things";
 // more = they pick; none = the old search, so nobody is stuck. A place they already claimed goes on where they left off; one that has an owner says so and offers two ways on.
-import i18n from "../language.js?v=global34";
-import { errNote, errText, note, myClaims, uid } from "./biz.js?v=global34";
-import { showRaw } from "../app.js?v=global34";
-import { abroadOn, landOf, landHere, zoneBox, wireZone } from "./timezone.js?v=global34";
-import { allPlaces, restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global34";
+import i18n from "../language.js?v=global35";
+import { errNote, errText, note, myClaims, uid } from "./biz.js?v=global35";
+import { showRaw } from "../app.js?v=global35";
+import { abroadOn, landOf, landHere, zoneBox, wireZone } from "./timezone.js?v=global35";
+import { allPlaces, restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global35";
 const { rpc, esc, setTitle, go, toast } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const KEY = "eb.biz.after", DAYS = i18n.weekdays("short"), $ = (id) => document.getElementById(id);
@@ -16,7 +16,23 @@ const CSS = `body:has(.ac){background:#f5f4fb}.ac{box-sizing:border-box;max-widt
 .ac .op{display:block;width:100%;min-height:58px;padding:11px 16px;border:1.5px solid #e6e4ec;border-radius:18px;background:#fff;font:inherit;font-weight:600;color:inherit;text-align:left;cursor:pointer}.ac .op small{display:block;font-weight:400;color:#5c5c60;font-size:14px}
 .ac label{font-weight:600;font-size:15px}.ac input[type=text],.ac input[type=tel],.ac select{display:block;width:100%;min-height:48px;margin-top:5px;padding:0 14px;border:1.5px solid #d3d0dd;border-radius:14px;background:#fff;font:inherit;font-weight:400;color:inherit}.ac .cd input{margin:0 0 10px}
 .ac .hr{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;padding-bottom:8px}.ac .hr select{margin:0;padding:0 10px;height:44px;min-height:44px;-webkit-appearance:none;appearance:none}.ac .hr select:only-of-type{grid-column:2/4}.ac fieldset{border:0;padding:0;margin:0;display:flex;gap:10px}.ac fieldset label{flex:1;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 14px;border:1.5px solid #d3d0dd;border-radius:14px;background:#fff}.ac .agr{display:flex;gap:11px;align-items:flex-start;font-weight:400;font-size:14px}.ac input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:#111}.ac input[type=radio]{width:20px;height:20px;margin:0;accent-color:#111}
-.ac footer{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:#f5f4fbf2;border-top:1px solid #e6e4ec}.ac footer a,.ac footer button{display:flex;align-items:center;justify-content:center;height:52px;border-radius:16px;border:1.5px solid #d3d0dd;background:#fff;color:#111;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.ac .bk{width:54px;font-size:20px}.ac .ak{width:70px}.ac footer .go{flex:1;border:0;background:#111;color:#fff}.ac footer .go:disabled{background:#8f8d98}.ac .lk{align-self:center;border:0;background:none;min-height:44px;font:inherit;font-weight:600;color:#111;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ac :focus-visible{outline:3px solid #7a4be0;outline-offset:2px}`;
+.ac footer{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 14px max(14px,env(safe-area-inset-bottom));background:#f5f4fbf2;border-top:1px solid #e6e4ec}.ac footer a,.ac footer button{display:flex;align-items:center;justify-content:center;height:52px;border-radius:16px;border:1.5px solid #d3d0dd;background:#fff;color:#111;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.ac .bk{width:54px;font-size:20px}.ac .ak{width:70px}.ac footer .go{flex:1;border:0;background:#111;color:#fff}.ac footer .go:disabled{background:#8f8d98}.ac .lk{align-self:center;border:0;background:none;min-height:44px;font:inherit;font-weight:600;color:#111;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ac :focus-visible{outline:3px solid #7a4be0;outline-offset:2px}
+/* web-pilotwide01 (owner, 1 Jan 2027: "Yes, make it wide"): from 1000 px the form's picture stays on the left, as on restaurants/fit/ */
+.ebpic{display:none}
+@media(min-width:1000px){
+@font-face{font-family:"EB Serif";src:url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");font-display:block}
+@font-face{font-family:"EB Serif";src:url("/fonts/InstrumentSerif-Italic.woff2") format("woff2");font-style:italic;font-display:block}
+body:has(.ac) .ebpic{position:fixed;left:0;top:0;bottom:0;width:50vw;overflow:hidden;background:#000;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:clamp(28px,6vh,64px)}
+.ebpic p,.ebpic picture{margin:0}.ebpic-h{font:400 clamp(50px,min(6vw,11.5vh),104px)/.92 "EB Serif",Georgia,serif;letter-spacing:-.035em;white-space:nowrap}
+.ebpic-h span{display:block;width:max-content;margin:0 auto -.14em;padding:0 .1em .17em;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#fff 22%,#c4c4c6 86%);-webkit-background-clip:text;background-clip:text}
+.ebpic-h span+span{font-style:italic;margin-bottom:0;background-image:linear-gradient(180deg,#e4e4e6 18%,#86868a 88%)}
+.ebpic .ebpic-p{font-size:clamp(16px,1.3vw,19px);font-weight:600;margin-top:2px;position:relative;z-index:1}
+.ebpic img{flex:none;display:block;height:min(76vh,69vw);width:auto;margin-top:-3vh}
+.ebpic small{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 12px;font-size:13px;line-height:1.3;color:#b4b4b9;background:linear-gradient(180deg,transparent,#000 45%)}
+body:has(.ac){background:#f7f6fa!important}#app:has(.ac){background:none!important}.ac{background:#f7f6fa}.ac footer{background:#f7f6faf2}
+.ac{width:min(540px,50vw - 48px);max-width:none;margin:0 0 0 calc(75vw - min(540px,50vw - 48px)/2)}
+}`;
+const SIDE = `<aside class="ebpic" aria-hidden="true"><p class="ebpic-h"><span>Bring in</span><span>more guests</span></p><p class="ebpic-p">with strategic offers and perks.</p><picture><source media="(min-width:1000px)" srcset="/img/fit-side-1.jpg"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1100" height="1650"></picture><small>Example restaurant and numbers. Results vary.</small></aside>`;
 export const after = () => { try { const a = JSON.parse(sessionStorage.getItem(KEY) || "null"); return a && typeof a.name === "string" && Date.now() - Date.parse(a.at) < 864e5 ? a : null; } catch { return null; } };
 const plain = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/^the /, "");
 /* the next page for a claim this person already sent: the paper, or their set-up page with what is left */
@@ -32,7 +48,7 @@ export function hoursLine(L) {
 /* web-backhere71: "Not you?" = signed out in this browser (core.js clears what it kept), then the form, empty */
 export const notYou = () => { try { sessionStorage.removeItem("eb.biz.back"); } catch { /* private browser */ } window.EB.Auth.signOut(); setTimeout(() => location.assign("/restaurants/fit/#times"), 400); };   // a moment for the sign-out to reach our server
 export default async function afterCode(q, search) {
-  if (!document.getElementById("css-ac")) { const s = document.createElement("style"); s.id = "css-ac"; s.textContent = CSS; document.head.append(s); }
+  if (!document.getElementById("css-ac")) { const s = document.createElement("style"); s.id = "css-ac"; s.textContent = CSS; document.head.append(s); document.body.insertAdjacentHTML("beforeend", SIDE); }
   setTitle(T("Your restaurant"));
   try { sessionStorage.setItem("eb.biz.guided", "1"); } catch { /* private browser */ }
   const A = after() || { name: "" }, name = A.name || "", here = location.hash, still = () => location.hash === here, old = () => search({ q: [name, A.zip || A.city].filter(Boolean).join(", ") || q.q || "" });

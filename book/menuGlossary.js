@@ -56,7 +56,7 @@ export function loadMenuGlossary(language, fetcher = fetch) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const url = new URL("./locales/menu.json?v=global34",import.meta.url);
+        const url = new URL("./locales/menu.json?v=global35",import.meta.url);
         const response = await fetcher(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
         return response.ok ? await response.json() : null;
       } catch { return null; }

@@ -4,8 +4,8 @@
 // Every forward number says "Estimate". Connecting Square is app-only: Square's sign-in returns to the app (earlybird://),
 // so the web shows the status, Read again and Disconnect, and what we read (offer-case-web-02: no line where the button would be).
 // global12b: every visible line goes through i18n (book/locales/<lang>.json); English output is unchanged.
-import i18n from "../language.js?v=global34";
-import { showPortal, venueInfo, loadingFrame, failFrame, num } from "./portal.js?v=global34";
+import i18n from "../language.js?v=global35";
+import { showPortal, venueInfo, loadingFrame, failFrame, num } from "./portal.js?v=global35";
 const EB = window.EB;
 const { rpc, esc, setTitle, Auth, CFG } = EB;
 

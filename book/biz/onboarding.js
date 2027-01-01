@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global25";
+import i18n from "../language.js?v=global29";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, checkPhoto, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global25";
-import { showRaw } from "../app.js?v=global25";
-import { abroadOn, countryField, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global25";   // signup-abroad01
+import { errText, note, uid, fname, prepareImage, checkPhoto, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global29";
+import { showRaw } from "../app.js?v=global29";
+import { abroadOn, countryField, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global29";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -334,7 +334,11 @@ export async function viewNew(q = {}) {
       // map gets its pin in the app ("Is the pin on your door?") before it can go live.
       if (c.venue_id) return go(`/biz/deal/${c.venue_id}`, { first: "1" });
       go(`/biz/claim/${c.id}`);
-    } catch (err) { try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); btn.disabled = false; }
+    } catch (err) {
+      if (err?.code === "venue_exists" && err.hint) {   // web-ownplace65: their own request has this place: go on with it
+        const c = (await myClaims().catch(() => [])).find((x) => x.venue_id === err.hint && ["pending", "approved"].includes(x.status));
+        if (c) { clearPrefill(); clearJoin(); return go(window.EB_FEATURES?.guided ? `/biz/ready/${c.venue_id}` : `/biz/v/${c.venue_id}`); }
+      } try { e.target.dispatchEvent(new CustomEvent("ev:form-error", { bubbles: true, detail: { error: "request_failed" } })); } catch (_) {} msg.innerHTML = errNote(err); btn.disabled = false; }
   };
 }
 
@@ -346,7 +350,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global25")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global29")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p><button class=\"btn line sm\" type=\"button\" id=\"pin-again\">" + i18n.phrase("Try again", true) + "</button>");
     document.getElementById("pin-again").onclick = () => { box.innerHTML = ("<p class=\"loading\">" + i18n.phrase("Loading the map…", true) + "</p>"); wirePin(venueId, address, after); }; return; }   // web-ownersteps32
   if (!box.isConnected) return;
@@ -473,7 +477,7 @@ export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
   showTold();   // web-paperphoto59
-  if (window.EB_FEATURES?.ending) import("./ending.js?v=global25").then((m) => m.hand(c)).catch(() => {});   // web-ending09
+  if (window.EB_FEATURES?.ending) import("./ending.js?v=global29").then((m) => m.hand(c)).catch(() => {});   // web-ending09
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
     const web = !askAI(), told = web && !!document.getElementById("doc-told"), ai = told || !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
@@ -1057,6 +1061,7 @@ export function quietest(cells) {
 const listOf = (a) => (a.length < 2 ? a[0] || "" : i18n.phrase("%@ and %@", false, `${a.slice(0, -1).join(", ")}`, `${a[a.length - 1]}`));
 export async function viewReady(venueId) {
   setTitle(i18n.tr("Your restaurant"));
+  const hi = window.EB_BACK?.v === venueId ? window.EB_BACK.t : ""; if (hi) window.EB_BACK = null;   // web-backhere71: "Welcome back, <name>. Here's where we left off.", once
   const opts = { label: i18n.phrase("Your restaurant", false), closeHref: "#/biz" };
   panel(`<p class="loading">${i18n.ui("Loading…")}</p>`, opts);
   const [c, st, gaps, prof, lsNow] = await Promise.all([myClaimFor(venueId), rpc("onboarding_state", { p_venue: venueId }).catch(() => null),
@@ -1076,7 +1081,7 @@ export async function viewReady(venueId) {
   // checking your photo…" once a photo is in), then the owner's line, as plain words under it
   const strip = verified ? ("<p class=\"rdy-strip\">" + i18n.phrase("✓ Checked. %@ is yours.", true, `${esc(name)}`) + "</p>")
     : pending && (c?.documents || []).length ? ("<p class=\"rdy-strip wait\">" + i18n.phrase("A person is checking your photo. We'll let you know, usually within a day.", true) + "</p>") : "";
-  const top = strip + (manager ? (offer ? ("<p class=\"rdy-line mgr\">" + i18n.phrase("Your offer is saved. It goes live once the owner accepts the terms.", true) + "</p>") : "")
+  const top = (hi ? `<p class="rdy-line" id="rdy-hi" style="font-weight:600;color:#111">${esc(hi)}</p><p class="rdy-line" style="display:flex;flex-wrap:wrap;gap:0 24px"><a href="/restaurants/fit/#times" style="display:flex;align-items:center;min-height:44px;text-decoration:underline">${i18n.phrase("Add another restaurant", true)}</a><a href="#" id="rdy-notyou" style="display:flex;align-items:center;min-height:44px;text-decoration:underline">${i18n.phrase("Not you?", true)}</a></p>` : "") + strip + (manager ? (offer ? ("<p class=\"rdy-line mgr\">" + i18n.phrase("Your offer is saved. It goes live once the owner accepts the terms.", true) + "</p>") : "")
     : committed ? ("<p class=\"rdy-line\">" + i18n.phrase("You're set up to be shown to guests nearby. %@We go live based on demand and sign-ups. Then guests nearby can find you and book.", true, `${verified ? "" : (i18n.phrase("We'll check your details and verify you.", true) + " ")}`) + "</p>")
       : ("<p class=\"rdy-line\">" + i18n.phrase("%@We go live based on demand and sign-ups. Then guests nearby can find you and book.", true, `${verified ? "" : (i18n.phrase("We'll check your details and verify you.", true) + " ")}`) + "</p>"));
   // "Photos and menu", the app's line
@@ -1107,6 +1112,7 @@ export async function viewReady(venueId) {
         : ("<span class=\"rdy-off\" aria-disabled=\"true\">" + i18n.phrase("Last step: your commitment", true) + "</span><p class=\"rdy-cap\">" + i18n.phrase("Opens when your offer is in.", true) + "</p>");
   panel(("<div class=\"rdy-head\"><h2>" + `${esc(name)}` + "</h2><a class=\"rdy-x\" href=\"#/biz\" aria-label=\"" + `${i18n.ui("Close")}` + "\">✕</a></div>" + `${top}` + "\n    <p class=\"rdy-lab\">" + i18n.phrase("GET READY FOR GUESTS · %@ OF %@", true, `${rows.filter((r) => r.done).length}`, `${rows.filter((r) => r.id !== "costs" || r.done).length}`) + "</p>\n    <div class=\"rdy-list\">" + `${rows.map(row).join("")}` + "</div>\n    <div class=\"rdy-card\">" + `${card}` + "</div>"), opts);
   document.body.classList.add("rdy-grey");
+  if (hi) document.getElementById("rdy-notyou").onclick = async (e) => { e.preventDefault(); (await import("./aftercode.js" + new URL(import.meta.url).search)).notYou(); };
   // the commitment reads the offer this tab kept; after a reload it comes from the server's kept copy
   const cm = document.getElementById("rdy-commit");
   if (cm && !kept && offer) cm.onclick = () => { try { sessionStorage.setItem(`eb.firstsetup.${venueId}`, JSON.stringify(offer)); sessionStorage.setItem(`eb.setupby.${venueId}`, Auth.session()?.user?.id || ""); } catch { /* private browser */ } };

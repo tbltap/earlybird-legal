@@ -20,11 +20,17 @@
     ["eb.web.plink", "eb.web.first", "eb.web.last"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     return;
   }
+  var HERE = location.pathname + location.search;   // the address as it was opened
+  (function (main) {   // web-counteurope01: waits for place.js (may this page count? not in Europe and the UK, not when the country isn't known)
+    var W = window; (W.ebPlaceQ = W.ebPlaceQ || []).push(main); if (W.ebPlaceAsked) return; W.ebPlaceAsked = true;
+    var s = document.createElement("script"); s.src = "/assets/js/place.js?v=20270101eu2"; (document.head || document.body).appendChild(s);
+  })(function () {
+  (function () {
   // funnel-utm-01: first touch. A visit tagged from outside (?src= that isn't one of our own page tags, or ?utm_source=)
   // is kept in this browser (eb.web.first, 30 days; eb.web.last = newest), so a sign-up on a later page can say where the
   // visitor first came from (window.ebFirstSrc). Runs on test hosts too; nothing is sent from here.
   try {
-    var q0 = new URLSearchParams((sessionStorage.getItem("eb.web.landing") || location.pathname + location.search).split("?")[1] || "");
+    var q0 = new URLSearchParams((sessionStorage.getItem("eb.web.landing") || HERE).split("?")[1] || "");
     var cl = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40); };
     var tag = { src: cl(q0.get("src")), utm_source: cl(q0.get("utm_source")), utm_medium: cl(q0.get("utm_medium")),
                 utm_campaign: cl(q0.get("utm_campaign")), utm_content: cl(q0.get("utm_content")) };
@@ -55,7 +61,7 @@
     if (own.test(ref)) ref = "";                                                   // our own pages: no outside referrer
     var landing = sessionStorage.getItem("eb.web.landing");
     if (landing !== null) sessionStorage.removeItem("eb.web.landing");
-    landing = (landing || location.pathname + location.search).slice(0, 500);
+    landing = (landing || HERE).slice(0, 500);
     var tagged = /[?&](src|utm_[a-z]+)=/i.test(landing);
     var last = Number(sessionStorage.getItem("eb.web.visit") || 0);
     if (!tagged && Date.now() - last < 30 * 60 * 1000) return;
@@ -113,7 +119,9 @@
   try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   try {
     if (window.ebPH || document.querySelector('script[src^="/assets/js/ph.js"]')) return;
-    var s = document.createElement("script"); s.src = "/assets/js/ph.js?v=20261230eu1"; s.defer = true;
+    var s = document.createElement("script"); s.src = "/assets/js/ph.js?v=20270101eu2"; s.defer = true;
     (document.body || document.head).appendChild(s);
   } catch (e) {}
+})();
+  });
 })();

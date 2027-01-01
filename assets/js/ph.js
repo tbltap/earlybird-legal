@@ -9,7 +9,10 @@
    Nothing at all when the browser asks not to be tracked (Do Not Track or Global Privacy Control).
    Live site only. Local test: open a page on localhost / 127.0.0.1 with ?ph=local (kept for the tab); events say
    backend=local, which the PostHog dashboard filters out. */
-(function () {
+(function (main) {   // web-counteurope01: waits for place.js (may this page count? not in Europe and the UK, not when the country isn't known)
+  var W = window; (W.ebPlaceQ = W.ebPlaceQ || []).push(main); if (W.ebPlaceAsked) return; W.ebPlaceAsked = true;
+  var s = document.createElement("script"); s.src = "/assets/js/place.js?v=20270101eu2"; (document.head || document.body).appendChild(s);
+})(function () {
   "use strict";
   try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   if (window.ebPH) return;
@@ -132,4 +135,4 @@
     var a = e.target && e.target.closest && e.target.closest('a[href*="apps.apple.com"], [data-ev="get-app"]');
     if (a) cap("app_store_tap", { where: page });
   }, true);
-})();
+});

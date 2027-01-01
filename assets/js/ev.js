@@ -19,7 +19,10 @@
      el.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true }))   // only after the server said ok
    Sent with fetch keepalive (sendBeacon can't send the apikey and schema headers the server needs), so the last
    events still go out when the page is closed. */
-(function () {
+(function (main) {   // web-counteurope01: waits for place.js (may this page count? not in Europe and the UK, not when the country isn't known)
+  var W = window; (W.ebPlaceQ = W.ebPlaceQ || []).push(main); if (W.ebPlaceAsked) return; W.ebPlaceAsked = true;
+  var s = document.createElement("script"); s.src = "/assets/js/place.js?v=20270101eu2"; (document.head || document.body).appendChild(s);
+})(function () {
   "use strict";
   try { if (localStorage.getItem("eb.web.off") === "1") return; } catch (e) {}   // web-planchat17: turned off on the Privacy page
   if (window.EBev) return;
@@ -229,4 +232,4 @@
   // after load, so visit.js (which keeps the first-touch source) has run
   if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
   window.EBev = { page: page };
-})();
+});

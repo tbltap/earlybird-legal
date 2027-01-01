@@ -1434,7 +1434,7 @@ device in app versions that have that check. They are also checked by
 Anthropic before anyone else sees them, if the app tells you about that
 check where you post; if it doesn't, they are not sent to Anthropic (see <strong>Safety checks on photos and videos</strong>). A document
 you send to show you own or manage a restaurant can be seen by Early
-Bird staff. Anthropic's AI reads it to check the business name and address against the restaurant, the kind of paper and its date: in the app only if you say yes first, and on our website (also when the app opens it in a browser window) if you say yes there or if the page has no box and says, before you add the photo, that a third-party verification service checks it. That service is Anthropic's AI. If you sent one without the tick on a page that had the box, and didn't say yes later, we don't send it to Anthropic. Menus, menu pages and cost
+Bird staff. Our own software looks at each photo of such a document soon after you add it, to see that it's a real picture of a normal size that isn't broken and has nothing else hidden in it. This may not be on yet. A photo that fails is deleted. We may not send you a message about it: the photo is then gone from your request, and you can add another. For 30 days we keep who sent it, for which request, when, and a short reason, without the photo, so that you can be told why; we delete that sooner if the request or your account is deleted. Our internal log also keeps a line that the photo was removed, with the numbers of the request and the document, without your name or the reason. That line has no fixed end date. This look doesn't use Anthropic or any other outside AI. Anthropic's AI reads it to check the business name and address against the restaurant, the kind of paper and its date: in the app only if you say yes first, and on our website (also when the app opens it in a browser window) if you say yes there or if the page has no box and says, before you add the photo, that a third-party verification service checks it. That service is Anthropic's AI. If you sent one without the tick on a page that had the box, and didn't say yes later, we don't send it to Anthropic. Menus, menu pages and cost
 sheets a restaurant uploads in incentive setup are sent to Anthropic
 only when the restaurant allows it on that screen. Restaurant listing
 text, venue photos and the photos and videos restaurants post are
@@ -1886,7 +1886,7 @@ what you agreed to</td>
 </tr>
 <tr>
 <td>Documents sent to show you own or manage a restaurant</td>
-<td>deleted 30 days after the claim is decided, by a person or automatically; if you don't finish, 30 days after your last photo once the automatic check is on for you</td>
+<td>deleted 30 days after the claim is decided, by a person or automatically; if you don't finish, 30 days after your last photo once the automatic check is on for you; sooner if the photo fails our own look at it (§7). Once our hourly clean-up is on, a photo uploaded after that but never added to your request is usually deleted within a few hours. The look and the clean-up may not be on yet. A photo uploaded before the clean-up was on and never added has no fixed end date, and deleting your account may not delete it. To have it deleted, email privacy@eatearlybird.com from your account's email address before you delete your account</td>
 </tr>
 <tr>
 <td>Our notes on each AI check of such a document (§2), without the photo, also if the photo was turned down and deleted</td>
@@ -2243,7 +2243,7 @@ privacy@eatearlybird.com.</p>
 <p>NGASSA Holdings, LLC, a Delaware limited liability company, 131 Continental Dr, Suite 305, Newark, Delaware 19713, United States. Email
 privacy@eatearlybird.com.</p>
 
-<p class="version">Version 2027-01-01.earlybird-privacy-v2.107</p>
+<p class="version">Version 2027-01-01.earlybird-privacy-v2.108</p>
 <!-- privacy-fitintake-01 -->
 </main>
 <footer>

@@ -1,12 +1,12 @@
-import i18n from "../language.js?v=global29";
+import i18n from "../language.js?v=global31";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: home (your restaurants), find / claim, add a restaurant, proof documents, terms.
 // Split verbatim out of biz.js (29 Nov 2026), then re-skinned (W6) to the approved mock-ups: the slide-in panel over a dimmed
 // restaurants page (list-*.html) and the sign-in card (restaurants-list.html). Logic, server calls, their order, the error maps
 // and every claim / terms sentence are unchanged; only the markup around them is new. Layout: /assets/css/onboard.css.
-import { errText, note, uid, fname, prepareImage, checkPhoto, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global29";
-import { showRaw } from "../app.js?v=global29";
-import { abroadOn, countryField, timezoneField, wireTimezone, timezoneSheet } from "./timezone.js?v=global29";   // signup-abroad01
+import { errText, note, uid, fname, prepareImage, checkPhoto, upload, myClaims, confirmInline, errNote, BACK_SVG } from "./biz.js?v=global31";
+import { showRaw } from "../app.js?v=global31";
+import { abroadOn, countryField, landOf, landHere, zoneBox, wireZone, timezoneSheet } from "./timezone.js?v=global31";   // signup-abroad01
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -126,13 +126,12 @@ const MANUAL_LINE = (i18n.phrase("Not showing up?", true) + " <a class=\"link\" 
 // location when they allow it (asked once, 5 s at most); otherwise Santa Monica, where Early Bird launches
 // (resto-find-manual-top-01, owner 18 Dec: a search showed Fullerton, Philadelphia and Cleveland first).
 // Google only leans toward the location (a 50 km bias), so a name with no match nearby brings back matches from anywhere
-// in the US. Keep Google's rows within NEAR_KM of the searcher, nearest first. Rows without a position stay, last.
-const NEAR_KM = 80;
+// in the US. Nearest first; the far ones stay, below (web-findplace80: the owner, 1 Jan, "it didnt list the locations"). Rows without a position come last.
 const kmBetween = (a, b) => { const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 export const nearFirst = (rows, at) => !at ? rows : rows.map((r) => { const a = r.autofill || r; const ok = typeof a.lat === "number" && typeof a.lng === "number";
   return { r, km: ok ? kmBetween(at, { lat: a.lat, lng: a.lng }) : null }; })
-  .filter((x) => x.km == null || x.km <= NEAR_KM).sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9)).map((x) => x.r);
+  .sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9)).map((x) => x.r);
 let nearP = null, nearNow = null;
 // search never waits for the location prompt: it uses the location once known (a live fix the person allowed), none until then
 // (claimsearch-web-01, owner #381: no Los Angeles default)
@@ -156,6 +155,15 @@ export async function restaurantFunction(body) {
     throw new Error(i18n.phrase("We couldn't search Google Maps just now.", false));
   }
   return j;
+}
+/* web-findplace80: every place of that name, ours and Google's (each street once). Only when they type a name on "Add your restaurant", tap "Show more places", or the form gave a name without a place.
+   Outside the US, and when Google doesn't answer: the search the page had before */
+export async function allPlaces(name, where = "", land = landHere()) {
+  const at = nearSoFar(), g = (L) => (L || []).map((p) => ({ name: p.name, address: p.address || "", autofill: p.autofill || { ...p, source_id: p.place_id || null } }));
+  if (!land || land === "US") { const j = await restaurantFunction({ action: "search", q: [name, where].filter(Boolean).join(", "), lat: at?.lat ?? null, lng: at?.lng ?? null }).catch(() => null);
+    if (j && (j.google?.length || j.early_bird?.length || j.venuu?.length)) return { early_bird: j.early_bird || [], venuu: j.venuu || [], google: g(j.google), attribution: j.attribution || null }; }
+  const o = await restaurantFunction({ action: "outside_search", q: name, city: where || undefined, lat: at?.lat ?? null, lng: at?.lng ?? null, ...(await abroadOn() ? { anywhere: true } : {}) }).catch(() => null);
+  return { early_bird: [], venuu: [], google: g(o?.places), attribution: o?.attribution || null };
 }
 const PREVIEW_SEARCH = {
   found: { q: "Juniper", early_bird: [{ id: "preview-early-bird", name: "Juniper & Stone", address: "1429 Market Street, Los Angeles, CA", area: "Venice", claimed: false, my_claim: null }], venuu: [], google: [], google_enabled: true },
@@ -204,6 +212,11 @@ export async function viewFind(q, onboarding = false) {
     out.innerHTML = `${ours.length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("On Early Bird", true) + "</p>" + `${ours.map((r, i) => resultRow(r, "claim", i)).join("")}`) : ""}
       ${others.length ? (`${(data.venuu || []).length ? ("<p class=\"eyebrow ob-src\">" + i18n.phrase("Not on Early Bird yet", true) + "</p>") : ""}` + `${others.map((r, i) => resultRow(r, "add", i)).join("")}` + "<p class=\"fine muted ob-credit\">" + (String(data.attribution || "").startsWith("©") ? esc(data.attribution) : i18n.phrase("Results from %@", true, `${esc(data.attribution || (data.google?.length ? i18n.phrase("Google Maps", false) : "Venuu"))}`)) + "</p>") : ""}
       ${noteText ? `<p class="small muted center">${esc(noteText)}</p>` : ""}`;
+    if (!data.all && !preview && ours.length + (data.venuu || []).length) {   // web-findplace80: we have one of that name; theirs may be another
+      out.insertAdjacentHTML("beforeend", `<button class="btn line block" type="button" id="bf-more">${i18n.phrase("Show more places", true)}</button>`);
+      document.getElementById("bf-more").onclick = async (e) => { const b = e.currentTarget, my = seq, [n, c] = splitCity(inp.value); b.disabled = true; b.textContent = i18n.tr("Loading…");
+        const r = await allPlaces(n, c); if (my !== seq || !b.isConnected) return; renderResults({ ...data, google: r.google, attribution: r.attribution, all: true }, r.google.length ? "" : i18n.phrase("We found no other places with that name.", false)); };
+    }
     // owner-gaps-02: the tapped row, so the message shows under it
     out.querySelectorAll('[data-kind="claim"]').forEach((b) => { b.onclick = () => claimSheet(ours[+b.dataset.i], b); });
     out.querySelectorAll('[data-kind="add"]').forEach((b) => { b.onclick = async () => {
@@ -299,32 +312,48 @@ export async function geocode(address) {
   } catch { return null; }
 }
 export async function viewNew(q = {}) {
-  const prefill = q.prefill ? readPrefill() : null;
+  const prefill = q.prefill ? readPrefill() : null, q0 = q;
   setTitle(prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false));
   linkJoin();
   const p = await rpc("profile").catch(() => ({}));
   const abroad = !!Auth.session() && await abroadOn();   // signup-abroad01
   const join = readJoin();
   const myName = [p.first_name, p.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "") || join?.name || "";
-  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill?.source === "google" ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + (abroad ? i18n.phrase("Street, city, country", true) : i18n.phrase("Street, city, state, ZIP", true)) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>" + (abroad ? countryField("bn-c", prefill?.country) + timezoneField("bn-z", prefill?.timezone) : "") + "\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
+  panel(("<h2>" + `${prefill ? i18n.phrase("Confirm your restaurant", true) : i18n.phrase("Add your restaurant", true)}` + "</h2><p class=\"ls-sub\">" + `${prefill?.source === "google" ? i18n.phrase("Google Maps filled in the basics. Check them, then continue.", true) : i18n.phrase("Only the details we need to create the draft. You can finish the page after the menu is added.", true)}` + "</p>\n    <form class=\"ob-form\" id=\"bn\" novalidate data-ev-form=\"biz_new\">\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Restaurant name")}` + "</span><input id=\"bn-v\" maxlength=\"160\" autocomplete=\"organization\" value=\"" + `${esc(prefill?.name || join?.restaurant || "")}` + "\" required></label><div id=\"bn-res\" class=\"ls-list ob-results\" aria-live=\"polite\"></div>\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Address")}` + "</span><input id=\"bn-a\" maxlength=\"400\" autocomplete=\"street-address\" placeholder=\"" + (abroad && (landOf(prefill) || landHere()) !== "US" ? i18n.phrase("Street, city, country", true) : i18n.phrase("Street, city, state, ZIP", true)) + "\" value=\"" + `${esc(prefill?.address || "")}` + "\" required></label>" + (abroad ? countryField("bn-c", landOf(prefill)) + zoneBox("bn-z") : "") + "\n      <label class=\"ls-f\"><span class=\"ob-lab\">" + `${i18n.ui("Your name")}` + "</span><input id=\"bn-n\" maxlength=\"120\" autocomplete=\"name\" value=\"" + `${esc(myName)}` + "\" required></label>\n      <fieldset class=\"ob-seg\"><legend class=\"ob-lab\">" + i18n.phrase("You are the", true) + "</legend><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"owner\" checked><span>" + i18n.phrase("Owner", true) + "</span></label><label class=\"price-opt\"><input type=\"radio\" name=\"bn-role\" value=\"manager\"><span>" + i18n.phrase("Manager", true) + "</span></label></fieldset>\n      <input id=\"bn-p\" type=\"hidden\" value=\"" + `${esc(prefill?.phone || "")}` + "\"><input id=\"bn-w\" type=\"hidden\" value=\"" + `${esc(prefill?.website || "")}` + "\">\n      " + `${setupAcknowledgements("bn")}` + "\n      <div id=\"bn-msg\"></div><button class=\"btn lg block\" type=\"submit\">" + i18n.phrase("Add the restaurant", true) + "</button></form>"),
     { step: 2, backHref: "#/biz/start", label: prefill ? i18n.phrase("Confirm your restaurant", false) : i18n.phrase("Add your restaurant", false) });
-  if (abroad) wireTimezone("bn-z");
+  const $n = (id) => document.getElementById(id), form0 = $n("bn"), sameAdr = () => $n("bn-a").value.trim() === (prefill?.address || "");
+  const tz = abroad ? wireZone("bn-z", () => ({ country: $n("bn-c").value, address: $n("bn-a").value, zone: prefill?.timezone && sameAdr() && $n("bn-c").value === landOf(prefill) ? prefill.timezone : "" })) : null;
+  if (tz) { $n("bn-c").addEventListener("change", () => { $n("bn-a").placeholder = $n("bn-c").value === "US" ? i18n.phrase("Street, city, state, ZIP", false) : i18n.phrase("Street, city, country", false); tz.draw(); }); $n("bn-a").addEventListener("input", () => tz.draw()); }
+  /* web-findplace80: another name = looked up again, all its locations under the box. A tap fills in the rest */
+  { const inp = $n("bn-v"), out = $n("bn-res"); let t = 0, n = 0;
+    const look = async () => { const q = inp.value.trim(), my = ++n; if (q.length < 3) { out.innerHTML = ""; return; } out.innerHTML = `<p class="loading">${i18n.ui("Searching…")}</p>`;
+      const r = await allPlaces(q, "", abroad ? $n("bn-c")?.value : "US"); if (my !== n || !out.isConnected) return;
+      const mine = r.early_bird, L = [...mine, ...nearFirst([...r.venuu, ...r.google], nearSoFar())].slice(0, 8);
+      out.innerHTML = L.length ? `<p class="small muted ls-hint">${i18n.phrase("Is it one of these? Tap yours.", true)}</p>${L.map((x, i) => `<button class="ls-rrow ob-res" type="button" data-i="${i}"><div><b>${esc(x.name)}</b><br><span class="muted small">${esc([x.address, x.area].filter(Boolean).join(" · "))}</span></div></button>`).join("")}${r.google.length && r.attribution ? `<p class="fine muted ob-credit">${String(r.attribution).startsWith("©") ? esc(r.attribution) : i18n.phrase("Results from %@", true, esc(r.attribution))}</p>` : ""}`
+        : `<p class="small muted ls-hint">${i18n.phrase("We didn't find that name. Type the address yourself.", true)}</p>`;
+      out.querySelectorAll("[data-i]").forEach((b) => { b.onclick = async () => { const x = L[+b.dataset.i]; n++; clearTimeout(t);
+        if (mine.includes(x)) { clearPrefill(); return go("/biz/start", { q: [x.name, x.area || x.city].filter(Boolean).join(", ") }); }   // on Early Bird already: the page that claims it
+        b.disabled = true; let a = x.autofill || x;
+        if (a.source === "google" && a.place_id) a = (await restaurantFunction({ action: "details", place_id: a.place_id, ...(abroad ? { anywhere: true } : {}) }).catch(() => null))?.autofill || a;
+        if (!form0.isConnected) return; savePrefill({ ...a, name: a.name || x.name, address: a.address || x.address }); await viewNew({ ...q0, prefill: "1" }); document.getElementById("bn-a")?.scrollIntoView({ block: "center" }); }; }); };
+    inp.addEventListener("input", () => { clearTimeout(t); n++; t = setTimeout(look, 600); }); }
   document.getElementById("bn").onsubmit = async (e) => {
     e.preventDefault();
     const v = (id) => document.getElementById(id).value.trim(), msg = document.getElementById("bn-msg"), btn = e.target.querySelector("button");
-    const miss = !v("bn-v") ? ["bn-v", i18n.phrase("Add the restaurant's name.", false)] : !v("bn-a") ? ["bn-a", i18n.phrase("Add the restaurant's address.", false)] : abroad && !v("bn-c") ? ["bn-c", i18n.phrase("Choose your country.", false)] : abroad && !v("bn-z") ? ["bn-z", i18n.phrase("Choose your time zone.", false)] : !v("bn-n") ? ["bn-n", i18n.phrase("Add your name.", false)] : null;
+    const miss = !v("bn-v") ? ["bn-v", i18n.phrase("Add the restaurant's name.", false)] : !v("bn-a") ? ["bn-a", i18n.phrase("Add the restaurant's address.", false)] : abroad && !v("bn-c") ? ["bn-c", i18n.phrase("Choose your country.", false)] : abroad && !tz.value() ? ["bn-z", i18n.phrase("Choose your time zone.", false)] : !v("bn-n") ? ["bn-n", i18n.phrase("Add your name.", false)] : null;
+    if (miss?.[0] === "bn-z" && !document.getElementById("bn-z")) tz.ask();
     if (miss) { msg.innerHTML = note(miss[1]); document.getElementById(miss[0]).focus(); return; }
     if (!document.getElementById("bn-rights").checked) { rightsNote(msg, "bn-rights"); return; }   // resto-preview-29
     btn.disabled = true; msg.innerHTML = note(i18n.phrase("Adding it…", false), "info");
-    const pos = prefill?.lat != null && prefill?.lng != null ? { lat: prefill.lat, lng: prefill.lng } : await geocode(v("bn-a"));
+    const pos = prefill?.lat != null && prefill?.lng != null && (sameAdr() || !v("bn-a")) ? { lat: prefill.lat, lng: prefill.lng } : await geocode(v("bn-a"));
     try {
       const role = document.querySelector('input[name="bn-role"]:checked').value;
       const j0 = readJoin();
       await linkJoin();
       const c = await rpc("request_new_venue", { p_venue_name: v("bn-v"), p_address: v("bn-a"), p_phone: v("bn-p"), p_website: v("bn-w"), p_name: v("bn-n"),
-        p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: prefill?.place_id || null });
+        p_role: role, p_lat: pos?.lat ?? null, p_lng: pos?.lng ?? null, p_place_id: sameAdr() ? prefill?.place_id || null : null });
       // signup-abroad01: refused (not possible at that place) = asked again; closed = the listing page asks, and it can't go live without it
-      if (abroad && c.venue_id) await rpc("set_venue_timezone", { p_venue: c.venue_id, p_timezone: v("bn-z"), p_country: v("bn-c") }).catch(() => timezoneSheet(c.venue_id, "", v("bn-c")));
+      if (abroad && c.venue_id) await rpc("set_venue_timezone", { p_venue: c.venue_id, p_timezone: tz.value(), p_country: v("bn-c") }).catch(() => timezoneSheet(c.venue_id, "", v("bn-c")));
       try { e.target.dispatchEvent(new CustomEvent("ev:form-submit", { bubbles: true })); } catch (_) {}   // outreach-tracking: server said ok
       // hours-web-01 (owner 17 Dec: "have the hours and the days that they're open come from that"): Google's opening hours
       // go to "Which days are you open?" (dealsetup.js), where the owner checks them; kept in this tab only until then
@@ -350,7 +379,7 @@ export const pinHtml = (address, { skip = false } = {}) => ("<div class=\"ob-pin
 export async function wirePin(venueId, address, after) {
   const box = document.getElementById("pin-map"), b = document.getElementById("pin-go"), msg = document.getElementById("pin-msg");
   if (!box || !b) return;
-  try { await (await import("../views/find.js?v=global29")).loadLeaflet(); }
+  try { await (await import("../views/find.js?v=global31")).loadLeaflet(); }
   catch { box.innerHTML = ("<p class=\"small muted ob-pinfail\">" + i18n.phrase("The map didn't load. Check your connection and try again.", true) + "</p><button class=\"btn line sm\" type=\"button\" id=\"pin-again\">" + i18n.phrase("Try again", true) + "</button>");
     document.getElementById("pin-again").onclick = () => { box.innerHTML = ("<p class=\"loading\">" + i18n.phrase("Loading the map…", true) + "</p>"); wirePin(venueId, address, after); }; return; }   // web-ownersteps32
   if (!box.isConnected) return;
@@ -473,20 +502,37 @@ export function docsHtml(c) {
     <div id="doc-msg">${aiOffer && docs.some((d) => d.id === aiOffer && !d.verdict) ? offerHtml() : ""}</div>`;
 }
 const offerHtml = () => ("<div class=\"msg ok ob-offer\" role=\"status\">" + i18n.phrase("Added. A person will check it. This can take up to a week. Want it faster?", true) + "\n  <div class=\"ob-offer-q\" id=\"doc-offer-q\" hidden><p class=\"small\">" + `${esc(DOC_AI_TEXT)}` + "</p><button class=\"btn sm navy\" type=\"button\" id=\"doc-offer-go\">" + i18n.phrase("Check it now", true) + "</button></div>\n  <button class=\"btn sm line\" type=\"button\" id=\"doc-offer\">" + i18n.phrase("Check it with AI", true) + "</button></div>");
+// web-photoagain58: our own scan looks at every photo a moment after it was added (paper-scan, api.claim_photo_failed). One that fails is deleted, and the person who sent it has to hear it here.
+// The server's answer: an object = their last photo of this request is gone; null = nothing to tell. undefined here = the call isn't there, failed or took too long: then the page is as it was before this set
+let docAdded = 0, listedAgain = "";
+const photoFailed = (claim) => Promise.race([rpc("claim_photo_failed", { p_claim: claim }).then((x) => (x && x.doc_id ? x : null), () => undefined), new Promise((no) => setTimeout(no, 4000))]);
 export function wireDocUpload(c, after) {
   const inp = document.getElementById("doc-file"), msg = document.getElementById("doc-msg");
   if (!msg) return;
+  if (c.status === "pending") (async () => {
+    const mine = docAdded, fresh = mine && Date.now() - mine < 60000, here = () => msg.isConnected && docAdded === mine && !inp?.files?.length;
+    for (const wait of fresh ? [0, 4000, 6000, 10000] : [0]) {   // just added: the scan needs some seconds
+      if (wait) { await new Promise((go) => setTimeout(go, wait)); if (!here()) return; }
+      const f = await photoFailed(c.id); if (!here() || f === undefined) return;
+      if (!f) continue;
+      if ((c.documents || []).some((d) => d.id === f.doc_id)) { if (listedAgain !== f.doc_id) { listedAgain = f.doc_id; after(); } return; }   // the list still shows it: read it again, once
+      const at = inp?.closest(".ob-upload");
+      if (at && !document.getElementById("doc-again")) at.insertAdjacentHTML("beforebegin", `<div id="doc-again">${note(i18n.phrase("We couldn't use your last photo. Please add a new one.", false), "info")}</div>`);
+      return;
+    }
+  })();
   showTold();   // web-paperphoto59
-  if (window.EB_FEATURES?.ending) import("./ending.js?v=global29").then((m) => m.hand(c)).catch(() => {});   // web-ending09
+  if (window.EB_FEATURES?.ending) import("./ending.js?v=global31").then((m) => m.hand(c)).catch(() => {});   // web-ending09
   if (inp) inp.onchange = async () => {
     const file = inp.files?.[0]; if (!file) return;
+    document.getElementById("doc-again")?.remove();   // web-photoagain58
     const web = !askAI(), told = web && !!document.getElementById("doc-told"), ai = told || !!document.getElementById("doc-ai")?.checked;   // read before anything redraws
     msg.innerHTML = note(ai ? i18n.phrase("Uploading and checking your document… this takes a few seconds.", false) : i18n.phrase("Uploading your document…", false), "info");
     try {
       const pic = await prepareImage(file), { blob } = pic;
       await checkPhoto(pic);   // web-paperphoto52: before anything is sent
       const path = `${uid()}/${c.id}/${fname()}`;
-      await upload("claim-docs", path, blob);
+      await upload("claim-docs", path, blob); docAdded = Date.now();   // web-photoagain58
       const d = told ? await addTold(c.id, path) : await rpc("add_claim_document", { p_claim: c.id, p_path: path });
       if (web && !d.told) { inp.value = ""; msg.innerHTML = note(i18n.phrase("Added. %@", false, `${BY_HAND}`), "info"); setTimeout(after, 3000); return; }
       // Not ticked: no AI. The document waits for a person; the list redraws with an offer to check it with AI instead.
@@ -514,6 +560,8 @@ export function wireDocUpload(c, after) {
           body: JSON.stringify({ doc_id: d.id, tz_offset_minutes: new Date().getTimezoneOffset() }) })
           .then(async (x) => { const j = await x.json().catch(() => ({})); return x.ok && !j.error ? j : null; });
       } catch { r = null; }
+      // web-photoagain58: no real answer about this photo: our scan may have been faster and have deleted it
+      if (!r || r.result === "consent_needed" || r.result === "try_later") { const f = await photoFailed(c.id); if (f && f.doc_id === d.id) return after(); }
       let text, kind = "info", wait = 3000;
       // H4-3: an "unclear" with no real match answer means nothing was read (AI off, no key, read failed): don't blame the photo
       if (!r || !r.verdict || (r.verdict === "unclear" && (!r.match?.overall || r.match.overall === "unknown"))) text = i18n.phrase("We couldn't check it right now. %@", false, `${HAND}`);
@@ -555,6 +603,11 @@ export async function viewClaim(id) {
 // A claim that is already approved (their phone matched the restaurant's) skips it.
 const myClaimFor = async (venueId) => (await myClaims()).filter((x) => x.venue_id === venueId && x.status !== "withdrawn")
   .sort((a, b) => (a.status === "approved" ? -1 : 0) - (b.status === "approved" ? -1 : 0))[0] || null;
+// web-savedlater51 (owner, 31 Dec): the sentence on the ready list after "I'll do it later". true only once the owner has seen the words.
+// LATER_TEXT: the one place for a line about a text message, once one may be sent. Empty = nothing is promised
+const LATER_NOTE = true, LATER_TEXT = "";
+const laterNote = () => { const u = Auth.session()?.user || {};
+  return `<p class="rdy-strip" role="status">${u.phone || !u.email ? i18n.phrase("Everything is saved. Sign in with the same number to finish.", true) : i18n.phrase("Everything is saved. Sign in with the same email to finish.", true)}${LATER_TEXT ? " " + esc(LATER_TEXT) : ""}</p>`; };
 export async function viewConfirm(venueId) {
   setTitle(i18n.phrase("Confirm it's you", false));
   const opts = { backHref: `#/biz/deal/${encodeURIComponent(venueId)}?first=1`, label: i18n.phrase("Confirm it's you", false) };
@@ -564,12 +617,15 @@ export async function viewConfirm(venueId) {
   const docs = c.documents || [];
   panel(("<p class=\"ob-claimname\">" + `${esc(c.venue_name || i18n.phrase("Your restaurant", false))}` + "</p>\n    <p class=\"ls-sub\">" + i18n.phrase("Add a photo that shows you run it: a license, permit, tax filing, or a bill or lease with the restaurant's name and address.", true) + "</p>\n    " + `${docsHtml(c)}` + "\n    " + `${docs.length ? `<button class="btn lg block" type="button" id="cf-next">${i18n.ui("Continue")}</button>` : ("<p class=\"center small\"><button class=\"linkbtn link\" type=\"button\" id=\"cf-later\">" + i18n.phrase("I'll do it later", true) + "</button></p>")}`), opts);
   wireDocUpload(c, () => viewConfirm(venueId));
+  // web-savedlater51: until now the offer they made was only in this tab, and gone with it. The server keeps it with their request (api.save_first_offer); nothing goes live by that
+  const mine = firstSetup(venueId), saved = mine ? rpc("save_first_offer", { p_venue: venueId, p_setup: mine }).then(() => true, () => false) : Promise.resolve(true);
   // resto-preview-24 (owner 18 Dec: "we didn't even get the document and they were able to do the comittment"): the
   // commitment comes after the photo. "I'll do it later" keeps everything and goes to the restaurant page, where the photo
   // is the next step.
   const n = document.getElementById("cf-next"), later = document.getElementById("cf-later");
   if (n) n.onclick = () => afterConfirm(venueId);
-  if (later) later.onclick = () => navigate(`#/biz/ready/${venueId}`);
+  if (later) later.onclick = async () => { later.disabled = true; const ok = await Promise.race([saved, new Promise((no) => setTimeout(no, 4000, false))]);   // not saved, or no answer: the list says nothing about it
+    try { if (ok) sessionStorage.setItem(`eb.later.${venueId}`, "1"); else sessionStorage.removeItem(`eb.later.${venueId}`); } catch { /* private browser */ } navigate(`#/biz/ready/${venueId}`); };
 }
 // like-app-06: an offer kept from "Check your offer" goes to "Your commitment"; none (skipped, or a claim that can't set one
 // yet) goes to the done screen
@@ -1079,11 +1135,14 @@ export async function viewReady(venueId) {
   // the top line: what they're set up for (owner), or for a manager, that the owner still has to commit (coordinator, 17 Dec)
   // like-app-07c (s584 shots): the app's check strip first ("✓ Checked. X is yours." once the claim is approved; "A person is
   // checking your photo…" once a photo is in), then the owner's line, as plain words under it
-  const strip = verified ? ("<p class=\"rdy-strip\">" + i18n.phrase("✓ Checked. %@ is yours.", true, `${esc(name)}`) + "</p>")
+  const strip = LATER_NOTE && pending && !(c?.documents || []).length && ss("later") === "1" ? laterNote() : verified ? ("<p class=\"rdy-strip\">" + i18n.phrase("✓ Checked. %@ is yours.", true, `${esc(name)}`) + "</p>")
     : pending && (c?.documents || []).length ? ("<p class=\"rdy-strip wait\">" + i18n.phrase("A person is checking your photo. We'll let you know, usually within a day.", true) + "</p>") : "";
   const top = (hi ? `<p class="rdy-line" id="rdy-hi" style="font-weight:600;color:#111">${esc(hi)}</p><p class="rdy-line" style="display:flex;flex-wrap:wrap;gap:0 24px"><a href="/restaurants/fit/#times" style="display:flex;align-items:center;min-height:44px;text-decoration:underline">${i18n.phrase("Add another restaurant", true)}</a><a href="#" id="rdy-notyou" style="display:flex;align-items:center;min-height:44px;text-decoration:underline">${i18n.phrase("Not you?", true)}</a></p>` : "") + strip + (manager ? (offer ? ("<p class=\"rdy-line mgr\">" + i18n.phrase("Your offer is saved. It goes live once the owner accepts the terms.", true) + "</p>") : "")
     : committed ? ("<p class=\"rdy-line\">" + i18n.phrase("You're set up to be shown to guests nearby. %@We go live based on demand and sign-ups. Then guests nearby can find you and book.", true, `${verified ? "" : (i18n.phrase("We'll check your details and verify you.", true) + " ")}`) + "</p>")
       : ("<p class=\"rdy-line\">" + i18n.phrase("%@We go live based on demand and sign-ups. Then guests nearby can find you and book.", true, `${verified ? "" : (i18n.phrase("We'll check your details and verify you.", true) + " ")}`) + "</p>"));
+  // web-readylist50 (owner, 31 Dec): what they answered in the restaurant form counts as answered
+  const noDoc = pending && !(c?.documents || []).length;
+  const said = sec.quiet || noDoc ? null : await import("./survey.js" + new URL(import.meta.url).search).then((m) => m.formQuiet(venueId)).catch(() => null);
   // "Photos and menu", the app's line
   const photos = gaps?.photos || 0, dishes = gaps?.menu_items || 0;
   const have = [photos ? i18n.phrase("%@ photo%@", false, `${photos}`, `${photos === 1 ? "" : "s"}`) : "", dishes ? i18n.phrase("%@ dish%@", false, `${dishes}`, `${dishes === 1 ? "" : "es"}`) : ""].filter(Boolean).join(", ");
@@ -1092,16 +1151,18 @@ export async function viewReady(venueId) {
   const pageLine = pageDone ? (have || i18n.phrase("Done", false)) : !canAdd ? (have ? i18n.phrase("%@. You can change them once you're approved.", false, `${have}`) : i18n.phrase("Opens once you're approved.", false))
     : i18n.phrase("%@Still needed: %@.", false, `${have ? `${have}. ` : ""}`, `${listOf(need)}`);
   const rows = [
-    { id: "quiet", title: i18n.phrase("Quiet times", false), line: sec.quiet ? (sec.quiet.data?.source === "varies" ? i18n.phrase("Changes week to week", false) : quietLine(sec.quiet.data?.cells)) : i18n.phrase("Optional. Helps us suggest an offer.", false), done: !!sec.quiet, href: `#/biz/deal/${venueId}?open=quiet` },
+    { id: "quiet", title: i18n.phrase("Quiet times", false), line: sec.quiet ? (sec.quiet.data?.source === "varies" ? i18n.phrase("Changes week to week", false) : quietLine(sec.quiet.data?.cells)) : said ? quietLine(said) : i18n.phrase("Optional. Helps us suggest an offer.", false), done: !!(sec.quiet || said), href: `#/biz/deal/${venueId}?open=quiet${said ? "&form=1" : ""}` },
     // the costs screen is in the app only (the web's old costs step was retired with incentive-simple-01)
     { id: "costs", title: i18n.phrase("What dishes cost you", false), line: sec.costs ? (sec.costs.data?.default_pct != null ? i18n.phrase("About %@% of the menu price", false, `${sec.costs.data.default_pct}`) : i18n.phrase("Saved", false)) : i18n.phrase("Optional. In the Early Bird app.", false), done: !!sec.costs, href: "" },
     { id: "offer", title: i18n.phrase("Your offer", false), line: offer ? offerLine(offer) : i18n.phrase("The % off and when.", false), done: !!offer, href: offer ? `#/biz/v/${venueId}?open=deal` : `#/biz/deal/${venueId}?first=1` },
     { id: "photos", title: i18n.phrase("Photos and menu", false), line: pageLine, done: pageDone, href: canAdd ? `#/biz/v/${venueId}?open=page` : "" }];
-  if (pending && !(c?.documents || []).length) rows.push({ id: "proof", title: i18n.phrase("Show it's yours", false), line: i18n.phrase("One photo of a bill or license, before guests can see you.", false), done: false, href: `#/biz/confirm/${venueId}` });
+  if (noDoc) rows.push({ id: "proof", title: i18n.phrase("Show it's yours", false), line: i18n.phrase("One photo of a bill or license, before guests can see you.", false), done: false, href: `#/biz/confirm/${venueId}` });
   // the first REQUIRED thing they can do now gets "Start" (quiet times and costs are optional)
   // resto-preview-24: the photo that shows it's theirs comes before photos and menu (approval waits for it)
-  const noDoc = pending && !(c?.documents || []).length;
-  const next = ["offer", "proof", "photos"].map((id) => rows.find((r) => r.id === id && !r.done && r.href)).find(Boolean)?.id;
+  // web-readylist50 (owner, 31 Dec: "u cant press the other ones like photo or the rest untill u show anyway so it shouldnt show that"): until the
+  // photo is in, only the offer and "Show it's yours". After that what they can do now, and what is done. The count is of what is shown
+  const shown = rows.filter((r) => noDoc ? r.id === "offer" || r.id === "proof" : r.done || r.href);
+  const next = ["offer", "proof", "photos"].map((id) => shown.find((r) => r.id === id && !r.done && r.href)).find(Boolean)?.id;
   const row = (r) => `<${r.href ? `a href="${esc(r.href)}"` : "div"} class="rdy-row${r.done ? " ok" : ""}" data-row="${r.id}"><span class="rdy-dot" aria-hidden="true"></span>
     <span class="rdy-txt"><b>${esc(r.title)}</b><span>${esc(r.line)}</span></span>${r.id === next ? ("<span class=\"rdy-start\">" + i18n.phrase("Start", true) + "</span>") : r.href ? `<span class="rdy-chev" aria-hidden="true"></span>` : ""}</${r.href ? "a" : "div"}>`;
   // the app's last card: the commitment (owner), the owner link (manager), or "Ready" once committed
@@ -1110,7 +1171,7 @@ export async function viewReady(venueId) {
     : manager ? ("<p class=\"ob-wait\">" + i18n.phrase("Only the owner can put %@ live. They accept the terms in one tap.", true, `${esc(name)}`) + "</p><a class=\"ob-btn2\" href=\"#/biz/commit/" + `${esc(venueId)}` + "\">" + i18n.phrase("Send the owner a link", true) + "</a>")
       : offer ? ("<a class=\"btn lg block\" id=\"rdy-commit\" href=\"#/biz/commit/" + `${esc(venueId)}` + "\">" + i18n.phrase("Last step: your commitment", true) + "</a><p class=\"rdy-cap\">" + `${pending ? i18n.phrase("We put you live once %@.", true, `${c?.is_new_venue ? i18n.phrase("we approve your restaurant", true) : i18n.phrase("your photo is approved", true)}`) : i18n.phrase("Once you're live, this list goes away.", true)}` + "</p>")
         : ("<span class=\"rdy-off\" aria-disabled=\"true\">" + i18n.phrase("Last step: your commitment", true) + "</span><p class=\"rdy-cap\">" + i18n.phrase("Opens when your offer is in.", true) + "</p>");
-  panel(("<div class=\"rdy-head\"><h2>" + `${esc(name)}` + "</h2><a class=\"rdy-x\" href=\"#/biz\" aria-label=\"" + `${i18n.ui("Close")}` + "\">✕</a></div>" + `${top}` + "\n    <p class=\"rdy-lab\">" + i18n.phrase("GET READY FOR GUESTS · %@ OF %@", true, `${rows.filter((r) => r.done).length}`, `${rows.filter((r) => r.id !== "costs" || r.done).length}`) + "</p>\n    <div class=\"rdy-list\">" + `${rows.map(row).join("")}` + "</div>\n    <div class=\"rdy-card\">" + `${card}` + "</div>"), opts);
+  panel(("<div class=\"rdy-head\"><h2>" + `${esc(name)}` + "</h2><a class=\"rdy-x\" href=\"#/biz\" aria-label=\"" + `${i18n.ui("Close")}` + "\">✕</a></div>" + `${top}` + "\n    <p class=\"rdy-lab\">" + i18n.phrase("GET READY FOR GUESTS · %@ OF %@", true, `${shown.filter((r) => r.done).length}`, `${shown.length}`) + "</p>\n    <div class=\"rdy-list\">" + `${shown.map(row).join("")}` + "</div>\n    <div class=\"rdy-card\">" + `${card}` + "</div>"), opts);
   document.body.classList.add("rdy-grey");
   if (hi) document.getElementById("rdy-notyou").onclick = async (e) => { e.preventDefault(); (await import("./aftercode.js" + new URL(import.meta.url).search)).notYou(); };
   // the commitment reads the offer this tab kept; after a reload it comes from the server's kept copy

@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global29";
+import i18n from "../language.js?v=global31";
 // Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
 // this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;
@@ -114,6 +114,16 @@ export async function listingYes(venueId) {
   if (!LISTING_YES) return null;
   const mine = myYes(); await saveListingYes();
   return (await rpc("my_restaurant_listing_yes", { p_venue: venueId }).catch(() => null)) || mine;
+}
+// web-readylist50: the quiet hours from the restaurant form, as save_quiet_hours keeps them (d 1-7, Mon = 1; h 0-23): the grid they marked, else the times they said yes to. null = none, or no answer in 3 seconds
+export async function formQuiet(venueId) {
+  const late = new Promise((ok) => setTimeout(ok, 3000, null)), cells = [], add = (d, h) => cells.push({ d, h, kind: "quiet" });
+  const [fit, yes] = await Promise.race([Promise.all([saveFitCheck().then(() => rpc("my_restaurant_fit_check", { p_venue: venueId })).catch(() => null), listingYes(venueId).catch(() => null)]), late]) || [];
+  const g = fit?.answers?.quiet_grid, int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+  if (Array.isArray(g) && g.length === 7 && g.every((x) => Number.isInteger(x) && x >= 0)) g.forEach((m, i) => { for (let h = 0; h < 24; h++) if (m >> h & 1) add(i + 1, h); });
+  if (!cells.length && Array.isArray(yes?.windows)) for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++)
+    if (yes.windows.some((w) => Array.isArray(w?.days) && w.days.includes(d) && int(w.from, 0, 23) && int(w.to, 1, 24) && w.from <= h && h < w.to)) add(d + 1, h);
+  return cells.length ? cells : null;
 }
 const FORM_LINK = true;   // web-formset47 link: on together with the form's own FORM_LINK
 let formJoined = false;

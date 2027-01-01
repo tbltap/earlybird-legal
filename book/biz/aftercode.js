@@ -1,11 +1,11 @@
 // web-planchat28 (30 Dec 2026): the first screen after the form's code, in the form's look. Off unless EB_FEATURES.guided (links.js).
 // The restaurant named on the form is looked up by itself: our own places first, then the same outside search the old page makes. One match = "Let's confirm a few things";
 // more = they pick; none = the old search, so nobody is stuck. A place they already claimed goes on where they left off; one that has an owner says so and offers two ways on.
-import i18n from "../language.js?v=global29";
-import { errNote, errText, note, myClaims, uid } from "./biz.js?v=global29";
-import { showRaw } from "../app.js?v=global29";
-import { abroadOn } from "./timezone.js?v=global29";
-import { restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global29";
+import i18n from "../language.js?v=global31";
+import { errNote, errText, note, myClaims, uid } from "./biz.js?v=global31";
+import { showRaw } from "../app.js?v=global31";
+import { abroadOn, landOf, landHere, zoneBox, wireZone } from "./timezone.js?v=global31";
+import { allPlaces, restaurantFunction, savePrefill, linkJoin, clearJoin, RIGHTS_LINE } from "./onboarding.js?v=global31";
 const { rpc, esc, setTitle, go, toast } = window.EB;
 const T = (s, ...a) => i18n.phrase(s, false, ...a), H = (s, ...a) => i18n.phrase(s, true, ...a);
 const KEY = "eb.biz.after", DAYS = i18n.weekdays("short"), $ = (id) => document.getElementById(id);
@@ -35,7 +35,7 @@ export default async function afterCode(q, search) {
   if (!document.getElementById("css-ac")) { const s = document.createElement("style"); s.id = "css-ac"; s.textContent = CSS; document.head.append(s); }
   setTitle(T("Your restaurant"));
   try { sessionStorage.setItem("eb.biz.guided", "1"); } catch { /* private browser */ }
-  const A = after() || { name: "" }, name = A.name || "", here = location.hash, still = () => location.hash === here, old = () => search({ q: [name, A.zip || A.city].filter(Boolean).join(" ") || q.q || "" });
+  const A = after() || { name: "" }, name = A.name || "", here = location.hash, still = () => location.hash === here, old = () => search({ q: [name, A.zip || A.city].filter(Boolean).join(", ") || q.q || "" });
   const put = (head, sub, body, main, act) => {
     showRaw(`<div class="ac"><header><img src="/img/logo-boxes.svg?v=20261220bls1" alt="Early Bird"><div class="bar"><b style="width:30%"></b></div><small>${H("%@ to go", "3")}</small></header>
       <main><div class="sy"><img src="/img/terence.jpg" alt="Terence"><div><h1 tabindex="-1">${esc(head)}</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div></div>${body}</main>
@@ -62,7 +62,10 @@ export default async function afterCode(q, search) {
     let r = await ask(A.city || null); if (A.city && r?.more_needed) r = await ask(null);
     L = (r?.places || []).map((x) => ({ ...x, ours: x.source === "early_bird" }));
     if (pk) { const x = L.find((y) => String(y.id) === pk.id); if (x && still()) return confirm(x); }
-    if (!L.some((x) => same(x.name) && zip(x))) {   // not one of ours: the outside search, once, as on the old page
+    if (!pk && !A.zip && L.some((x) => same(x.name))) {   // web-findplace80: we have one of that name, but they didn't say which. Its other locations too, so they can pick
+      const o = await allPlaces(name, A.city), at = (x) => line1(x.address), own = L.map(at);
+      L.push(...o.google.filter((x) => !at(x) || !own.includes(at(x))));
+    } else if (!L.some((x) => same(x.name) && zip(x))) {   // not one of ours: the outside search, once, as on the old page
       const o = await restaurantFunction({ action: "outside_search", q: name, city: A.city || A.zip || undefined, lat: null, lng: null, ...(await abroadOn() ? { anywhere: true } : {}) }).catch(() => null);
       L.push(...(o?.places || []).map((p) => ({ name: p.name, address: p.address || "", autofill: { ...p, source_id: p.place_id || null } })));
     }
@@ -102,24 +105,27 @@ export default async function afterCode(q, search) {
     let a = { ...(r.autofill || {}) };
     if (!r.ours && a.source === "google" && a.place_id) { a = (await restaurantFunction({ action: "details", place_id: a.place_id, ...(await abroadOn() ? { anywhere: true } : {}) }).catch(() => null))?.autofill || a; if (!still()) return; }
     const c2 = !r.ours && ownAt(a.name || r.name, a.address || r.address); if (c2) return onOwn(c2);
-    if (!r.ours && a.country !== "US" && await abroadOn()) { savePrefill(a); return go("/biz/new", { prefill: "1" }); }   // outside the US the old page asks for the time zone too
+    /* web-findplace80: no country on it isn't "abroad": our own directory has none. Then the address, then what this phone is set to */
+    const abroad = !r.ours && await abroadOn(); if (!still()) return;
+    if (abroad && (landOf({ ...a, address: a.address || r.address }) || landHere()) !== "US") { savePrefill(a); return go("/biz/new", { prefill: "1" }); }   // outside the US the old page asks for the country too
     const p = await rpc("profile").catch(() => ({})); if (!still()) return;
     const me = [p?.first_name, p?.last_name].filter(Boolean).join(" ").replace(/^Early Bird diner$/, "");
     const V = { address: a.address || r.address || "", phone: a.phone || "", hours: r.ours && a.hours?.length ? a.hours : hoursOf(A.hrs, A.brk).length ? hoursOf(A.hrs, A.brk) : a.hours || [] };
     const shown = { address: () => V.address || T("Add it"), hours: () => hoursLine(V.hours) || T("Add them"), phone: () => V.phone || (r.phone_hint ? T("Ends in %@", r.phone_hint) : T("Add it")) };
     const rows = [["address", T("Address")], ["hours", T("Open")], ["phone", T("Phone")]].filter(([k]) => !r.ours || (k === "address" ? V.address : k === "hours" ? a.hours?.length : r.phone_hint));   // of a place we have, only what we really have
     put(q.hi ? hello(me) : T("You're in. Let's confirm a few things."), r.ours ? T("Here's the information we have.") : T("Here's the information we have. Tap anything that's not right."),
-      `<div class="cd"><p style="padding:12px 0 6px;font-size:17px;font-weight:700;color:#111">${esc(r.name)}</p>${rows.map(([k, l]) => `<button type="button" data-k="${k}" aria-expanded="false"><span>${esc(l)}</span><b>${esc(shown[k]())}</b></button><div data-e="${k}" hidden></div>`).join("")}</div>
+      `<div class="cd"><p style="padding:12px 0 6px;font-size:17px;font-weight:700;color:#111">${esc(r.name)}</p>${rows.map(([k, l]) => `<button type="button" data-k="${k}" aria-expanded="false"><span>${esc(l)}</span><b>${esc(shown[k]())}</b></button><div data-e="${k}" hidden></div>`).join("")}${abroad ? zoneBox("ac-z") : ""}</div>
       <label>${H("Your name")}<input type="text" id="ac-n" autocomplete="name" maxlength="120" value="${esc(me)}"></label>
       <fieldset aria-label="${H("You are the")}"><label><input type="radio" name="ac-r" value="owner" checked>${H("Owner")}</label><label><input type="radio" name="ac-r" value="manager">${H("Manager")}</label></fieldset>
       <label class="agr"><input type="checkbox" id="ac-ok"><span>${esc(RIGHTS_LINE)}</span></label><div id="ac-msg" role="alert"></div><button class="lk" type="button" id="ac-no">${H("Not my restaurant")}</button>${q.hi ? `<button class="lk" type="button" id="ac-nu">${H("Not you?")}</button>` : ""}`, T("All correct"), send);
+    const tz = abroad ? wireZone("ac-z", () => ({ country: "US", address: V.address, zone: V.address === (a.address || r.address) ? a.timezone || "" : "" })) : null;
     if (q.hi) $("ac-nu").onclick = notYou;
     $("ac-no").onclick = old;
     const label = (k) => { document.querySelector(`.ac [data-k="${k}"] b`).textContent = shown[k](); };
     document.querySelectorAll(".ac [data-k]").forEach((b) => { b.onclick = () => {
       const k = b.dataset.k, e = document.querySelector(`.ac [data-e="${k}"]`), open = e.hidden; e.hidden = !open; b.setAttribute("aria-expanded", String(open)); if (!open || e.firstChild) return;
       if (r.ours) { e.innerHTML = `<p>${H("You can change this once we know it's your restaurant.")}</p>`; return; }
-      if (k !== "hours") { e.innerHTML = `<input type="${k === "phone" ? "tel" : "text"}" maxlength="${k === "phone" ? 40 : 400}" aria-label="${esc(b.firstChild.textContent)}" value="${esc(V[k])}">`; const i = e.firstChild; i.oninput = () => { V[k] = i.value.trim(); label(k); }; i.focus(); return; }
+      if (k !== "hours") { e.innerHTML = `<input type="${k === "phone" ? "tel" : "text"}" maxlength="${k === "phone" ? 40 : 400}" aria-label="${esc(b.firstChild.textContent)}" value="${esc(V[k])}">`; const i = e.firstChild; i.oninput = () => { V[k] = i.value.trim(); label(k); if (k === "address") tz?.draw(); }; i.focus(); return; }
       const day = (at) => { let n = -1; e.innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => { const X = V.hours.filter((h) => h.d === d), opt = (v, on) => `<option value="${v}"${on ? " selected" : ""}>${esc(clock(v))}</option>`, all = (cur) => { const t = Array.from({ length: 24 }, (_, h) => hm(h)); if (cur && !t.includes(cur)) t.push(cur); return t.sort(); };
         return (X.length ? X : [null]).map((x, i) => `<div class="hr"><span>${i ? "" : esc(DAYS[d])}</span><select data-n="${++n}" data-d="${d}" data-i="${i}" data-p="o" aria-label="${esc(DAYS[d])}, ${H("opens")}"><option value="">${H("Closed")}</option>${all(x?.o).map((v) => opt(v, x?.o === v)).join("")}</select>${x ? `<select data-n="${++n}" data-d="${d}" data-i="${i}" data-p="c" aria-label="${esc(DAYS[d])}, ${H("closes")}">${all(x.c).map((v) => opt(v, x.c === v)).join("")}</select>` : ""}</div>`).join(""); }).join("");
         e.querySelectorAll("select").forEach((s) => { s.onchange = () => { const d = +s.dataset.d, pt = s.dataset.p, x = V.hours.filter((h) => h.d === d)[+s.dataset.i]; if (!s.value) V.hours = V.hours.filter((h) => h !== x); else if (x) x[pt] = s.value; else V.hours = [...V.hours, { d, o: s.value, c: s.value < "17:00" ? "22:00" : "23:00" }]; label("hours"); day(s.dataset.n); }; }); if (at) e.querySelector(`[data-n="${at}"]`)?.focus(); };
@@ -136,6 +142,7 @@ export default async function afterCode(q, search) {
         await linkJoin();
         const c = r.ours ? await rpc("start_venue_claim", { p_venue: r.id, p_name: n, p_role: role })
           : await rpc("request_new_venue", { p_venue_name: r.name, p_address: V.address, p_phone: V.phone, p_website: a.website || "", p_name: n, p_role: role, p_lat: V.address === (a.address || r.address) ? a.lat ?? null : null, p_lng: V.address === (a.address || r.address) ? a.lng ?? null : null, p_place_id: V.address === (a.address || r.address) ? a.place_id || null : null });
+        if (c.venue_id && tz?.value()) await rpc("set_venue_timezone", { p_venue: c.venue_id, p_timezone: tz.value(), p_country: "US" }).catch(() => {});   // refused or down: the listing page asks
         clearJoin();
         try { sessionStorage.removeItem(KEY); if (c.venue_id && V.hours.length && !r.ours) sessionStorage.setItem(`eb.gh.${c.venue_id}`, JSON.stringify(V.hours)); } catch { /* private browser */ }
         // their times, offers and tables are known from the form: the offer screen saves them by itself (auto=1) and goes on to the paper

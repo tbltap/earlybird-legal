@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global29";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global29";
-import i18n from "../language.js?v=global29";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global31";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global31";
+import i18n from "../language.js?v=global31";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global29";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global29";
-import { errNote, BACK_SVG } from "./biz.js?v=global29";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global31";
+import { errNote, BACK_SVG } from "./biz.js?v=global31";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -297,7 +297,9 @@ export default async function dealSetup(venueId, q, h) {
   // offer-grid-04 (owner 24 Dec): a live restaurant's Add a time / Change open the fit flow's hours grid, then its offer
   // questions; Change your offer (?offer=1) the offer questions alone. Not approved = as before.
   const pctEdit = approved && !oneEdit && q?.offer === "1";
-  if (!(q?.wait === "1" && S.step === 3) && S.step >= 3 && S.step <= 6) S.step =   /* review-steps-01: ?step=3&wait=1 keeps the menu import */ (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
+  // web-menuphoto60: opened from the menu card's "Add from a photo" (?step=3&menu=tab, page, menu or 1): only the menu step, then back to where they were
+  const menuHome = q?.menu ? `#/biz/v/${encodeURIComponent(venueId)}${q.menu === "tab" ? "?tab=menu" : ["page", "menu"].includes(q.menu) ? `?open=${q.menu}` : ""}` : "";
+  if (!((q?.wait === "1" || menuHome) && S.step === 3) && S.step >= 3 && S.step <= 6) S.step =   /* review-steps-01: ?step=3&wait=1 keeps the menu import */ (S.plan.windows || []).length ? 7 : 2;   // incentive-simple-01: old screens are gone
   const hoursKnown = Object.keys(data.hours || {}).length > 0;   // first-incentive-web-02: the question first; days only with no hours
   if (S.step < 2) S.step = hoursKnown ? 2 : 1;
   if (!approved && !(S.plan.windows || []).length && !Array.isArray(S.plan.required_items)) S.plan.required_items = [];   // nothing extra to order to start, as on iPhone
@@ -757,7 +759,7 @@ export default async function dealSetup(venueId, q, h) {
     }
     if (S.sub === "link") return ("<h1 class=\"q\">" + i18n.phrase("Paste your menu link", true) + "</h1><p class=\"sub\">" + i18n.phrase("The menu page of your website, or your restaurant on Toast, Square or another ordering site. We read that one page.", true) + "</p>\n      <input type=\"url\" id=\"ds-link\" placeholder=\"https://\" aria-label=\"" + i18n.phrase("Menu link", true) + "\" value=\"" + `${esc(S.plan.menu_source?.url || "")}` + "\">\n      <p class=\"sub small\">" + i18n.phrase("DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.", true) + "</p>" + `${failBox()}` + `${foot(i18n.phrase("Get my menu", false), i18n.phrase("Back", false))}`);
     if (S.sub === "type") return ("<h1 class=\"q\">" + i18n.phrase("Type your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("One dish per line with its price, like “Margherita pizza 19”. A line without a price starts a new section.", true) + "</p>\n      <textarea id=\"ds-typed\" rows=\"10\" aria-label=\"" + i18n.phrase("Your menu", true) + "\"></textarea>" + `${foot(i18n.phrase("Check it", false), i18n.phrase("Back", false))}`);
-    if ((data.dishes || []).length && S.sub !== "replace") return ("<h1 class=\"q\">" + i18n.phrase("We have your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("%@ dishes are on your Early Bird page. We'll use them to suggest your offer.", true, `${data.dishes.length}`) + "</p>\n      <div class=\"crd\">" + `${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${displayDish(d)}</span></div>`).join("")}` + `${data.dishes.length > 6 ? ("<p class=\"sub small\">" + i18n.phrase("and %@ more", true, `${data.dishes.length - 6}`) + "</p>") : ""}` + "</div>" + `${foot(i18n.phrase("Use this menu", false), i18n.phrase("Replace it with my latest menu", false))}`);
+    if ((data.dishes || []).length && S.sub !== "replace" && !menuHome) return ("<h1 class=\"q\">" + i18n.phrase("We have your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("%@ dishes are on your Early Bird page. We'll use them to suggest your offer.", true, `${data.dishes.length}`) + "</p>\n      <div class=\"crd\">" + `${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${displayDish(d)}</span></div>`).join("")}` + `${data.dishes.length > 6 ? ("<p class=\"sub small\">" + i18n.phrase("and %@ more", true, `${data.dishes.length - 6}`) + "</p>") : ""}` + "</div>" + `${foot(i18n.phrase("Use this menu", false), i18n.phrase("Replace it with my latest menu", false))}`);
     return ("<h1 class=\"q\">" + i18n.phrase("Add your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("We need your current menu and prices so we can price the listing properly and suggest your offer.", true) + "</p>\n      " + `${failBox()}` + "\n      <div>" + `${big("link", "link", i18n.tr("Import it from your website"), i18n.tr("Your website's menu page, Toast, Square…"))}` + "\n      <label class=\"big\"><span class=\"ic\">" + `${IC.photo}` + "</span><span><b>" + i18n.phrase("Upload a photo, screenshot or PDF", true) + "</b><small>" + i18n.phrase("A paper menu, your DoorDash page as a screenshot, or a PDF", true) + "</small></span><input type=\"file\" id=\"ds-menu\" accept=\"image/*,.pdf\" hidden></label></div>\n      " + `${big("type", "type", i18n.phrase("Type it", false), i18n.phrase("One dish per line, with its price", false))}` + "\n      <p class=\"sub small\">" + i18n.phrase("%@Your listing cannot go live until a menu with prices is saved.", true, "") + "</p>");
   }
   function costBody() {
@@ -1140,6 +1142,8 @@ export default async function dealSetup(venueId, q, h) {
   // like-app-07: "Quiet times" on the restaurant page opens the grid here; Back and Save go back to that page
   const fromReady = q?.open === "quiet";
   if (fromReady) S.step = QUIET;
+  // web-readylist50: opened from a row that counted the form's quiet hours: the grid starts with them
+  if (fromReady && q.form === "1") { const cells = await import("./survey.js" + new URL(import.meta.url).search).then((m) => m.formQuiet(venueId)).catch(() => null); if (cells && !S.qg?.size) S.qg = new Set(cells.map((x) => x.d * 24 + x.h)); }
 
   // fit-save-web-01: a first offer with nothing saved yet starts from the restaurant check's suggestion (api.my_restaurant_fit_check).
   // The app's rules (fitoffer02, RFFitCheck.fill). No answer in 3 seconds, or anything missing, old, strange or for another
@@ -1181,6 +1185,7 @@ export default async function dealSetup(venueId, q, h) {
   const part = () => (S.step >= 3 ? total() : S.step === 2 ? total() - 1 : 1);
   function draw() {
     // review-steps-01: opened from the review steps' Menu (?step=3&wait=1): once the menu step is left (saved, kept or skipped), back there
+    if (menuHome && S.step !== 3) return navigate(menuHome);   // web-menuphoto60
     if (q?.wait === "1" && S.step !== 3) return navigate(`#/biz/wait/${encodeURIComponent(venueId)}?at=menu`);
     // offer-grid-04: the fit flow's questions, nothing else on the page
     // setup-offer-steps-02: before approval under the set-up's top bar (its progress bar and "About N min to go" go under it)
@@ -1190,7 +1195,7 @@ export default async function dealSetup(venueId, q, h) {
       if (!S.busy) wire();
       return;
     }
-    show(("<div class=\"dshead\"><button type=\"button\" class=\"dsb\" id=\"ds-back\" aria-label=\"" + `${i18n.ui("Back")}` + "\" " + `${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}` + ">" + `${IC.back}` + "</button>\n        <div class=\"dsmid\"><span class=\"dsbrand\">" + `${S.step === CHECK ? i18n.phrase("Check your offer", true) : S.step === QUIET ? i18n.phrase("Your quiet times", true) : i18n.phrase("Set your offer", true)}` + "</span></div>\n        <a class=\"dsx\" href=\"#/biz/v/" + `${esc(venueId)}` + "\" aria-label=\"" + i18n.phrase("Close and go back to your listing", true) + "\">" + `${IC.close}` + "</a></div>\n      " + `${S.step === CHECK || S.step === QUIET ? "" : ("<div class=\"dsbar\" role=\"progressbar\" aria-valuemin=\"1\" aria-valuemax=\"" + `${total()}` + "\" aria-valuenow=\"" + `${part()}` + "\" aria-label=\"" + i18n.phrase("Your offer, part %@ of %@", true, `${part()}`, `${total()}`) + "\">" + `${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}` + "</div>\n      <div class=\"dsstep\">" + i18n.phrase("Your offer · %@ of %@", true, `${part()}`, `${total()}`) + "</div>")}` + "\n      " + `${body()}`));
+    show(("<div class=\"dshead\"><button type=\"button\" class=\"dsb\" id=\"ds-back\" aria-label=\"" + `${i18n.ui("Back")}` + "\" " + `${S.step === 7 || S.sub || (S.step === 2 && !hoursKnown) ? "" : "hidden"}` + ">" + `${IC.back}` + "</button>\n        <div class=\"dsmid\"><span class=\"dsbrand\">" + `${S.step === CHECK ? i18n.phrase("Check your offer", true) : S.step === QUIET ? i18n.phrase("Your quiet times", true) : i18n.phrase("Set your offer", true)}` + "</span></div>\n        <a class=\"dsx\" href=\"" + `${esc(menuHome || `#/biz/v/${venueId}`)}` + "\" aria-label=\"" + i18n.phrase("Close and go back to your listing", true) + "\">" + `${IC.close}` + "</a></div>\n      " + `${S.step === CHECK || S.step === QUIET ? "" : ("<div class=\"dsbar\" role=\"progressbar\" aria-valuemin=\"1\" aria-valuemax=\"" + `${total()}` + "\" aria-valuenow=\"" + `${part()}` + "\" aria-label=\"" + i18n.phrase("Your offer, part %@ of %@", true, `${part()}`, `${total()}`) + "\">" + `${Array.from({ length: total() }, (_, k) => `<i class="${k < part() ? "on" : ""}"></i>`).join("")}` + "</div>\n      <div class=\"dsstep\">" + i18n.phrase("Your offer · %@ of %@", true, `${part()}`, `${total()}`) + "</div>")}` + "\n      " + `${body()}`));
     if (!S.busy) wire();            // while busy only the "Working…" line is on screen: nothing to wire
   }
 

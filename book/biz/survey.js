@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global31";
+import i18n from "../language.js?v=global33";
 // Restaurant survey: kept with the account. resto-preview-15: it is also asked before sign-up; signed out, the answers stay in
 // this browser only (nothing goes to the server) and are saved to the account right after sign-in.
 const { Auth, rpc, esc, setTitle } = window.EB;

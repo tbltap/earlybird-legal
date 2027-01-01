@@ -1145,3 +1145,27 @@ body.desk .ac-owner .owner-content h1{font-size:34px}
 .invite-first .ig-acts .btn.lg{display:flex;align-items:center;justify-content:center;width:100%;border-radius:999px;padding:15px 20px;font-size:17px}
 .invite-first .ig-msg{margin:12px 0 0}
 .invite-first .ig-links{margin:22px 0 0;font-weight:600}
+
+/* ── signinhalf82 (1 Jan 2027): the restaurant sign-in as a half page over a photo (account.js frame, .ac-half). Before the set-up look (biz.js) loads and after it. */
+body:has(.ac-half) #site-top,body:has(.ac-half) #site-foot,body:has(.ac-half) #dhead,body:has(.ac-half) #dfoot,main .owner-shell.ac-half>.owner-brand,main .owner-shell.ac-half>.legal{display:none!important}
+body main#app:has(.ac-half){padding:0!important;margin:0!important;max-width:none!important}
+body main .owner-shell.ac-owner.ac-half{position:relative;display:flex!important;flex-direction:column;box-sizing:border-box;width:100%!important;max-width:none!important;min-height:100vh;min-height:100dvh;margin:0!important;padding:calc(76px + env(safe-area-inset-top)) 0 0!important;background:#1C1A17 url(../assets/img/generated/signin-phone-1.jpg) 50% 0/auto max(100vw,47vh) no-repeat!important}
+main .ac-half>.ac-logo{position:absolute;z-index:1;top:calc(22px + env(safe-area-inset-top));inset-inline-start:20px}main .ac-half>.ac-logo img{display:block;width:96px;height:auto}
+body main .ac-owner.ac-half>.owner-content{position:relative;flex:none;display:flex;flex-direction:column;align-self:auto;box-sizing:border-box;width:100%;max-width:none;min-height:57vh;min-height:57dvh;margin:auto 0 0;padding:10px 20px max(8px,env(safe-area-inset-bottom));background:#fff;border-radius:28px 28px 0 0}
+body main .ac-half.ac-typing>.owner-content{min-height:calc(100vh - 84px);min-height:calc(100dvh - 84px)}
+body main .ac-half .owner-content>*{box-sizing:border-box;width:100%;max-width:440px;margin-left:auto!important;margin-right:auto!important}
+body main .ac-half .owner-content>.ac-ebs{display:flex;align-items:center;justify-content:space-between;max-width:none;min-height:44px;margin-bottom:2px!important}
+main .ac-half .ac-x{display:grid;place-items:center;width:44px;height:44px;margin-inline-end:-11px;color:#111}main .ac-half .ac-x svg{width:22px;height:22px}
+body main .ac-half .ac-form,body main .ac-half .ac-form>form{flex:1;display:flex;flex-direction:column}
+body main .ac-half .ac-form>*,body main .ac-half .ac-form>form>*{flex:none}body main .ac-half .ac-form>form{flex:1}
+body main .ac-half .ac-form .ebs-pin,body main .ac-half .ac-form #v-go{margin-top:auto!important}
+body main .ac-half .ac-note{margin-top:10px!important}
+body main .owner-shell.ac-owner.ac-half .owner-content>h1{margin:8px auto 6px!important}
+body main .owner-shell.ac-owner.ac-half .ac-form #v-go,body main .owner-shell.ac-owner.ac-half .ac-form #v-go:disabled{background:#111!important;color:#fff!important;border-radius:14px!important}
+@media (min-width:600px) and (max-width:899px){body main .owner-shell.ac-owner.ac-half{background:#1C1A17 url(../assets/img/generated/signin-desk-1.jpg) 30% 0/max(100vw,111vh) auto no-repeat!important}}
+@media (max-width:899px) and (max-height:600px){body main .owner-shell.ac-owner.ac-half{padding-top:16px!important}main .ac-half>.ac-logo{display:none}}
+@media (max-height:500px){body main .owner-shell.ac-half .ac-form .ebs-pin{position:static}}
+@media (min-width:900px){body main .owner-shell.ac-owner.ac-half{padding:0!important;background:#1C1A17 url(../assets/img/generated/signin-desk-1.jpg) 24% 50%/cover no-repeat fixed!important}
+main .ac-half>.ac-logo{top:32px;inset-inline-start:36px}
+body main .ac-owner.ac-half>.owner-content,body main .ac-half.ac-typing>.owner-content{width:calc(50% - 16px);min-height:calc(100vh - 32px);margin:16px;margin-inline-start:auto;border-radius:32px;padding:28px 40px 24px}
+body main .ac-half .owner-content>.ac-ebs{margin-bottom:22px!important}}

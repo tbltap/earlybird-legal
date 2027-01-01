@@ -1,9 +1,9 @@
-import { digitsOf, normalisePhone } from "../locale.js?v=global31";
-import i18n from "../language.js?v=global31";
+import { digitsOf, normalisePhone } from "../locale.js?v=global33";
+import i18n from "../language.js?v=global33";
 // Account: sign-in screen, account, AI bookings, Venuu Club, invite (moved as-is from book/app.js). Owner: W4.
-import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=global31";
-import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=global31";
-import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=global31";
+import { ApiError, Auth, BOOKING_PARTY_MAX, CFG, CREDIT, DIETS, clampParty, deviceId, friendly, funnel, membershipCall, pay, rpc, store } from "../core.js?v=global33";
+import { IKEY, cap, claimInvite, esc, fmtDate, fmtStamp, go, ic, money, navigate, plainPage, route, setTitle, showPage, showRaw, time12, toast, val, view } from "../app.js?v=global33";
+import { addPasskey, canUsePasskeys, markPasskeyHere, passkeyHere, passkeySignIn, passkeysOn, passkeyWord } from "../passkeys.js?v=global33";
 
 export async function viewMembership(q = {}) {
   setTitle("Venuu Club");
@@ -190,13 +190,17 @@ export async function viewSignIn(q) {
   const legal = "<p class=\"fine\" style=\"margin:12px 0 0\">" + i18n.phrase("By continuing you accept the %@ and %@.", true, "<a href=\"../terms.html\" target=\"_blank\" rel=\"noopener\">" + i18n.ui("Terms") + "</a>", "<a href=\"../privacy.html\" target=\"_blank\" rel=\"noopener\">" + i18n.ui("Privacy Policy") + "</a>") + "</p>";
   // phone sign-in only (Twilio toll-free verification, 23 Nov 2026): the SMS consent line (owner: minimum wording, 23 Nov)
   const legalSms = "<p class=\"fine\" style=\"margin:12px 0 0\">" + SMS_LINE + "</p>";
-  // restaurant-signin-02 (owner, 6 Dec 2026: "look professional"): on a computer the restaurant sign-in sits beside a quiet photo panel
-  const ownerSide = ("<aside class=\"ac-side\"><div class=\"ac-side-in\"><p class=\"ac-side-eb\">" + i18n.phrase("Early Bird for restaurants", true) + "</p><p class=\"ac-side-h\">" + i18n.phrase("Your offers, bookings and billing, in one place.", true) + "</p></div></aside>");
+  // signinhalf82 (owner, 1 Jan 2027: "the sign in i want to look like thehalfp page ... cta at the bottom please and the halph image please for desk top"): a white half page over the photo; the logo on the photo
+  const ownerSide = "<a class=\"ac-logo\" href=\"/restaurants/\"><img src=\"/img/logo-boxes.svg?v=20261220bls1\" alt=\"Early Bird\" width=\"96\" height=\"38\"></a>";
   // signin-about-01 (owner 21 Dec 2026: restaurants stay on the web, "but plug the app"): one line under the sign-in form
   const ownerApp = ownerSetup && !billingLink ? ("<p class=\"ac-note\">" + i18n.phrase("Run your restaurant from the app too.", true) + " <a class=\"linklike\" href=\"https://apps.apple.com/app/eat-early-bird/id6837489878\" rel=\"noopener\" data-ev=\"get-app\">" + i18n.phrase("Get the app", true) + "</a></p>") : "";
-  const frame = (inner) => { if (ownerSetup) { showPage(inner + (st.step ? "" : ownerApp), { size: "ac-owner" }); document.querySelector(".owner-shell.ac-owner")?.insertAdjacentHTML("afterbegin", ownerSide);
+  const frame = (inner) => { if (ownerSetup) { showPage(inner + (st.step ? "" : ownerApp), { size: "ac-owner ac-half" }); const shell = document.querySelector(".owner-shell.ac-half"); shell?.insertAdjacentHTML("afterbegin", ownerSide);
     // like-app-03: the set-up screens' top bar (back + title in one row), as on Find and the questions
-    document.querySelector(".owner-shell.ac-owner .owner-content")?.insertAdjacentHTML("afterbegin", `<div class="ebs-bar ac-ebs"><a class="ebs-back" href="/restaurants/" aria-label="${i18n.ui("Back")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><p class="ebs-title">${i18n.ui("Your restaurant")}</p></div>`); return; } ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
+    document.querySelector(".owner-shell.ac-owner .owner-content")?.insertAdjacentHTML("afterbegin", `<div class="ebs-bar ac-ebs"><a class="ebs-back" href="${ownerSignIn ? "/signin/" : "/restaurants/"}" aria-label="${i18n.ui("Back")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a class="ac-x" href="/restaurants/" aria-label="${i18n.ui("Close")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a></div>`);
+    // on a code page the arrow goes one step back; once they type on a phone the photo gets small and stays small, so nothing moves under a tap
+    if (st.step) shell?.querySelector(".ebs-back")?.addEventListener("click", (e) => { const b = document.getElementById("v-back"); if (b) { e.preventDefault(); b.click(); } });
+    shell?.addEventListener("focusin", (e) => { if (e.target.matches("input")) shell.classList.add("ac-typing"); });
+    return; } ensureCss(); showRaw(`<div class="ac-page ac-one"><div class="ac-main">${inner}</div></div>`); };
   const msgHtml = (m, k) => (m ? `<div class="notice ${(k || "err") === "err" ? "gold" : ""} ac-msg" role="alert">${esc(m)}</div>` : "");
   // "Sign in with Face ID" (account-safe-01): only where this device can do it and the switch is on
   const pkOk = await canUsePasskeys(), pkWord = passkeyWord();

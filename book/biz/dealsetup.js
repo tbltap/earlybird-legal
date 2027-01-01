@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global24";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global24";
-import i18n from "../language.js?v=global24";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global25";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global25";
+import i18n from "../language.js?v=global25";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global24";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global24";
-import { errNote, BACK_SVG } from "./biz.js?v=global24";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global25";
+import { errNote, BACK_SVG } from "./biz.js?v=global25";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 
@@ -378,10 +378,6 @@ export default async function dealSetup(venueId, q, h) {
     return j;
   };
   const addFile = async (file, kind) => {
-    // Recheck when the picker returns. A stale input must not start an upload.
-    if (["menu", "costs", "invoice"].includes(kind) && S.aiOk !== true) {
-      throw new Error(aiErr({ reason: "ai_consent_required" }, READ_FAIL));
-    }
     if (file.size > 15 * 1024 * 1024) throw new Error(i18n.phrase("That file is over 15 MB.", false));
     const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
     const path = `venues/${venueId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -412,12 +408,9 @@ export default async function dealSetup(venueId, q, h) {
     if (!pctOn && !bits.length) return "";
     return `<p class="prev">${pctOn ? `<b>${pct()}% ${esc(scopeWords(scope()))}</b>` : ""}${esc(bits.join(" · "))}</p>`;
   }
-  // ai-menu-read-01 = B (owner, 30 Nov 2026): a menu, menu page or cost file is read by AI only with the restaurant's
-  // permission, given on this screen before anything is sent (S.aiOk; the server refuses without ai_ok: true).
-  // If they don't allow it, they do it themselves (owner, 30 Nov: "if they say no they need to do it themselves"): a plain
-  // line and the way to type the menu / enter costs right there, no dead end.
-  const aiLine = (what) => ("<label class=\"aiok\"><input type=\"checkbox\" id=\"ds-aiok\" aria-label=\"" + i18n.phrase("Allow: read it with AI", true) + "\" " + `${S.aiOk ? "checked" : ""}` + "><span><b>" + i18n.phrase("Allow: read it with AI.", true) + "</b> " + i18n.phrase("We send %@ to Anthropic, our AI provider, to read %@. You check everything before it's used.", true, `${i18n.ui(what)}`, `${what === "your cost sheet or invoices" ? i18n.phrase("dish costs", true) : i18n.phrase("the dishes and prices", true)}`) + "</span></label>");
-  const aiErr = (r, fallback) => r.reason === "ai_consent_required" ? i18n.phrase("Tick “Allow” first, so we can read it with AI.", false) : r.reason === "human_or_on_device_only" ? i18n.phrase("Reading files and links isn't available right now. Type your menu here, or use the Early Bird app.", false) : fallback;
+  // web-menuread64 (owner, 31 Dec 2026: "the menu read with ai put it back so it is not saying ai"): no box and no line on this page;
+  // the Privacy page says who reads the file. ai_ok is the server's gate. The version "...-no-box" in its log says that nobody ticked anything.
+  const aiErr = (r, fallback) => r.reason === "human_or_on_device_only" ? i18n.phrase("Reading files and links isn't available right now. Type your menu here, or use the Early Bird app.", false) : fallback;
   const big = (id, icon, title, detail, on) => `<button type="button" class="big" data-a="${id}" aria-label="${esc(title)}${detail ? `. ${esc(detail)}` : ""}" ${on !== undefined ? `aria-pressed="${!!on}"` : ""}><span class="ic">${IC[icon] || icon}</span><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span>${on !== undefined ? `<span class="dtk">${IC.tick}</span>` : ""}</button>`;
   const foot = (primary, later, enabled = true) => `<div class="foot">${preview()}${S.msg && !S.readFail ? (S.err && S.msg === errText(S.err) ? errNote(S.err, venueId) : note(S.msg)) : ""}
     ${primary ? `<button class="btn" type="button" id="ds-go" ${enabled ? "" : "disabled"}>${esc(primary)}</button>` : ""}${later ? `<button class="later" type="button" id="ds-later">${esc(later)}</button>` : ""}</div>`;
@@ -765,14 +758,14 @@ export default async function dealSetup(venueId, q, h) {
     if (S.sub === "link") return ("<h1 class=\"q\">" + i18n.phrase("Paste your menu link", true) + "</h1><p class=\"sub\">" + i18n.phrase("The menu page of your website, or your restaurant on Toast, Square or another ordering site. We read that one page.", true) + "</p>\n      <input type=\"url\" id=\"ds-link\" placeholder=\"https://\" aria-label=\"" + i18n.phrase("Menu link", true) + "\" value=\"" + `${esc(S.plan.menu_source?.url || "")}` + "\">\n      <p class=\"sub small\">" + i18n.phrase("DoorDash and Uber Eats don't let websites read their pages. For those, use the Early Bird app (it opens your store for you), or upload screenshots or a PDF here.", true) + "</p>" + `${failBox()}` + `${foot(i18n.phrase("Get my menu", false), i18n.phrase("Back", false))}`);
     if (S.sub === "type") return ("<h1 class=\"q\">" + i18n.phrase("Type your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("One dish per line with its price, like “Margherita pizza 19”. A line without a price starts a new section.", true) + "</p>\n      <textarea id=\"ds-typed\" rows=\"10\" aria-label=\"" + i18n.phrase("Your menu", true) + "\"></textarea>" + `${foot(i18n.phrase("Check it", false), i18n.phrase("Back", false))}`);
     if ((data.dishes || []).length && S.sub !== "replace") return ("<h1 class=\"q\">" + i18n.phrase("We have your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("%@ dishes are on your Early Bird page. We'll use them to suggest your offer.", true, `${data.dishes.length}`) + "</p>\n      <div class=\"crd\">" + `${data.dishes.slice(0, 6).map((d) => `<div class="kv"><span>${esc(d.name)}</span><span>${displayDish(d)}</span></div>`).join("")}` + `${data.dishes.length > 6 ? ("<p class=\"sub small\">" + i18n.phrase("and %@ more", true, `${data.dishes.length - 6}`) + "</p>") : ""}` + "</div>" + `${foot(i18n.phrase("Use this menu", false), i18n.phrase("Replace it with my latest menu", false))}`);
-    return ("<h1 class=\"q\">" + i18n.phrase("Add your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("We need your current menu and prices so we can price the listing properly and suggest your offer.", true) + "</p>\n      " + `${aiLine("your menu file or menu page")}` + "\n      " + `${failBox()}` + "\n      <div class=\"" + `${S.aiOk ? "" : "ai-off"}` + "\">" + `${big("link", "link", i18n.tr("Import it from your website"), i18n.tr("Your website's menu page, Toast, Square…")).replace("<button ", S.aiOk ? "<button " : "<button disabled ")}` + "\n      <label class=\"big\"><span class=\"ic\">" + `${IC.photo}` + "</span><span><b>" + i18n.phrase("Upload a photo, screenshot or PDF", true) + "</b><small>" + i18n.phrase("A paper menu, your DoorDash page as a screenshot, or a PDF", true) + "</small></span><input type=\"file\" id=\"ds-menu\" accept=\"image/*,.pdf\" hidden " + `${S.aiOk ? "" : "disabled"}` + "></label></div>\n      " + `${big("type", "type", i18n.phrase("Type it", false), i18n.phrase("One dish per line, with its price", false))}` + "\n      <p class=\"sub small\">" + i18n.phrase("%@Your listing cannot go live until a menu with prices is saved.", true, `${S.aiOk ? "" : (i18n.phrase("Without “Allow”, type your menu yourself.", true) + " ")}`) + "</p>");
+    return ("<h1 class=\"q\">" + i18n.phrase("Add your menu", true) + "</h1><p class=\"sub\">" + i18n.phrase("We need your current menu and prices so we can price the listing properly and suggest your offer.", true) + "</p>\n      " + `${failBox()}` + "\n      <div>" + `${big("link", "link", i18n.tr("Import it from your website"), i18n.tr("Your website's menu page, Toast, Square…"))}` + "\n      <label class=\"big\"><span class=\"ic\">" + `${IC.photo}` + "</span><span><b>" + i18n.phrase("Upload a photo, screenshot or PDF", true) + "</b><small>" + i18n.phrase("A paper menu, your DoorDash page as a screenshot, or a PDF", true) + "</small></span><input type=\"file\" id=\"ds-menu\" accept=\"image/*,.pdf\" hidden></label></div>\n      " + `${big("type", "type", i18n.phrase("Type it", false), i18n.phrase("One dish per line, with its price", false))}` + "\n      <p class=\"sub small\">" + i18n.phrase("%@Your listing cannot go live until a menu with prices is saved.", true, "") + "</p>");
   }
   function costBody() {
     const mode = S.plan.cost_mode || "overall", pct = S.plan.food_cost_pct ?? 30;
     const pill = (k, l, dis) => `<button type="button" class="pill cm" data-k="${k}" aria-pressed="${mode === k}" ${dis ? "disabled" : ""}>${l}</button>`;
     let inner;
     if (mode === "per_dish") inner = `<div class="crd">${dealDishes().map((d) => ("<div class=\"kv\"><span>" + `${esc(d.name)}` + "<br><small>" + `${displayDish(d)}` + `${d.cost_source === "invoice_estimate" ? (" " + i18n.phrase("· from your invoices", true)) : ""}` + "</small></span><span><label class=\"field\"><input type=\"number\" class=\"dc\" data-id=\"" + `${esc(d.id)}` + "\" min=\"5\" max=\"80\" value=\"" + `${Math.round(d.cost_pct)}` + "\" aria-label=\"" + i18n.phrase("%@ food cost %", true, `${esc(d.name)}`) + "\"><i>%</i></label></span></div>")).join("")}</div>`;
-    else if (mode === "upload") inner = (`${aiLine("your cost sheet or invoices")}` + "<div class=\"" + `${S.aiOk ? "" : "ai-off"}` + "\"><label class=\"big\"><span class=\"ic\">" + `${IC.upload}` + "</span><span><b>" + `${i18n.ui("Choose a file")}` + "</b><small>" + i18n.phrase("A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.", true) + "</small></span><input type=\"file\" id=\"ds-cost\" accept=\".csv,.xlsx,.xls,.pdf,image/*\" hidden " + `${S.aiOk ? "" : "disabled"}` + "></label></div>\n      <div class=\"pills\"><button type=\"button\" class=\"pill cm\" data-k=\"" + `${dealDishes().length ? "per_dish" : "overall"}` + "\">" + i18n.phrase("Enter costs myself", true) + "</button></div>\n      <p class=\"sub small\">" + i18n.phrase("%@Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.", true, `${S.aiOk ? "" : (i18n.phrase("Without “Allow”, enter your costs yourself.", true) + " ")}`) + "</p>");
+    else if (mode === "upload") inner = ("<div><label class=\"big\"><span class=\"ic\">" + `${IC.upload}` + "</span><span><b>" + `${i18n.ui("Choose a file")}` + "</b><small>" + i18n.phrase("A cost sheet (dish and cost) or supplier invoices (Sysco, US Foods…). We work out each dish's cost.", true) + "</small></span><input type=\"file\" id=\"ds-cost\" accept=\".csv,.xlsx,.xls,.pdf,image/*\" hidden></label></div>\n      <div class=\"pills\"><button type=\"button\" class=\"pill cm\" data-k=\"" + `${dealDishes().length ? "per_dish" : "overall"}` + "\">" + i18n.phrase("Enter costs myself", true) + "</button></div>\n      <p class=\"sub small\">" + i18n.phrase("%@Invoices give an estimate per dish, marked as one. You can change any of them in Per dish.", true, "") + "</p>");
     else inner = ("<div class=\"crd\"><b>" + i18n.phrase("Food cost", true) + "</b><div class=\"stat\"><span class=\"big-n\" id=\"ds-pct\">" + `${pct}` + "%</span><span>" + i18n.phrase("of the menu price", true) + "</span></div>\n      <input type=\"range\" id=\"ds-fc\" min=\"15\" max=\"45\" step=\"1\" value=\"" + `${pct}` + "\" aria-label=\"" + i18n.phrase("Food cost percent", true) + "\"><p class=\"sub small\">" + i18n.phrase("Not sure? Leave it at 30%.", true) + "</p></div>");
     return ("<h1 class=\"q\">" + i18n.phrase("What does your food cost you?", true) + "</h1><p class=\"sub\">" + i18n.phrase("Ingredients as a share of the menu price. Most restaurants are 28–32%.", true) + "</p>\n      <div class=\"pills\">" + `${pill("overall", i18n.phrase("One number", false))}` + `${pill("per_dish", i18n.phrase("Per dish", false), !dealDishes().length)}` + `${pill("upload", i18n.phrase("Upload", false))}` + "</div>" + `${inner}` + `${foot(i18n.phrase("Next", false), i18n.phrase("Skip: use 30%", false))}`);
   }
@@ -1269,13 +1262,12 @@ export default async function dealSetup(venueId, q, h) {
       };
       if (go) go.onclick = async () => { S.msg = ""; await save(); S.step = 7; S.sub = null; draw(); };   // incentive-simple-01: times → review
     }
-    const ok = $("ds-aiok"); if (ok) ok.onchange = () => { S.aiOk = ok.checked; draw(); };
     if (S.step === 3) {
       all(".big[data-a]").forEach((b) => (b.onclick = () => { S.sub = b.dataset.a; S.msg = ""; S.readFail = false; draw(); }));
       on("ds-typeit", () => { S.sub = "type"; S.msg = ""; S.readFail = false; draw(); });   // H-B-web-10
       const mf = $("ds-menu");
       if (mf) mf.onchange = () => { const f = mf.files?.[0]; if (!f) return; S.plan.menu_source = { kind: "photo" }; readMenu(async () => {
-        const id = await addFile(f, "menu"), r = await fn({ action: "read_menu_file", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
+        const id = await addFile(f, "menu"), r = await fn({ action: "read_menu_file", file_id: id, ai_ok: true, ai_consent_version: "web-2026-12-31-no-box" });
         if (!r.ok) throw new Error(aiErr(r, r.reason === "not_a_menu" ? i18n.phrase("We couldn't find a menu in that. Try a clearer photo or a PDF.", false) : READ_FAIL));
         S.menu = { ...r.menu, sections: reviewSections(r.menu), name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
       }); };
@@ -1283,7 +1275,7 @@ export default async function dealSetup(venueId, q, h) {
         go.onclick = () => { let u = $("ds-link").value.trim(); if (!u) return; if (!/^https?:/i.test(u)) u = "https://" + u;
           S.plan.menu_source = { kind: /doordash|order\.online/i.test(u) ? "doordash" : /ubereats/i.test(u) ? "ubereats" : "website", url: u };
           readMenu(async () => {
-            const r = await fn({ action: "read_menu_url", venue_id: venueId, url: u, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
+            const r = await fn({ action: "read_menu_url", venue_id: venueId, url: u, ai_ok: true, ai_consent_version: "web-2026-12-31-no-box" });
             if (!r.ok) throw new Error(aiErr(r, r.open_in_app ? i18n.phrase("That page doesn't open for us. Upload screenshots or a PDF of your menu instead, or use the Early Bird app.", false) : r.reason === "not_a_menu" ? i18n.phrase("We couldn't find a menu there. Try the page that lists your dishes and prices.", false) : i18n.phrase("We couldn't open that page. Check the link.", false)));
             S.menu = { ...r.menu, sections: reviewSections(r.menu), name_seen: r.name_seen, name_matches: r.name_matches }; S.sub = "confirm";
           }); };
@@ -1321,7 +1313,7 @@ export default async function dealSetup(venueId, q, h) {
       const r = $("ds-fc"); if (r) r.oninput = () => { S.plan.food_cost_pct = +r.value; $("ds-pct").textContent = r.value + "%"; };
       const cf = $("ds-cost");
       if (cf) cf.onchange = () => { const f = cf.files?.[0]; if (!f) return; busy(i18n.phrase("Working out your costs…", false), async () => {
-        const id = await addFile(f, /\.(csv|xlsx?)$/i.test(f.name) ? "costs" : "invoice"), res = await fn({ action: "read_costs", file_id: id, ai_ok: S.aiOk === true, ai_consent_version: "web-2026-11-30" });
+        const id = await addFile(f, /\.(csv|xlsx?)$/i.test(f.name) ? "costs" : "invoice"), res = await fn({ action: "read_costs", file_id: id, ai_ok: true, ai_consent_version: "web-2026-12-31-no-box" });
         if (!res.ok) throw new Error(aiErr(res, res.reason === "no_menu_yet" ? i18n.phrase("Add your menu first, so we know which dishes to cost.", false) : i18n.phrase("We couldn't find dish costs in that file.", false)));
         data = res.setup; S.plan.cost_mode = "per_dish"; toast(i18n.phrase("%@ dish%@ costed%@.", false, `${res.matched}`, `${res.matched === 1 ? "" : "es"}`, `${res.estimated ? (" " + i18n.phrase("from your invoices (estimates)", true)) : ""}`));
       }); };

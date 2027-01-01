@@ -1,8 +1,8 @@
 // web-stops01 (hz-stops, owner 27 Dec 2026: "Yes, build it. yes and tie it to the go high level").
 // #/stops, Early Bird staff only (the server checks: api.admin_signup_stops). Counts only: no restaurant name, email or phone
 // ever reaches this page. "See who" opens the list in HighLevel, which asks for its own sign-in.
-import { rpc } from "../core.js?v=global22";
-import { esc, setTitle, showRaw } from "../app.js?v=global22";
+import { rpc } from "../core.js?v=global23";
+import { esc, setTitle, showRaw } from "../app.js?v=global23";
 
 const HL = "https://app.gohighlevel.com/";
 const CSS = `.ws{max-width:440px;margin:0 auto;padding:24px 20px 60px;font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:#111}

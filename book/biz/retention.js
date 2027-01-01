@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global22";
+import i18n from "../language.js?v=global23";
 // EB Perks (owner, 15 Dec 2026): perks for guests who come back, $49 a month for each restaurant, on the website only. The Restaurant Terms call it Guest retention.
 // perks-buy-web-09 (30 Dec 2026): counting starts when a guest follows, as Restaurant Terms v15.7 say; true before and after step 1723.
 // perks-buy-web-08 (30 Dec 2026): 2 tables a day on 5 days a week that the restaurant picks (owner, 30 Dec: "A 5 days a week", "They can choose, if there are issues email us").
@@ -12,8 +12,8 @@ import i18n from "../language.js?v=global22";
 // perks-buy-web-01 (owner 17 Dec: "get perks purchasable online please"): menu item "Perks", one Buy button, ?tab=perks also opens it (email link /e/perks/<id>).
 // #/biz/v/<id>?tab=perks or ?tab=retention (Stripe returns to ?tab=retention). Reads api.guest_retention; starting, the card, bills and cancelling are Stripe's pages (billing function:
 // retention_checkout, retention_portal). Perks: api.perk_ladder, save_visit_perk, remove_visit_perk; the server decides who may add one. This page never turns the plan on: only Stripe's signed message to our server does.
-import { errText, note, billingCall, busyForm } from "./biz.js?v=global22";
-import { showPortal, venueInfo, loadingFrame, failFrame, darkCard, pic } from "./portal.js?v=global22";
+import { errText, note, billingCall, busyForm } from "./biz.js?v=global23";
+import { showPortal, venueInfo, loadingFrame, failFrame, darkCard, pic } from "./portal.js?v=global23";
 const { rpc, esc, setTitle, toast } = window.EB;
 const money = (c) => new Intl.NumberFormat(i18n.locale, { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
 const day = (v) => (v ? new Date(v).toLocaleDateString(i18n.locale, { month: "long", day: "numeric", year: "numeric" }) : "");
@@ -71,7 +71,7 @@ function draw(vid, q, r, venue, tries) {
   const manage = on || due, start = !manage && !waiting && r.can_start;
   const action = manage ? `<div class="pt-btns"><button class="btn line" type="button" id="gr-manage">${due ? H("Update card and pay") : r.ends_at ? H("Keep my plan, card or bills") : H("Card, bills or cancel")}</button></div><p class="small" style="margin-top:12px">${H("Opens Stripe, the company that handles the card.")}</p>`
     : start ? `<label class="check" for="gr-agree"><input type="checkbox" id="gr-agree"><span>${esc(r.agree)}</span></label>
-        <div class="pt-btns"><button class="btn" type="button" id="gr-start" disabled>${freeOffer ? H("Start my free month") : H("Buy")}</button></div>
+        <div class="pt-btns"><button class="btn" type="button" id="gr-start" disabled>${freeOffer ? H("Start my free month") : H("Subscribe")}</button></div>
         <p class="small" style="margin-top:12px">${H("You enter your card on the next page, at Stripe.")}${freeOffer ? ` ${H("Nothing is charged today. Then %@ a month from %@, until you cancel.", esc(price), esc(freeOffer))} ${H("It renews every month.")}` : ` ${H("It renews every month until you cancel.")}`} <a id="gr-terms2" href="/restaurant-terms.html#guest-retention" target="_blank" rel="noopener">${H("Read the Restaurant Terms")}</a></p>`
     : !waiting && r.why_not && r.why_not !== "tables" ? `<p class="pt-notice">${esc(SAY[r.why_not] || SAY.not_open_yet)}</p>` : "";
   const body = `${top}<div class="pt-split">

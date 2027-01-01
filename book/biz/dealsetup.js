@@ -1,6 +1,6 @@
-import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global22";
-import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global22";
-import i18n from "../language.js?v=global22";
+import { menuContext, menuPrice, editablePrice } from "../locale.js?v=global23";
+import { typedMenu, reviewSections, reviewedItem } from "../menuImport.js?v=global23";
+import i18n from "../language.js?v=global23";
 // Early Bird for restaurants on the web: the guided "set your deal" (/book/#/biz/deal/<venue id>).
 // Owner, 22 Nov 2026: one question per screen, no thought needed. The same steps and backend as the app
 // (EarlyBird/Features/Admin/DealSetupFlow.swift; backend/API.md "Restaurant: deal setup, guided (0210)"):
@@ -8,8 +8,8 @@ import i18n from "../language.js?v=global22";
 //   5 staff on shift → the tables that cover them (0211) · 6 our recommendation (3 options, an estimate) ·
 //   7 review → quick_deal (as the old editor does).
 // Answers are saved as they go (save_deal_setup). The booking fee is never shown or set here.
-import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global22";
-import { errNote, BACK_SVG } from "./biz.js?v=global22";   // first-incentive-web-02 · like-app-02: BACK_SVG
+import { termsGate, withTerms, firstSetup } from "./onboarding.js?v=global23";
+import { errNote, BACK_SVG } from "./biz.js?v=global23";   // first-incentive-web-02 · like-app-02: BACK_SVG
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, toast, navigate, setTitle, time12 } = EB;
 

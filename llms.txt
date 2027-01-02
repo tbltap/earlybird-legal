@@ -1,7 +1,7 @@
 # Early Bird
 
 - [Home](https://eatearlybird.com/)
-- [For restaurants](https://eatearlybird.com/restaurants/)
+- [For restaurants](https://eatearlybird.com/go-out/restaurants.html)
 - [Terms](https://eatearlybird.com/terms.html)
 - [Privacy](https://eatearlybird.com/privacy.html)
 - [Support](https://eatearlybird.com/support.html)

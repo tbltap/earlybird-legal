@@ -148,6 +148,51 @@ footer.yl{padding-bottom:104px!important}
 <style>.soon.s0{margin:0 6px 0 0}.soon{display:inline-block;margin-left:7px;padding:3px 9px;border-radius:99px;background:#2a2a2d;color:#fff;font:600 12px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;white-space:nowrap;vertical-align:1px}.ct .soon{margin:0;padding:3px 7px;font-size:11.5px;white-space:normal}.pg h3 .soon{margin-left:8px}</style>
 <style>/* web-badges02: every button in the yellow part lines up left and right, 14 px apart */
 .yl{--h:min(54px,calc((100vw - 46px)/6.37))}.yl .yh>a{min-height:54px;margin-top:28px}.yl .bds{display:flex!important;flex-wrap:wrap;gap:14px!important;width:calc(var(--h)*6.37 + 14px);margin-top:14px}.yl .yh h2+.bds{margin-top:28px}.yl .bds li{display:flex;height:var(--h)}.yl .bds li:nth-child(n+3){flex:1 1 0}.yl .bds li.pv{flex:1 0 100%}.yl .bds li>a{width:100%;height:var(--h);min-height:0;justify-content:center}.yl .bds .as img{width:calc(var(--h)*3);height:var(--h)}.yl .bds .gplay img{width:calc(var(--h)*3.357);height:var(--h)}.yl .bds .wb,.yl .bds .gd{border-radius:9px;padding:0 6px;font-size:clamp(14px,4.2vw,17px)}@media (min-width:1000px){.co #login{grid-column:auto;display:block}.co #login .btn{margin-top:20px}}</style>
+<style>/* footer-align01: one grid for the yellow part. Badges, link columns and legal lines share the same left edges. */
+footer.yl{--h:min(54px,calc((100vw - 46px)/6.37));--g:14px;--c1:calc(var(--h)*3);--c2:calc(var(--h)*3.357);--row:44px;padding-top:56px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.yl .yw{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+.yl .yh{display:contents}
+/* headline: both first letters sit on the left edge, capital S starts at the grid line, the y clears the h below it */
+.yl .yh h2{margin:-.1em 0 0;font-size:clamp(64px,20.5vw,104px);line-height:.98;text-indent:-.041em}
+.yl .yh h2 em{margin-left:-.013em}
+/* badges: Wallet badges take the widths of the store badges above them */
+.yl .bds,.yl .yh h2+.bds{margin:0;align-content:flex-start;gap:var(--g)!important;width:calc(var(--c1) + var(--c2) + var(--g))}
+.yl .bds li:nth-child(odd):not(.pv){flex:0 0 var(--c1)}
+.yl .bds li:nth-child(even):not(.pv){flex:0 0 var(--c2)}
+/* links: the second column starts where the second badge starts */
+.yl .yn{grid-template-columns:var(--c1) minmax(0,1fr);gap:24px var(--g);padding:0;align-content:start}
+.yl .yn nav:first-child{grid-row:1/span 2}
+.yl .yn nav:nth-child(n+2){grid-column:2}
+.yl .yn nav:nth-child(2){grid-row:1}
+.yl .yn nav:nth-child(3){grid-row:2}
+.yl h3{margin:0;font-size:16px;line-height:20px;padding-bottom:4px}
+.yl nav a{display:flex;align-items:center;min-height:var(--row);padding:4px 0;font-size:16px;line-height:20px}
+@media (min-width:355px){.yl .yn a{white-space:nowrap;max-width:none}}
+/* legal: same two edges */
+.yl .yb{grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:28px;align-items:start}
+.yl .yb .tiles{justify-self:start}
+.yl .yb nav{display:grid;grid-template-columns:var(--c1) minmax(0,1fr);gap:0 var(--g);justify-content:start}
+.yl .yb p{text-align:left;text-wrap:balance;line-height:20px;max-width:330px}
+@media (min-width:744px){
+footer.yl{--right:minmax(0,1fr);--left:358px;--gap:32px;padding-top:72px;padding-bottom:48px!important}
+.yl .yw{grid-template-columns:var(--left) var(--right);gap:48px var(--gap)}
+.yl .yh h2{grid-column:1/-1}
+.yl .yb{grid-template-columns:var(--left) var(--right);gap:8px var(--gap)}
+.yl .yb nav,.yl .yb p{grid-column:2}
+.yl .yn{margin-top:-5px}
+.yl .yb nav{margin-top:-7px}
+}
+@media (min-width:1000px){
+footer.yl{--right:512px;--left:minmax(0,1fr);--gap:44px;padding-top:88px}
+.yl .yw{gap:44px var(--gap);grid-template-rows:auto 1fr auto}
+.yl .yh h2{grid-column:1;grid-row:1/span 2;font-size:clamp(104px,calc((100vw - 600px)/3.75),160px)}
+.yl .bds,.yl .yh h2+.bds{grid-column:2}
+.yl .yn{grid-column:2;margin-top:0;grid-template-columns:var(--c1) var(--c2) minmax(0,1fr)}
+.yl .yn nav:nth-child(n){grid-column:auto;grid-row:1}
+.yl .yb nav{display:flex;gap:0 24px;margin-top:-3px}
+.yl .yb p{max-width:none}
+}
+@media (min-width:1000px) and (pointer:fine){footer.yl{--row:36px}}</style>
 </head><body>
 <nav class="nav" aria-label="Main"><a href="/" aria-label="Early Bird home"><span class="tiles" aria-hidden="true"><div><i>E</i><i>A</i><i>R</i><i>L</i><i>Y</i></div><div><i>B</i><i>I</i><i>R</i><i>D</i></div></span></a><div class="nvr"><button type="button" id="pb" aria-expanded="false" aria-controls="pm">Product<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1.500 1.500 4.500 4.500 4.500-4.500"/></svg></button><a class="pr" href="pricing.html">Pricing</a><a class="get" href="https://eatearlybird.com/times/" aria-label="Earnings Estimator"><span class="lo">Earnings </span>Estimator</a></div><div class="pm" id="pm" hidden><div class="pc"><div class="pg"><h3>Yield management</h3><a href="#times"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></svg></i><span><b>Offers at your times</b>10% to 50%, when you pick</span></a><a href="#offers"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M6 9v9M18 9v9M9 13h6"/></svg></i><span><b>Your table count</b>You set how many tables</span></a><a href="https://eatearlybird.com/times/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg></i><span><b>Earnings Estimator</b>See what it could bring in</span></a></div><div class="pg"><h3>Bring them back</h3><a href="#perks"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2.500-4S12 7 12 7s0-4 2.500-4S17 7 12 7"/></svg></i><span><b>Perks</b>On the visits you choose</span></a><a href="#perks"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.500"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 6a3.500 3.500 0 0 1 0 6.500M18 15c2 1 3 2.500 3 5"/></svg></i><span><b>Guest insights<em class="soon">Coming next</em></b>What your guests love</span></a><a href="pricing.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></i><span><b>Messages</b>To guests you’d love back</span></a></div><div class="pg"><h3>Run it day to day</h3><a href="#times"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i><span><b>Your week</b>Your bookings, day by day</span></a><a href="#perks"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></i><span><b>Visits count themselves</b>Your team does nothing</span></a><a href="#offers"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></i><span><b>Change or stop</b>Any time, from your phone</span></a></div><div class="pg cs"><h3>Cards for their Wallet<em class="soon">Coming next</em></h3><button type="button" data-c="0"><i style="background:#FFF1DC;color:#B8360A"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.500"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M18 8v6M15 11h6"/></svg></i><span><b>Invite card</b>Guests bring their friends</span></button><button type="button" data-c="3"><i style="background:#7A2816;color:#FBEBD3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="7" cy="17" r="3"/><path d="m14.500 17 2 2 3.500-4"/></svg></i><span><b>Perk Stamp Card</b>Visits add up to a perk</span></button><button type="button" data-c="1"><i style="background:#12352B;color:#F3E8CF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5"/></svg></i><span><b>Membership card</b>A monthly favorite, paid up front</span></button><button type="button" data-c="2"><i style="background:#3A2A63;color:#EEE6FA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 18 12-12"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="16" r="2"/></svg></i><span><b>Offer card</b>Your offer, saved in their Wallet</span></button></div><a class="px" href="pricing.html"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M14.500 9.500c-1-1.300-5-1-5 .8 0 2 5 1.200 5 3.200 0 1.800-4 2-5 .6"/></svg></i><span><b>Pricing</b>What you pay, what you get</span></a></div><a class="ps1" href="https://eatearlybird.com/times/"><span><b>Start for free</b>Your page and offers cost $0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></nav>
 <main>

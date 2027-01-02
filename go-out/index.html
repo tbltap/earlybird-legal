@@ -942,6 +942,51 @@ footer.yl{padding-bottom:104px!important}
 .chl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 16px 14px}.chl p{margin:0;max-width:86%;padding:10px 14px;border-radius:18px;font-size:15.5px;line-height:1.42;color:#fff}.chl p a{color:#FFE14D;text-decoration:underline}.chl .in{align-self:flex-start;background:#2e2e31}.chl .me{align-self:flex-end;background:#FFE14D;color:#0b0b0c}.chq{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.chq button{min-height:44px;margin:0;padding:8px 15px;border:1.5px solid #FFE14D;border-radius:99px;background:none;color:#FFE14D;font-family:inherit;font-size:15px;font-weight:500;line-height:1.25;text-align:left;cursor:pointer}.chf{display:flex;gap:10px;padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.1)}.chf a{flex:1;display:grid;place-items:center;min-height:46px;border-radius:99px;background:#FFE14D;color:#0b0b0c;font-size:15.5px;font-weight:600;text-decoration:none}.chf{flex-direction:column;gap:12px}.chr{display:flex;gap:8px}.chr a{padding:0 12px;text-align:center;line-height:1.2}.chr a:first-child{flex:1.7}.chr .c2{background:none;color:#FFE14D;box-shadow:inset 0 0 0 1.5px #FFE14D}.chf .mct{margin:-4px 0 0;color:#b6b6bc;font-size:13.5px;line-height:1.35}.chn{display:flex;flex-wrap:wrap;gap:0 18px}.chn a,.chf .chn a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0;background:none;color:#FFE14D;font-size:14.5px;font-weight:500;text-decoration:underline;text-underline-offset:3px}.chl{scrollbar-width:thin;scrollbar-color:#55555a transparent}.chl::-webkit-scrollbar{width:8px;background:transparent}.chl::-webkit-scrollbar-thumb{background:#55555a;border:0;border-radius:8px}</style>
 <style>/* web-badges02: every button in the yellow part lines up left and right, 14 px apart */
 .yl{--h:min(54px,calc((100vw - 46px)/6.37))}.yl .yh>a{min-height:54px;margin-top:28px}.yl .bds{display:flex!important;flex-wrap:wrap;gap:14px!important;width:calc(var(--h)*6.37 + 14px);margin-top:14px}.yl .yh h2+.bds{margin-top:28px}.yl .bds li{display:flex;height:var(--h)}.yl .bds li:nth-child(n+3){flex:1 1 0}.yl .bds li.pv{flex:1 0 100%}.yl .bds li>a{width:100%;height:var(--h);min-height:0;justify-content:center}.yl .bds .as img{width:calc(var(--h)*3);height:var(--h)}.yl .bds .gplay img{width:calc(var(--h)*3.357);height:var(--h)}.yl .bds .wb,.yl .bds .gd{border-radius:9px;padding:0 6px;font-size:clamp(14px,4.2vw,17px)}</style>
+<style>/* footer-align01: one grid for the yellow part. Badges, link columns and legal lines share the same left edges. */
+footer.yl{--h:min(54px,calc((100vw - 46px)/6.37));--g:14px;--c1:calc(var(--h)*3);--c2:calc(var(--h)*3.357);--row:44px;padding-top:56px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+.yl .yw{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+.yl .yh{display:contents}
+/* headline: both first letters sit on the left edge, capital S starts at the grid line, the y clears the h below it */
+.yl .yh h2{margin:-.1em 0 0;font-size:clamp(64px,20.5vw,104px);line-height:.98;text-indent:-.041em}
+.yl .yh h2 em{margin-left:-.013em}
+/* badges: Wallet badges take the widths of the store badges above them */
+.yl .bds,.yl .yh h2+.bds{margin:0;align-content:flex-start;gap:var(--g)!important;width:calc(var(--c1) + var(--c2) + var(--g))}
+.yl .bds li:nth-child(odd):not(.pv){flex:0 0 var(--c1)}
+.yl .bds li:nth-child(even):not(.pv){flex:0 0 var(--c2)}
+/* links: the second column starts where the second badge starts */
+.yl .yn{grid-template-columns:var(--c1) minmax(0,1fr);gap:24px var(--g);padding:0;align-content:start}
+.yl .yn nav:first-child{grid-row:1/span 2}
+.yl .yn nav:nth-child(n+2){grid-column:2}
+.yl .yn nav:nth-child(2){grid-row:1}
+.yl .yn nav:nth-child(3){grid-row:2}
+.yl h3{margin:0;font-size:16px;line-height:20px;padding-bottom:4px}
+.yl nav a{display:flex;align-items:center;min-height:var(--row);padding:4px 0;font-size:16px;line-height:20px}
+@media (min-width:355px){.yl .yn a{white-space:nowrap;max-width:none}}
+/* legal: same two edges */
+.yl .yb{grid-column:1/-1;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:28px;align-items:start}
+.yl .yb .tiles{justify-self:start}
+.yl .yb nav{display:grid;grid-template-columns:var(--c1) minmax(0,1fr);gap:0 var(--g);justify-content:start}
+.yl .yb p{text-align:left;text-wrap:balance;line-height:20px;max-width:330px}
+@media (min-width:744px){
+footer.yl{--right:minmax(0,1fr);--left:358px;--gap:32px;padding-top:72px;padding-bottom:48px!important}
+.yl .yw{grid-template-columns:var(--left) var(--right);gap:48px var(--gap)}
+.yl .yh h2{grid-column:1/-1}
+.yl .yb{grid-template-columns:var(--left) var(--right);gap:8px var(--gap)}
+.yl .yb nav,.yl .yb p{grid-column:2}
+.yl .yn{margin-top:-5px}
+.yl .yb nav{margin-top:-7px}
+}
+@media (min-width:1000px){
+footer.yl{--right:512px;--left:minmax(0,1fr);--gap:44px;padding-top:88px}
+.yl .yw{gap:44px var(--gap);grid-template-rows:auto 1fr auto}
+.yl .yh h2{grid-column:1;grid-row:1/span 2;font-size:clamp(104px,calc((100vw - 600px)/3.75),160px)}
+.yl .bds,.yl .yh h2+.bds{grid-column:2}
+.yl .yn{grid-column:2;margin-top:0;grid-template-columns:var(--c1) var(--c2) minmax(0,1fr)}
+.yl .yn nav:nth-child(n){grid-column:auto;grid-row:1}
+.yl .yb nav{display:flex;gap:0 24px;margin-top:-3px}
+.yl .yb p{max-width:none}
+}
+@media (min-width:1000px) and (pointer:fine){footer.yl{--row:36px}}</style>
 </head>
 <body>
 <div class="op" id="op" role="dialog" aria-label="Turn on offers and perks">

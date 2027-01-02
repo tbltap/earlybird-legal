@@ -1,6 +1,6 @@
-import i18n from "../language.js?v=global36";
+import i18n from "../language.js?v=global37";
 // EB Perks (owner, 15 Dec 2026): perks for guests who come back, $49 a month for each restaurant, on the website only. The Restaurant Terms call it Guest retention.
-// perks-buy-web-09 (30 Dec 2026): counting starts when a guest follows, as Restaurant Terms v15.7 say; true before and after step 1723.
+// web-perksjoinwords01 (2 Jan 2027): perks start with a tap on Join or an accepted receipt, as Restaurant Terms v15.9 say; before that it was following (perks-buy-web-09).
 // perks-buy-web-08 (30 Dec 2026): 2 tables a day on 5 days a week that the restaurant picks (owner, 30 Dec: "A 5 days a week", "They can choose, if there are issues email us").
 // perks-buy-web-07 (30 Dec 2026): by the button "It renews every month" and a link to the Restaurant Terms; a failed card says the plan ends if it stays unpaid.
 // perks-buy-web-06 (30 Dec 2026): "Restaurant Terms" is a link to this plan's section, and without 1731 the form says what a changed perk means for guests who earned it (words: eb-words, words-perks01).
@@ -12,8 +12,8 @@ import i18n from "../language.js?v=global36";
 // perks-buy-web-01 (owner 17 Dec: "get perks purchasable online please"): menu item "Perks", one Buy button, ?tab=perks also opens it (email link /e/perks/<id>).
 // #/biz/v/<id>?tab=perks or ?tab=retention (Stripe returns to ?tab=retention). Reads api.guest_retention; starting, the card, bills and cancelling are Stripe's pages (billing function:
 // retention_checkout, retention_portal). Perks: api.perk_ladder, save_visit_perk, remove_visit_perk; the server decides who may add one. This page never turns the plan on: only Stripe's signed message to our server does.
-import { errText, note, billingCall, busyForm } from "./biz.js?v=global36";
-import { showPortal, venueInfo, loadingFrame, failFrame, darkCard, pic } from "./portal.js?v=global36";
+import { errText, note, billingCall, busyForm } from "./biz.js?v=global37";
+import { showPortal, venueInfo, loadingFrame, failFrame, darkCard, pic } from "./portal.js?v=global37";
 const { rpc, esc, setTitle, toast } = window.EB;
 const money = (c) => new Intl.NumberFormat(i18n.locale, { style: "currency", currency: "USD", maximumFractionDigits: c % 100 ? 2 : 0 }).format((c || 0) / 100);
 const day = (v) => (v ? new Date(v).toLocaleDateString(i18n.locale, { month: "long", day: "numeric", year: "numeric" }) : "");
@@ -81,7 +81,7 @@ function draw(vid, q, r, venue, tries) {
     <article class="pt-card"><h3>${H("How it works")}</h3>
       <div class="pt-kv"><span>${H("You pick the perks")}<small>${H("For example, a free dessert on the third visit. You pay for the perk itself.")}</small></span></div>
       <div class="pt-kv"><span>${H("You keep tables open")}<small>${H("At least %@ a day in your offer, on %@ days a week that you pick. Open fewer days? Then every day you're open.", esc(tb.needed || 2), "5")}</small></span></div>
-      <div class="pt-kv"><span>${H("We count the visits")}<small>${H("Guests follow your restaurant in the app. Then we count each check-in and each receipt we accept, one visit a day. You don’t count anything.")}</small></span></div>
+      <div class="pt-kv"><span>${H("We count the visits")}<small>${H("Guests tap Join in the app or send us a receipt. We count each check-in and each receipt we accept, one visit a day. You don’t count anything.")}</small></span></div>
       <div class="pt-kv"><span>${H("Guests use it")}<small>${H("They show the perk at your restaurant when they've earned it, on a full-price visit.")}</small></span></div>
       <div class="pt-kv"><span>${H("Cancel any time")}<small>${H("It ends with the month you've paid for. Perks guests earned stay good for 180 days.")}</small></span></div></article></div>`;
   showPortal(venue, "retention", "EB Perks", body);

@@ -1,4 +1,4 @@
 // Loaded once across the booking app and its lazy views.
-import { loadLanguage } from "./locale.js?v=global36";
+import { loadLanguage } from "./locale.js?v=global37";
 const language = await loadLanguage(navigator.languages?.length ? navigator.languages : [navigator.language || "en-US"]);
 export default language;

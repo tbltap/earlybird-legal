@@ -3,8 +3,8 @@
 // web-findplace80 (owner, 1 Jan 2027: "the country selector needs usa at the top and the time zone needs to use the standard ones and collect it automatically"):
 // found by itself, in this order: Google's details for the place, the state in the address, the country if it has one zone, this phone's or computer's own setting
 // (read here; only the zone shown goes to our server, as the restaurant's). They see it in one line and can change it. Only when none of these tells is there a list, and it has the standard zones.
-import i18n from "../language.js?v=global36";
-import { note, errNote } from "./biz.js?v=global36";
+import i18n from "../language.js?v=global37";
+import { note, errNote } from "./biz.js?v=global37";
 const { rpc, esc, toast } = window.EB;
 const SEL = "-webkit-appearance:none;appearance:none;padding-right:44px;background-repeat:no-repeat;background-position:right 16px center;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23666' stroke-width='2'/%3E%3C/svg%3E&quot;)";   // as tall as the other fields
 let on = null;

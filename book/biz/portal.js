@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global36";
+import i18n from "../language.js?v=global37";
 // errfirst-web-01: errors that need another step first say which, with a button to it (biz.js errNote)
 // Early Bird for restaurants: the owner portal after going live.
 // Split verbatim out of biz.js (29 Nov 2026, W6), then re-skinned by W7 to the approved portal mock-ups
@@ -9,10 +9,10 @@ import i18n from "../language.js?v=global36";
 // only the markup around them is new. The new screens (results, what guests like, one guest, reviews, QR codes,
 // statement) live in portal-more.js.
 // portalShell(venue, active, title, body, opts) is exported for listing.js (W8) so every owner screen shares one frame.
-import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=global36";
-import { showRaw } from "../app.js?v=global36";
-import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=global36";
-import { stripeReady } from "../core.js?v=global36";
+import { errText, note, billingCall, confirmInline, myClaims, busyForm, errNote } from "./biz.js?v=global37";
+import { showRaw } from "../app.js?v=global37";
+import { termsGate, withTerms, TERMS_VERSION } from "./onboarding.js?v=global37";
+import { stripeReady } from "../core.js?v=global37";
 const EB = window.EB;
 const { CFG, Auth, rpc, esc, ic, showPage, toast, go, navigate, setTitle, friendly, viewSignIn, time12 } = EB;
 
@@ -818,4 +818,4 @@ export async function viewOffersTab(vid, q) {
 
 /* ───────────────────────────── the new screens (portal-more.js) ───────────────────────────── */
 export const MORE_TABS = ["results", "likes", "guest", "reviews", "codes", "statement"];
-export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=global36")).default(vid, q); }
+export async function viewMoreTab(vid, q) { return (await import("./portal-more.js?v=global37")).default(vid, q); }

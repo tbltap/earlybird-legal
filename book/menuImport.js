@@ -2,8 +2,8 @@ const i18n = { phrase(key, html, ...args) {
   if (globalThis.window?.EB?.i18n?.phrase) return window.EB.i18n.phrase(key, html, ...args);
   let i=0; return key.replace(/%@/g, () => args[i++]);
 } };
-import { menuFields, menuPrice, readPrice, printedTail, isPrintedMarker } from "./locale.js?v=global36";
-import { columns } from "./menuColumns.js?v=global36";
+import { menuFields, menuPrice, readPrice, printedTail, isPrintedMarker } from "./locale.js?v=global37";
+import { columns } from "./menuColumns.js?v=global37";
 
 // Parse quoted fields strictly. Never collapse malformed input such as
 // "1"2 into a different menu price. Only the header selects the delimiter.

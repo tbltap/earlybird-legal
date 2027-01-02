@@ -1,4 +1,4 @@
-import i18n from "../language.js?v=global36";
+import i18n from "../language.js?v=global37";
 // Early Bird for restaurants on the web (eatearlybird.com/restaurants → /book/#/biz).
 // Owner, 21 Nov 2026: restaurants make their whole listing online: find or add the restaurant, prove they run it,
 // set the early tables, add photos, the menu and their links, agree to the fair-deal promise and send it. It goes live
@@ -197,9 +197,9 @@ export async function billingCall(body) {
 // They import this file by its plain path, so they are loaded here by their plain paths too (one copy of each module).
 // web-paperphoto59: a phone that starts at the photo step comes from the app's own link, and the app keeps its question (onboarding.js, askAI). Never a computer, never after a reload
 try { if (/[?&]open=document\b/.test(location.hash) && (/Mobile|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1) && performance.getEntriesByType("navigation")[0]?.type !== "reload") sessionStorage.setItem("eb.docask", "1"); } catch { /* askAI asks when it can't read this */ }
-const onboarding = () => import("./onboarding.js?v=global36");
-const listing = () => import("./listing.js?v=global36");
-const portal = () => import("./portal.js?v=global36");
+const onboarding = () => import("./onboarding.js?v=global37");
+const listing = () => import("./listing.js?v=global37");
+const portal = () => import("./portal.js?v=global37");
 
 /* ───────────────────────────── entry ───────────────────────────── */
 // like-app-02 (owner, 17 Dec 2026 ~10:15 PM, on the web set-up: "optimized for iPhone … the UI doesn't feel native … the
@@ -584,11 +584,11 @@ export default async function bizRoute(path, q) {
     // List your restaurant opens /restaurants/fit/, not a second question set. Its Create restaurant account comes back here with them.
     if (!sv.signedOutSurveyDone()) { location.replace("/restaurants/fit/"); return; }
   }
-  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global36")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
+  if (path.startsWith("/biz/stop-emails/")) return (await import("./ending.js?v=global37")).stopMails(path.slice(17));   // web-ending09: the link in the email with the code, no sign-in
   if (!Auth.session()) return viewSignIn({ next: location.hash, preview: CFG.env !== "production" ? q.preview : "" });
   if (["/biz/start", "/biz/find", "/biz/new"].includes(path)) {
     const ob = await onboarding();
-    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global36")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
+    const next = async () => path === "/biz/start" && q.form === "1" && window.EB_FEATURES?.guided ? (await import("./aftercode.js?v=global37")).default(q, (x) => ob.viewFind(x, true)) : path === "/biz/new" ? ob.viewNew(q) : ob.viewFind(q, path === "/biz/start");
     // like-app-05 (owner 17 Dec: "get them all the way to their first deal as fast as possible"): no questions before Find.
     // The restaurant questions are in the app (RestoFlowSurvey); survey.js stays for now but isn't asked on the web.
     // resto-preview-15: answers given before sign-up go to the account now.
@@ -605,7 +605,7 @@ export default async function bizRoute(path, q) {
   if (path.startsWith("/biz/ready/")) return (await onboarding()).viewReady(path.slice(11));
   if (path.startsWith("/biz/done/")) return (await onboarding()).viewReady(path.slice(10));   // like-app-07: the done screen is gone
   // review-steps-01 (owner 25 Dec 2026): the "while we review" steps, right after a listing is sent for review (reviewsteps.js)
-  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global36")).default(decodeURIComponent(path.slice(10)));   // web-ending09
+  if (path.startsWith("/biz/wait/") && window.EB_FEATURES?.ending && !q.at && !q.steps) return (await import("./ending.js?v=global37")).default(decodeURIComponent(path.slice(10)));   // web-ending09
   if (path.startsWith("/biz/wait/")) return (await import("./reviewsteps.js" + new URL(import.meta.url).search)).default(decodeURIComponent(path.slice(10)), q);
   if (path.startsWith("/biz/v/")) return viewVenue(path.slice(7), q);
   // The guided "set your deal" (0210, dealsetup.js): one question per screen.
@@ -708,7 +708,7 @@ export async function viewVenue(venueId, q) {
   if (q.tab === "guests") return (await portal()).viewGuestsTab(venueId, q);
   if (q.tab === "offers") return (await portal()).viewOffersTab(venueId, q);
   if (q.tab === "messages" && window.EB_FEATURES?.messages) return (await portal()).viewMessagesTab(venueId, q);
-  if ((q.tab === "retention" || q.tab === "perks") && window.EB_FEATURES?.retention) return (await import("./retention.js?v=global36")).default(venueId, q);   // EB Perks: perks-buy-web-10
+  if ((q.tab === "retention" || q.tab === "perks") && window.EB_FEATURES?.retention) return (await import("./retention.js?v=global37")).default(venueId, q);   // EB Perks: perks-buy-web-10
   if (q.tab === "billing" && window.EB_FEATURES?.billing) return (await portal()).viewBillingTab(venueId, q); // hidden on live: no Billing tab there, billing function not deployed
   if (["results", "likes", "guest", "reviews", "codes", "statement"].includes(q.tab)) return (await portal()).viewMoreTab(venueId, q);
   return (await listing()).viewSetup(venueId, q);

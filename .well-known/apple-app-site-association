@@ -42,6 +42,11 @@
       }
     ]
   },
+  "appclips": {
+    "apps": [
+      "593W8AEV33.com.tbltap.earlybird.Clip"
+    ]
+  },
   "webcredentials": {
     "apps": [
       "593W8AEV33.com.tbltap.earlybird"
